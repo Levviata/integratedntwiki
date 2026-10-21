@@ -22,11 +22,17 @@ public final class WikiKeys {
             "key.integratedntwiki.openWikiLiquid", KeyConflictContext.UNIVERSAL, KeyModifier.CONTROL,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
 
+    /** Phase 1 only: opens the bare Chromium proof screen. Removed once the real browser exists. */
+    public static final KeyMapping OPEN_CHROMIUM_TEST = new KeyMapping(
+            "key.integratedntwiki.chromiumTest", KeyConflictContext.UNIVERSAL, KeyModifier.NONE,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F9, CATEGORY);
+
     private WikiKeys() {}
 
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(OPEN_WIKI);
         event.register(OPEN_WIKI_LIQUID);
+        event.register(OPEN_CHROMIUM_TEST);
     }
 
     /** Which wiki key (if any) a raw key press inside a screen corresponds to. */

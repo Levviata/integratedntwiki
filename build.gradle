@@ -25,6 +25,22 @@ sourceSets.main.resources {
     exclude("src/generated/**/.cache") // datagen cache files
 }
 
+// java-cef (the CinemaMod fork MCEF is built on) is compiled into this mod, exactly as MCEF does.
+// Put its sources in ./java-cef (see PHASE1.md); the prebuilt natives are downloaded at runtime.
+sourceSets.main.java {
+    srcDir 'java-cef/java'
+    exclude '**/tests/**'
+}
+
+def jcefMarker = layout.projectDirectory.file('java-cef/java/org/cef/CefApp.java')
+tasks.register('verifyJcefSources') {
+    doLast {
+        if (!jcefMarker.asFile.exists())
+            throw new GradleException('java-cef sources are missing: expected ' + jcefMarker.asFile + ' (see PHASE1.md)')
+    }
+}
+tasks.named('compileJava') { dependsOn 'verifyJcefSources' }
+
 repositories {
     maven {
         name = "warfactoryMavenReleases"
@@ -156,6 +172,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
+            jcef_commit            : jcef_commit,
     ]
     inputs.properties replaceProperties
     expand replaceProperties

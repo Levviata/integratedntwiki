@@ -2,6 +2,7 @@ package com.levviata.integratedntwiki.client;
 
 import com.levviata.integratedntwiki.client.jei.JeiHover;
 import com.levviata.integratedntwiki.client.screen.WikiScreen;
+import com.levviata.integratedntwiki.mcef.ChromiumProofScreen;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
@@ -23,6 +24,7 @@ public final class WikiEvents {
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.gui.screen() != null) return;
+        while (WikiKeys.OPEN_CHROMIUM_TEST.consumeClick()) ChromiumProofScreen.open(mc);
         boolean liquid = false, normal = false;
         while (WikiKeys.OPEN_WIKI_LIQUID.consumeClick()) liquid = true;
         while (WikiKeys.OPEN_WIKI.consumeClick()) normal = true;
