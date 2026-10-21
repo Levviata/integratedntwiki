@@ -16,12 +16,15 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class ChromiumProofScreen extends Screen {
     private static final String URL = "https://nucleartech.wiki/";
-    private static final int MARGIN = 10;
+    private static final int MARGIN = 10, GRIP = 10, MIN_SIZE = 100;
     private static final int ERROR_COLOR = 0xFFFF5555;
 
     private final Screen parent;
     private MCEFBrowser browser;
     private int pixelWidth, pixelHeight;
+    // The browser frame in GUI units: drag its bottom-right corner to resize (exercises MCEFBrowser.resize).
+    private int frameW, frameH;
+    private boolean resizing;
 
     private ChromiumProofScreen(Screen parent) {
         super(Component.translatable("integratedntwiki.title"));
@@ -35,6 +38,20 @@ public final class ChromiumProofScreen extends Screen {
     @Override
     protected void init() {
         MCEF.prepare();
+        if (frameW == 0) {
+            frameW = width - 2 * MARGIN;
+            frameH = height - 2 * MARGIN;
+        }
+        frameW = Math.max(MIN_SIZE, Math.min(frameW, width - MARGIN));
+        frameH = Math.max(MIN_SIZE, Math.min(frameH, height - MARGIN));
+    }
+
+    private boolean inFrame(double x, double y) {
+        return x >= MARGIN && x < MARGIN + frameW && y >= MARGIN && y < MARGIN + frameH;
+    }
+
+    private boolean inGrip(double x, double y) {
+        return x >= MARGIN + frameW - GRIP && x < MARGIN + frameW && y >= MARGIN + frameH - GRIP && y < MARGIN + frameH;
     }
 
     private float scale() {
@@ -61,7 +78,7 @@ public final class ChromiumProofScreen extends Screen {
         }
         if (!MCEF.initialize()) return;
 
-        int w = Math.round((width - 2 * MARGIN) * scale()), h = Math.round((height - 2 * MARGIN) * scale());
+        int w = Math.round(frameW * scale()), h = Math.round(frameH * scale());
         if (browser == null) {
             browser = MCEF.createBrowser(URL, false, w, h);
             browser.setFocus(true);
@@ -82,6 +99,7 @@ public final class ChromiumProofScreen extends Screen {
                 0F, 0F, browser.getRenderer().getWidth(), browser.getRenderer().getHeight(),
                 browser.getRenderer().getWidth(), browser.getRenderer().getHeight());
         g.pose().popMatrix();
+        g.fill(MARGIN + frameW - GRIP, MARGIN + frameH - GRIP, MARGIN + frameW, MARGIN + frameH, 0xAAFFFFFF);
     }
 
     @Override
@@ -91,7 +109,11 @@ public final class ChromiumProofScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (browser != null) {
+        if (inGrip(event.x(), event.y())) {
+            resizing = true;
+            return true;
+        }
+        if (browser != null && inFrame(event.x(), event.y())) {
             browser.setFocus(true);
             browser.sendMousePress(px(event.x()), px(event.y()), event.button());
         }
@@ -100,19 +122,28 @@ public final class ChromiumProofScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
+        if (resizing) {
+            resizing = false;
+            return true;
+        }
         if (browser != null) browser.sendMouseRelease(px(event.x()), px(event.y()), event.button());
         return true;
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        if (resizing) {
+            frameW = Math.max(MIN_SIZE, Math.min((int) event.x() - MARGIN, width - MARGIN));
+            frameH = Math.max(MIN_SIZE, Math.min((int) event.y() - MARGIN, height - MARGIN));
+            return true;
+        }
         if (browser != null) browser.sendMouseMove(px(event.x()), px(event.y()));
         return true;
     }
 
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        if (browser != null) browser.sendMouseWheel(px(x), px(y), scrollY, 0);
+        if (browser != null && inFrame(x, y)) browser.sendMouseWheel(px(x), px(y), scrollY, 0);
         return true;
     }
 

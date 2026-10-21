@@ -33,7 +33,7 @@ public final class WikiEvents {
 
     private static void onScreenKey(ScreenEvent.KeyPressed.Pre event) {
         Screen screen = event.getScreen();
-        if (screen instanceof WikiScreen || typing(screen)) return;
+        if (screen instanceof WikiScreen || screen instanceof ChromiumProofScreen || typing(screen)) return;
         WikiKeys.Press press = WikiKeys.press(event.getKeyEvent());
         if (press == WikiKeys.Press.NONE) return;
         event.setCanceled(true);

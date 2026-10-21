@@ -251,7 +251,8 @@ public final class MCEF {
     /** Helper method to get a GLFW cursor handle for the given {@link CefCursorType} cursor type. */
     static long getGLFWCursorHandle(CefCursorType cursorType) {
         if (CEF_TO_GLFW_CURSORS.containsKey(cursorType)) return CEF_TO_GLFW_CURSORS.get(cursorType);
-        long glfwCursorHandle = GLFW.glfwCreateStandardCursor(cursorType.glfwId);
+        // Some CEF cursor types have no GLFW equivalent (glfwId 0); GLFW rejects those, so use the default cursor.
+        long glfwCursorHandle = cursorType.glfwId == 0 ? 0L : GLFW.glfwCreateStandardCursor(cursorType.glfwId);
         CEF_TO_GLFW_CURSORS.put(cursorType, glfwCursorHandle);
         return glfwCursorHandle;
     }
