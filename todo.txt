@@ -1,0 +1,1 @@
+fix autoscroll not showing an icon and being clunky
