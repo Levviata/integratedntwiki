@@ -73,7 +73,9 @@ final class CefUtil {
             }
         }
 
-        String[] cefSwitches = new String[0];
+        // Chromium's own middle-click autoscroll (the scroll-by-dragging mode). It is a renderer feature that is
+        // on by default on Windows only; this makes it available on every platform. An unknown feature name is ignored.
+        String[] cefSwitches = {"--enable-features=MiddleClickAutoscroll"};
         if (!CefApp.startup(cefSwitches)) {
             return false;
         }

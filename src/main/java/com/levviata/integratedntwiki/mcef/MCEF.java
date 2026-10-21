@@ -146,6 +146,7 @@ public final class MCEF {
             client = new MCEFClient(CefUtil.getCefClient());
             // The navigation boundary must exist before the first browser does.
             WikiBrowserSecurity.install(client.getHandle());
+            client.addContextMenuHandler(new BrowserContextMenu());
             LOGGER.info("Chromium Embedded Framework initialized");
 
             // These are important; the jcef process will linger around if not done. macOS is special.

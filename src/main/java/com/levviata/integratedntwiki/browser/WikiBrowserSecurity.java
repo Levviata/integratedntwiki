@@ -19,7 +19,10 @@ import org.cef.network.CefResponse;
  * <ul>
  *   <li>navigations (including redirects and iframes): {@code onBeforeBrowse};</li>
  *   <li>every network request, by resource type, plus subresource redirects: the resource request handler;</li>
- *   <li>popups / target=_blank: the life-span handler, which never creates a window.</li>
+ *   <li>"open in a new tab" requests (middle-click, Ctrl/Shift-click on a link): {@code onOpenURLFromTab};</li>
+ *   <li>popups / target=_blank: the life-span handler, which never creates a window. NOTE: the locked java-cef
+ *       native cancels every popup of an off-screen browser itself, before Java is called, so this handler is
+ *       only a safety net; it cannot see {@code target=_blank} links or {@code window.open}.</li>
  * </ul>
  * A blocked link the user actually clicked may be handed to their own browser; scripts and redirects never do that.
  */
@@ -58,6 +61,23 @@ public final class WikiBrowserSecurity {
             return true; // cancel
         }
 
+        /**
+         * Chromium reports a link the user wants in a new tab (middle-click, Ctrl+click, Shift+click) here, not
+         * through the popup handler. The wiki has no tabs yet, so an allowed link loads in this browser (Phase 4
+         * opens it in a new tab instead); anything else goes to the user's own browser, as a plain click would.
+         */
+        @Override
+        public boolean onOpenURLFromTab(CefBrowser browser, CefFrame frame, String targetUrl, boolean userGesture) {
+            IntegratedNTWiki.LOGGER.info("Chromium asked to open a link in a new tab: {} (userGesture={})", targetUrl, userGesture);
+            if (WikiUrls.isTopLevelAllowed(targetUrl)) {
+                browser.loadURL(targetUrl);
+            } else {
+                blocked("new-tab link", targetUrl);
+                if (userGesture) ExternalBrowser.open(targetUrl);
+            }
+            return true; // we handled it; Chromium must not also navigate
+        }
+
         @Override
         public CefResourceRequestHandler getResourceRequestHandler(CefBrowser browser, CefFrame frame, CefRequest request,
                 boolean isNavigation, boolean isDownload, String requestInitiator, BoolRef disableDefaultHandling) {
@@ -90,6 +110,7 @@ public final class WikiBrowserSecurity {
     private static final class Popups extends CefLifeSpanHandlerAdapter {
         @Override
         public boolean onBeforePopup(CefBrowser browser, CefFrame frame, String targetUrl, String targetFrameName) {
+            IntegratedNTWiki.LOGGER.info("Chromium popup request reached Java: {}", targetUrl);
             if (WikiUrls.isTopLevelAllowed(targetUrl)) {
                 browser.loadURL(targetUrl); // Phase 8 will open this in a new tab instead
             } else {

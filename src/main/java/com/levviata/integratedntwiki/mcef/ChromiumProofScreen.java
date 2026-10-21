@@ -124,7 +124,7 @@ public final class ChromiumProofScreen extends Screen {
             resizing = true;
             return true;
         }
-        if (input != null && !input.mousePressed(event.x(), event.y(), event.button()) && !inFrame(event.x(), event.y()))
+        if (input != null && !input.mousePressed(event.x(), event.y(), event.button(), doubleClick) && !inFrame(event.x(), event.y()))
             input.focusMinecraft(); // clicked outside the page: keyboard goes back to Minecraft
         return true;
     }

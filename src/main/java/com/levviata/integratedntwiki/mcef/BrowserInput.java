@@ -26,6 +26,9 @@ public final class BrowserInput {
     private int viewX, viewY, viewWidth, viewHeight;
     private float scale = 1F;
     private int modifiers; // GLFW modifier bits from the latest key event
+    private final ClickCounter clicks = new ClickCounter();
+    /** Click count sent with each button's press, repeated on its release (indexed by GLFW button 0..2). */
+    private final int[] pressCount = {1, 1, 1};
 
     public BrowserInput(MCEFBrowser browser) {
         this.browser = browser;
@@ -86,18 +89,24 @@ public final class BrowserInput {
         browser.sendMouseMove(pixelX(x), pixelY(y));
     }
 
-    /** @return true if Chromium took the click (it was inside the view, on a forwarded button) */
-    public boolean mousePressed(double x, double y, int button) {
+    /**
+     * @param doubleClick Minecraft's own double-click flag; Chromium needs a real click count, see {@link ClickCounter}
+     * @return true if Chromium took the click (it was inside the view, on a forwarded button)
+     */
+    public boolean mousePressed(double x, double y, int button, boolean doubleClick) {
         if (!inView(x, y) || button > MAX_FORWARDED_BUTTON) return false;
         focusBrowser();
-        browser.sendMousePress(pixelX(x), pixelY(y), button);
+        int px = pixelX(x), py = pixelY(y);
+        int count = clicks.press(button, px, py, System.nanoTime(), doubleClick);
+        pressCount[button] = count;
+        browser.sendMousePress(px, py, button, count);
         return true;
     }
 
     /** Releases are always forwarded, even outside the view, so a button can never stay stuck down in the page. */
     public boolean mouseReleased(double x, double y, int button) {
         if (button > MAX_FORWARDED_BUTTON) return false;
-        browser.sendMouseRelease(pixelX(x), pixelY(y), button);
+        browser.sendMouseRelease(pixelX(x), pixelY(y), button, pressCount[button]);
         return true;
     }
 

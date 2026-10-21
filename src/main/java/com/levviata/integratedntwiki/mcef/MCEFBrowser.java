@@ -269,11 +269,16 @@ public class MCEFBrowser extends CefBrowserOsr {
     }
 
     // TODO: it may be necessary to add modifiers here
-    public void sendMousePress(int mouseX, int mouseY, int button) {
+    /**
+     * @param button     Minecraft/GLFW numbering: 0 left, 1 right, 2 middle
+     * @param clickCount 1 for a single click, 2 for a double-click (word select), 3 for a triple-click (paragraph).
+     *                   Chromium never counts clicks itself, so this must be right or double-click does nothing.
+     */
+    public void sendMousePress(int mouseX, int mouseY, int button, int clickCount) {
         mouseX = scaleX(mouseX);
         mouseY = scaleY(mouseY);
 
-        // for some reason, middle and right are swapped in MC
+        // MC/GLFW numbers right=1, middle=2; the java-cef native expects left=0, middle=1, right=2.
         if (button == 1) button = 2;
         else if (button == 2) button = 1;
 
@@ -281,16 +286,17 @@ public class MCEFBrowser extends CefBrowserOsr {
         else if (button == 1) btnMask |= CefMouseEvent.BUTTON2_MASK;
         else if (button == 2) btnMask |= CefMouseEvent.BUTTON3_MASK;
 
-        CefMouseEvent e = new CefMouseEvent(GLFW_PRESS, mouseX, mouseY, 1, button, btnMask);
+        CefMouseEvent e = new CefMouseEvent(GLFW_PRESS, mouseX, mouseY, clickCount, button, btnMask);
         sendMouseEvent(e);
     }
 
     // TODO: it may be necessary to add modifiers here
-    public void sendMouseRelease(int mouseX, int mouseY, int button) {
+    /** @param clickCount the same count that was sent with the matching press (Chromium needs both to agree) */
+    public void sendMouseRelease(int mouseX, int mouseY, int button, int clickCount) {
         mouseX = scaleX(mouseX);
         mouseY = scaleY(mouseY);
 
-        // For some reason, middle and right are swapped in MC
+        // Same MC -> java-cef button renumbering as in sendMousePress.
         if (button == 1) button = 2;
         else if (button == 2) button = 1;
 
@@ -298,7 +304,7 @@ public class MCEFBrowser extends CefBrowserOsr {
         else if (button == 1 && (btnMask & CefMouseEvent.BUTTON2_MASK) != 0) btnMask ^= CefMouseEvent.BUTTON2_MASK;
         else if (button == 2 && (btnMask & CefMouseEvent.BUTTON3_MASK) != 0) btnMask ^= CefMouseEvent.BUTTON3_MASK;
 
-        CefMouseEvent e = new CefMouseEvent(GLFW_RELEASE, mouseX, mouseY, 1, button, btnMask);
+        CefMouseEvent e = new CefMouseEvent(GLFW_RELEASE, mouseX, mouseY, clickCount, button, btnMask);
         sendMouseEvent(e);
 
         // drag&drop
