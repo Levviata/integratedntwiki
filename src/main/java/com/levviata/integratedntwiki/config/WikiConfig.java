@@ -1,0 +1,52 @@
+package com.levviata.integratedntwiki.config;
+
+import java.util.List;
+import java.util.Locale;
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/** In-game configurable settings (Mods > IntegratedNTWiki > Config). */
+public final class WikiConfig {
+    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+
+    /** Entries formatted as "registry_id=Article name" or "Display name=Article name". */
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> MAPPINGS =
+            BUILDER.comment(
+                            "Maps an item/block/liquid/entity to a wiki article.",
+                            "Format: registry_id=Article  (e.g. hbm:ingot_steel=Steel) or Display Name=Article.",
+                            "Only used when the display name finds no article.")
+                    .defineListAllowEmpty(
+                            "mappedObjects", List.of(), () -> "hbm:example=Main Page", WikiConfig::validMapping);
+
+    public static final ModConfigSpec.BooleanValue CACHE_LOGIN_COOKIE =
+            BUILDER.comment("Remember the wiki login between sessions.")
+                    .define("cacheLoginCookie", true);
+
+    public static final ModConfigSpec.BooleanValue WINDOW_BORDERS =
+            BUILDER.comment("Show a basic window border with minimize and close buttons.")
+                    .define("windowBorders", false);
+
+    public static final ModConfigSpec.BooleanValue FOCUS_SEARCH_ON_ERROR =
+            BUILDER.comment("Focus the search bar when no article is found.")
+                    .define("focusSearchOnError", true);
+
+    public static final ModConfigSpec SPEC = BUILDER.build();
+
+    private WikiConfig() {}
+
+    private static boolean validMapping(Object entry) {
+        return entry instanceof String s && s.indexOf('=') > 0 && !s.endsWith("=");
+    }
+
+    /** Returns the mapped article for an object id or display name, or null. */
+    public static String mappedArticle(String id, String displayName) {
+        String article = null;
+        for (String entry : MAPPINGS.get()) {
+            int split = entry.indexOf('=');
+            String key = entry.substring(0, split).trim();
+            if (key.equalsIgnoreCase(id)) return entry.substring(split + 1).trim();
+            if (article == null && key.toLowerCase(Locale.ROOT).equals(displayName.toLowerCase(Locale.ROOT)))
+                article = entry.substring(split + 1).trim();
+        }
+        return article;
+    }
+}
