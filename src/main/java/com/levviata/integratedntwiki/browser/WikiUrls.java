@@ -22,8 +22,11 @@ public final class WikiUrls {
     public static final String WIKI_HOST = "nucleartech.wiki";
     public static final String HOME_URL = "https://" + WIKI_HOST + "/";
 
-    /** Extra origins and what they may supply. Evidence: the Main Page embeds the Liberapay donate button image. */
-    private static final Set<String> IMAGE_ONLY_HOSTS = Set.of("liberapay.com");
+    /**
+     * Extra origins and what they may supply (images only). Evidence: the Main Page embeds the Liberapay donate
+     * button, and a u-group13.org 88x31 button (seen blocked in latest.log during Phase 2 testing).
+     */
+    private static final Set<String> IMAGE_ONLY_HOSTS = Set.of("liberapay.com", "u-group13.org");
     private static final Set<String> RESERVED_TLDS =
             Set.of("local", "localhost", "internal", "lan", "intranet", "corp", "home", "localdomain", "arpa");
     private static final Pattern LABEL = Pattern.compile("[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?");

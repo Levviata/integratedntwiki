@@ -1,4 +1,4 @@
-# Phase 2: wiki-only navigation boundary (status: written; URL policy tested, Chromium enforcement NOT yet run)
+# Phase 2: wiki-only navigation boundary (status: VERIFIED in game (latest.log: all 8 hostile URLs blocked, external link opened in own browser))
 
 ## Policy (`browser/WikiUrls.java`, pure Java)
 - Top-level: `https`, host exactly `nucleartech.wiki`, port default/443, no credentials. Parsed with `java.net.URI`; no substring checks.
@@ -17,6 +17,6 @@ Config `externalBrowserPath`: defaults to Edge if installed in its standard plac
 
 ## Verify
 Unit: `javac -d out src/main/java/com/levviata/integratedntwiki/browser/WikiUrls.java tools/WikiUrlsSelfTest.java && java -cp out WikiUrlsSelfTest` (105 checks).
-In game (F9 screen), Ctrl+1 .. Ctrl+9 load: 1 wiki page (must load), 2 example.com, 3 file://, 4 localhost, 5 nucleartech.wiki.example.com,
+In game (F9 screen), Ctrl+Shift+F1 .. F9 load: 1 wiki page (must load), 2 example.com, 3 file://, 4 localhost, 5 nucleartech.wiki.example.com,
 6 example.com/nucleartech.wiki, 7 nucleartech.wiki@example.com, 8 ftp://, 9 data: (2-9 must be blocked; latest.log shows "Blocked navigation: ...").
 Then click a GitHub/Discord link on the Main Page: it must open in your own browser and the page must stay put.

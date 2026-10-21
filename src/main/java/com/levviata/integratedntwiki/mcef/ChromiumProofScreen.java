@@ -19,7 +19,7 @@ public final class ChromiumProofScreen extends Screen {
     private static final int MARGIN = 10, GRIP = 10, MIN_SIZE = 100;
     private static final int ERROR_COLOR = 0xFFFF5555;
 
-    /** Ctrl+1..9 load these through the browser to prove the boundary; all but the first must be blocked. */
+    /** Ctrl+Shift+F1..F9 load these through the browser to prove the boundary; all but the first must be blocked. */
     private static final String[] BOUNDARY_TESTS = {
             "https://nucleartech.wiki/wiki/Main_Page",
             "https://example.com/",
@@ -34,6 +34,7 @@ public final class ChromiumProofScreen extends Screen {
 
     private final Screen parent;
     private MCEFBrowser browser;
+    private BrowserInput input;
     private int pixelWidth, pixelHeight;
     // The browser frame in GUI units: drag its bottom-right corner to resize (exercises MCEFBrowser.resize).
     private int frameW, frameH;
@@ -71,11 +72,6 @@ public final class ChromiumProofScreen extends Screen {
         return (float) minecraft.getWindow().getGuiScale();
     }
 
-    /** GUI coordinate -> browser pixel coordinate. */
-    private int px(double gui) {
-        return (int) Math.round((gui - MARGIN) * scale());
-    }
-
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(g, mouseX, mouseY, partialTick);
@@ -94,12 +90,14 @@ public final class ChromiumProofScreen extends Screen {
         int w = Math.round(frameW * scale()), h = Math.round(frameH * scale());
         if (browser == null) {
             browser = MCEF.createBrowser(URL, false, w, h);
-            browser.setFocus(true);
+            input = new BrowserInput(browser);
         } else if (w != pixelWidth || h != pixelHeight) {
             browser.resize(w, h);
         }
         pixelWidth = w;
         pixelHeight = h;
+        input.setViewport(MARGIN, MARGIN, frameW, frameH, scale());
+        input.updateWindowFocus();
 
         MCEF.pump();
         Identifier texture = browser.getRenderer().getTexture();
@@ -117,19 +115,17 @@ public final class ChromiumProofScreen extends Screen {
 
     @Override
     public void mouseMoved(double x, double y) {
-        if (browser != null) browser.sendMouseMove(px(x), px(y));
+        if (input != null) input.mouseMoved(x, y);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (inGrip(event.x(), event.y())) {
+        if (inGrip(event.x(), event.y())) { // the resize handle belongs to Minecraft, not to the page
             resizing = true;
             return true;
         }
-        if (browser != null && inFrame(event.x(), event.y())) {
-            browser.setFocus(true);
-            browser.sendMousePress(px(event.x()), px(event.y()), event.button());
-        }
+        if (input != null && !input.mousePressed(event.x(), event.y(), event.button()) && !inFrame(event.x(), event.y()))
+            input.focusMinecraft(); // clicked outside the page: keyboard goes back to Minecraft
         return true;
     }
 
@@ -139,7 +135,7 @@ public final class ChromiumProofScreen extends Screen {
             resizing = false;
             return true;
         }
-        if (browser != null) browser.sendMouseRelease(px(event.x()), px(event.y()), event.button());
+        if (input != null) input.mouseReleased(event.x(), event.y(), event.button());
         return true;
     }
 
@@ -150,41 +146,41 @@ public final class ChromiumProofScreen extends Screen {
             frameH = Math.max(MIN_SIZE, Math.min((int) event.y() - MARGIN, height - MARGIN));
             return true;
         }
-        if (browser != null) browser.sendMouseMove(px(event.x()), px(event.y()));
+        if (input != null) input.mouseDragged(event.x(), event.y());
         return true;
     }
 
     @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        if (browser != null && inFrame(x, y)) browser.sendMouseWheel(px(x), px(y), scrollY, 0);
+        if (input != null) input.mouseScrolled(x, y, scrollY);
         return true;
     }
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
-            onClose();
-            return true;
-        }
-        int test = event.key() - GLFW.GLFW_KEY_1;
-        if (browser != null && (event.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0 && test >= 0 && test < BOUNDARY_TESTS.length) {
+        int key = event.key();
+        // Test hooks (Ctrl+Shift+F1..F9) and Esc belong to this screen and are never sent to the page.
+        int mods = GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SHIFT;
+        int test = key - GLFW.GLFW_KEY_F1;
+        if (browser != null && (event.modifiers() & mods) == mods && test >= 0 && test < BOUNDARY_TESTS.length) {
             browser.loadURL(BOUNDARY_TESTS[test]);
             return true;
         }
-        if (browser != null) browser.sendKeyPress(event.key(), event.scancode(), event.modifiers());
-        return true;
+        if (key == GLFW.GLFW_KEY_ESCAPE) {
+            onClose();
+            return true;
+        }
+        return input != null && input.keyPressed(event);
     }
 
     @Override
     public boolean keyReleased(KeyEvent event) {
-        if (browser != null) browser.sendKeyRelease(event.key(), event.scancode(), event.modifiers());
-        return true;
+        return input != null && input.keyReleased(event);
     }
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        if (browser != null) for (char c : Character.toChars(event.codepoint())) browser.sendKeyTyped(c, 0);
-        return true;
+        return input != null && input.charTyped(event);
     }
 
     @Override
@@ -199,6 +195,7 @@ public final class ChromiumProofScreen extends Screen {
             browser.setFocus(false);
             browser.close();
             browser = null;
+            input = null;
         }
     }
 

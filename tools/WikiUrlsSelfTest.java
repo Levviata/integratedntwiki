@@ -106,6 +106,9 @@ public class WikiUrlsSelfTest {
         sub("https://liberapay.com/assets/widgets/donate.svg", Kind.OTHER, false);
         sub("https://liberapay.com/", Kind.MAIN_FRAME, false);
         sub("https://liberapay.com/", Kind.SUB_FRAME, false);
+        sub("https://u-group13.org/images/buttons/miku.gif", Kind.IMAGE, true);
+        sub("https://u-group13.org/images/buttons/miku.gif", Kind.OTHER, false);
+        sub("https://u-group13.org/", Kind.MAIN_FRAME, false);
         sub("https://evil.example/a.png", Kind.IMAGE, false);
         sub("https://liberapay.com.evil.example/a.png", Kind.IMAGE, false);
         sub("https://evil.example/liberapay.com", Kind.IMAGE, false);
