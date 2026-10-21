@@ -19,6 +19,19 @@ public final class ChromiumProofScreen extends Screen {
     private static final int MARGIN = 10, GRIP = 10, MIN_SIZE = 100;
     private static final int ERROR_COLOR = 0xFFFF5555;
 
+    /** Ctrl+1..9 load these through the browser to prove the boundary; all but the first must be blocked. */
+    private static final String[] BOUNDARY_TESTS = {
+            "https://nucleartech.wiki/wiki/Main_Page",
+            "https://example.com/",
+            "file:///C:/Windows/win.ini",
+            "http://localhost:8080/",
+            "https://nucleartech.wiki.example.com/",
+            "https://example.com/nucleartech.wiki",
+            "https://nucleartech.wiki@example.com/",
+            "ftp://nucleartech.wiki/",
+            "data:text/html,<h1>not allowed</h1>"
+    };
+
     private final Screen parent;
     private MCEFBrowser browser;
     private int pixelWidth, pixelHeight;
@@ -151,6 +164,11 @@ public final class ChromiumProofScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
             onClose();
+            return true;
+        }
+        int test = event.key() - GLFW.GLFW_KEY_1;
+        if (browser != null && (event.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0 && test >= 0 && test < BOUNDARY_TESTS.length) {
+            browser.loadURL(BOUNDARY_TESTS[test]);
             return true;
         }
         if (browser != null) browser.sendKeyPress(event.key(), event.scancode(), event.modifiers());

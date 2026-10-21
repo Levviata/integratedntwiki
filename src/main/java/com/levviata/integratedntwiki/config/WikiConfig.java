@@ -1,5 +1,6 @@
 package com.levviata.integratedntwiki.config;
 
+import com.levviata.integratedntwiki.browser.ExternalBrowser;
 import java.util.List;
 import java.util.Locale;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -28,6 +29,12 @@ public final class WikiConfig {
     public static final ModConfigSpec.BooleanValue FOCUS_SEARCH_ON_ERROR =
             BUILDER.comment("Focus the search bar when no article is found.")
                     .define("focusSearchOnError", true);
+
+    public static final ModConfigSpec.ConfigValue<String> EXTERNAL_BROWSER_PATH =
+            BUILDER.comment(
+                            "Program used to open links that leave nucleartech.wiki (they never open inside the integrated browser).",
+                            "Empty or missing file: the system default browser. Default: Microsoft Edge when installed (Windows).")
+                    .define("externalBrowserPath", ExternalBrowser.defaultBrowserPath());
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 

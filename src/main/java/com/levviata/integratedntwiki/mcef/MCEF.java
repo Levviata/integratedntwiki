@@ -20,6 +20,8 @@
 
 package com.levviata.integratedntwiki.mcef;
 
+import com.levviata.integratedntwiki.browser.WikiBrowserSecurity;
+import com.levviata.integratedntwiki.browser.WikiUrls;
 import net.minecraft.client.Minecraft;
 import net.neoforged.fml.loading.FMLPaths;
 import org.cef.misc.CefCursorType;
@@ -142,6 +144,8 @@ public final class MCEF {
         if (CefUtil.init()) {
             app = new MCEFApp(CefUtil.getCefApp());
             client = new MCEFClient(CefUtil.getCefClient());
+            // The navigation boundary must exist before the first browser does.
+            WikiBrowserSecurity.install(client.getHandle());
             LOGGER.info("Chromium Embedded Framework initialized");
 
             // These are important; the jcef process will linger around if not done. macOS is special.
@@ -175,6 +179,8 @@ public final class MCEF {
     /** Creates an off-screen Chromium browser of the given size (in pixels). */
     public static MCEFBrowser createBrowser(String url, boolean transparent, int width, int height) {
         assertInitialized();
+        if (!WikiUrls.isTopLevelAllowed(url))
+            throw new IllegalArgumentException("Not a permitted wiki URL: " + url);
         MCEFBrowser browser = new MCEFBrowser(client, url, transparent, true);
         browser.setCloseAllowed();
         browser.createImmediately();
