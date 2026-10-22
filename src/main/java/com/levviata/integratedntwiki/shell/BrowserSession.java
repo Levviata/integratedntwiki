@@ -132,11 +132,10 @@ public final class BrowserSession {
         while ((url = pending.poll()) != null) openTab(url, false, pixelW, pixelH);
     }
 
-    /** Reopens the most recently closed tab, matching Chromium's Ctrl+Shift+T behavior. */
-    public boolean reopenClosedTab(int pixelW, int pixelH) {
-        if (tabs.size() >= ShellLayout.MAX_TABS || closedTabs.isEmpty()) return false;
-        String url = closedTabs.removeFirst();
-        return openTab(url, true, pixelW, pixelH) != null;
+    public BrowserTab reopenClosedTab(int pixelW, int pixelH) {
+        String url = closedTabs.pollFirst();
+        if (url == null || url.isBlank()) return null;
+        return openTab(url, true, pixelW, pixelH);
     }
 
     public void select(int i) {
@@ -157,13 +156,14 @@ public final class BrowserSession {
     /** Closes a tab and selects a neighbour. @return true if that was the last tab (the window should close) */
     public boolean closeTab(int i) {
         if (i < 0 || i >= tabs.size()) return tabs.isEmpty();
-        String url = tabs.get(i).url();
+        BrowserTab closing = tabs.remove(i);
+        String url = closing.url();
         if (url != null && !url.isBlank()) {
             closedTabs.remove(url);
             closedTabs.addFirst(url);
-            while (closedTabs.size() > ShellLayout.MAX_TABS) closedTabs.removeLast();
+            while (closedTabs.size() > 10) closedTabs.removeLast();
         }
-        tabs.remove(i).close();
+        closing.close();
         if (tabs.isEmpty()) return true;
         select(i < active ? active - 1 : Math.min(active, tabs.size() - 1));
         return false;
