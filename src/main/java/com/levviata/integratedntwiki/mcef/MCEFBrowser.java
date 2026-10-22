@@ -177,8 +177,34 @@ public class MCEFBrowser extends CefBrowserOsr {
     // used raw GL sub-uploads and is deferred to the input phase. Only the main view is drawn.
     @Override
     public void onPaint(CefBrowser browser, boolean popup, Rectangle[] dirtyRects, ByteBuffer buffer, int width, int height) {
-        if (popup || dirtyRects.length == 0) return;
+        if (popup || dirtyRects.length == 0 || hidden) return;
         renderer.onPaint(buffer, width, height, dirtyRects);
+    }
+
+    private boolean hidden;
+
+    /**
+     * A background tab: its frames are not copied into the texture (the java-cef native cannot pause an off-screen
+     * browser, so this is what keeps hidden tabs cheap). Showing it again forces a full repaint.
+     */
+    public void setHidden(boolean hidden) {
+        if (this.hidden == hidden) return;
+        this.hidden = hidden;
+        if (!hidden) invalidate();
+    }
+
+    public boolean isHidden() {
+        return hidden;
+    }
+
+    /** Whether any mouse button is currently held down inside the page. */
+    public boolean hasButtonsDown() {
+        return btnMask != 0;
+    }
+
+    /** Tells Chromium the pointer left the view (clears hover state; it re-evaluates the cursor on re-entry). */
+    public void sendMouseExit(int mouseX, int mouseY) {
+        sendMouseEvent(new CefMouseEvent(CefMouseEvent.MOUSE_EXIT, scaleX(mouseX), scaleY(mouseY), 0, 0, 0));
     }
 
     public void resize(int width, int height) {
@@ -413,8 +439,17 @@ public class MCEFBrowser extends CefBrowserOsr {
     @Override
     public boolean onCursorChange(CefBrowser browser, int cursorType) {
         cursorType = dragContext.getVirtualCursor(cursorType);
+        pageCursor = cursorType;
         cursorChangeListener.onCursorChange(cursorType);
         return super.onCursorChange(browser, cursorType);
+    }
+
+    /** The cursor the page last asked for (Chromium only re-sends it when it changes). */
+    private int pageCursor = 0;
+
+    /** Puts the page's own cursor back, e.g. when the pointer re-enters the view after crossing the browser shell. */
+    public void restoreCursor() {
+        cursorChangeListener.onCursorChange(pageCursor);
     }
 
     public void setCursor(CefCursorType cursorType) {

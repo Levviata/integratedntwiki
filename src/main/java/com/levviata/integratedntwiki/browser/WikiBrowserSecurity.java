@@ -29,6 +29,17 @@ import org.cef.network.CefResponse;
 public final class WikiBrowserSecurity {
     private WikiBrowserSecurity() {}
 
+    /** Receives "open this wiki link in a new tab" requests; returns false if it cannot (the link then loads in place). */
+    public interface NewTabHandler {
+        boolean open(CefBrowser source, String url);
+    }
+
+    private static volatile NewTabHandler newTabHandler;
+
+    public static void setNewTabHandler(NewTabHandler handler) {
+        newTabHandler = handler;
+    }
+
     /** Must be called before any browser is created. */
     public static void install(CefClient client) {
         client.addRequestHandler(new Navigation());
@@ -63,14 +74,15 @@ public final class WikiBrowserSecurity {
 
         /**
          * Chromium reports a link the user wants in a new tab (middle-click, Ctrl+click, Shift+click) here, not
-         * through the popup handler. The wiki has no tabs yet, so an allowed link loads in this browser (Phase 4
-         * opens it in a new tab instead); anything else goes to the user's own browser, as a plain click would.
+         * through the popup handler. An allowed link opens in a new tab through {@link NewTabHandler} (or loads in
+         * this browser when there is no tab strip or it is full); anything else goes to the user's own browser, as a plain click would.
          */
         @Override
         public boolean onOpenURLFromTab(CefBrowser browser, CefFrame frame, String targetUrl, boolean userGesture) {
             IntegratedNTWiki.LOGGER.info("Chromium asked to open a link in a new tab: {} (userGesture={})", targetUrl, userGesture);
             if (WikiUrls.isTopLevelAllowed(targetUrl)) {
-                browser.loadURL(targetUrl);
+                NewTabHandler handler = newTabHandler;
+                if (handler == null || !handler.open(browser, targetUrl)) browser.loadURL(targetUrl);
             } else {
                 blocked("new-tab link", targetUrl);
                 if (userGesture) ExternalBrowser.open(targetUrl);

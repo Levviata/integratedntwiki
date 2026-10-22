@@ -110,6 +110,15 @@ public final class BrowserInput {
         return true;
     }
 
+    /** The pointer left the view with no button held: clear hover state in the page. */
+    public void mouseLeftView(double x, double y) {
+        browser.sendMouseExit(pixelX(x), pixelY(y));
+    }
+
+    public boolean buttonsDown() {
+        return browser.hasButtonsDown();
+    }
+
     /** Dragging continues outside the view (text selection, scrollbar thumbs keep following the pointer). */
     public void mouseDragged(double x, double y) {
         browser.sendMouseMove(pixelX(x), pixelY(y));

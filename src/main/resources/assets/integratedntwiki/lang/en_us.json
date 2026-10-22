@@ -9,6 +9,7 @@
   "integratedntwiki.login": "Login",
   "integratedntwiki.login.prompt": "Log in to nucleartech.wiki",
   "integratedntwiki.loading": "Loading...",
+  "integratedntwiki.browser.newTab": "New Tab",
   "integratedntwiki.configuration.title": "Integrated NT Wiki",
   "integratedntwiki.configuration.mappedObjects": "Mapped objects",
   "integratedntwiki.configuration.mappedObjects.tooltip": "registry_id=Article or Display Name=Article",
