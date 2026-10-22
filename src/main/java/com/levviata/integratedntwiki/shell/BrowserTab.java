@@ -49,12 +49,10 @@ public final class BrowserTab {
 
     /** @return true if the icon URL changed and a new icon was requested */
     boolean setIconUrl(String url) {
-        if (url == null) return false;
-        boolean changed = !url.equals(iconUrl);
+        if (url == null || url.equals(iconUrl)) return false;
         iconUrl = url;
-        // Request again on subsequent loads when the previous fetch failed; successful entries are cached.
         icon = Favicons.request(url);
-        return changed;
+        return true;
     }
 
     /** Resizes Chromium's view when the content area changed (pixels). */

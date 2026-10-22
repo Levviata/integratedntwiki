@@ -114,13 +114,7 @@ public final class WikiBrowserSecurity {
 
         @Override
         public void onProtocolExecution(CefBrowser browser, CefFrame frame, CefRequest request, BoolRef allowOsExecution) {
-            String url = request.getURL();
-            if (url.regionMatches(true, 0, "mailto:", 0, 7) && WikiUrls.isExternalOpenAllowed(url)) {
-                ExternalBrowser.open(url);
-                allowOsExecution.set(false);
-                return;
-            }
-            blocked("external protocol", url);
+            blocked("external protocol", request.getURL());
             allowOsExecution.set(false);
         }
     }

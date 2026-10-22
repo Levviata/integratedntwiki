@@ -86,8 +86,6 @@ public final class Favicons {
             throw new IOException("too many redirects");
         } catch (IOException | RuntimeException e) {
             IntegratedNTWiki.LOGGER.info("No favicon from {}: {}", url, e.toString());
-            // Do not permanently poison the cache after a transient 404/network failure.
-            CACHE.remove(url, entry);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }

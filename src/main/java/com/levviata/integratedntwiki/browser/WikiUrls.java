@@ -61,15 +61,6 @@ public final class WikiUrls {
      */
     public static boolean isExternalOpenAllowed(String url) {
         if (!wellFormed(url)) return false;
-        if (url.regionMatches(true, 0, "mailto:", 0, 7)) {
-            try {
-                URI mail = new URI(url);
-                String target = mail.getSchemeSpecificPart();
-                return target != null && !target.isBlank();
-            } catch (URISyntaxException e) {
-                return false;
-            }
-        }
         Optional<URI> uri = parse(url);
         if (uri.isEmpty()) return false;
         String scheme = uri.get().getScheme();
