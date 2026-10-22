@@ -1,0 +1,2 @@
+fix autoscroll not showing an icon and being clunky
+add a zoom button which will show and store current zoom
