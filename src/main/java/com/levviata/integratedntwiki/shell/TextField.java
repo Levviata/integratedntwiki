@@ -1,8 +1,5 @@
 package com.levviata.integratedntwiki.shell;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
-
 /**
  * Single-line text editing model for the URL bar: text, caret, selection and horizontal scroll. Pure (no Minecraft
  * types) so it can be tested; widths come from a {@link Metrics} supplied by the caller (Minecraft's font).
@@ -16,10 +13,6 @@ public final class TextField {
 
     private String text = "";
     private int caret, anchor, first;
-    private final Deque<State> undo = new ArrayDeque<>();
-    private final Deque<State> redo = new ArrayDeque<>();
-
-    private record State(String text, int caret, int anchor) {}
 
     public String text() { return text; }
     public int caret() { return caret; }
@@ -34,8 +27,6 @@ public final class TextField {
         if (text.length() > MAX_LENGTH) text = text.substring(0, MAX_LENGTH);
         caret = anchor = text.length();
         first = 0;
-        undo.clear();
-        redo.clear();
     }
 
     public void selectAll() {
@@ -46,26 +37,15 @@ public final class TextField {
     /** Replaces the selection (if any) with {@code value}; control characters and line breaks are dropped. */
     public void insert(String value) {
         String add = clean(value);
-        if (add.isEmpty() && !hasSelection()) return;
-        pushUndo();
-        deleteSelectionInternal();
+        deleteSelection();
         int room = MAX_LENGTH - text.length();
         if (add.length() > room) add = add.substring(0, room);
         text = text.substring(0, caret) + add + text.substring(caret);
         caret += add.length();
         anchor = caret;
-        redo.clear();
     }
 
     public boolean deleteSelection() {
-        if (!hasSelection()) return false;
-        pushUndo();
-        deleteSelectionInternal();
-        redo.clear();
-        return true;
-    }
-
-    private boolean deleteSelectionInternal() {
         if (!hasSelection()) return false;
         int start = selectionStart(), end = selectionEnd();
         text = text.substring(0, start) + text.substring(end);
@@ -74,57 +54,17 @@ public final class TextField {
     }
 
     public void backspace(boolean word) {
-        if (hasSelection()) {
-            deleteSelection();
-            return;
-        }
-        if (caret == 0) return;
-        pushUndo();
+        if (deleteSelection() || caret == 0) return;
         int to = word ? wordLeft(caret) : caret - 1;
         text = text.substring(0, to) + text.substring(caret);
         caret = anchor = to;
-        redo.clear();
     }
 
     public void delete(boolean word) {
-        if (hasSelection()) {
-            deleteSelection();
-            return;
-        }
-        if (caret == text.length()) return;
-        pushUndo();
+        if (deleteSelection() || caret == text.length()) return;
         int to = word ? wordRight(caret) : caret + 1;
         text = text.substring(0, caret) + text.substring(to);
         anchor = caret;
-        redo.clear();
-    }
-
-    public void undo() {
-        if (undo.isEmpty()) return;
-        redo.push(state());
-        restore(undo.pop());
-    }
-
-    public void redo() {
-        if (redo.isEmpty()) return;
-        undo.push(state());
-        restore(redo.pop());
-    }
-
-    private State state() {
-        return new State(text, caret, anchor);
-    }
-
-    private void restore(State state) {
-        text = state.text();
-        caret = state.caret();
-        anchor = state.anchor();
-        first = Math.min(first, text.length());
-    }
-
-    private void pushUndo() {
-        undo.push(state());
-        while (undo.size() > 100) undo.removeLast();
     }
 
     public void left(boolean select, boolean word) {

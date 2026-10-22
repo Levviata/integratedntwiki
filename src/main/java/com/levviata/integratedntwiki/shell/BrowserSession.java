@@ -30,7 +30,6 @@ public final class BrowserSession {
 
     private final List<BrowserTab> tabs = new ArrayList<>();
     private final Deque<String> pending = new ArrayDeque<>();
-    private final Deque<String> closedTabs = new ArrayDeque<>();
     private int active;
     private int x, y, w, h;
     private boolean placed;
@@ -132,12 +131,6 @@ public final class BrowserSession {
         while ((url = pending.poll()) != null) openTab(url, false, pixelW, pixelH);
     }
 
-    public BrowserTab reopenClosedTab(int pixelW, int pixelH) {
-        String url = closedTabs.pollFirst();
-        if (url == null || url.isBlank()) return null;
-        return openTab(url, true, pixelW, pixelH);
-    }
-
     public void select(int i) {
         if (i < 0 || i >= tabs.size()) return;
         for (int t = 0; t < tabs.size(); t++) {
@@ -156,14 +149,7 @@ public final class BrowserSession {
     /** Closes a tab and selects a neighbour. @return true if that was the last tab (the window should close) */
     public boolean closeTab(int i) {
         if (i < 0 || i >= tabs.size()) return tabs.isEmpty();
-        BrowserTab closing = tabs.remove(i);
-        String url = closing.url();
-        if (url != null && !url.isBlank()) {
-            closedTabs.remove(url);
-            closedTabs.addFirst(url);
-            while (closedTabs.size() > 10) closedTabs.removeLast();
-        }
-        closing.close();
+        tabs.remove(i).close();
         if (tabs.isEmpty()) return true;
         select(i < active ? active - 1 : Math.min(active, tabs.size() - 1));
         return false;
@@ -185,7 +171,6 @@ public final class BrowserSession {
     /** Ends the session: every Chromium browser and icon texture is released. */
     public void dispose() {
         pending.clear();
-        closedTabs.clear();
         for (BrowserTab tab : tabs) tab.close();
         tabs.clear();
         active = 0;

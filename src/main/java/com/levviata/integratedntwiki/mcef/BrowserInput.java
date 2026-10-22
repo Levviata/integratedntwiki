@@ -14,7 +14,7 @@ import org.lwjgl.glfw.GLFW;
  * screen's own widgets get them. A key or button event is never delivered to both sides.
  * All coordinates are Minecraft GUI units; the view is placed with {@link #setViewport}.
  */
-public final class  BrowserInput {
+public final class BrowserInput {
     public enum Owner { BROWSER, MINECRAFT }
 
     /** GLFW buttons 0..2 (left, right, middle) are forwarded; extra buttons (3, 4) are handled by the shell, not Chromium. */
@@ -86,7 +86,7 @@ public final class  BrowserInput {
     // ---- mouse
 
     public void mouseMoved(double x, double y) {
-        browser.sendMouseMove(pixelX(x), pixelY(y), mouseModifiers());
+        browser.sendMouseMove(pixelX(x), pixelY(y));
     }
 
     /**
@@ -99,14 +99,14 @@ public final class  BrowserInput {
         int px = pixelX(x), py = pixelY(y);
         int count = clicks.press(button, px, py, System.nanoTime(), doubleClick);
         pressCount[button] = count;
-        browser.sendMousePress(px, py, button, count, mouseModifiers());
+        browser.sendMousePress(px, py, button, count);
         return true;
     }
 
     /** Releases are always forwarded, even outside the view, so a button can never stay stuck down in the page. */
     public boolean mouseReleased(double x, double y, int button) {
         if (button > MAX_FORWARDED_BUTTON) return false;
-        browser.sendMouseRelease(pixelX(x), pixelY(y), button, pressCount[button], mouseModifiers());
+        browser.sendMouseRelease(pixelX(x), pixelY(y), button, pressCount[button]);
         return true;
     }
 
@@ -121,34 +121,13 @@ public final class  BrowserInput {
 
     /** Dragging continues outside the view (text selection, scrollbar thumbs keep following the pointer). */
     public void mouseDragged(double x, double y) {
-        browser.sendMouseMove(pixelX(x), pixelY(y), mouseModifiers());
+        browser.sendMouseMove(pixelX(x), pixelY(y));
     }
 
-    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double x, double y, double scrollY) {
         if (!inView(x, y)) return false;
-        int mouseMods = mouseModifiers();
-        if (scrollY != 0) {
-            browser.sendMouseWheel(pixelX(x), pixelY(y), scrollY, mouseMods);
-        } else if (scrollX != 0) {
-            // java-cef exposes one wheel delta. Chromium uses Shift+wheel for horizontal scrolling,
-            // so a horizontal-only device delta is represented as a shifted wheel event.
-            browser.sendMouseWheel(pixelX(x), pixelY(y), scrollX, mouseMods | GLFW.GLFW_MOD_SHIFT);
-        }
+        browser.sendMouseWheel(pixelX(x), pixelY(y), scrollY, modifiers);
         return true;
-    }
-
-    private int mouseModifiers() {
-        long window = GLFW.glfwGetCurrentContext();
-        int live = 0;
-        if (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS
-                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS) live |= GLFW.GLFW_MOD_CONTROL;
-        if (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
-                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS) live |= GLFW.GLFW_MOD_SHIFT;
-        if (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_ALT) == GLFW.GLFW_PRESS
-                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_ALT) == GLFW.GLFW_PRESS) live |= GLFW.GLFW_MOD_ALT;
-        if (GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SUPER) == GLFW.GLFW_PRESS
-                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SUPER) == GLFW.GLFW_PRESS) live |= GLFW.GLFW_MOD_SUPER;
-        return modifiers | live;
     }
 
     // ---- keyboard and text (only while the browser owns the keyboard)

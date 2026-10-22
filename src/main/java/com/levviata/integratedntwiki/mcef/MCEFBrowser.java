@@ -218,25 +218,21 @@ public class MCEFBrowser extends CefBrowserOsr {
     // Inputs
     public void sendKeyPress(int keyCode, long scanCode, int modifiers) {
         if (browserControls) {
-            boolean ctrl = (modifiers & GLFW_MOD_CONTROL) != 0;
-            boolean shift = (modifiers & GLFW_MOD_SHIFT) != 0;
-            boolean alt = (modifiers & GLFW_MOD_ALT) != 0;
-            if (ctrl) {
+            if (modifiers == GLFW_MOD_CONTROL) {
                 if (keyCode == GLFW_KEY_R) {
-                    if (shift) reloadIgnoreCache();
-                    else reload();
+                    reload();
                     return;
-                } else if (keyCode == GLFW_KEY_EQUAL || keyCode == GLFW_KEY_KP_ADD) {
+                } else if (keyCode == GLFW_KEY_EQUAL) {
                     if (getZoomLevel() < 9) setZoomLevel(getZoomLevel() + 1);
                     return;
-                } else if (keyCode == GLFW_KEY_MINUS || keyCode == GLFW_KEY_KP_SUBTRACT) {
+                } else if (keyCode == GLFW_KEY_MINUS) {
                     if (getZoomLevel() > -9) setZoomLevel(getZoomLevel() - 1);
                     return;
                 } else if (keyCode == GLFW_KEY_0) {
                     setZoomLevel(0);
                     return;
                 }
-            } else if (alt) {
+            } else if (modifiers == GLFW_MOD_ALT) {
                 if (keyCode == GLFW_KEY_LEFT && canGoBack()) {
                     goBack();
                     return;
@@ -254,15 +250,14 @@ public class MCEFBrowser extends CefBrowserOsr {
 
     public void sendKeyRelease(int keyCode, long scanCode, int modifiers) {
         if (browserControls) {
-            boolean ctrl = (modifiers & GLFW_MOD_CONTROL) != 0;
-            boolean shift = (modifiers & GLFW_MOD_SHIFT) != 0;
-            boolean alt = (modifiers & GLFW_MOD_ALT) != 0;
-            if (ctrl) {
-                if (keyCode == GLFW_KEY_R || keyCode == GLFW_KEY_EQUAL || keyCode == GLFW_KEY_KP_ADD
-                        || keyCode == GLFW_KEY_MINUS || keyCode == GLFW_KEY_KP_SUBTRACT || keyCode == GLFW_KEY_0) return;
-            } else if (alt) {
+            if (modifiers == GLFW_MOD_CONTROL) {
+                if (keyCode == GLFW_KEY_R) return;
+                else if (keyCode == GLFW_KEY_EQUAL) return;
+                else if (keyCode == GLFW_KEY_MINUS) return;
+                else if (keyCode == GLFW_KEY_0) return;
+            } else if (modifiers == GLFW_MOD_ALT) {
                 if (keyCode == GLFW_KEY_LEFT && canGoBack()) return;
-                if (keyCode == GLFW_KEY_RIGHT && canGoForward()) return;
+                else if (keyCode == GLFW_KEY_RIGHT && canGoForward()) return;
             }
         }
 
@@ -273,9 +268,14 @@ public class MCEFBrowser extends CefBrowserOsr {
 
     public void sendKeyTyped(char c, int modifiers) {
         if (browserControls) {
-            boolean ctrl = (modifiers & GLFW_MOD_CONTROL) != 0;
-            if (ctrl) {
-                if ((int) c == GLFW_KEY_R || (int) c == GLFW_KEY_EQUAL || (int) c == GLFW_KEY_MINUS || (int) c == GLFW_KEY_0) return;
+            if (modifiers == GLFW_MOD_CONTROL) {
+                if ((int) c == GLFW_KEY_R) return;
+                else if ((int) c == GLFW_KEY_EQUAL) return;
+                else if ((int) c == GLFW_KEY_MINUS) return;
+                else if ((int) c == GLFW_KEY_0) return;
+            } else if (modifiers == GLFW_MOD_ALT) {
+                if ((int) c == GLFW_KEY_LEFT && canGoBack()) return;
+                else if ((int) c == GLFW_KEY_RIGHT && canGoForward()) return;
             }
         }
 
@@ -284,31 +284,23 @@ public class MCEFBrowser extends CefBrowserOsr {
     }
 
     public void sendMouseMove(int mouseX, int mouseY) {
-        sendMouseMove(mouseX, mouseY, 0);
-    }
-
-    public void sendMouseMove(int mouseX, int mouseY, int modifiers) {
         mouseX = scaleX(mouseX);
         mouseY = scaleY(mouseY);
 
-        CefMouseEvent e = new CefMouseEvent(CefMouseEvent.MOUSE_MOVED, mouseX, mouseY, 0, 0,
-                modifiers | dragContext.getVirtualModifiers(btnMask));
+        CefMouseEvent e = new CefMouseEvent(CefMouseEvent.MOUSE_MOVED, mouseX, mouseY, 0, 0, dragContext.getVirtualModifiers(btnMask));
         sendMouseEvent(e);
 
         if (dragContext.isDragging())
-            this.dragTargetDragOver(new Point(mouseX, mouseY), modifiers, dragContext.getMask());
+            this.dragTargetDragOver(new Point(mouseX, mouseY), 0, dragContext.getMask());
     }
 
+    // TODO: it may be necessary to add modifiers here
     /**
      * @param button     Minecraft/GLFW numbering: 0 left, 1 right, 2 middle
      * @param clickCount 1 for a single click, 2 for a double-click (word select), 3 for a triple-click (paragraph).
      *                   Chromium never counts clicks itself, so this must be right or double-click does nothing.
      */
     public void sendMousePress(int mouseX, int mouseY, int button, int clickCount) {
-        sendMousePress(mouseX, mouseY, button, clickCount, 0);
-    }
-
-    public void sendMousePress(int mouseX, int mouseY, int button, int clickCount, int modifiers) {
         mouseX = scaleX(mouseX);
         mouseY = scaleY(mouseY);
 
@@ -320,17 +312,13 @@ public class MCEFBrowser extends CefBrowserOsr {
         else if (button == 1) btnMask |= CefMouseEvent.BUTTON2_MASK;
         else if (button == 2) btnMask |= CefMouseEvent.BUTTON3_MASK;
 
-        CefMouseEvent e = new CefMouseEvent(GLFW_PRESS, mouseX, mouseY, clickCount, button, modifiers | btnMask);
+        CefMouseEvent e = new CefMouseEvent(GLFW_PRESS, mouseX, mouseY, clickCount, button, btnMask);
         sendMouseEvent(e);
     }
 
     // TODO: it may be necessary to add modifiers here
     /** @param clickCount the same count that was sent with the matching press (Chromium needs both to agree) */
     public void sendMouseRelease(int mouseX, int mouseY, int button, int clickCount) {
-        sendMouseRelease(mouseX, mouseY, button, clickCount, 0);
-    }
-
-    public void sendMouseRelease(int mouseX, int mouseY, int button, int clickCount, int modifiers) {
         mouseX = scaleX(mouseX);
         mouseY = scaleY(mouseY);
 
@@ -342,7 +330,7 @@ public class MCEFBrowser extends CefBrowserOsr {
         else if (button == 1 && (btnMask & CefMouseEvent.BUTTON2_MASK) != 0) btnMask ^= CefMouseEvent.BUTTON2_MASK;
         else if (button == 2 && (btnMask & CefMouseEvent.BUTTON3_MASK) != 0) btnMask ^= CefMouseEvent.BUTTON3_MASK;
 
-        CefMouseEvent e = new CefMouseEvent(GLFW_RELEASE, mouseX, mouseY, clickCount, button, modifiers | btnMask);
+        CefMouseEvent e = new CefMouseEvent(GLFW_RELEASE, mouseX, mouseY, clickCount, button, btnMask);
         sendMouseEvent(e);
 
         // drag&drop
@@ -369,11 +357,14 @@ public class MCEFBrowser extends CefBrowserOsr {
 
         // macOS generally has a slow scroll speed that feels more natural with their magic mice / trackpads
         if (!MCEFPlatform.getPlatform().isMacOS()) {
+            // This removes the feeling of "smooth scroll"
             if (amount < 0) {
                 amount = Math.floor(amount);
             } else {
                 amount = Math.ceil(amount);
             }
+
+            // This feels about equivalent to chromium with smooth scrolling disabled -ds58
             amount = amount * 3;
         }
 
