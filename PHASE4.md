@@ -38,3 +38,14 @@ the shell owns only its own pixels. Opened with the existing F9 test key (`Chrom
 4. Middle-click a wiki link: a new tab appears in the background. + opens a new tab. Click tabs to switch; X and middle-click close; open 9 tabs: the ninth loads in place.
 5. Minimize button and Esc return to the game; F9 restores the same tabs and pages. Close (X) or closing the last tab ends the session: latest.log shows "Chromium browser closed" for each tab; F9 starts fresh.
 6. Regression (Phase 3): typing, double/triple-click, drag outside, Ctrl/Shift+wheel, click outside the page stops typing, alt-tab, right-click shows no menu.
+
+## Addendum: shell scale (setting `shellScale`)
+The shell (tab bar, toolbar, buttons, frame) is laid out in *shell units* of N physical pixels, independent of the page. Setting
+`shellScale` (Mods > IntegratedNTWiki > Config): **0 = follow Minecraft's GUI scale** (the previous behaviour), **1..8 = fixed pixels per unit**.
+Whole pixels per unit keep the 1-unit borders and pixel-art icons crisp; the Chromium page is unaffected, so every unit the shell
+gives up goes to the wiki. Example: at GUI scale 3 the shell is 3 px per unit; `shellScale=2` makes it two thirds the size.
+- **Live change:** Ctrl+scroll over the window frame, tab bar or toolbar (not the page, where Ctrl+scroll zooms the page): up = bigger, down = smaller. It is saved to the config.
+- The window keeps its physical size and position when the unit changes (including when the GUI scale changes with the setting on auto).
+- Everything that used GUI units (mouse, layout, drag/resize, minimum window size 300x180 *shell units*) is now in shell units; the content size in pixels is exactly `content units * unit`.
+- The old scissor around the page was replaced by clamping the drawn region to the content rectangle (no dependence on how scissor interacts with the pose scale).
+Unit-tested: `tools/ShellSelfTest.java`.

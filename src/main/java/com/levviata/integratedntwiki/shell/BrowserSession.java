@@ -33,11 +33,32 @@ public final class BrowserSession {
     private int active;
     private int x, y, w, h;
     private boolean placed;
+    /** Physical pixels per shell unit the rectangle above is expressed in (0 until first used). */
+    private int unit;
+    private final UrlBarState urlBar = new UrlBarState();
     private MCEFClient handlersOn;
 
     private BrowserSession() {}
 
     // ---- window rectangle
+
+    public UrlBarState urlBar() { return urlBar; }
+
+    public int unit() { return unit; }
+
+    /**
+     * The shell size setting changed (or the GUI scale did, with the setting on auto): re-express the window rectangle
+     * in the new unit so the window keeps its physical size and position.
+     */
+    public void useUnit(int newUnit) {
+        if (unit != 0 && unit != newUnit) {
+            x = ShellScale.convert(x, unit, newUnit);
+            y = ShellScale.convert(y, unit, newUnit);
+            w = ShellScale.convert(w, unit, newUnit);
+            h = ShellScale.convert(h, unit, newUnit);
+        }
+        unit = newUnit;
+    }
 
     /** Gives the window its first position, and keeps it on screen when the screen size changed. */
     public void place(int screenW, int screenH) {

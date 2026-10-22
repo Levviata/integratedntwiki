@@ -55,6 +55,16 @@ public final class Icons {
             ".1.....1.",
             "..11111..",
             "........."};
+    public static final String[] GLOBE = {
+            "..11111..",
+            ".1..1..1.",
+            "1...1...1",
+            "1...1...1",
+            "111111111",
+            "1...1...1",
+            "1...1...1",
+            ".1..1..1.",
+            "..11111.."};
     public static final int SIZE = 9;
 
     private Icons() {}

@@ -5,7 +5,7 @@ package com.levviata.integratedntwiki.shell;
  * <pre>
  * +-----------------------------------------------------------+  window
  * | [tab][tab][tab] [+]                          [ _ ] [ X ]  |  tab bar     (drag to move the window)
- * | [<] [>] [R]  page title ...                               |  toolbar     (Phase 5 puts the URL bar here)
+ * | [<] [>] [R]  page title ...                               |  toolbar     (title, or the URL field when the URL bar is shown; [globe] toggles it)
  * | +-------------------------------------------------------+ |
  * | |                  Chromium view                        | |  content
  * | +-------------------------------------------------------+ |
@@ -19,6 +19,8 @@ public final class ShellLayout {
     public static final int TAB_MIN_W = 24, TAB_MAX_W = 150, TAB_FULL_CONTROLS_W = 56;
     public static final int MAX_TABS = 8;
     public static final int MIN_W = 300, MIN_H = 180;
+    /** Height of the top-edge strip whose hover reveals the URL bar (the frame above the tabs; flush with the screen edge when the window is). */
+    public static final int HOVER_ZONE = 3;
     /** Length of the resize corner along the frame. */
     public static final int CORNER = 9;
 
@@ -29,7 +31,9 @@ public final class ShellLayout {
     }
 
     public enum Part {
-        NONE, TAB, TAB_CLOSE, NEW_TAB, MINIMIZE, CLOSE, BACK, FORWARD, RELOAD,
+        NONE, TAB, TAB_CLOSE, NEW_TAB, MINIMIZE, CLOSE, BACK, FORWARD, RELOAD, URL_BUTTON,
+        /** The editable URL field (only while the URL bar is visible; otherwise that area shows the title and drags the window). */
+        URL_FIELD,
         /** Empty tab-bar / toolbar / frame area: dragging it moves the window. */
         DRAG,
         CONTENT, EDGE_RIGHT, EDGE_BOTTOM, CORNER
@@ -58,12 +62,19 @@ public final class ShellLayout {
     public Rect forward() { Rect b = back(); return new Rect(b.right() + 2, b.y(), TOOL_BUTTON, TOOLBAR - 2); }
     public Rect reload() { Rect f = forward(); return new Rect(f.right() + 2, f.y(), TOOL_BUTTON, TOOLBAR - 2); }
 
-    /** Space for the page title (and, in Phase 5, the URL bar) between the navigation buttons and the right edge. */
+    public Rect urlButton() { Rect t = toolbar(); return new Rect(t.right() - 2 - TOOL_BUTTON, t.y() + 1, TOOL_BUTTON, TOOLBAR - 2); }
+
+    /** Space for the page title, or the URL field while the URL bar is visible, between the navigation buttons and the URL button. */
     public Rect title() {
         Rect t = toolbar();
         int left = reload().right() + 8;
-        return new Rect(left, t.y(), Math.max(0, t.right() - 8 - left), TOOLBAR);
+        return new Rect(left, t.y(), Math.max(0, urlButton().x() - 4 - left), TOOLBAR);
     }
+
+    public Rect urlField() { Rect t = title(); return new Rect(t.x(), t.y() + 2, t.w(), TOOLBAR - 4); }
+
+    /** The narrow strip along the very top of the window that reveals the URL bar on hover. */
+    public Rect hoverZone() { return new Rect(x, y, w, HOVER_ZONE); }
 
     public Rect content() {
         int top = y + FRAME_TOP + TAB_BAR + TOOLBAR;
@@ -97,6 +108,10 @@ public final class ShellLayout {
     }
 
     public Hit hit(double px, double py, int activeTab) {
+        return hit(px, py, activeTab, false);
+    }
+
+    public Hit hit(double px, double py, int activeTab, boolean urlBarVisible) {
         if (!window().contains(px, py)) return Hit.NONE;
         if (closeButton().contains(px, py)) return new Hit(Part.CLOSE, -1);
         if (minimizeButton().contains(px, py)) return new Hit(Part.MINIMIZE, -1);
@@ -108,6 +123,8 @@ public final class ShellLayout {
         if (back().contains(px, py)) return new Hit(Part.BACK, -1);
         if (forward().contains(px, py)) return new Hit(Part.FORWARD, -1);
         if (reload().contains(px, py)) return new Hit(Part.RELOAD, -1);
+        if (urlButton().contains(px, py)) return new Hit(Part.URL_BUTTON, -1);
+        if (urlBarVisible && urlField().contains(px, py)) return new Hit(Part.URL_FIELD, -1);
         if (content().contains(px, py)) return new Hit(Part.CONTENT, -1);
         // What is left of the window is frame, tab bar and toolbar. The right/bottom frame resizes the window.
         int right = x + w, bottom = y + h;

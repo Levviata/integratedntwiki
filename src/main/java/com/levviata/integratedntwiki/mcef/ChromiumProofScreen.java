@@ -1,6 +1,9 @@
 package com.levviata.integratedntwiki.mcef;
 
+import com.levviata.integratedntwiki.browser.UrlInput;
 import com.levviata.integratedntwiki.browser.WikiUrls;
+import com.levviata.integratedntwiki.client.WikiKeys;
+import com.levviata.integratedntwiki.config.WikiConfig;
 import com.levviata.integratedntwiki.shell.BrowserSession;
 import com.levviata.integratedntwiki.shell.BrowserTab;
 import com.levviata.integratedntwiki.shell.Favicons;
@@ -9,6 +12,9 @@ import com.levviata.integratedntwiki.shell.ShellLayout;
 import com.levviata.integratedntwiki.shell.ShellLayout.Hit;
 import com.levviata.integratedntwiki.shell.ShellLayout.Part;
 import com.levviata.integratedntwiki.shell.ShellLayout.Rect;
+import com.levviata.integratedntwiki.shell.ShellScale;
+import com.levviata.integratedntwiki.shell.TextField;
+import com.levviata.integratedntwiki.shell.UrlBarState;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
@@ -24,13 +30,19 @@ import org.lwjgl.glfw.GLFW;
  * Chromium still renders the page and owns everything inside it; this screen only owns the shell, and routes the mouse to
  * whichever side is under the pointer. Tabs and the window rectangle live in {@link BrowserSession}, so Esc / the minimize
  * button only close this screen, while the close button ends the session.
+ * <p>
+ * Size: the shell is laid out in "shell units" of {@link ShellScale#unit} physical pixels each (setting {@code shellScale},
+ * 0 = follow the GUI scale), independent of the Chromium page, whose size is the content rectangle in physical pixels.
+ * All mouse coordinates are converted to shell units on entry; the shell is drawn under one pose scale.
  * (Still named ChromiumProofScreen: the legacy WikiScreen keeps serving the H key until the NTM integration phase.)
  */
 public final class ChromiumProofScreen extends Screen {
     private static final int BG = 0xFF202020, EDGE = 0xFF5A5A5A, TAB_BAR_BG = 0xFF171717,
             TAB_ACTIVE = 0xFF3A3A3A, TAB_IDLE = 0xFF262626, TAB_HOVER = 0xFF303030, TOOLBAR_BG = 0xFF3A3A3A,
             BUTTON_HOVER = 0xFF555555, BUTTON_PRESSED = 0xFF6E6E6E, CLOSE_HOVER = 0xFFB02020, PAGE_BASE = 0xFF101010,
-            TEXT = 0xFFE6E6E6, TEXT_DIM = 0xFF808080, ACCENT = 0xFF4FA0FF, ERROR_COLOR = 0xFFFF5555;
+            TEXT = 0xFFE6E6E6, TEXT_DIM = 0xFF808080, ACCENT = 0xFF4FA0FF, ERROR_COLOR = 0xFFFF5555,
+            FIELD_BG = 0xFF161616, SELECTION = 0xAA3A6EA5;
+    private static final long STATUS_MILLIS = 4000, CARET_BLINK_MILLIS = 530, CHARS_AFTER_HOTKEY_IGNORED_MILLIS = 120;
 
     /** Ctrl+Shift+F1..F9 load these through the browser to prove the boundary; all but the first must be blocked. */
     private static final String[] BOUNDARY_TESTS = {
@@ -55,6 +67,14 @@ public final class ChromiumProofScreen extends Screen {
     /** The shell control the left button went down on; it only fires if the button is released on the same control. */
     private Hit pressed;
 
+    // URL bar (Phase 5). Visibility rules live in the session's UrlBarState; this is the editing side.
+    private final TextField urlText = new TextField();
+    private boolean urlFocused, urlDragging;
+    /** The tab URL the field was last filled from; while the field is not being edited it follows the tab. */
+    private String syncedUrl = "";
+    private long caretBlinkStart, ignoreCharsUntil, statusUntil;
+    private String status = "";
+
     private ChromiumProofScreen(Screen parent) {
         super(Component.translatable("integratedntwiki.title"));
         this.parent = parent;
@@ -68,19 +88,67 @@ public final class ChromiumProofScreen extends Screen {
     protected void init() {
         MCEF.prepare();
         session = BrowserSession.get();
-        session.place(width, height);
+        session.useUnit(unit());
+        session.place(shellW(), shellH());
         if (!shown) {
             shown = true;
             session.onScreenShown();
         }
     }
 
-    private float scale() {
-        return (float) minecraft.getWindow().getGuiScale();
+    private double guiScale() {
+        return minecraft.getWindow().getGuiScale();
     }
 
-    private int pixels(int guiUnits) {
-        return Math.round(guiUnits * scale());
+    /** Physical screen pixels per shell unit (the shell size setting). */
+    private int unit() {
+        return ShellScale.unit(WikiConfig.SHELL_SCALE.get(), guiScale());
+    }
+
+    private int shellW() {
+        return ShellScale.extent(width, guiScale(), unit());
+    }
+
+    private int shellH() {
+        return ShellScale.extent(height, guiScale(), unit());
+    }
+
+    private double toShell(double guiCoordinate) {
+        return ShellScale.toShell(guiCoordinate, guiScale(), unit());
+    }
+
+    private Hit hitAt(double guiX, double guiY) {
+        return session.layout().hit(toShell(guiX), toShell(guiY), session.activeIndex(), session.urlBar().visible());
+    }
+
+    /** The setting changed (Ctrl+scroll, or the config screen): keep the window's physical size and position. */
+    private void syncUnit() {
+        int unit = unit();
+        if (unit == session.unit()) return;
+        session.useUnit(unit);
+        session.place(shellW(), shellH());
+    }
+
+    private TextField.Metrics metrics() {
+        return (String text) -> font.width(text);
+    }
+
+    private static boolean ctrlDown() {
+        long window = GLFW.glfwGetCurrentContext();
+        return GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS;
+    }
+
+    private void adjustShellScale(int direction) {
+        int next = ShellScale.step(unit(), direction);
+        if (next == unit()) return;
+        WikiConfig.SHELL_SCALE.set(next);
+        WikiConfig.SHELL_SCALE.save();
+    }
+
+    private void showStatus(String message) {
+        status = message;
+        statusUntil = System.currentTimeMillis() + STATUS_MILLIS;
     }
 
     // ---- drawing
@@ -101,22 +169,31 @@ public final class ChromiumProofScreen extends Screen {
         if (!MCEF.initialize()) return;
         session.ensureHandlers();
 
+        syncUnit();
+        int unit = session.unit();
         Rect content = session.layout().content();
-        int pw = pixels(content.w()), ph = pixels(content.h());
+        int pw = content.w() * unit, ph = content.h() * unit;
         session.ensureFirstTab(pw, ph);
         session.openPending(pw, ph);
         BrowserTab tab = session.active();
         if (tab == null) return;
         tab.resizeIfNeeded(pw, ph);
-        tab.input().setViewport(content.x(), content.y(), content.w(), content.h(), scale());
+        tab.input().setViewport(content.x(), content.y(), content.w(), content.h(), unit);
         tab.input().updateWindowFocus();
+        updateUrlBar(tab, (int) Math.floor(toShell(mouseX)), (int) Math.floor(toShell(mouseY)));
 
         MCEF.pump();
-        drawShell(g, session.layout(), tab, mouseX, mouseY);
+        float scale = (float) (unit / guiScale());
+        g.pose().pushMatrix();
+        g.pose().scale(scale, scale);
+        drawShell(g, session.layout(), tab, (int) Math.floor(toShell(mouseX)), (int) Math.floor(toShell(mouseY)), unit);
+        g.pose().popMatrix();
+        if (System.currentTimeMillis() < statusUntil) g.text(font, status, 4, height - 12, ERROR_COLOR, true);
     }
 
-    private void drawShell(GuiGraphicsExtractor g, ShellLayout layout, BrowserTab active, int mouseX, int mouseY) {
-        Hit hover = drag == Drag.NONE ? layout.hit(mouseX, mouseY, session.activeIndex()) : Hit.NONE;
+    /** Draws the shell; everything here is in shell units (the caller applied the pose scale), mouse included. */
+    private void drawShell(GuiGraphicsExtractor g, ShellLayout layout, BrowserTab active, int mouseX, int mouseY, int unit) {
+        Hit hover = drag == Drag.NONE ? layout.hit(mouseX, mouseY, session.activeIndex(), session.urlBar().visible()) : Hit.NONE;
         Rect win = layout.window();
         g.fill(win.x(), win.y(), win.right(), win.bottom(), EDGE);
         g.fill(win.x() + 1, win.y() + 1, win.right() - 1, win.bottom() - 1, BG);
@@ -136,7 +213,11 @@ public final class ChromiumProofScreen extends Screen {
         button(g, layout.forward(), hover.part() == Part.FORWARD, Part.FORWARD, active.canGoForward(), Icons.FORWARD, false);
         button(g, layout.reload(), hover.part() == Part.RELOAD, Part.RELOAD, true, active.loading() ? Icons.CLOSE : Icons.RELOAD, false);
         Rect title = layout.title();
-        g.text(font, fit(active.displayTitle(), title.w()), title.x(), title.y() + (title.h() - font.lineHeight) / 2, TEXT, false);
+        if (session.urlBar().visible()) drawUrlField(g, layout);
+        else g.text(font, fit(active.displayTitle(), title.w()), title.x(), title.y() + (title.h() - font.lineHeight) / 2, TEXT, false);
+        Rect urlButton = layout.urlButton();
+        button(g, urlButton, hover.part() == Part.URL_BUTTON, Part.URL_BUTTON, true, Icons.GLOBE, false);
+        if (session.urlBar().pinned()) g.fill(urlButton.x() + 2, urlButton.bottom() - 2, urlButton.right() - 2, urlButton.bottom(), ACCENT);
         if (active.loading()) { // indeterminate bar along the bottom of the toolbar
             int seg = Math.max(40, tool.w() / 4);
             int pos = (int) ((System.currentTimeMillis() % 1400) / 1400.0 * (tool.w() + seg)) - seg;
@@ -149,15 +230,15 @@ public final class ChromiumProofScreen extends Screen {
         g.fill(c.x(), c.y(), c.right(), c.bottom(), PAGE_BASE);
         Identifier texture = active.browser().getRenderer().getTexture();
         if (texture != null) {
-            float scale = scale();
             MCEFRenderer r = active.browser().getRenderer();
-            g.enableScissor(c.x(), c.y(), c.right(), c.bottom());
+            // The page is physical pixels: draw it 1:1 by undoing the shell scale. Drawing only the part of the texture
+            // that fits the content rectangle clips a frame that is still the old size while the window is resized.
+            int drawW = Math.min(r.getWidth(), c.w() * unit), drawH = Math.min(r.getHeight(), c.h() * unit);
             g.pose().pushMatrix();
-            g.pose().scale(1F / scale, 1F / scale);
-            g.blit(RenderPipelines.GUI_TEXTURED, texture, Math.round(c.x() * scale), Math.round(c.y() * scale),
-                    0F, 0F, r.getWidth(), r.getHeight(), r.getWidth(), r.getHeight());
+            g.pose().scale(1F / unit, 1F / unit);
+            g.blit(RenderPipelines.GUI_TEXTURED, texture, c.x() * unit, c.y() * unit,
+                    0F, 0F, drawW, drawH, r.getWidth(), r.getHeight());
             g.pose().popMatrix();
-            g.disableScissor();
         }
 
         // resize grip in the frame corner
@@ -165,6 +246,160 @@ public final class ChromiumProofScreen extends Screen {
         g.fill(rx - 3, by - 3, rx - 1, by - 1, TEXT_DIM);
         g.fill(rx - 6, by - 3, rx - 4, by - 1, TEXT_DIM);
         g.fill(rx - 3, by - 6, rx - 1, by - 4, TEXT_DIM);
+    }
+
+    private void drawUrlField(GuiGraphicsExtractor g, ShellLayout layout) {
+        Rect f = layout.urlField();
+        int inner = f.w() - 8;
+        g.fill(f.x(), f.y(), f.right(), f.bottom(), urlFocused ? ACCENT : EDGE);
+        g.fill(f.x() + 1, f.y() + 1, f.right() - 1, f.bottom() - 1, FIELD_BG);
+        String visible = urlText.view(metrics(), inner);
+        int textX = f.x() + 4, textY = f.y() + (f.h() - font.lineHeight) / 2, first = urlText.first();
+        if (urlText.text().isEmpty()) {
+            g.text(font, fit(Component.translatable("integratedntwiki.urlbar.hint").getString(), inner), textX, textY, TEXT_DIM, false);
+            return;
+        }
+        if (urlFocused && urlText.hasSelection()) {
+            int from = Math.max(first, urlText.selectionStart()), to = Math.min(first + visible.length(), urlText.selectionEnd());
+            if (to > from) {
+                int x0 = textX + font.width(urlText.text().substring(first, from)), x1 = textX + font.width(urlText.text().substring(first, to));
+                g.fill(x0, textY - 1, x1, textY + font.lineHeight, SELECTION);
+            }
+        }
+        g.text(font, visible, textX, textY, TEXT, false);
+        if (urlFocused && (System.currentTimeMillis() - caretBlinkStart) / CARET_BLINK_MILLIS % 2 == 0) {
+            int caretX = textX + font.width(urlText.text().substring(first, urlText.caret()));
+            g.fill(caretX, textY - 1, caretX + 1, textY + font.lineHeight, TEXT);
+        }
+    }
+
+    /** Hover reveal / auto-hide, and keeping the field in step with the tab's address while it is not being edited. */
+    private void updateUrlBar(BrowserTab tab, int shellX, int shellY) {
+        ShellLayout layout = session.layout();
+        UrlBarState bar = session.urlBar();
+        boolean inTopStrip = drag == Drag.NONE && layout.hoverZone().contains(shellX, shellY);
+        boolean overBar = layout.title().contains(shellX, shellY) || layout.urlButton().contains(shellX, shellY);
+        bar.update(inTopStrip, overBar, urlFocused, System.currentTimeMillis());
+        if (!bar.visible() && urlFocused) blurUrlField(true);
+        if (!urlFocused && !tab.url().equals(syncedUrl)) {
+            syncedUrl = tab.url();
+            urlText.setText(syncedUrl);
+        }
+    }
+
+    private void focusUrlField(boolean selectAll) {
+        BrowserTab tab = session.active();
+        urlFocused = true;
+        caretBlinkStart = System.currentTimeMillis();
+        if (tab != null) tab.input().focusMinecraft(); // the browser must not also receive what is typed here
+        if (selectAll) urlText.selectAll();
+    }
+
+    /** Leaves the field, discarding unsent edits. {@code returnToPage} gives the keyboard back to the page. */
+    private void blurUrlField(boolean returnToPage) {
+        BrowserTab tab = session.active();
+        urlFocused = false;
+        urlDragging = false;
+        if (tab != null) {
+            syncedUrl = tab.url();
+            urlText.setText(syncedUrl);
+            if (returnToPage) tab.input().focusBrowser();
+        }
+    }
+
+    /** The globe button and the keybind: pin the bar open (focused) or close it. */
+    private void toggleUrlBar() {
+        if (session.urlBar().toggle()) {
+            focusUrlField(true);
+            ignoreCharsUntil = System.currentTimeMillis() + CHARS_AFTER_HOTKEY_IGNORED_MILLIS;
+        } else if (urlFocused) {
+            blurUrlField(true);
+        }
+    }
+
+    /** Ctrl+L / Alt+D: show the bar if hidden and put the caret in it with the address selected. */
+    private void revealUrlBar() {
+        session.urlBar().reveal();
+        focusUrlField(true);
+        ignoreCharsUntil = System.currentTimeMillis() + CHARS_AFTER_HOTKEY_IGNORED_MILLIS;
+    }
+
+    private void clickUrlField(double shellX, boolean doubleClick) {
+        boolean wasFocused = urlFocused;
+        focusUrlField(false);
+        if (!wasFocused || doubleClick) { // like a browser: the first click selects the whole address
+            urlText.selectAll();
+            urlDragging = false;
+        } else {
+            urlText.setCaretFromX((int) shellX - (session.layout().urlField().x() + 4), false, metrics());
+            urlDragging = true;
+        }
+    }
+
+    private void submitUrl(BrowserTab tab) {
+        var url = UrlInput.toUrl(urlText.text());
+        if (url.isEmpty()) return;
+        if (!WikiUrls.isTopLevelAllowed(url.get())) { // stays open so it can be corrected
+            showStatus(Component.translatable("integratedntwiki.urlbar.blocked").getString());
+            return;
+        }
+        tab.browser().loadURL(url.get());
+        session.urlBar().dismissTemporary(); // a temporary reveal ends; a pinned bar stays
+        blurUrlField(true);
+    }
+
+    /** Esc in the field: first reverts unsent edits, then returns to the page. */
+    private void escapeUrlField(BrowserTab tab) {
+        if (!urlText.text().equals(tab.url())) {
+            urlText.setText(tab.url());
+            urlText.selectAll();
+            return;
+        }
+        session.urlBar().dismissTemporary();
+        blurUrlField(true);
+    }
+
+    private boolean urlKey(BrowserTab tab, KeyEvent event) {
+        int key = event.key();
+        boolean ctrl = (event.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0, shift = (event.modifiers() & GLFW.GLFW_MOD_SHIFT) != 0;
+        long window = GLFW.glfwGetCurrentContext();
+        caretBlinkStart = System.currentTimeMillis();
+        switch (key) {
+            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> submitUrl(tab);
+            case GLFW.GLFW_KEY_ESCAPE -> escapeUrlField(tab);
+            case GLFW.GLFW_KEY_LEFT -> urlText.left(shift, ctrl);
+            case GLFW.GLFW_KEY_RIGHT -> urlText.right(shift, ctrl);
+            case GLFW.GLFW_KEY_HOME -> urlText.home(shift);
+            case GLFW.GLFW_KEY_END -> urlText.end(shift);
+            case GLFW.GLFW_KEY_BACKSPACE -> urlText.backspace(ctrl);
+            case GLFW.GLFW_KEY_DELETE -> urlText.delete(ctrl);
+            case GLFW.GLFW_KEY_A -> {
+                if (ctrl) urlText.selectAll();
+            }
+            case GLFW.GLFW_KEY_C -> {
+                if (ctrl && urlText.hasSelection()) GLFW.glfwSetClipboardString(window, urlText.selectedText());
+            }
+            case GLFW.GLFW_KEY_X -> {
+                if (ctrl && urlText.hasSelection()) {
+                    GLFW.glfwSetClipboardString(window, urlText.selectedText());
+                    urlText.deleteSelection();
+                }
+            }
+            case GLFW.GLFW_KEY_V -> {
+                if (ctrl) paste(window);
+            }
+            case GLFW.GLFW_KEY_INSERT -> {
+                if (shift) paste(window);
+                else if (ctrl && urlText.hasSelection()) GLFW.glfwSetClipboardString(window, urlText.selectedText());
+            }
+            default -> { }
+        }
+        return true; // while the field is focused nothing reaches the page
+    }
+
+    private void paste(long window) {
+        String clip = GLFW.glfwGetClipboardString(window);
+        if (clip != null) urlText.insert(clip);
     }
 
     private void drawTab(GuiGraphicsExtractor g, ShellLayout layout, int i, Hit hover) {
@@ -200,7 +435,7 @@ public final class ChromiumProofScreen extends Screen {
         Icons.drawCentered(g, glyph, r.x(), r.y(), r.w(), r.h(), enabled ? TEXT : 0xFF555555);
     }
 
-    /** Shortens text with "..." so it fits in {@code maxWidth} GUI units. */
+    /** Shortens text with "..." so it fits in {@code maxWidth} shell units. */
     private String fit(String text, int maxWidth) {
         if (maxWidth <= 0) return "";
         if (font.width(text) <= maxWidth) return text;
@@ -213,10 +448,11 @@ public final class ChromiumProofScreen extends Screen {
     // ---- mouse: the shell and Chromium share the screen, whatever is under the pointer gets the event
 
     @Override
-    public void mouseMoved(double x, double y) {
+    public void mouseMoved(double guiX, double guiY) {
         BrowserTab tab = session.active();
         if (tab == null || drag != Drag.NONE) return;
-        boolean inContent = session.layout().hit(x, y, session.activeIndex()).part() == Part.CONTENT;
+        boolean inContent = hitAt(guiX, guiY).part() == Part.CONTENT;
+        double x = toShell(guiX), y = toShell(guiY);
         BrowserInput input = tab.input();
         if (inContent) {
             if (!overContent) { // re-entering: Chromium only re-sends its cursor when it changes
@@ -239,15 +475,21 @@ public final class ChromiumProofScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         BrowserTab tab = session.active();
         if (tab == null) return true;
-        double x = event.x(), y = event.y();
+        double x = toShell(event.x()), y = toShell(event.y());
         int button = event.button();
-        Hit hit = session.layout().hit(x, y, session.activeIndex());
+        Hit hit = hitAt(event.x(), event.y());
         if (hit.part() == Part.CONTENT) {
+            if (urlFocused) blurUrlField(false);
             tab.input().mousePressed(x, y, button, doubleClick);
             return true;
         }
+        if (urlFocused && hit.part() != Part.URL_FIELD) blurUrlField(false);
         tab.input().focusMinecraft(); // clicking anything that is not the page takes the keyboard from it
         if (hit.part() == Part.NONE) return true;
+        if (hit.part() == Part.URL_FIELD) {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) clickUrlField(x, doubleClick);
+            return true;
+        }
         if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             pressed = hit;
             switch (hit.part()) {
@@ -269,38 +511,50 @@ public final class ChromiumProofScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
+        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) urlDragging = false;
         if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && (pressed != null || drag != Drag.NONE)) {
             Hit down = pressed;
             pressed = null;
             drag = Drag.NONE;
             // a button fires only when released over the control it was pressed on
-            if (down != null && down.equals(session.layout().hit(event.x(), event.y(), session.activeIndex()))) activate(down);
+            if (down != null && down.equals(hitAt(event.x(), event.y()))) activate(down);
             return true;
         }
         BrowserTab tab = session.active();
-        if (tab != null) tab.input().mouseReleased(event.x(), event.y(), event.button());
+        if (tab != null) tab.input().mouseReleased(toShell(event.x()), toShell(event.y()), event.button());
         return true;
     }
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        double x = toShell(event.x()), y = toShell(event.y());
+        if (urlDragging) {
+            urlText.setCaretFromX((int) x - (session.layout().urlField().x() + 4), true, metrics());
+            return true;
+        }
         switch (drag) {
-            case MOVE -> session.moveTo((int) event.x() - grabX, (int) event.y() - grabY, width, height);
-            case RIGHT -> session.resizeTo((int) event.x() - session.windowX() + 1, session.windowH(), width, height);
-            case BOTTOM -> session.resizeTo(session.windowW(), (int) event.y() - session.windowY() + 1, width, height);
-            case CORNER -> session.resizeTo((int) event.x() - session.windowX() + 1, (int) event.y() - session.windowY() + 1, width, height);
+            case MOVE -> session.moveTo((int) x - grabX, (int) y - grabY, shellW(), shellH());
+            case RIGHT -> session.resizeTo((int) x - session.windowX() + 1, session.windowH(), shellW(), shellH());
+            case BOTTOM -> session.resizeTo(session.windowW(), (int) y - session.windowY() + 1, shellW(), shellH());
+            case CORNER -> session.resizeTo((int) x - session.windowX() + 1, (int) y - session.windowY() + 1, shellW(), shellH());
             case NONE -> {
                 BrowserTab tab = session.active();
-                if (pressed == null && tab != null) tab.input().mouseDragged(event.x(), event.y());
+                if (pressed == null && tab != null) tab.input().mouseDragged(x, y);
             }
         }
         return true;
     }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double guiX, double guiY, double scrollX, double scrollY) {
+        Part over = hitAt(guiX, guiY).part();
+        // Ctrl+scroll over the shell (not the page, where it zooms the page) resizes the shell itself
+        if (over != Part.CONTENT && over != Part.NONE && scrollY != 0 && ctrlDown()) {
+            adjustShellScale(scrollY > 0 ? 1 : -1);
+            return true;
+        }
         BrowserTab tab = session.active();
-        if (tab != null) tab.input().mouseScrolled(x, y, scrollY);
+        if (tab != null) tab.input().mouseScrolled(toShell(guiX), toShell(guiY), scrollY);
         return true;
     }
 
@@ -313,8 +567,9 @@ public final class ChromiumProofScreen extends Screen {
             case TAB_CLOSE -> closeTabAt(hit.index());
             case NEW_TAB -> {
                 Rect c = session.layout().content();
-                session.openTab(WikiUrls.HOME_URL, true, pixels(c.w()), pixels(c.h()));
+                session.openTab(WikiUrls.HOME_URL, true, c.w() * session.unit(), c.h() * session.unit());
             }
+            case URL_BUTTON -> toggleUrlBar();
             case MINIMIZE -> onClose();
             case CLOSE -> closeWindow();
             case BACK -> {
@@ -357,6 +612,17 @@ public final class ChromiumProofScreen extends Screen {
             tab.browser().loadURL(BOUNDARY_TESTS[test]);
             return true;
         }
+        // Shell shortcuts belong to Minecraft even while the page has the keyboard (never sent to the page).
+        if (WikiKeys.pressed(WikiKeys.TOGGLE_URL_BAR, event)) {
+            toggleUrlBar();
+            return true;
+        }
+        int chord = event.modifiers() & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SHIFT | GLFW.GLFW_MOD_ALT);
+        if ((key == GLFW.GLFW_KEY_L && chord == GLFW.GLFW_MOD_CONTROL) || (key == GLFW.GLFW_KEY_D && chord == GLFW.GLFW_MOD_ALT)) {
+            revealUrlBar(); // Chromium's "focus address bar"
+            return true;
+        }
+        if (urlFocused && tab != null) return urlKey(tab, event);
         if (key == GLFW.GLFW_KEY_ESCAPE) {
             onClose(); // minimize: the tabs stay alive in the session
             return true;
@@ -372,6 +638,14 @@ public final class ChromiumProofScreen extends Screen {
 
     @Override
     public boolean charTyped(CharacterEvent event) {
+        if (urlFocused) {
+            // the hotkey that opened the field may also deliver its character (Alt+U on some systems)
+            if (System.currentTimeMillis() >= ignoreCharsUntil) {
+                urlText.insert(new String(Character.toChars(event.codepoint())));
+                caretBlinkStart = System.currentTimeMillis();
+            }
+            return true;
+        }
         BrowserTab tab = session.active();
         return tab != null && tab.input().charTyped(event);
     }
@@ -384,7 +658,12 @@ public final class ChromiumProofScreen extends Screen {
     /** Runs whenever the screen is replaced or closed. The browsers stay in the session unless it was disposed. */
     @Override
     public void removed() {
-        if (!disposed) session.onScreenHidden();
+        urlFocused = false;
+        urlDragging = false;
+        if (!disposed) {
+            session.urlBar().dismissTemporary(); // a peeking bar does not survive minimizing; a pinned one does
+            session.onScreenHidden();
+        }
     }
 
     @Override

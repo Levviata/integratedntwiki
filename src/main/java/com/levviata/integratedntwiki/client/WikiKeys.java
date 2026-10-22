@@ -27,12 +27,18 @@ public final class WikiKeys {
             "key.integratedntwiki.chromiumTest", KeyConflictContext.UNIVERSAL, KeyModifier.NONE,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F9, CATEGORY);
 
+    /** Inside the browser window: shows or hides the URL bar (same as its toolbar button). */
+    public static final KeyMapping TOGGLE_URL_BAR = new KeyMapping(
+            "key.integratedntwiki.toggleUrlBar", KeyConflictContext.UNIVERSAL, KeyModifier.ALT,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, CATEGORY);
+
     private WikiKeys() {}
 
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(OPEN_WIKI);
         event.register(OPEN_WIKI_LIQUID);
         event.register(OPEN_CHROMIUM_TEST);
+        event.register(TOGGLE_URL_BAR);
     }
 
     /** Which wiki key (if any) a raw key press inside a screen corresponds to. */
@@ -41,6 +47,11 @@ public final class WikiKeys {
     static Press press(KeyEvent event) {
         if (chord(OPEN_WIKI_LIQUID, event)) return Press.LIQUID;
         return chord(OPEN_WIKI, event) ? Press.NORMAL : Press.NONE;
+    }
+
+    /** Whether a raw key press is exactly this (rebindable) mapping, modifier included. */
+    public static boolean pressed(KeyMapping mapping, KeyEvent event) {
+        return chord(mapping, event);
     }
 
     private static boolean chord(KeyMapping mapping, KeyEvent event) {

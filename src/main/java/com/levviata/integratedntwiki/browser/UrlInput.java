@@ -1,0 +1,31 @@
+package com.levviata.integratedntwiki.browser;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+/**
+ * Turns what the user typed into the URL bar into a URL. The result is only a candidate: the caller must still pass it
+ * through {@link WikiUrls#isTopLevelAllowed}, so nothing typed here can leave nucleartech.wiki.
+ */
+public final class UrlInput {
+    /** MediaWiki search: jumps straight to an exact article, otherwise lists title and text matches. */
+    public static final String SEARCH_URL = "https://nucleartech.wiki/w/index.php?title=Special%3ASearch&go=Go&search=";
+
+    private static final Pattern WIKI_HOST = Pattern.compile("(?i)nucleartech\\.wiki(?=[/:?#]|$).*", Pattern.DOTALL);
+    private static final Pattern LOOKS_LIKE_HOST = Pattern.compile("(?i)[a-z0-9-]+(\\.[a-z0-9-]+)*\\.[a-z]{2,}(:\\d+)?([/?#]\\S*)?");
+    private static final Pattern OPAQUE_SCHEME = Pattern.compile("(?i)(javascript|data|file|mailto|about|blob|view-source|chrome|ftp):.*", Pattern.DOTALL);
+
+    private UrlInput() {}
+
+    public static Optional<String> toUrl(String typed) {
+        String text = typed == null ? "" : typed.strip();
+        if (text.isEmpty()) return Optional.empty();
+        if (text.contains("://") || OPAQUE_SCHEME.matcher(text).matches()) return Optional.of(text); // the policy decides
+        if (text.startsWith("//")) return Optional.of("https:" + text);
+        if (WIKI_HOST.matcher(text).matches() || LOOKS_LIKE_HOST.matcher(text).matches()) return Optional.of("https://" + text);
+        if (text.startsWith("/wiki/") || text.startsWith("/w/")) return Optional.of("https://" + WikiUrls.WIKI_HOST + text);
+        return Optional.of(SEARCH_URL + URLEncoder.encode(text, StandardCharsets.UTF_8));
+    }
+}

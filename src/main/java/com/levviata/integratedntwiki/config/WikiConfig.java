@@ -36,6 +36,13 @@ public final class WikiConfig {
                             "Empty or missing file: the system default browser. Default: Microsoft Edge when installed (Windows).")
                     .define("externalBrowserPath", ExternalBrowser.defaultBrowserPath());
 
+    public static final ModConfigSpec.IntValue SHELL_SCALE =
+            BUILDER.comment(
+                            "Size of the browser window's own tabs and toolbar (not the web page), in screen pixels per unit.",
+                            "0 = follow Minecraft's GUI scale. Lower = smaller shell and more room for the wiki.",
+                            "Ctrl+scroll over the window frame or toolbar changes it while the browser is open.")
+                    .defineInRange("shellScale", 0, 0, 8);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private WikiConfig() {}
