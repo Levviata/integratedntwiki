@@ -15,6 +15,9 @@ import com.levviata.integratedntwiki.shell.ShellLayout.Rect;
 import com.levviata.integratedntwiki.shell.ShellScale;
 import com.levviata.integratedntwiki.shell.TextField;
 import com.levviata.integratedntwiki.shell.UrlBarState;
+import java.awt.Point;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
@@ -74,6 +77,12 @@ public final class ChromiumProofScreen extends Screen {
     private String syncedUrl = "";
     private long caretBlinkStart, ignoreCharsUntil, statusUntil;
     private String status = "";
+
+    // Chromium Find in Page is owned by the shell; the actual matching/highlighting remains CEF's.
+    private final TextField findText = new TextField();
+    private boolean findOpen;
+    private final Set<Integer> consumedKeys = new HashSet<>();
+    private int lastMouseX, lastMouseY;
 
     private ChromiumProofScreen(Screen parent) {
         super(Component.translatable("integratedntwiki.title"));
@@ -241,11 +250,27 @@ public final class ChromiumProofScreen extends Screen {
             g.pose().popMatrix();
         }
 
+        if (findOpen) drawFindBar(g, layout);
+
         // resize grip in the frame corner
         int rx = win.right(), by = win.bottom();
         g.fill(rx - 3, by - 3, rx - 1, by - 1, TEXT_DIM);
         g.fill(rx - 6, by - 3, rx - 4, by - 1, TEXT_DIM);
         g.fill(rx - 3, by - 6, rx - 1, by - 4, TEXT_DIM);
+    }
+
+    private void drawFindBar(GuiGraphicsExtractor g, ShellLayout layout) {
+        Rect c = layout.content();
+        int w = Math.min(220, Math.max(120, c.w() - 8));
+        int x = c.right() - w - 4, y = c.y() + 4;
+        g.fill(x, y, x + w, y + 18, EDGE);
+        g.fill(x + 1, y + 1, x + w - 1, y + 17, FIELD_BG);
+        String text = findText.view(metrics(), w - 8);
+        g.text(font, text, x + 4, y + 3, TEXT, false);
+        if ((System.currentTimeMillis() - caretBlinkStart) / CARET_BLINK_MILLIS % 2 == 0) {
+            int caretX = x + 4 + font.width(findText.text().substring(findText.first(), findText.caret()));
+            g.fill(caretX, y + 2, caretX + 1, y + 15, TEXT);
+        }
     }
 
     private void drawUrlField(GuiGraphicsExtractor g, ShellLayout layout) {
@@ -453,6 +478,8 @@ public final class ChromiumProofScreen extends Screen {
         if (tab == null || drag != Drag.NONE) return;
         boolean inContent = hitAt(guiX, guiY).part() == Part.CONTENT;
         double x = toShell(guiX), y = toShell(guiY);
+        lastMouseX = (int) Math.floor(x);
+        lastMouseY = (int) Math.floor(y);
         BrowserInput input = tab.input();
         if (inContent) {
             if (!overContent) { // re-entering: Chromium only re-sends its cursor when it changes
@@ -478,8 +505,19 @@ public final class ChromiumProofScreen extends Screen {
         double x = toShell(event.x()), y = toShell(event.y());
         int button = event.button();
         Hit hit = hitAt(event.x(), event.y());
+        if (findOpen) closeFind();
         if (hit.part() == Part.CONTENT) {
             if (urlFocused) blurUrlField(false);
+            if (button == GLFW.GLFW_MOUSE_BUTTON_4) {
+                tab.input().focusBrowser();
+                if (tab.canGoBack()) tab.browser().goBack();
+                return true;
+            }
+            if (button == GLFW.GLFW_MOUSE_BUTTON_5) {
+                tab.input().focusBrowser();
+                if (tab.canGoForward()) tab.browser().goForward();
+                return true;
+            }
             tab.input().mousePressed(x, y, button, doubleClick);
             return true;
         }
@@ -554,7 +592,7 @@ public final class ChromiumProofScreen extends Screen {
             return true;
         }
         BrowserTab tab = session.active();
-        if (tab != null) tab.input().mouseScrolled(toShell(guiX), toShell(guiY), scrollY);
+        if (tab != null) tab.input().mouseScrolled(toShell(guiX), toShell(guiY), scrollX, scrollY);
         return true;
     }
 
@@ -604,42 +642,297 @@ public final class ChromiumProofScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         int key = event.key();
+        int modifiers = event.modifiers();
         BrowserTab tab = session.active();
-        // Test hooks (Ctrl+Shift+F1..F9) and Esc belong to this screen and are never sent to the page.
-        int mods = GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SHIFT;
+
+        // Phase 5 boundary-test hooks remain shell-owned.
+        int testMods = GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SHIFT;
         int test = key - GLFW.GLFW_KEY_F1;
-        if (tab != null && (event.modifiers() & mods) == mods && test >= 0 && test < BOUNDARY_TESTS.length) {
+        if (tab != null && (modifiers & testMods) == testMods && test >= 0 && test < BOUNDARY_TESTS.length) {
             tab.browser().loadURL(BOUNDARY_TESTS[test]);
+            consumeKey(key);
             return true;
         }
-        // Shell shortcuts belong to Minecraft even while the page has the keyboard (never sent to the page).
+
         if (WikiKeys.pressed(WikiKeys.TOGGLE_URL_BAR, event)) {
             toggleUrlBar();
+            consumeKey(key);
             return true;
         }
-        int chord = event.modifiers() & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SHIFT | GLFW.GLFW_MOD_ALT);
-        if ((key == GLFW.GLFW_KEY_L && chord == GLFW.GLFW_MOD_CONTROL) || (key == GLFW.GLFW_KEY_D && chord == GLFW.GLFW_MOD_ALT)) {
-            revealUrlBar(); // Chromium's "focus address bar"
+
+        boolean ctrl = (modifiers & GLFW.GLFW_MOD_CONTROL) != 0;
+        boolean shift = (modifiers & GLFW.GLFW_MOD_SHIFT) != 0;
+        boolean alt = (modifiers & GLFW.GLFW_MOD_ALT) != 0;
+        if (alt && !ctrl && !shift && key == GLFW.GLFW_KEY_F4) {
+            closeWindow();
+            consumeKey(key);
             return true;
         }
-        if (urlFocused && tab != null) return urlKey(tab, event);
+
+        // Browser-shell shortcuts take precedence over page/Minecraft input.
+        if ((ctrl && key == GLFW.GLFW_KEY_L) || (alt && !ctrl && !shift && key == GLFW.GLFW_KEY_D)) {
+            revealUrlBar();
+            consumeKey(key);
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_F6) {
+            if (shift) {
+                if (urlFocused) blurUrlField(true);
+                else focusUrlField(true);
+            } else {
+                if (urlFocused) blurUrlField(true);
+                else revealUrlBar();
+            }
+            consumeKey(key);
+            return true;
+        }
+
+        if (tab != null && ctrl && !alt) {
+            if (shift && key == GLFW.GLFW_KEY_T) {
+                reopenClosedTab();
+                consumeKey(key);
+                return true;
+            }
+            if (shift && key == GLFW.GLFW_KEY_W) {
+                closeWindow();
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_T) {
+                openNewTab();
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_W || (key == GLFW.GLFW_KEY_F4 && !shift)) {
+                closeTabAt(session.activeIndex());
+                consumeKey(key);
+                return true;
+            }
+            if (shift && (key == GLFW.GLFW_KEY_TAB || key == GLFW.GLFW_KEY_PAGE_UP)) {
+                selectRelative(-1);
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_TAB || key == GLFW.GLFW_KEY_PAGE_DOWN) {
+                selectRelative(1);
+                consumeKey(key);
+                return true;
+            }
+            if (key >= GLFW.GLFW_KEY_1 && key <= GLFW.GLFW_KEY_8) {
+                int index = key - GLFW.GLFW_KEY_1;
+                if (index < session.tabCount()) session.select(index);
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_9) {
+                if (session.tabCount() > 0) session.select(session.tabCount() - 1);
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_F) {
+                openFind();
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_G) {
+                if (!findOpen) openFind();
+                findNext(!shift);
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_P) {
+                tab.browser().print();
+                consumeKey(key);
+                return true;
+            }
+            if (shift && key == GLFW.GLFW_KEY_I) {
+                tab.browser().getDevTools();
+                consumeKey(key);
+                return true;
+            }
+            if (shift && key == GLFW.GLFW_KEY_J) {
+                tab.browser().getDevTools();
+                consumeKey(key);
+                return true;
+            }
+            if (shift && key == GLFW.GLFW_KEY_C) {
+                tab.browser().getDevTools(new Point(lastMouseX, lastMouseY));
+                consumeKey(key);
+                return true;
+            }
+            if (shift && key == GLFW.GLFW_KEY_R) {
+                tab.browser().reloadIgnoreCache();
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_R) {
+                tab.browser().reload();
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_EQUAL || key == GLFW.GLFW_KEY_KP_ADD) {
+                tab.browser().setZoomLevel(Math.min(9, tab.browser().getZoomLevel() + 1));
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_MINUS || key == GLFW.GLFW_KEY_KP_SUBTRACT) {
+                tab.browser().setZoomLevel(Math.max(-9, tab.browser().getZoomLevel() - 1));
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_0) {
+                tab.browser().setZoomLevel(0);
+                consumeKey(key);
+                return true;
+            }
+        }
+
+        if (tab != null && alt && !ctrl && !shift) {
+            if (key == GLFW.GLFW_KEY_LEFT) {
+                if (tab.canGoBack()) tab.browser().goBack();
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_RIGHT) {
+                if (tab.canGoForward()) tab.browser().goForward();
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_HOME) {
+                tab.browser().loadURL(WikiUrls.HOME_URL);
+                consumeKey(key);
+                return true;
+            }
+        }
+
+        if (findOpen) {
+            if (key == GLFW.GLFW_KEY_ESCAPE) {
+                closeFind();
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+                findNext(!shift);
+                consumeKey(key);
+                return true;
+            }
+            if (ctrl && key == GLFW.GLFW_KEY_A) {
+                findText.selectAll();
+                consumeKey(key);
+                return true;
+            }
+            if (ctrl && key == GLFW.GLFW_KEY_C) {
+                copyField(findText);
+                consumeKey(key);
+                return true;
+            }
+            if (ctrl && key == GLFW.GLFW_KEY_X) {
+                cutField(findText);
+                consumeKey(key);
+                return true;
+            }
+            if (ctrl && key == GLFW.GLFW_KEY_V) {
+                pasteField(findText);
+                findNext(true);
+                consumeKey(key);
+                return true;
+            }
+            if (ctrl && key == GLFW.GLFW_KEY_Z) {
+                findText.undo();
+                findNext(true);
+                consumeKey(key);
+                return true;
+            }
+            if (ctrl && (key == GLFW.GLFW_KEY_Y || (shift && key == GLFW.GLFW_KEY_Z))) {
+                findText.redo();
+                findNext(true);
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_LEFT) {
+                findText.left(shift, ctrl);
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_RIGHT) {
+                findText.right(shift, ctrl);
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_HOME) {
+                findText.home(shift);
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_END) {
+                findText.end(shift);
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_BACKSPACE) {
+                findText.backspace(ctrl);
+                findNext(true);
+                consumeKey(key);
+                return true;
+            }
+            if (key == GLFW.GLFW_KEY_DELETE) {
+                findText.delete(ctrl);
+                findNext(true);
+                consumeKey(key);
+                return true;
+            }
+            return true;
+        }
+
+        if (urlFocused && tab != null) {
+            if (ctrl && key == GLFW.GLFW_KEY_Z) {
+                urlText.undo();
+                consumeKey(key);
+                return true;
+            }
+            if (ctrl && (key == GLFW.GLFW_KEY_Y || (shift && key == GLFW.GLFW_KEY_Z))) {
+                urlText.redo();
+                consumeKey(key);
+                return true;
+            }
+            if (ctrl && key == GLFW.GLFW_KEY_INSERT) {
+                copyField(urlText);
+                consumeKey(key);
+                return true;
+            }
+            return urlKey(tab, event);
+        }
+
         if (key == GLFW.GLFW_KEY_ESCAPE) {
-            onClose(); // minimize: the tabs stay alive in the session
+            if (tab != null && tab.loading()) tab.browser().stopLoad();
+            else if (tab != null && tab.browser().getDragContext().isDragging()) tab.browser().cancelDrag();
+            else if (tab != null) tab.browser().stopFinding(true);
+            consumeKey(key);
             return true;
         }
+
+        // CEF receives all remaining browser-owned keyboard input, including normal text editing,
+        // clipboard shortcuts, Home/End, arrows, Delete, undo/redo, save, etc.
         return tab != null && tab.input().keyPressed(event);
     }
 
     @Override
     public boolean keyReleased(KeyEvent event) {
+        if (consumedKeys.remove(event.key())) return true;
         BrowserTab tab = session.active();
         return tab != null && tab.input().keyReleased(event);
     }
 
     @Override
     public boolean charTyped(CharacterEvent event) {
+        if (findOpen) {
+            findText.insert(new String(Character.toChars(event.codepoint())));
+            findNext(true);
+            caretBlinkStart = System.currentTimeMillis();
+            return true;
+        }
         if (urlFocused) {
-            // the hotkey that opened the field may also deliver its character (Alt+U on some systems)
+            // The hotkey that opened the field may also deliver its character.
             if (System.currentTimeMillis() >= ignoreCharsUntil) {
                 urlText.insert(new String(Character.toChars(event.codepoint())));
                 caretBlinkStart = System.currentTimeMillis();
@@ -648,6 +941,74 @@ public final class ChromiumProofScreen extends Screen {
         }
         BrowserTab tab = session.active();
         return tab != null && tab.input().charTyped(event);
+    }
+
+    private void consumeKey(int key) {
+        consumedKeys.add(key);
+    }
+
+    private void openNewTab() {
+        BrowserTab tab = session.active();
+        if (tab == null) return;
+        Rect c = session.layout().content();
+        session.openTab(WikiUrls.HOME_URL, true, c.w() * session.unit(), c.h() * session.unit());
+    }
+
+    private void reopenClosedTab() {
+        Rect c = session.layout().content();
+        session.reopenClosedTab(c.w() * session.unit(), c.h() * session.unit());
+    }
+
+    private void selectRelative(int delta) {
+        int count = session.tabCount();
+        if (count < 2) return;
+        int next = Math.floorMod(session.activeIndex() + delta, count);
+        session.select(next);
+    }
+
+    private void openFind() {
+        BrowserTab tab = session.active();
+        if (tab == null) return;
+        if (urlFocused) blurUrlField(false);
+        findOpen = true;
+        tab.input().focusMinecraft();
+        findText.selectAll();
+        caretBlinkStart = System.currentTimeMillis();
+    }
+
+    private void closeFind() {
+        BrowserTab tab = session.active();
+        findOpen = false;
+        if (tab != null) {
+            tab.browser().stopFinding(true);
+            tab.input().focusBrowser();
+        }
+    }
+
+    private void findNext(boolean forward) {
+        BrowserTab tab = session.active();
+        if (tab == null || !findOpen) return;
+        String query = findText.text();
+        if (query.isEmpty()) {
+            tab.browser().stopFinding(true);
+            return;
+        }
+        tab.browser().find(query, forward, false, true);
+    }
+
+    private void copyField(TextField field) {
+        if (field.hasSelection()) GLFW.glfwSetClipboardString(GLFW.glfwGetCurrentContext(), field.selectedText());
+    }
+
+    private void cutField(TextField field) {
+        if (!field.hasSelection()) return;
+        copyField(field);
+        field.deleteSelection();
+    }
+
+    private void pasteField(TextField field) {
+        String clip = GLFW.glfwGetClipboardString(GLFW.glfwGetCurrentContext());
+        if (clip != null) field.insert(clip);
     }
 
     @Override
