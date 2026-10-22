@@ -30,6 +30,7 @@ public final class BrowserSession {
 
     private final List<BrowserTab> tabs = new ArrayList<>();
     private final Deque<String> pending = new ArrayDeque<>();
+    private final Deque<String> closedTabs = new ArrayDeque<>();
     private int active;
     private int x, y, w, h;
     private boolean placed;
@@ -131,6 +132,13 @@ public final class BrowserSession {
         while ((url = pending.poll()) != null) openTab(url, false, pixelW, pixelH);
     }
 
+    /** Reopens the most recently closed tab, matching Chromium's Ctrl+Shift+T behavior. */
+    public boolean reopenClosedTab(int pixelW, int pixelH) {
+        if (tabs.size() >= ShellLayout.MAX_TABS || closedTabs.isEmpty()) return false;
+        String url = closedTabs.removeFirst();
+        return openTab(url, true, pixelW, pixelH) != null;
+    }
+
     public void select(int i) {
         if (i < 0 || i >= tabs.size()) return;
         for (int t = 0; t < tabs.size(); t++) {
@@ -149,6 +157,12 @@ public final class BrowserSession {
     /** Closes a tab and selects a neighbour. @return true if that was the last tab (the window should close) */
     public boolean closeTab(int i) {
         if (i < 0 || i >= tabs.size()) return tabs.isEmpty();
+        String url = tabs.get(i).url();
+        if (url != null && !url.isBlank()) {
+            closedTabs.remove(url);
+            closedTabs.addFirst(url);
+            while (closedTabs.size() > ShellLayout.MAX_TABS) closedTabs.removeLast();
+        }
         tabs.remove(i).close();
         if (tabs.isEmpty()) return true;
         select(i < active ? active - 1 : Math.min(active, tabs.size() - 1));
@@ -171,6 +185,7 @@ public final class BrowserSession {
     /** Ends the session: every Chromium browser and icon texture is released. */
     public void dispose() {
         pending.clear();
+        closedTabs.clear();
         for (BrowserTab tab : tabs) tab.close();
         tabs.clear();
         active = 0;

@@ -27,6 +27,7 @@ import org.cef.event.CefKeyEvent;
 import org.cef.event.CefMouseEvent;
 import org.cef.event.CefMouseWheelEvent;
 import org.cef.misc.CefCursorType;
+import org.cef.misc.EventFlags;
 import org.cef.handler.CefScreenInfo;
 import org.lwjgl.glfw.GLFW;
 
@@ -72,6 +73,7 @@ public class MCEFBrowser extends CefBrowserOsr {
      * CEF is a bit odd and implements mouse buttons as a part of modifier flags.
      */
     private int btnMask = 0;
+    private boolean autoScrollActive;
     /**
      * Whether MCEF should automatically calculate the device scale factor.
      * The device scale factor is used to determine how content should be scaled based on the
@@ -202,6 +204,10 @@ public class MCEFBrowser extends CefBrowserOsr {
         return btnMask != 0;
     }
 
+    public boolean isAutoScrollActive() {
+        return autoScrollActive;
+    }
+
     /** Tells Chromium the pointer left the view (clears hover state; it re-evaluates the cursor on re-entry). */
     public void sendMouseExit(int mouseX, int mouseY) {
         sendMouseEvent(new CefMouseEvent(CefMouseEvent.MOUSE_EXIT, scaleX(mouseX), scaleY(mouseY), 0, 0, 0));
@@ -284,10 +290,14 @@ public class MCEFBrowser extends CefBrowserOsr {
     }
 
     public void sendMouseMove(int mouseX, int mouseY) {
+        sendMouseMove(mouseX, mouseY, 0);
+    }
+
+    public void sendMouseMove(int mouseX, int mouseY, int glfwModifiers) {
         mouseX = scaleX(mouseX);
         mouseY = scaleY(mouseY);
 
-        CefMouseEvent e = new CefMouseEvent(CefMouseEvent.MOUSE_MOVED, mouseX, mouseY, 0, 0, dragContext.getVirtualModifiers(btnMask));
+        CefMouseEvent e = new CefMouseEvent(CefMouseEvent.MOUSE_MOVED, mouseX, mouseY, 0, 0, mouseModifiers(glfwModifiers));
         sendMouseEvent(e);
 
         if (dragContext.isDragging())
@@ -300,7 +310,7 @@ public class MCEFBrowser extends CefBrowserOsr {
      * @param clickCount 1 for a single click, 2 for a double-click (word select), 3 for a triple-click (paragraph).
      *                   Chromium never counts clicks itself, so this must be right or double-click does nothing.
      */
-    public void sendMousePress(int mouseX, int mouseY, int button, int clickCount) {
+    public void sendMousePress(int mouseX, int mouseY, int button, int clickCount, int glfwModifiers) {
         mouseX = scaleX(mouseX);
         mouseY = scaleY(mouseY);
 
@@ -312,13 +322,24 @@ public class MCEFBrowser extends CefBrowserOsr {
         else if (button == 1) btnMask |= CefMouseEvent.BUTTON2_MASK;
         else if (button == 2) btnMask |= CefMouseEvent.BUTTON3_MASK;
 
-        CefMouseEvent e = new CefMouseEvent(GLFW_PRESS, mouseX, mouseY, clickCount, button, btnMask);
+        CefMouseEvent e = new CefMouseEvent(GLFW_PRESS, mouseX, mouseY, clickCount, button, mouseModifiers(glfwModifiers));
         sendMouseEvent(e);
     }
 
-    // TODO: it may be necessary to add modifiers here
-    /** @param clickCount the same count that was sent with the matching press (Chromium needs both to agree) */
+    /** @deprecated Use the modifier-aware overload. */
+    @Deprecated
+    public void sendMousePress(int mouseX, int mouseY, int button, int clickCount) {
+        sendMousePress(mouseX, mouseY, button, clickCount, 0);
+    }
+
+    /** @deprecated Use the modifier-aware overload. */
+    @Deprecated
     public void sendMouseRelease(int mouseX, int mouseY, int button, int clickCount) {
+        sendMouseRelease(mouseX, mouseY, button, clickCount, 0);
+    }
+
+    /** @param clickCount the same count that was sent with the matching press (Chromium needs both to agree) */
+    public void sendMouseRelease(int mouseX, int mouseY, int button, int clickCount, int glfwModifiers) {
         mouseX = scaleX(mouseX);
         mouseY = scaleY(mouseY);
 
@@ -329,8 +350,9 @@ public class MCEFBrowser extends CefBrowserOsr {
         if (button == 0 && (btnMask & CefMouseEvent.BUTTON1_MASK) != 0) btnMask ^= CefMouseEvent.BUTTON1_MASK;
         else if (button == 1 && (btnMask & CefMouseEvent.BUTTON2_MASK) != 0) btnMask ^= CefMouseEvent.BUTTON2_MASK;
         else if (button == 2 && (btnMask & CefMouseEvent.BUTTON3_MASK) != 0) btnMask ^= CefMouseEvent.BUTTON3_MASK;
+        if (button == 1) autoScrollActive = false;
 
-        CefMouseEvent e = new CefMouseEvent(GLFW_RELEASE, mouseX, mouseY, clickCount, button, btnMask);
+        CefMouseEvent e = new CefMouseEvent(GLFW_RELEASE, mouseX, mouseY, clickCount, button, mouseModifiers(glfwModifiers));
         sendMouseEvent(e);
 
         // drag&drop
@@ -339,6 +361,15 @@ public class MCEFBrowser extends CefBrowserOsr {
                 finishDragging(mouseX, mouseY);
             }
         }
+    }
+
+    private int mouseModifiers(int glfwModifiers) {
+        int flags = dragContext.getVirtualModifiers(btnMask);
+        if ((glfwModifiers & GLFW_MOD_SHIFT) != 0) flags |= EventFlags.EVENTFLAG_SHIFT_DOWN;
+        if ((glfwModifiers & GLFW_MOD_CONTROL) != 0) flags |= EventFlags.EVENTFLAG_CONTROL_DOWN;
+        if ((glfwModifiers & GLFW_MOD_ALT) != 0) flags |= EventFlags.EVENTFLAG_ALT_DOWN;
+        if ((glfwModifiers & GLFW_MOD_SUPER) != 0) flags |= EventFlags.EVENTFLAG_COMMAND_DOWN;
+        return flags;
     }
 
     // TODO: smooth scrolling
@@ -439,6 +470,15 @@ public class MCEFBrowser extends CefBrowserOsr {
     @Override
     public boolean onCursorChange(CefBrowser browser, int cursorType) {
         cursorType = dragContext.getVirtualCursor(cursorType);
+        autoScrollActive = cursorType == CefCursorType.MIDDLE_PANNING.ordinal()
+                || cursorType == CefCursorType.EAST_PANNING.ordinal()
+                || cursorType == CefCursorType.WEST_PANNING.ordinal()
+                || cursorType == CefCursorType.NORTH_PANNING.ordinal()
+                || cursorType == CefCursorType.SOUTH_PANNING.ordinal()
+                || cursorType == CefCursorType.NORTH_EAST_PANNING.ordinal()
+                || cursorType == CefCursorType.NORTH_WEST_PANNING.ordinal()
+                || cursorType == CefCursorType.SOUTH_EAST_PANNING.ordinal()
+                || cursorType == CefCursorType.SOUTH_WEST_PANNING.ordinal();
         pageCursor = cursorType;
         cursorChangeListener.onCursorChange(cursorType);
         return super.onCursorChange(browser, cursorType);

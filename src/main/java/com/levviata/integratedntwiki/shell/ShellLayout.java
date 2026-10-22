@@ -16,7 +16,7 @@ public final class ShellLayout {
     public static final int FRAME = 3, FRAME_TOP = 1;
     public static final int TAB_BAR = 20, TOOLBAR = 20;
     public static final int WIN_BUTTON_W = 22, TOOL_BUTTON = 18, NEW_TAB_SIZE = 16;
-    public static final int TAB_MIN_W = 24, TAB_MAX_W = 150, TAB_FULL_CONTROLS_W = 56;
+    public static final int TAB_MIN_W = 24, TAB_MAX_W = 150, TAB_FULL_CONTROLS_W = 56, ZOOM_BUTTON_W = 36;
     public static final int MAX_TABS = 8;
     public static final int MIN_W = 300, MIN_H = 180;
     /** Height of the top-edge strip whose hover reveals the URL bar (the frame above the tabs; flush with the screen edge when the window is). */
@@ -31,7 +31,7 @@ public final class ShellLayout {
     }
 
     public enum Part {
-        NONE, TAB, TAB_CLOSE, NEW_TAB, MINIMIZE, CLOSE, BACK, FORWARD, RELOAD, URL_BUTTON,
+        NONE, TAB, TAB_CLOSE, NEW_TAB, MINIMIZE, CLOSE, BACK, FORWARD, RELOAD, ZOOM, URL_BUTTON,
         /** The editable URL field (only while the URL bar is visible; otherwise that area shows the title and drags the window). */
         URL_FIELD,
         /** Empty tab-bar / toolbar / frame area: dragging it moves the window. */
@@ -63,12 +63,13 @@ public final class ShellLayout {
     public Rect reload() { Rect f = forward(); return new Rect(f.right() + 2, f.y(), TOOL_BUTTON, TOOLBAR - 2); }
 
     public Rect urlButton() { Rect t = toolbar(); return new Rect(t.right() - 2 - TOOL_BUTTON, t.y() + 1, TOOL_BUTTON, TOOLBAR - 2); }
+    public Rect zoomButton() { Rect u = urlButton(); return new Rect(u.x() - 2 - ZOOM_BUTTON_W, u.y(), ZOOM_BUTTON_W, u.h()); }
 
     /** Space for the page title, or the URL field while the URL bar is visible, between the navigation buttons and the URL button. */
     public Rect title() {
         Rect t = toolbar();
         int left = reload().right() + 8;
-        return new Rect(left, t.y(), Math.max(0, urlButton().x() - 4 - left), TOOLBAR);
+        return new Rect(left, t.y(), Math.max(0, zoomButton().x() - 4 - left), TOOLBAR);
     }
 
     public Rect urlField() { Rect t = title(); return new Rect(t.x(), t.y() + 2, t.w(), TOOLBAR - 4); }
@@ -123,6 +124,7 @@ public final class ShellLayout {
         if (back().contains(px, py)) return new Hit(Part.BACK, -1);
         if (forward().contains(px, py)) return new Hit(Part.FORWARD, -1);
         if (reload().contains(px, py)) return new Hit(Part.RELOAD, -1);
+        if (zoomButton().contains(px, py)) return new Hit(Part.ZOOM, -1);
         if (urlButton().contains(px, py)) return new Hit(Part.URL_BUTTON, -1);
         if (urlBarVisible && urlField().contains(px, py)) return new Hit(Part.URL_FIELD, -1);
         if (content().contains(px, py)) return new Hit(Part.CONTENT, -1);

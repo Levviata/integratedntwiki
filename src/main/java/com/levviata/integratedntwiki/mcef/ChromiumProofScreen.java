@@ -70,6 +70,7 @@ public final class ChromiumProofScreen extends Screen {
     // URL bar (Phase 5). Visibility rules live in the session's UrlBarState; this is the editing side.
     private final TextField urlText = new TextField();
     private boolean urlFocused, urlDragging;
+    private int lastMouseX, lastMouseY;
     /** The tab URL the field was last filled from; while the field is not being edited it follows the tab. */
     private String syncedUrl = "";
     private long caretBlinkStart, ignoreCharsUntil, statusUntil;
@@ -187,6 +188,7 @@ public final class ChromiumProofScreen extends Screen {
         g.pose().pushMatrix();
         g.pose().scale(scale, scale);
         drawShell(g, session.layout(), tab, (int) Math.floor(toShell(mouseX)), (int) Math.floor(toShell(mouseY)), unit);
+        if (tab.browser().isAutoScrollActive()) drawAutoscrollIndicator(g);
         g.pose().popMatrix();
         if (System.currentTimeMillis() < statusUntil) g.text(font, status, 4, height - 12, ERROR_COLOR, true);
     }
@@ -212,6 +214,7 @@ public final class ChromiumProofScreen extends Screen {
         button(g, layout.back(), hover.part() == Part.BACK, Part.BACK, active.canGoBack(), Icons.BACK, false);
         button(g, layout.forward(), hover.part() == Part.FORWARD, Part.FORWARD, active.canGoForward(), Icons.FORWARD, false);
         button(g, layout.reload(), hover.part() == Part.RELOAD, Part.RELOAD, true, active.loading() ? Icons.CLOSE : Icons.RELOAD, false);
+        drawZoomButton(g, layout, active);
         Rect title = layout.title();
         if (session.urlBar().visible()) drawUrlField(g, layout);
         else g.text(font, fit(active.displayTitle(), title.w()), title.x(), title.y() + (title.h() - font.lineHeight) / 2, TEXT, false);
@@ -246,6 +249,28 @@ public final class ChromiumProofScreen extends Screen {
         g.fill(rx - 3, by - 3, rx - 1, by - 1, TEXT_DIM);
         g.fill(rx - 6, by - 3, rx - 4, by - 1, TEXT_DIM);
         g.fill(rx - 3, by - 6, rx - 1, by - 4, TEXT_DIM);
+    }
+
+    private void drawAutoscrollIndicator(GuiGraphicsExtractor g) {
+        int x = lastMouseX - Icons.SIZE / 2;
+        int y = lastMouseY - Icons.SIZE / 2;
+        g.fill(x - 2, y - 2, x + Icons.SIZE + 2, y + Icons.SIZE + 2, 0xCC101010);
+        Icons.drawCentered(g, Icons.AUTOSCROLL, x - 2, y - 2, Icons.SIZE + 4, Icons.SIZE + 4, TEXT);
+    }
+
+    private void drawZoomButton(GuiGraphicsExtractor g, ShellLayout layout, BrowserTab tab) {
+        Rect z = layout.zoomButton();
+        Hit hover = layout.hit(lastMouseX, lastMouseY, session.activeIndex(), session.urlBar().visible());
+        if (hover.part() == Part.ZOOM) g.fill(z.x(), z.y(), z.right(), z.bottom(), BUTTON_HOVER);
+        String label = zoomPercent(tab) + "%";
+        int tx = z.x() + Math.max(1, (z.w() - font.width(label)) / 2);
+        int ty = z.y() + (z.h() - font.lineHeight) / 2;
+        g.text(font, label, tx, ty, TEXT, false);
+    }
+
+    private int zoomPercent(BrowserTab tab) {
+        if (tab == null) return 100;
+        return (int) Math.round(100.0 * Math.pow(1.2, tab.browser().getZoomLevel()));
     }
 
     private void drawUrlField(GuiGraphicsExtractor g, ShellLayout layout) {
@@ -415,6 +440,9 @@ public final class ChromiumProofScreen extends Screen {
         if (icon != null) {
             g.blit(RenderPipelines.GUI_TEXTURED, icon, t.x() + 4, t.y() + 1, 0F, 0F, 16, 16, 16, 16);
             textX = t.x() + 4 + 16 + 4;
+        } else {
+            Icons.drawCentered(g, Icons.GLOBE, t.x() + 5, t.y() + 4, 14, 14, TEXT_DIM);
+            textX = t.x() + 4 + 16 + 4;
         }
         boolean closeShown = layout.tabCloseVisible(i, session.activeIndex());
         int textRight = closeShown ? layout.tabClose(i).x() - 2 : t.right() - 4;
@@ -453,6 +481,8 @@ public final class ChromiumProofScreen extends Screen {
         if (tab == null || drag != Drag.NONE) return;
         boolean inContent = hitAt(guiX, guiY).part() == Part.CONTENT;
         double x = toShell(guiX), y = toShell(guiY);
+        lastMouseX = (int) Math.round(x);
+        lastMouseY = (int) Math.round(y);
         BrowserInput input = tab.input();
         if (inContent) {
             if (!overContent) { // re-entering: Chromium only re-sends its cursor when it changes
@@ -480,7 +510,7 @@ public final class ChromiumProofScreen extends Screen {
         Hit hit = hitAt(event.x(), event.y());
         if (hit.part() == Part.CONTENT) {
             if (urlFocused) blurUrlField(false);
-            tab.input().mousePressed(x, y, button, doubleClick);
+            tab.input().mousePressed(x, y, button, doubleClick, event.modifiers());
             return true;
         }
         if (urlFocused && hit.part() != Part.URL_FIELD) blurUrlField(false);
@@ -521,7 +551,7 @@ public final class ChromiumProofScreen extends Screen {
             return true;
         }
         BrowserTab tab = session.active();
-        if (tab != null) tab.input().mouseReleased(toShell(event.x()), toShell(event.y()), event.button());
+        if (tab != null) tab.input().mouseReleased(toShell(event.x()), toShell(event.y()), event.button(), event.modifiers());
         return true;
     }
 
@@ -539,7 +569,7 @@ public final class ChromiumProofScreen extends Screen {
             case CORNER -> session.resizeTo((int) x - session.windowX() + 1, (int) y - session.windowY() + 1, shellW(), shellH());
             case NONE -> {
                 BrowserTab tab = session.active();
-                if (pressed == null && tab != null) tab.input().mouseDragged(x, y);
+                if (pressed == null && tab != null) tab.input().mouseDragged(x, y, event.modifiers());
             }
         }
         return true;
@@ -554,7 +584,7 @@ public final class ChromiumProofScreen extends Screen {
             return true;
         }
         BrowserTab tab = session.active();
-        if (tab != null) tab.input().mouseScrolled(toShell(guiX), toShell(guiY), scrollY);
+        if (tab != null) tab.input().mouseScrolled(toShell(guiX), toShell(guiY), scrollX, scrollY);
         return true;
     }
 
@@ -568,6 +598,12 @@ public final class ChromiumProofScreen extends Screen {
             case NEW_TAB -> {
                 Rect c = session.layout().content();
                 session.openTab(WikiUrls.HOME_URL, true, c.w() * session.unit(), c.h() * session.unit());
+            }
+            case ZOOM -> {
+                if (tab != null) {
+                    tab.browser().setZoomLevel(0);
+                    showStatus("Zoom 100%");
+                }
             }
             case URL_BUTTON -> toggleUrlBar();
             case MINIMIZE -> onClose();
@@ -618,6 +654,17 @@ public final class ChromiumProofScreen extends Screen {
             return true;
         }
         int chord = event.modifiers() & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SHIFT | GLFW.GLFW_MOD_ALT);
+        boolean ctrl = (event.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0;
+        boolean shift = (event.modifiers() & GLFW.GLFW_MOD_SHIFT) != 0;
+        if (tab != null && key == GLFW.GLFW_KEY_F5 && event.modifiers() == 0) {
+            tab.browser().reload();
+            return true;
+        }
+        if (tab != null && ctrl && shift && key == GLFW.GLFW_KEY_T) {
+            Rect c = session.layout().content();
+            session.reopenClosedTab(c.w() * session.unit(), c.h() * session.unit());
+            return true;
+        }
         if ((key == GLFW.GLFW_KEY_L && chord == GLFW.GLFW_MOD_CONTROL) || (key == GLFW.GLFW_KEY_D && chord == GLFW.GLFW_MOD_ALT)) {
             revealUrlBar(); // Chromium's "focus address bar"
             return true;

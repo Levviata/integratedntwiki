@@ -86,27 +86,29 @@ public final class BrowserInput {
     // ---- mouse
 
     public void mouseMoved(double x, double y) {
-        browser.sendMouseMove(pixelX(x), pixelY(y));
+        browser.sendMouseMove(pixelX(x), pixelY(y), modifiers);
     }
 
     /**
      * @param doubleClick Minecraft's own double-click flag; Chromium needs a real click count, see {@link ClickCounter}
      * @return true if Chromium took the click (it was inside the view, on a forwarded button)
      */
-    public boolean mousePressed(double x, double y, int button, boolean doubleClick) {
+    public boolean mousePressed(double x, double y, int button, boolean doubleClick, int eventModifiers) {
         if (!inView(x, y) || button > MAX_FORWARDED_BUTTON) return false;
+        modifiers = eventModifiers;
         focusBrowser();
         int px = pixelX(x), py = pixelY(y);
         int count = clicks.press(button, px, py, System.nanoTime(), doubleClick);
         pressCount[button] = count;
-        browser.sendMousePress(px, py, button, count);
+        browser.sendMousePress(px, py, button, count, modifiers);
         return true;
     }
 
     /** Releases are always forwarded, even outside the view, so a button can never stay stuck down in the page. */
-    public boolean mouseReleased(double x, double y, int button) {
+    public boolean mouseReleased(double x, double y, int button, int eventModifiers) {
         if (button > MAX_FORWARDED_BUTTON) return false;
-        browser.sendMouseRelease(pixelX(x), pixelY(y), button, pressCount[button]);
+        modifiers = eventModifiers;
+        browser.sendMouseRelease(pixelX(x), pixelY(y), button, pressCount[button], modifiers);
         return true;
     }
 
@@ -120,13 +122,15 @@ public final class BrowserInput {
     }
 
     /** Dragging continues outside the view (text selection, scrollbar thumbs keep following the pointer). */
-    public void mouseDragged(double x, double y) {
-        browser.sendMouseMove(pixelX(x), pixelY(y));
+    public void mouseDragged(double x, double y, int eventModifiers) {
+        modifiers = eventModifiers;
+        browser.sendMouseMove(pixelX(x), pixelY(y), modifiers);
     }
 
-    public boolean mouseScrolled(double x, double y, double scrollY) {
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         if (!inView(x, y)) return false;
-        browser.sendMouseWheel(pixelX(x), pixelY(y), scrollY, modifiers);
+        if (scrollX != 0 && scrollY == 0) browser.sendMouseWheel(pixelX(x), pixelY(y), scrollX, modifiers | org.cef.misc.EventFlags.EVENTFLAG_SHIFT_DOWN);
+        else browser.sendMouseWheel(pixelX(x), pixelY(y), scrollY, modifiers);
         return true;
     }
 
