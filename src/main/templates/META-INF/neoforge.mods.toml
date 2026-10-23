@@ -28,6 +28,8 @@ description='''
 Press H over any NTM item, block, liquid or entity to open the Nuclear Tech wiki article in an integrated browser.
 '''
 
+logoFile="logo.png"
+
 
 # The [[accessTransformers]] block allows you to declare where your AT file is.
 # If this block is omitted, a fallback attempt will be made to load an AT from META-INF/accesstransformer.cfg
@@ -62,11 +64,10 @@ Press H over any NTM item, block, liquid or entity to open the Nuclear Tech wiki
     ordering="NONE"
     side="BOTH"
 
-# NTM Next is required: this addon only searches its content
 [[dependencies.${mod_id}]]
     modId="hbm"
-    type="required"
-    versionRange="[1.0.3,)"
+    type="optional"
+    versionRange="[0,)"
     ordering="AFTER"
     side="CLIENT"
 
@@ -74,6 +75,6 @@ Press H over any NTM item, block, liquid or entity to open the Nuclear Tech wiki
 [[dependencies.${mod_id}]]
     modId="jei"
     type="optional"
-    versionRange="[30,)"
+    versionRange="[0,)"
     ordering="AFTER"
     side="CLIENT"

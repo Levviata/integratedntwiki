@@ -1,4 +1,8 @@
 # Integrated Nuclear Tech Wiki
+_Disclaimer_
+
+A 26.2 port for MCEF library is packaged with the mod, by LGPL, you can find the source code of the modified library at GitHub.
+
 _What?_
 
 A real browser inside Minecraft (locked to nucleartech.wiki domain) with keybinds to directly search HBM's objects, for example: hovered inventory slots; JEI ingredients (Items and Fluids); Blocks; Entities; Liquids. all may be searched.
