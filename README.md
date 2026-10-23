@@ -1,7 +1,24 @@
 # Integrated Nuclear Tech Wiki
-A functional browser inside Minecraft (gatekept to https://nucleartech.wiki domain) with keybinds to directly search HBM's: Items or JEI ingredient; Blocks; Entities; or Liquids.
+_What?_
 
-# Controles
+A functional browser inside Minecraft (gatekept to https://nucleartech.wiki domain) with keybinds to directly search HBM's objects, for example when focusing: hovered inventory slot; JEI ingredients (Items and Fluids); Blocks; Entities; Liquids. may be searched.
+F9 opens the integrated wiki, which you can normally search anything in desire.
+
+_How?_
+
+Real, tabbed web browser inside Minecraft, locked to nucleartech.wiki. Point at an NTM block, machine, fluid or mob, or hover an item in your inventory or JEI, and press H to open its wiki article in-game.
+<details>
+<summary>In detail:</summary>
+
+- **NTM only,** Press H over an NTM item in any inventory or JEI list, or on a block or entity in the world. Ctrl+H targets fluids. Alt+H reaches farther, and Ctrl+Alt+H does the same for fluids. Reach distances are configurable. If the exact article isn’t found, you land on the wiki’s search results instead.
+- **Chromium based browser,** tabs that can be dragged, pinned, duplicated and reopened (Ctrl+Shift+T), back/forward, find in page, per-tab zoom, text selection and copy/paste to your system clipboard, and right-click menus for tabs and pages.
+- **Chrome-style controls,** Familiar shortcuts such as Ctrl+T/W/L/F/R and Ctrl+1–8, mouse back/forward buttons, middle-click autoscroll, and a URL bar that stays hidden until its hovered (or Alt+U).
+- **Wiki-only,** Navigation, redirects and page resources are limited to nucleartech.wiki. Links to other sites open in your own browser, never inside the game.
+- **Personalized layout,** Minimize without losing tabs, maximize, move, resize and scale the browser shell in the config.
+
+</details>
+
+# Controls
 
 | Section | Context | Input | Behavior |
 | --- | --- | --- | --- |
@@ -89,7 +106,7 @@ A functional browser inside Minecraft (gatekept to https://nucleartech.wiki doma
 | Menu only | Page menu (editable fields or selection) | Cut / Copy / Paste | Editing actions |
 | Menu only | Tab menu | Pin, Duplicate, Close duplicates, Close others, Close to the right | Pinned tabs survive «Close others» |
 
-# Configuración
+# Configuration
 
 | Setting | Default value                     | Effect                                                                                     |
 | --- |-----------------------------------|--------------------------------------------------------------------------------------------|
