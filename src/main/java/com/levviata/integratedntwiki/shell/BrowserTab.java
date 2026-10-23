@@ -11,6 +11,8 @@ public final class BrowserTab {
     private volatile String title = "";
     private volatile String url;
     private volatile boolean loading = true, canGoBack, canGoForward;
+    /** Set when the main frame failed to load (Chromium's error text + the address); cleared when the next load starts. */
+    private volatile String errorText, errorUrl;
     private Favicons.Entry icon;
     private String iconUrl = "";
     private int pixelWidth, pixelHeight;
@@ -31,6 +33,8 @@ public final class BrowserTab {
     public boolean canGoBack() { return canGoBack; }
     public boolean canGoForward() { return canGoForward; }
     public Favicons.Entry icon() { return icon; }
+    public String errorText() { return errorText; }
+    public String errorUrl() { return errorUrl; }
 
     /** The title to show: the page title, else its address, else "New Tab". */
     public String displayTitle() {
@@ -40,6 +44,8 @@ public final class BrowserTab {
         return u != null && !u.isBlank() ? u : Component.translatable("integratedntwiki.browser.newTab").getString();
     }
 
+    void setLoadError(String text, String url) { this.errorText = text; this.errorUrl = url; }
+    void clearLoadError() { this.errorText = null; this.errorUrl = null; }
     void setTitle(String title) { this.title = title; }
     void setUrl(String url) { this.url = url; }
     void setLoadingState(boolean loading, boolean canGoBack, boolean canGoForward) {

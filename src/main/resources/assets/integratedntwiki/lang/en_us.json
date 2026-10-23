@@ -32,5 +32,18 @@
   "integratedntwiki.tabs.limit": "Tab limit reached (%s). Close a tab, or raise maxTabs in the config.",
   "integratedntwiki.tabs.noneClosed": "No closed tab to reopen",
   "integratedntwiki.configuration.maxTabs": "Maximum tabs",
-  "integratedntwiki.configuration.maxTabs.tooltip": "Most tabs open at once (1-24, default 8). Ctrl+1..N and Ctrl+9 only work up to this number."
+  "integratedntwiki.configuration.maxTabs.tooltip": "Most tabs open at once (1-24, default 8). Ctrl+1..N and Ctrl+9 only work up to this number.",
+  "integratedntwiki.error.title": "This page can't be loaded",
+  "integratedntwiki.error.retry": "Press F5 or the reload button to try again.",
+  "integratedntwiki.menu.back": "Back",
+  "integratedntwiki.menu.forward": "Forward",
+  "integratedntwiki.menu.reload": "Reload",
+  "integratedntwiki.menu.cut": "Cut",
+  "integratedntwiki.menu.copy": "Copy",
+  "integratedntwiki.menu.paste": "Paste",
+  "integratedntwiki.menu.selectAll": "Select all",
+  "integratedntwiki.menu.openLinkTab": "Open link in new tab",
+  "integratedntwiki.menu.copyLink": "Copy link address",
+  "integratedntwiki.menu.openImageTab": "Open image in new tab",
+  "integratedntwiki.menu.copyImageUrl": "Copy image address"
 }

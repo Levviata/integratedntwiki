@@ -67,12 +67,22 @@ public final class ChromiumProofScreen extends Screen {
             "data:text/html,<h1>not allowed</h1>"
     };
 
-    private enum Drag { NONE, MOVE, RIGHT, BOTTOM, CORNER }
+    private enum Drag { NONE, MOVE, RIGHT, BOTTOM, CORNER, TAB }
 
     private final Screen parent;
     private BrowserSession session;
     private boolean shown, disposed, overContent;
     private Drag drag = Drag.NONE;
+    /** Index of the tab being dragged to a new position (Drag.TAB). */
+    private int dragTab = -1;
+
+    // Context menu (Phase 8): Chromium says when and about what (BrowserContextMenu); the shell draws it.
+    private record MenuItem(String label, boolean enabled, Runnable action) {}
+    private static final int MENU_ITEM_H = 12;
+    private boolean menuOpen;
+    private BrowserTab menuTab;
+    private java.util.List<MenuItem> menuItems = java.util.List.of();
+    private int menuX, menuY, menuW, menuH, rightClickX, rightClickY;
     private int grabX, grabY, pressShellX, pressShellY;
     /** The shell control the left button went down on; it only fires if the button is released on the same control. */
     private Hit pressed;
@@ -223,9 +233,11 @@ public final class ChromiumProofScreen extends Screen {
         tab.input().updateWindowFocus();
         keepAutoscrollSane(tab.input());
         keepFindOnItsTab(tab);
+        if (menuOpen && session.active() != menuTab) closeContextMenu();
         updateUrlBar(tab, (int) Math.floor(toShell(mouseX)), (int) Math.floor(toShell(mouseY)));
 
         MCEF.pump();
+        pollContextMenu(session.active());
         float scale = (float) (unit / guiScale());
         g.pose().pushMatrix();
         g.pose().scale(scale, scale);
@@ -289,8 +301,11 @@ public final class ChromiumProofScreen extends Screen {
             g.pose().popMatrix();
         }
 
+        if (active.errorText() != null) drawLoadError(g, c, active);
         if (findOpen) drawFindBar(g, layout, hover);
         if (zoomMenuOpen) drawZoomMenu(g, layout, active, hover);
+
+        if (menuOpen) drawContextMenu(g, mouseX, mouseY);
 
         // resize grip in the frame corner
         int rx = win.right(), by = win.bottom();
@@ -748,7 +763,7 @@ public final class ChromiumProofScreen extends Screen {
     @Override
     public void mouseMoved(double guiX, double guiY) {
         BrowserTab tab = session.active();
-        if (tab == null || drag != Drag.NONE) return;
+        if (tab == null || drag != Drag.NONE || menuOpen) return;
         boolean inContent = hitAt(guiX, guiY).part() == Part.CONTENT;
         double x = toShell(guiX), y = toShell(guiY);
         BrowserInput input = tab.input();
@@ -778,6 +793,17 @@ public final class ChromiumProofScreen extends Screen {
         if (tab == null) return true;
         double x = toShell(event.x()), y = toShell(event.y());
         int button = event.button();
+        if (menuOpen) { // the menu takes the click: an item runs on left click, anything else only closes it
+            int item = menuItemAt(x, y);
+            MenuItem chosen = item >= 0 ? menuItems.get(item) : null;
+            closeContextMenu();
+            if (chosen != null && chosen.enabled() && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) chosen.action().run();
+            return true;
+        }
+        if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+            rightClickX = (int) x;
+            rightClickY = (int) y;
+        }
         // Mouse buttons 4 and 5 (X1 / X2): Chromium's Back and Forward, wherever the pointer is.
         if (button == GLFW.GLFW_MOUSE_BUTTON_4 || button == GLFW.GLFW_MOUSE_BUTTON_5) {
             tab.input().cancelAutoscroll();
@@ -827,6 +853,12 @@ public final class ChromiumProofScreen extends Screen {
             }
             pressed = hit;
             switch (hit.part()) {
+                case TAB -> { // like Chrome: the tab is selected on press, and can be dragged to a new position
+                    session.select(hit.index());
+                    pressed = null;
+                    drag = Drag.TAB;
+                    dragTab = hit.index();
+                }
                 case DRAG -> {
                     drag = Drag.MOVE;
                     pressShellX = (int) x;
@@ -882,6 +914,15 @@ public final class ChromiumProofScreen extends Screen {
             case RIGHT -> session.resizeTo((int) x - session.windowX() + 1, session.windowH(), shellW(), shellH());
             case BOTTOM -> session.resizeTo(session.windowW(), (int) y - session.windowY() + 1, shellW(), shellH());
             case CORNER -> session.resizeTo((int) x - session.windowX() + 1, (int) y - session.windowY() + 1, shellW(), shellH());
+            case TAB -> {
+                ShellLayout l = session.layout();
+                int target = (int) Math.floor((x - l.tab(0).x()) / (double) l.tabWidth());
+                target = Math.max(0, Math.min(target, session.tabCount() - 1));
+                if (dragTab >= 0 && target != dragTab) {
+                    session.moveTab(dragTab, target);
+                    dragTab = target;
+                }
+            }
             case NONE -> {
                 BrowserTab tab = session.active();
                 if (pressed == null && tab != null) tab.input().mouseDragged(x, y);
@@ -892,6 +933,10 @@ public final class ChromiumProofScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double guiX, double guiY, double scrollX, double scrollY) {
+        if (menuOpen) {
+            closeContextMenu();
+            return true;
+        }
         Part over = hitAt(guiX, guiY).part();
         if (isOverlay(over)) return true; // the zoom menu and find bar swallow the wheel
         // Ctrl+scroll over the shell (not the page, where it zooms the page) resizes the shell itself
@@ -962,6 +1007,112 @@ public final class ChromiumProofScreen extends Screen {
         if (tab != null && tab.canGoForward()) tab.browser().goForward();
     }
 
+    // ---- context menu
+
+    private void closeContextMenu() {
+        menuOpen = false;
+        menuItems = java.util.List.of();
+        menuTab = null;
+    }
+
+    private int menuItemAt(double x, double y) {
+        if (x < menuX || x >= menuX + menuW || y < menuY + 2 || y >= menuY + menuH - 2) return -1;
+        int i = (int) ((y - menuY - 2) / MENU_ITEM_H);
+        return i >= 0 && i < menuItems.size() ? i : -1;
+    }
+
+    private static void copyToClipboard(String text) {
+        if (text != null && !text.isEmpty()) GLFW.glfwSetClipboardString(GLFW.glfwGetCurrentContext(), text);
+    }
+
+    private void openInNewTab(String url) {
+        Rect c = session.layout().content();
+        if (session.openTab(url, false, c.w() * session.unit(), c.h() * session.unit()) == null) tabLimitMessage();
+    }
+
+    private static MenuItem item(String key, boolean enabled, Runnable action) {
+        return new MenuItem(Component.translatable("integratedntwiki.menu." + key).getString(), enabled, action);
+    }
+
+    /** Builds the menu Chromium asked for (about a link, an image, a selection, an editable field or the page). */
+    private void pollContextMenu(BrowserTab tab) {
+        BrowserContextMenu.Request r = BrowserContextMenu.take();
+        if (r == null || tab == null || r.browser() != tab.browser() || drag != Drag.NONE) return;
+        org.cef.browser.CefFrame frame = r.frame() != null ? r.frame() : tab.browser().getFocusedFrame();
+        java.util.List<MenuItem> items = new java.util.ArrayList<>();
+        boolean hasSelection = !r.selection().isBlank();
+        int flags = r.editFlags();
+        if (r.linkUrl() != null) {
+            String link = r.linkUrl();
+            items.add(item("openLinkTab", WikiUrls.isTopLevelAllowed(link), () -> openInNewTab(link)));
+            items.add(item("copyLink", true, () -> copyToClipboard(link)));
+        }
+        if (r.imageUrl() != null) {
+            String image = r.imageUrl();
+            items.add(item("openImageTab", WikiUrls.isTopLevelAllowed(image), () -> openInNewTab(image)));
+            items.add(item("copyImageUrl", true, () -> copyToClipboard(image)));
+        }
+        if (r.editable()) {
+            items.add(item("cut", (flags & org.cef.callback.CefContextMenuParams.EditStateFlags.CM_EDITFLAG_CAN_CUT) != 0, () -> { frame.cut(); returnKeyboardToPage(); }));
+        }
+        if (r.editable() || hasSelection) {
+            boolean canCopy = r.editable() ? (flags & org.cef.callback.CefContextMenuParams.EditStateFlags.CM_EDITFLAG_CAN_COPY) != 0 : true;
+            String selected = r.selection();
+            items.add(item("copy", canCopy, () -> {
+                frame.copy(); // Chromium's own copy (OS clipboard); the plain text is also put there as a fallback
+                if (!r.editable()) copyToClipboard(selected);
+                returnKeyboardToPage();
+            }));
+        }
+        if (r.editable()) {
+            items.add(item("paste", (flags & org.cef.callback.CefContextMenuParams.EditStateFlags.CM_EDITFLAG_CAN_PASTE) != 0, () -> { frame.paste(); returnKeyboardToPage(); }));
+        }
+        if (r.linkUrl() == null && r.imageUrl() == null && !r.editable() && !hasSelection) {
+            items.add(item("back", tab.canGoBack(), () -> goBack(tab)));
+            items.add(item("forward", tab.canGoForward(), () -> goForward(tab)));
+            items.add(item("reload", true, () -> tab.browser().reload()));
+        }
+        if (r.editable() || r.linkUrl() == null && r.imageUrl() == null) {
+            items.add(item("selectAll", true, () -> {
+                frame.executeJavaScript("document.execCommand('selectAll')", frame.getURL(), 0);
+                returnKeyboardToPage();
+            }));
+        }
+        if (items.isEmpty()) return;
+        int w = 0;
+        for (MenuItem it : items) w = Math.max(w, font.width(it.label()));
+        menuItems = items;
+        menuW = w + 14;
+        menuH = items.size() * MENU_ITEM_H + 4;
+        menuX = Math.max(0, Math.min(rightClickX, shellW() - menuW));
+        menuY = Math.max(0, Math.min(rightClickY, shellH() - menuH));
+        menuTab = tab;
+        menuOpen = true;
+        closeZoomMenu();
+    }
+
+    private void drawContextMenu(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        g.fill(menuX, menuY, menuX + menuW, menuY + menuH, EDGE);
+        g.fill(menuX + 1, menuY + 1, menuX + menuW - 1, menuY + menuH - 1, TAB_ACTIVE);
+        int hovered = menuItemAt(mouseX, mouseY);
+        for (int i = 0; i < menuItems.size(); i++) {
+            MenuItem it = menuItems.get(i);
+            int y = menuY + 2 + i * MENU_ITEM_H;
+            if (i == hovered && it.enabled()) g.fill(menuX + 1, y, menuX + menuW - 1, y + MENU_ITEM_H, BUTTON_HOVER);
+            g.text(font, it.label(), menuX + 7, y + (MENU_ITEM_H - font.lineHeight) / 2 + 1, it.enabled() ? TEXT : TEXT_DIM, false);
+        }
+    }
+
+    /** The wiki could not be loaded: the error replaces the page area (Chromium's own error page is a navigation we do not control). */
+    private void drawLoadError(GuiGraphicsExtractor g, Rect c, BrowserTab tab) {
+        g.fill(c.x(), c.y(), c.right(), c.bottom(), PAGE_BASE);
+        int cx = c.x() + c.w() / 2, y = c.y() + Math.max(10, c.h() / 3);
+        g.centeredText(font, Component.translatable("integratedntwiki.error.title"), cx, y, ERROR_COLOR);
+        g.centeredText(font, Component.literal(fit(tab.errorText(), c.w() - 20)), cx, y + 14, TEXT);
+        if (tab.errorUrl() != null) g.centeredText(font, Component.literal(fit(tab.errorUrl(), c.w() - 20)), cx, y + 26, TEXT_DIM);
+        g.centeredText(font, Component.translatable("integratedntwiki.error.retry"), cx, y + 42, TEXT_DIM);
+    }
+
     private void closeTabAt(int index) {
         if (session.closeTab(index)) closeWindow();
     }
@@ -999,6 +1150,13 @@ public final class ChromiumProofScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         int key = event.key();
         BrowserTab tab = session.active();
+        if (menuOpen) { // any key closes the context menu; Esc is only that
+            closeContextMenu();
+            if (key == GLFW.GLFW_KEY_ESCAPE) {
+                consumedKeys.add(key);
+                return true;
+            }
+        }
         // Test hooks (Ctrl+Shift+F1..F9) and Esc belong to this screen and are never sent to the page.
         int mods = GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SHIFT;
         int test = key - GLFW.GLFW_KEY_F1;

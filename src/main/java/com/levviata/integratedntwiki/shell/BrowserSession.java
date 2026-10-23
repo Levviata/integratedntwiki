@@ -14,6 +14,7 @@ import java.util.List;
 import org.cef.browser.CefBrowser;
 import org.cef.browser.CefFrame;
 import org.cef.handler.CefDisplayHandlerAdapter;
+import org.cef.handler.CefLoadHandler;
 import org.cef.handler.CefLoadHandlerAdapter;
 import org.lwjgl.glfw.GLFW;
 
@@ -37,7 +38,7 @@ public final class BrowserSession {
     private static final int MAX_CLOSED = 10;
     private final Deque<Pending> pending = new ArrayDeque<>();
     /** Addresses of closed tabs, most recent first (Ctrl+Shift+T reopens them). */
-    private final Deque<String> closed = new ArrayDeque<>();
+    private static final Deque<String> closed = new ArrayDeque<>();
     private int active;
     private int x, y, w, h;
     /** Maximized: the window fills the screen; {@code restore*} is where it goes back to. Same unit as x/y/w/h. */
@@ -218,6 +219,24 @@ public final class BrowserSession {
         if (n >= 1 && n <= tabs.size()) select(n - 1);
     }
 
+    private static void remember(String url) {
+        if (url == null || !WikiUrls.isTopLevelAllowed(url)) return;
+        IntegratedNTWiki.LOGGER.info("Closed tab remembered for reopening: {}", url);
+        closed.push(url);
+        while (closed.size() > MAX_CLOSED) closed.removeLast();
+    }
+
+    /** Moves a tab to a new position (drag to reorder). The active tab stays the same tab. */
+    public void moveTab(int from, int to) {
+        if (from < 0 || from >= tabs.size()) return;
+        to = Math.max(0, Math.min(to, tabs.size() - 1));
+        if (from == to) return;
+        BrowserTab activeTab = tabs.get(active);
+        BrowserTab moved = tabs.remove(from);
+        tabs.add(to, moved);
+        active = tabs.indexOf(activeTab);
+    }
+
     public boolean hasClosedTabs() { return !closed.isEmpty(); }
 
     /** Ctrl+Shift+T: opens the most recently closed tab again and switches to it. @return the new tab, or null */
@@ -251,12 +270,7 @@ public final class BrowserSession {
     public boolean closeTab(int i) {
         if (i < 0 || i >= tabs.size()) return tabs.isEmpty();
         BrowserTab gone = tabs.remove(i);
-        String url = gone.url();
-        if (url != null && WikiUrls.isTopLevelAllowed(url)) {
-            IntegratedNTWiki.LOGGER.info("Closed tab remembered for reopening: {}", url);
-            closed.push(url);
-            while (closed.size() > MAX_CLOSED) closed.removeLast();
-        }
+        remember(gone.url());
         gone.close();
         if (tabs.isEmpty()) return true;
         select(i < active ? active - 1 : Math.min(active, tabs.size() - 1));
@@ -282,7 +296,9 @@ public final class BrowserSession {
     /** Ends the session: every Chromium browser and icon texture is released. */
     public void dispose() {
         pending.clear();
-        closed.clear();
+        // Like Chrome, closing the window keeps its tabs reopenable: remember them (the list is static, so it outlives
+        // this session object; it holds only addresses, no browsers). Pushed last-to-first so tab 1 is reopened first.
+        for (int i = tabs.size() - 1; i >= 0; i--) remember(tabs.get(i).url());
         for (BrowserTab tab : tabs) tab.close();
         tabs.clear();
         active = 0;
@@ -309,6 +325,27 @@ public final class BrowserSession {
             public void onLoadingStateChange(CefBrowser browser, boolean isLoading, boolean canGoBack, boolean canGoForward) {
                 BrowserTab tab = tabFor(browser);
                 if (tab != null) tab.setLoadingState(isLoading, canGoBack, canGoForward);
+            }
+
+            @Override
+            public void onLoadStart(CefBrowser browser, CefFrame frame, org.cef.network.CefRequest.TransitionType transitionType) {
+                BrowserTab tab = tabFor(browser);
+                if (tab != null && frame.isMain()) tab.clearLoadError();
+            }
+
+            /**
+             * The wiki could not be loaded (offline, DNS, timeout, certificate ...). Chromium's own error page would be
+             * a navigation we do not control, so the shell draws the error over the page instead. Cancelled loads
+             * (a new navigation, Stop) and loads our own URL policy blocked are not errors the user needs told about.
+             */
+            @Override
+            public void onLoadError(CefBrowser browser, CefFrame frame, CefLoadHandler.ErrorCode errorCode, String errorText, String failedUrl) {
+                BrowserTab tab = tabFor(browser);
+                if (tab == null || !frame.isMain()) return;
+                if (errorCode == CefLoadHandler.ErrorCode.ERR_ABORTED || errorCode == CefLoadHandler.ErrorCode.ERR_BLOCKED_BY_CLIENT) return;
+                IntegratedNTWiki.LOGGER.warn("Page failed to load: {} ({} {})", failedUrl, errorCode, errorText);
+                String text = errorText != null && !errorText.isBlank() ? errorText : String.valueOf(errorCode);
+                tab.setLoadError(text, failedUrl);
             }
 
             @Override
