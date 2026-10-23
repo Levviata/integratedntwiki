@@ -1,0 +1,10 @@
+The browser shell should be able to be out bounds of Minecraft's window.
+
+JEI + browser integration, JEI should be opened with a new icon which will look like [JEI], on press the window shell will resize horizontally to let JEI's GUI coexist.
+
+F9 can be pressed in any other screen and it will overlay over. When overlaying another screen, the wiki screen should not have a background.
+
+Different sections of the screen make the window shell snap to it (ex: left, up, right, down).
+
+
+
