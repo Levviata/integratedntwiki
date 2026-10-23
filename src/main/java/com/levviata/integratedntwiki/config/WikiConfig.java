@@ -1,6 +1,7 @@
 package com.levviata.integratedntwiki.config;
 
 import com.levviata.integratedntwiki.browser.ExternalBrowser;
+import com.levviata.integratedntwiki.client.SearchMode;
 import java.util.List;
 import java.util.Locale;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -49,9 +50,35 @@ public final class WikiConfig {
                             "Ctrl+1..Ctrl+N switch to tab N and only exist up to this number; Ctrl+9 (last tab) needs 9 or more.")
                     .defineInRange("maxTabs", 8, 1, 24);
 
+    public static final ModConfigSpec.DoubleValue RANGE_SEARCH =
+            BUILDER.comment("Reach in blocks of the normal block/entity search (H). Independent of the other three ranges.")
+                    .defineInRange("rangeSearch", 4.5, 0.5, 512.0);
+
+    public static final ModConfigSpec.DoubleValue LIQUID_RANGE_SEARCH =
+            BUILDER.comment("Reach in blocks of the normal liquid search (Ctrl+H). Independent of the other three ranges.")
+                    .defineInRange("liquidRangeSearch", 4.5, 0.5, 512.0);
+
+    public static final ModConfigSpec.DoubleValue LONG_RANGE_SEARCH =
+            BUILDER.comment("Reach in blocks of the long-range block/entity search (Alt+H). Independent of the other three ranges.")
+                    .defineInRange("longRangeSearch", 64.0, 0.5, 512.0);
+
+    public static final ModConfigSpec.DoubleValue LIQUID_LONG_RANGE_SEARCH =
+            BUILDER.comment("Reach in blocks of the long-range liquid search (Ctrl+Alt+H). Independent of the other three ranges.")
+                    .defineInRange("liquidLongRangeSearch", 32.0, 0.5, 512.0);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private WikiConfig() {}
+
+    /** The reach for a search mode: each mode reads its own entry, nothing is shared. */
+    public static double range(SearchMode mode) {
+        return switch (mode) {
+            case NORMAL -> RANGE_SEARCH.get();
+            case LIQUID -> LIQUID_RANGE_SEARCH.get();
+            case LONG -> LONG_RANGE_SEARCH.get();
+            case LONG_LIQUID -> LIQUID_LONG_RANGE_SEARCH.get();
+        };
+    }
 
     private static boolean validMapping(Object entry) {
         return entry instanceof String s && s.indexOf('=') > 0 && !s.endsWith("=");

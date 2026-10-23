@@ -1,6 +1,14 @@
 package com.levviata.integratedntwiki.client;
 
+import com.levviata.integratedntwiki.browser.UrlInput;
+import com.levviata.integratedntwiki.browser.WikiUrls;
 import com.levviata.integratedntwiki.client.jei.JeiHover;
+import com.levviata.integratedntwiki.mcef.MCEF;
+import com.levviata.integratedntwiki.wiki.WikiSession;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import net.minecraft.network.chat.Component;
 import com.levviata.integratedntwiki.client.screen.WikiScreen;
 import com.levviata.integratedntwiki.mcef.ChromiumProofScreen;
 import java.util.Optional;
@@ -25,19 +33,17 @@ public final class WikiEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.gui.screen() != null) return;
         while (WikiKeys.OPEN_CHROMIUM_TEST.consumeClick()) ChromiumProofScreen.open(mc);
-        boolean liquid = false, normal = false;
-        while (WikiKeys.OPEN_WIKI_LIQUID.consumeClick()) liquid = true;
-        while (WikiKeys.OPEN_WIKI.consumeClick()) normal = true;
-        if (liquid || normal) open(null, liquid);
+        SearchMode mode = WikiKeys.consumeInGame();
+        if (mode != null) open(null, mode);
     }
 
     private static void onScreenKey(ScreenEvent.KeyPressed.Pre event) {
         Screen screen = event.getScreen();
         if (screen instanceof WikiScreen || screen instanceof ChromiumProofScreen || typing(screen)) return;
-        WikiKeys.Press press = WikiKeys.press(event.getKeyEvent());
-        if (press == WikiKeys.Press.NONE) return;
+        SearchMode mode = WikiKeys.press(event.getKeyEvent());
+        if (mode == null) return;
         event.setCanceled(true);
-        open(screen, press == WikiKeys.Press.LIQUID);
+        open(screen, mode);
     }
 
     private static boolean typing(Screen screen) {
@@ -45,9 +51,35 @@ public final class WikiEvents {
         return ModList.get().isLoaded("jei") && JeiHover.typing();
     }
 
-    /** Opens the browser on whatever is hovered (in a screen) or in the crosshair (in-game). */
-    private static void open(Screen parent, boolean liquid) {
-        Optional<WikiTarget> target = parent != null ? WikiTargets.hovered(parent) : WikiTargets.lookedAt(liquid);
-        WikiScreen.open(parent, target.orElse(null), liquid ? "Nothing liquid to look up here" : "Nothing to look up here");
+    private static volatile boolean resolving;
+
+    /**
+     * Finds what is hovered (in a screen) or in the crosshair (in-game, within the mode's own reach) and shows its
+     * article in the integrated Chromium browser. The article name is resolved through the MediaWiki API first, so
+     * the display-name / mapped-article fallback of the old H key still applies.
+     */
+    private static void open(Screen parent, SearchMode mode) {
+        Minecraft mc = Minecraft.getInstance();
+        Optional<WikiTarget> target = parent != null ? WikiTargets.hovered(parent) : WikiTargets.lookedAt(mode);
+        if (MCEF.state() == MCEF.State.FAILED) { // Chromium could not start: the old native screen still works
+            WikiScreen.open(parent, target.orElse(null), mode.liquid() ? "Nothing liquid to look up here" : "Nothing to look up here");
+            return;
+        }
+        if (target.isEmpty()) {
+            String key = mode.liquid() ? "integratedntwiki.search.nothingLiquid" : "integratedntwiki.search.nothing";
+            ChromiumProofScreen.open(mc, parent, WikiUrls.HOME_URL, Component.translatable(key).getString());
+            return;
+        }
+        if (resolving) return;
+        resolving = true;
+        List<String> names = target.get().candidates();
+        WikiSession.INSTANCE.load(names).whenComplete((article, failure) -> mc.execute(() -> {
+            resolving = false;
+            String url = failure == null
+                    ? WikiUrls.HOME_URL + "wiki/" + UrlInput.encodeTitle(article.title())
+                    : UrlInput.SEARCH_URL + URLEncoder.encode(names.get(0), StandardCharsets.UTF_8);
+            Screen now = mc.gui.screen();
+            ChromiumProofScreen.open(mc, now instanceof ChromiumProofScreen ? parent : now, url, null);
+        }));
     }
 }

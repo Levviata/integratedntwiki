@@ -19,6 +19,11 @@ public final class UrlInput {
 
     private UrlInput() {}
 
+
+    /** An article title as the last part of a /wiki/ address: spaces become underscores, everything else is percent-encoded. */
+    public static String encodeTitle(String title) {
+        return URLEncoder.encode(title.trim().replace(' ', '_'), StandardCharsets.UTF_8).replace("+", "%20");
+    }
     public static Optional<String> toUrl(String typed) {
         String text = typed == null ? "" : typed.strip();
         if (text.isEmpty()) return Optional.empty();

@@ -195,6 +195,17 @@ public final class BrowserSession {
         return true;
     }
 
+    /**
+     * The H key: show {@code url} in this window as a new active tab (created on the next frame, so it also works
+     * before Chromium has started). At the tab limit the active tab is reused instead. Refused addresses are ignored.
+     */
+    public void showAddress(String url) {
+        if (!WikiUrls.isTopLevelAllowed(url)) return;
+        if (tabs.size() + pending.size() < maxTabs()) { pending.add(new Pending(url, true)); return; }
+        BrowserTab now = active();
+        if (now != null) now.browser().loadURL(url);
+    }
+
     public void openPending(int pixelW, int pixelH) {
         Pending next;
         while ((next = pending.poll()) != null) openTab(next.url(), next.activate(), pixelW, pixelH);
@@ -484,6 +495,6 @@ public final class BrowserSession {
 
     /** Opens the first tab if the session has none. */
     public void ensureFirstTab(int pixelW, int pixelH) {
-        if (tabs.isEmpty()) openTab(WikiUrls.HOME_URL, true, pixelW, pixelH);
+        if (tabs.isEmpty() && pending.isEmpty()) openTab(WikiUrls.HOME_URL, true, pixelW, pixelH);
     }
 }

@@ -22,6 +22,11 @@ public final class WikiKeys {
             "key.integratedntwiki.openWikiLiquid", KeyConflictContext.UNIVERSAL, KeyModifier.CONTROL,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
 
+    /** Alt+H: long-range block/entity search. Ctrl+Alt+H is this same key with Ctrl added (long-range liquid). */
+    public static final KeyMapping OPEN_WIKI_LONG = new KeyMapping(
+            "key.integratedntwiki.openWikiLong", KeyConflictContext.UNIVERSAL, KeyModifier.ALT,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
+
     /** Phase 1 only: opens the bare Chromium proof screen. Removed once the real browser exists. */
     public static final KeyMapping OPEN_CHROMIUM_TEST = new KeyMapping(
             "key.integratedntwiki.chromiumTest", KeyConflictContext.UNIVERSAL, KeyModifier.NONE,
@@ -37,17 +42,39 @@ public final class WikiKeys {
     public static void register(RegisterKeyMappingsEvent event) {
         event.register(OPEN_WIKI);
         event.register(OPEN_WIKI_LIQUID);
+        event.register(OPEN_WIKI_LONG);
         event.register(OPEN_CHROMIUM_TEST);
         event.register(TOGGLE_URL_BAR);
     }
 
-    /** Which wiki key (if any) a raw key press inside a screen corresponds to. */
-    enum Press { NONE, NORMAL, LIQUID }
-
-    static Press press(KeyEvent event) {
-        if (chord(OPEN_WIKI_LIQUID, event)) return Press.LIQUID;
-        return chord(OPEN_WIKI, event) ? Press.NORMAL : Press.NONE;
+    /** Which search a raw key press inside a screen asks for, or null when it is not a wiki key. Long chords first. */
+    static SearchMode press(KeyEvent event) {
+        if (chord(OPEN_WIKI_LONG, event))
+            return SearchMode.of((event.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0, true);
+        if (chord(OPEN_WIKI_LIQUID, event)) return SearchMode.LIQUID;
+        return chord(OPEN_WIKI, event) ? SearchMode.NORMAL : null;
     }
+
+    /**
+     * In-game (no screen) the mapping that fired does not say which modifiers NeoForge resolved (Ctrl+Alt+H may
+     * arrive as the Ctrl+H or the Alt+H mapping), so the mode comes from the mapping plus the physical Ctrl/Alt state.
+     */
+    static SearchMode consumeInGame() {
+        boolean ctrl = ctrlDown(), alt = altDown();
+        SearchMode mode = null;
+        while (OPEN_WIKI_LONG.consumeClick()) mode = SearchMode.stronger(mode, SearchMode.of(ctrl, true));
+        while (OPEN_WIKI_LIQUID.consumeClick()) mode = SearchMode.stronger(mode, SearchMode.of(true, alt));
+        while (OPEN_WIKI.consumeClick()) mode = SearchMode.stronger(mode, SearchMode.of(ctrl, alt));
+        return mode;
+    }
+
+    private static boolean down(int left, int right) {
+        long window = GLFW.glfwGetCurrentContext();
+        return GLFW.glfwGetKey(window, left) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(window, right) == GLFW.GLFW_PRESS;
+    }
+
+    private static boolean ctrlDown() { return down(GLFW.GLFW_KEY_LEFT_CONTROL, GLFW.GLFW_KEY_RIGHT_CONTROL); }
+    private static boolean altDown() { return down(GLFW.GLFW_KEY_LEFT_ALT, GLFW.GLFW_KEY_RIGHT_ALT); }
 
     /** Whether a raw key press is exactly this (rebindable) mapping, modifier included. */
     public static boolean pressed(KeyMapping mapping, KeyEvent event) {

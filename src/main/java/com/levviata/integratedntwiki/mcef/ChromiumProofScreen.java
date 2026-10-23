@@ -124,6 +124,9 @@ public final class ChromiumProofScreen extends Screen {
     /** Keys whose press this screen consumed (shortcuts, Esc): their release must not reach the page either. */
     private final Set<Integer> consumedKeys = new HashSet<>();
 
+    /** Shown once as a status line when the screen opens (e.g. "Nothing to look up here"); null for none. */
+    private String openMessage;
+
     private ChromiumProofScreen(Screen parent) {
         super(Component.translatable("integratedntwiki.title"));
         this.parent = parent;
@@ -133,10 +136,19 @@ public final class ChromiumProofScreen extends Screen {
         minecraft.gui.setScreen(new ChromiumProofScreen(minecraft.gui.screen()));
     }
 
+    /** The H key: opens the window over {@code parent} on {@code url} (a wiki address), optionally with a message. */
+    public static void open(net.minecraft.client.Minecraft minecraft, Screen parent, String url, String message) {
+        ChromiumProofScreen screen = new ChromiumProofScreen(parent);
+        screen.openMessage = message;
+        BrowserSession.get().showAddress(url);
+        minecraft.gui.setScreen(screen);
+    }
+
     @Override
     protected void init() {
         MCEF.prepare();
         session = BrowserSession.get();
+        if (openMessage != null) { showStatus(openMessage); openMessage = null; }
         session.useUnit(unit());
         session.place(shellW(), shellH());
         if (!shown) {
