@@ -14,6 +14,7 @@ public final class BrowserTab {
     private Favicons.Entry icon;
     private String iconUrl = "";
     private int pixelWidth, pixelHeight;
+    private double zoomLevel;
 
     BrowserTab(MCEFBrowser browser, String url, int pixelWidth, int pixelHeight) {
         this.browser = browser;
@@ -47,12 +48,36 @@ public final class BrowserTab {
         this.canGoForward = canGoForward;
     }
 
-    /** @return true if the icon URL changed and a new icon was requested */
-    boolean setIconUrl(String url) {
+    /**
+     * @param declared whether the page names this icon itself (false: {@code url} is only the {@code /favicon.ico} guess)
+     * @return true if the icon URL changed and a new icon was requested
+     */
+    boolean setIconUrl(String url, boolean declared) {
         if (url == null || url.equals(iconUrl)) return false;
         iconUrl = url;
-        icon = Favicons.request(url);
+        icon = Favicons.request(url, declared);
         return true;
+    }
+
+    // ---- zoom: Chromium's own page zoom (CEF zoom level, 0.0 = 100%), remembered per tab
+
+    /** The zoom level this tab is meant to have; reapplied when the tab is shown and after each page load. */
+    public double zoomLevel() { return zoomLevel; }
+
+    /** What Chromium reports right now (shown in the zoom menu, so it is never a guess). */
+    public double actualZoomLevel() { return browser.getZoomLevel(); }
+
+    public void setZoomLevel(double level) {
+        zoomLevel = level;
+        browser.setZoomLevel(level);
+    }
+
+    /**
+     * Chromium keeps zoom per site, so two tabs on the same site would otherwise share one zoom. Putting this tab's own
+     * level back whenever it is shown or has finished loading is what makes zoom per tab.
+     */
+    void reapplyZoom() {
+        if (Math.abs(browser.getZoomLevel() - zoomLevel) > 1e-3) browser.setZoomLevel(zoomLevel);
     }
 
     /** Resizes Chromium's view when the content area changed (pixels). */

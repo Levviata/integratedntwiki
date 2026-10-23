@@ -2,6 +2,7 @@ package com.levviata.integratedntwiki.mcef;
 
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
+import org.cef.misc.EventFlags;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -26,6 +27,10 @@ public final class BrowserInput {
     private int viewX, viewY, viewWidth, viewHeight;
     private float scale = 1F;
     private int modifiers; // GLFW modifier bits from the latest key event
+    private double lastX, lastY; // last pointer position sent to the page (GUI units), for cancelling autoscroll
+    /** When a cancel of autoscroll that Esc did not end is escalated to a click (0 = no cancel pending). */
+    private long cancelEscalateAt;
+    private static final long CANCEL_ESCALATE_MILLIS = 250;
     private final ClickCounter clicks = new ClickCounter();
     /** Click count sent with each button's press, repeated on its release (indexed by GLFW button 0..2). */
     private final int[] pressCount = {1, 1, 1};
@@ -67,12 +72,32 @@ public final class BrowserInput {
         boolean focused = GLFW.glfwGetWindowAttrib(GLFW.glfwGetCurrentContext(), GLFW.GLFW_FOCUSED) == GLFW.GLFW_TRUE;
         if (focused != windowFocused) {
             windowFocused = focused;
+            if (!focused) cancelAutoscroll(); // alt-tab away: nothing would end it
             applyFocus();
         }
     }
 
     private void applyFocus() {
         browser.setFocus(owner == Owner.BROWSER && windowFocused);
+    }
+
+    // ---- modifier keys held right now, as CEF event flags
+
+    private static boolean down(long window, int key) {
+        return GLFW.glfwGetKey(window, key) == GLFW.GLFW_PRESS;
+    }
+
+    /**
+     * Ctrl / Shift / Alt as Chromium's event flags, read from the keyboard at the moment of the event (not remembered from
+     * the last key event, which goes stale when a key is released while another screen part had focus).
+     */
+    static int heldFlags() {
+        long w = GLFW.glfwGetCurrentContext();
+        int f = 0;
+        if (down(w, GLFW.GLFW_KEY_LEFT_SHIFT) || down(w, GLFW.GLFW_KEY_RIGHT_SHIFT)) f |= EventFlags.EVENTFLAG_SHIFT_DOWN;
+        if (down(w, GLFW.GLFW_KEY_LEFT_CONTROL) || down(w, GLFW.GLFW_KEY_RIGHT_CONTROL)) f |= EventFlags.EVENTFLAG_CONTROL_DOWN;
+        if (down(w, GLFW.GLFW_KEY_LEFT_ALT) || down(w, GLFW.GLFW_KEY_RIGHT_ALT)) f |= EventFlags.EVENTFLAG_ALT_DOWN;
+        return f;
     }
 
     private int pixelX(double gui) {
@@ -86,7 +111,9 @@ public final class BrowserInput {
     // ---- mouse
 
     public void mouseMoved(double x, double y) {
-        browser.sendMouseMove(pixelX(x), pixelY(y));
+        lastX = x;
+        lastY = y;
+        browser.sendMouseMove(pixelX(x), pixelY(y), heldFlags());
     }
 
     /**
@@ -99,14 +126,16 @@ public final class BrowserInput {
         int px = pixelX(x), py = pixelY(y);
         int count = clicks.press(button, px, py, System.nanoTime(), doubleClick);
         pressCount[button] = count;
-        browser.sendMousePress(px, py, button, count);
+        lastX = x;
+        lastY = y;
+        browser.sendMousePress(px, py, button, count, heldFlags());
         return true;
     }
 
     /** Releases are always forwarded, even outside the view, so a button can never stay stuck down in the page. */
     public boolean mouseReleased(double x, double y, int button) {
         if (button > MAX_FORWARDED_BUTTON) return false;
-        browser.sendMouseRelease(pixelX(x), pixelY(y), button, pressCount[button]);
+        browser.sendMouseRelease(pixelX(x), pixelY(y), button, pressCount[button], heldFlags());
         return true;
     }
 
@@ -121,13 +150,56 @@ public final class BrowserInput {
 
     /** Dragging continues outside the view (text selection, scrollbar thumbs keep following the pointer). */
     public void mouseDragged(double x, double y) {
-        browser.sendMouseMove(pixelX(x), pixelY(y));
+        lastX = x;
+        lastY = y;
+        browser.sendMouseMove(pixelX(x), pixelY(y), heldFlags());
     }
 
-    public boolean mouseScrolled(double x, double y, double scrollY) {
+    /**
+     * Wheel: vertical, plus horizontal for a horizontal wheel / tilt. This java-cef takes one wheel delta per event, so
+     * a horizontal turn is sent as Shift+wheel, which is what Chromium itself turns into horizontal scrolling. A real
+     * Shift+wheel arrives with Shift already held.
+     */
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
         if (!inView(x, y)) return false;
-        browser.sendMouseWheel(pixelX(x), pixelY(y), scrollY, modifiers);
+        int flags = heldFlags();
+        if (scrollY != 0) browser.sendMouseWheel(pixelX(x), pixelY(y), scrollY, flags);
+        // Chromium's wheel delta is the direction the content moves, so a turn to the right (+x) is a negative delta.
+        if (scrollX != 0) browser.sendMouseWheel(pixelX(x), pixelY(y), -scrollX, flags | EventFlags.EVENTFLAG_SHIFT_DOWN);
         return true;
+    }
+
+    // ---- autoscroll (middle-click scrolling, drawn and driven by Chromium)
+
+    /** Whether Chromium's autoscroll is running in this page (it shows its panning cursor exactly as long as it does). */
+    public boolean autoscrolling() {
+        return browser.isAutoscrolling();
+    }
+
+    /**
+     * Ends an autoscroll that is running, without clicking anything in the page. Esc is what ends it in Chromium (any key
+     * does), and it is harmless to the page. If the cursor still says "autoscrolling" shortly after (see {@link #tick}), the
+     * cancel is repeated as the middle click that ends it in Chromium too.
+     */
+    public void cancelAutoscroll() {
+        if (!browser.isAutoscrolling()) return;
+        int esc = GLFW.GLFW_KEY_ESCAPE;
+        long scan = GLFW.glfwGetKeyScancode(esc);
+        browser.sendKeyPress(esc, scan, 0);
+        browser.sendKeyRelease(esc, scan, 0);
+        browser.sendMouseMove(pixelX(lastX), pixelY(lastY), 0); // makes Chromium re-evaluate (and re-send) the cursor
+        cancelEscalateAt = System.currentTimeMillis() + CANCEL_ESCALATE_MILLIS;
+    }
+
+    /** Call every frame: finishes a cancel that Esc did not complete, so autoscroll can never stay stuck on. */
+    public void tick() {
+        if (cancelEscalateAt == 0 || System.currentTimeMillis() < cancelEscalateAt) return;
+        cancelEscalateAt = 0;
+        if (!browser.isAutoscrolling()) return;
+        int px = pixelX(lastX), py = pixelY(lastY);
+        // a middle press while autoscrolling ends it and is swallowed by the page; the release closes the pair
+        browser.sendMousePress(px, py, GLFW.GLFW_MOUSE_BUTTON_MIDDLE, 1, 0);
+        browser.sendMouseRelease(px, py, GLFW.GLFW_MOUSE_BUTTON_MIDDLE, 1, 0);
     }
 
     // ---- keyboard and text (only while the browser owns the keyboard)
@@ -153,7 +225,12 @@ public final class BrowserInput {
      */
     public boolean charTyped(CharacterEvent event) {
         if (owner != Owner.BROWSER) return false;
-        for (char c : Character.toChars(event.codepoint())) browser.sendKeyTyped(c, 0);
+        // Only Shift is attached, and only to Space: Shift+Space is "page up" in Chromium and it reads that from the text
+        // event, not the key event. Other modifiers stay off so AltGr (reported as Ctrl+Alt) still types its character.
+        int flags = heldFlags();
+        boolean shiftSpace = event.codepoint() == ' ' && (flags & EventFlags.EVENTFLAG_SHIFT_DOWN) != 0
+                && (flags & (EventFlags.EVENTFLAG_CONTROL_DOWN | EventFlags.EVENTFLAG_ALT_DOWN)) == 0;
+        for (char c : Character.toChars(event.codepoint())) browser.sendKeyTyped(c, shiftSpace ? GLFW.GLFW_MOD_SHIFT : 0);
         return true;
     }
 }

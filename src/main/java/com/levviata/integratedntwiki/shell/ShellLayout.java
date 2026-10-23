@@ -5,7 +5,7 @@ package com.levviata.integratedntwiki.shell;
  * <pre>
  * +-----------------------------------------------------------+  window
  * | [tab][tab][tab] [+]                          [ _ ] [ X ]  |  tab bar     (drag to move the window)
- * | [<] [>] [R]  page title ...                               |  toolbar     (title, or the URL field when the URL bar is shown; [globe] toggles it)
+ * | [<] [>] [R]  page title ...                     [zoom][globe]|  toolbar     (title, or the URL field when the URL bar is shown; [zoom] opens the zoom menu, [globe] toggles the URL bar)
  * | +-------------------------------------------------------+ |
  * | |                  Chromium view                        | |  content
  * | +-------------------------------------------------------+ |
@@ -23,6 +23,8 @@ public final class ShellLayout {
     public static final int HOVER_ZONE = 3;
     /** Length of the resize corner along the frame. */
     public static final int CORNER = 9;
+    public static final int ZOOM_MENU_W = 150, ZOOM_MENU_H = 24, ZOOM_CELL = 18;
+    public static final int FIND_W = 210, FIND_H = 22, FIND_CELL = 16;
 
     public record Rect(int x, int y, int w, int h) {
         public int right() { return x + w; }
@@ -34,6 +36,10 @@ public final class ShellLayout {
         NONE, TAB, TAB_CLOSE, NEW_TAB, MINIMIZE, CLOSE, BACK, FORWARD, RELOAD, URL_BUTTON,
         /** The editable URL field (only while the URL bar is visible; otherwise that area shows the title and drags the window). */
         URL_FIELD,
+        /** The zoom button in the toolbar, and the parts of the zoom menu it opens ("- 100% + Reset"). */
+        ZOOM_BUTTON, ZOOM_MENU, ZOOM_OUT, ZOOM_VALUE, ZOOM_IN, ZOOM_RESET,
+        /** The find-in-page bar over the top-right of the page. */
+        FIND_BAR, FIND_FIELD, FIND_PREVIOUS, FIND_NEXT, FIND_CLOSE,
         /** Empty tab-bar / toolbar / frame area: dragging it moves the window. */
         DRAG,
         CONTENT, EDGE_RIGHT, EDGE_BOTTOM, CORNER
@@ -63,18 +69,49 @@ public final class ShellLayout {
     public Rect reload() { Rect f = forward(); return new Rect(f.right() + 2, f.y(), TOOL_BUTTON, TOOLBAR - 2); }
 
     public Rect urlButton() { Rect t = toolbar(); return new Rect(t.right() - 2 - TOOL_BUTTON, t.y() + 1, TOOL_BUTTON, TOOLBAR - 2); }
+    public Rect zoomButton() { Rect u = urlButton(); return new Rect(u.x() - 2 - TOOL_BUTTON, u.y(), TOOL_BUTTON, TOOLBAR - 2); }
 
     /** Space for the page title, or the URL field while the URL bar is visible, between the navigation buttons and the URL button. */
     public Rect title() {
         Rect t = toolbar();
         int left = reload().right() + 8;
-        return new Rect(left, t.y(), Math.max(0, urlButton().x() - 4 - left), TOOLBAR);
+        return new Rect(left, t.y(), Math.max(0, zoomButton().x() - 4 - left), TOOLBAR);
     }
 
     public Rect urlField() { Rect t = title(); return new Rect(t.x(), t.y() + 2, t.w(), TOOLBAR - 4); }
 
     /** The narrow strip along the very top of the window that reveals the URL bar on hover. */
     public Rect hoverZone() { return new Rect(x, y, w, HOVER_ZONE); }
+
+    // ---- zoom menu: "[-  100%  +  [Reset]]", dropping down from the toolbar's right end over the page
+
+    public Rect zoomMenu() {
+        Rect t = toolbar();
+        return new Rect(Math.max(t.x(), t.right() - ZOOM_MENU_W - 2), t.bottom() + 1, Math.min(ZOOM_MENU_W, t.w()), ZOOM_MENU_H);
+    }
+
+    private Rect zoomCell(int offset, int width) {
+        Rect m = zoomMenu();
+        return new Rect(m.x() + offset, m.y() + 3, width, ZOOM_CELL);
+    }
+
+    public Rect zoomOut() { return zoomCell(3, ZOOM_CELL); }
+    public Rect zoomValue() { return zoomCell(3 + ZOOM_CELL + 2, 44); }
+    public Rect zoomIn() { return zoomCell(3 + ZOOM_CELL + 2 + 44 + 2, ZOOM_CELL); }
+    public Rect zoomReset() { Rect i = zoomIn(); Rect m = zoomMenu(); return new Rect(i.right() + 4, i.y(), Math.max(0, m.right() - 3 - (i.right() + 4)), ZOOM_CELL); }
+
+    // ---- find bar: "[ text  ][^][v][x]" at the top right of the page
+
+    public Rect findBar() {
+        Rect c = content();
+        int w = Math.min(FIND_W, c.w() - 8);
+        return new Rect(Math.max(c.x(), c.right() - w - 6), c.y() + 2, w, FIND_H);
+    }
+
+    public Rect findClose() { Rect f = findBar(); return new Rect(f.right() - 3 - FIND_CELL, f.y() + 3, FIND_CELL, FIND_CELL); }
+    public Rect findNext() { Rect c = findClose(); return new Rect(c.x() - 2 - FIND_CELL, c.y(), FIND_CELL, FIND_CELL); }
+    public Rect findPrevious() { Rect n = findNext(); return new Rect(n.x() - 2 - FIND_CELL, n.y(), FIND_CELL, FIND_CELL); }
+    public Rect findField() { Rect f = findBar(); Rect p = findPrevious(); return new Rect(f.x() + 3, f.y() + 3, Math.max(0, p.x() - 2 - (f.x() + 3)), FIND_CELL); }
 
     public Rect content() {
         int top = y + FRAME_TOP + TAB_BAR + TOOLBAR;
@@ -112,6 +149,11 @@ public final class ShellLayout {
     }
 
     public Hit hit(double px, double py, int activeTab, boolean urlBarVisible) {
+        return hit(px, py, activeTab, urlBarVisible, false, false);
+    }
+
+    /** @param zoomMenuOpen / findOpen the two overlays drawn over the page; when open they take the clicks over their area */
+    public Hit hit(double px, double py, int activeTab, boolean urlBarVisible, boolean zoomMenuOpen, boolean findOpen) {
         if (!window().contains(px, py)) return Hit.NONE;
         if (closeButton().contains(px, py)) return new Hit(Part.CLOSE, -1);
         if (minimizeButton().contains(px, py)) return new Hit(Part.MINIMIZE, -1);
@@ -124,7 +166,22 @@ public final class ShellLayout {
         if (forward().contains(px, py)) return new Hit(Part.FORWARD, -1);
         if (reload().contains(px, py)) return new Hit(Part.RELOAD, -1);
         if (urlButton().contains(px, py)) return new Hit(Part.URL_BUTTON, -1);
+        if (zoomButton().contains(px, py)) return new Hit(Part.ZOOM_BUTTON, -1);
         if (urlBarVisible && urlField().contains(px, py)) return new Hit(Part.URL_FIELD, -1);
+        if (zoomMenuOpen && zoomMenu().contains(px, py)) {
+            if (zoomOut().contains(px, py)) return new Hit(Part.ZOOM_OUT, -1);
+            if (zoomValue().contains(px, py)) return new Hit(Part.ZOOM_VALUE, -1);
+            if (zoomIn().contains(px, py)) return new Hit(Part.ZOOM_IN, -1);
+            if (zoomReset().contains(px, py)) return new Hit(Part.ZOOM_RESET, -1);
+            return new Hit(Part.ZOOM_MENU, -1);
+        }
+        if (findOpen && findBar().contains(px, py)) {
+            if (findClose().contains(px, py)) return new Hit(Part.FIND_CLOSE, -1);
+            if (findNext().contains(px, py)) return new Hit(Part.FIND_NEXT, -1);
+            if (findPrevious().contains(px, py)) return new Hit(Part.FIND_PREVIOUS, -1);
+            if (findField().contains(px, py)) return new Hit(Part.FIND_FIELD, -1);
+            return new Hit(Part.FIND_BAR, -1);
+        }
         if (content().contains(px, py)) return new Hit(Part.CONTENT, -1);
         // What is left of the window is frame, tab bar and toolbar. The right/bottom frame resizes the window.
         int right = x + w, bottom = y + h;

@@ -14,6 +14,7 @@ import org.cef.browser.CefBrowser;
 import org.cef.browser.CefFrame;
 import org.cef.handler.CefDisplayHandlerAdapter;
 import org.cef.handler.CefLoadHandlerAdapter;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * The browser window's state: its tabs and where it sits. It outlives the screen, which is what makes "minimize"
@@ -29,9 +30,18 @@ public final class BrowserSession {
     }
 
     private final List<BrowserTab> tabs = new ArrayList<>();
-    private final Deque<String> pending = new ArrayDeque<>();
+    /** A link Chromium wants in a new tab; {@code activate} for Ctrl+Shift+click (open and switch to it). */
+    private record Pending(String url, boolean activate) {}
+
+    private static final int MAX_CLOSED = 10;
+    private final Deque<Pending> pending = new ArrayDeque<>();
+    /** Addresses of closed tabs, most recent first (Ctrl+Shift+T reopens them). */
+    private final Deque<String> closed = new ArrayDeque<>();
     private int active;
     private int x, y, w, h;
+    /** Maximized: the window fills the screen; {@code restore*} is where it goes back to. Same unit as x/y/w/h. */
+    private boolean maximized;
+    private int restoreX, restoreY, restoreW, restoreH;
     private boolean placed;
     /** Physical pixels per shell unit the rectangle above is expressed in (0 until first used). */
     private int unit;
@@ -56,6 +66,10 @@ public final class BrowserSession {
             y = ShellScale.convert(y, unit, newUnit);
             w = ShellScale.convert(w, unit, newUnit);
             h = ShellScale.convert(h, unit, newUnit);
+            restoreX = ShellScale.convert(restoreX, unit, newUnit);
+            restoreY = ShellScale.convert(restoreY, unit, newUnit);
+            restoreW = ShellScale.convert(restoreW, unit, newUnit);
+            restoreH = ShellScale.convert(restoreH, unit, newUnit);
         }
         unit = newUnit;
     }
@@ -69,16 +83,48 @@ public final class BrowserSession {
             h = screenH - 20;
             placed = true;
         }
+        if (maximized) {
+            x = 0;
+            y = 0;
+            w = screenW;
+            h = screenH;
+        }
+        clamp(screenW, screenH);
+    }
+
+    public boolean maximized() { return maximized; }
+
+    /** Double-click on the empty tab strip: fill the screen, or go back to the previous size and place. */
+    public void toggleMaximize(int screenW, int screenH) {
+        if (maximized) {
+            maximized = false;
+            x = restoreX;
+            y = restoreY;
+            w = restoreW;
+            h = restoreH;
+        } else {
+            restoreX = x;
+            restoreY = y;
+            restoreW = w;
+            restoreH = h;
+            maximized = true;
+            x = 0;
+            y = 0;
+            w = screenW;
+            h = screenH;
+        }
         clamp(screenW, screenH);
     }
 
     public void moveTo(int nx, int ny, int screenW, int screenH) {
+        maximized = false;
         x = nx;
         y = ny;
         clamp(screenW, screenH);
     }
 
     public void resizeTo(int nw, int nh, int screenW, int screenH) {
+        maximized = false;
         w = nw;
         h = nh;
         clamp(screenW, screenH);
@@ -122,13 +168,48 @@ public final class BrowserSession {
     /** Chromium wants a link in a new tab; it is created on the next frame (not from inside a CEF callback). */
     private boolean queueTab(String url) {
         if (tabs.size() + pending.size() >= ShellLayout.MAX_TABS) return false;
-        pending.add(url);
+        // Ctrl+click and middle-click open a background tab; Ctrl+Shift+click opens it and switches to it. Chromium's
+        // callback does not say which, but the keys are still down while it runs inside the click.
+        long window = GLFW.glfwGetCurrentContext();
+        boolean ctrl = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS;
+        boolean shift = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+        pending.add(new Pending(url, ctrl && shift));
         return true;
     }
 
     public void openPending(int pixelW, int pixelH) {
-        String url;
-        while ((url = pending.poll()) != null) openTab(url, false, pixelW, pixelH);
+        Pending next;
+        while ((next = pending.poll()) != null) openTab(next.url(), next.activate(), pixelW, pixelH);
+    }
+
+    // ---- tab navigation (Ctrl+Tab, Ctrl+1..9, Ctrl+Shift+T ...)
+
+    public void nextTab() {
+        if (tabs.size() > 1) select((active + 1) % tabs.size());
+    }
+
+    public void previousTab() {
+        if (tabs.size() > 1) select((active + tabs.size() - 1) % tabs.size());
+    }
+
+    public void lastTab() {
+        select(tabs.size() - 1);
+    }
+
+    /** Ctrl+1..8: the n-th tab (1-based); a tab that does not exist does nothing, as in Chrome. */
+    public void selectNumber(int n) {
+        if (n >= 1 && n <= tabs.size()) select(n - 1);
+    }
+
+    public boolean hasClosedTabs() { return !closed.isEmpty(); }
+
+    /** Ctrl+Shift+T: opens the most recently closed tab again and switches to it. @return the new tab, or null */
+    public BrowserTab reopenClosedTab(int pixelW, int pixelH) {
+        if (closed.isEmpty()) return null;
+        String url = closed.pop();
+        BrowserTab tab = openTab(url, true, pixelW, pixelH);
+        if (tab == null) closed.push(url); // tab limit reached: keep it for later
+        return tab;
     }
 
     public void select(int i) {
@@ -136,6 +217,7 @@ public final class BrowserSession {
         for (int t = 0; t < tabs.size(); t++) {
             BrowserTab tab = tabs.get(t);
             if (t != i && !tab.browser().isHidden()) {
+                tab.input().cancelAutoscroll(); // a hidden tab must not keep scrolling
                 tab.browser().setFocus(false);
                 tab.browser().setHidden(true);
             }
@@ -143,13 +225,20 @@ public final class BrowserSession {
         active = i;
         BrowserTab now = tabs.get(i);
         now.browser().setHidden(false);
+        now.reapplyZoom(); // Chromium zooms per site; this tab keeps its own level
         now.input().focusBrowser();
     }
 
     /** Closes a tab and selects a neighbour. @return true if that was the last tab (the window should close) */
     public boolean closeTab(int i) {
         if (i < 0 || i >= tabs.size()) return tabs.isEmpty();
-        tabs.remove(i).close();
+        BrowserTab gone = tabs.remove(i);
+        String url = gone.url();
+        if (url != null && WikiUrls.isTopLevelAllowed(url)) {
+            closed.push(url);
+            while (closed.size() > MAX_CLOSED) closed.removeLast();
+        }
+        gone.close();
         if (tabs.isEmpty()) return true;
         select(i < active ? active - 1 : Math.min(active, tabs.size() - 1));
         return false;
@@ -157,7 +246,10 @@ public final class BrowserSession {
 
     /** The screen closed but the window is only minimized: nothing may keep keyboard focus or paint. */
     public void onScreenHidden() {
-        for (BrowserTab tab : tabs) tab.browser().setFocus(false);
+        for (BrowserTab tab : tabs) {
+            tab.input().cancelAutoscroll(); // nothing would end an autoscroll while the screen is not receiving input
+            tab.browser().setFocus(false);
+        }
     }
 
     /** The screen opened again: the active tab shows and takes the keyboard. */
@@ -171,6 +263,7 @@ public final class BrowserSession {
     /** Ends the session: every Chromium browser and icon texture is released. */
     public void dispose() {
         pending.clear();
+        closed.clear();
         for (BrowserTab tab : tabs) tab.close();
         tabs.clear();
         active = 0;
@@ -203,10 +296,15 @@ public final class BrowserSession {
             public void onLoadEnd(CefBrowser browser, CefFrame frame, int httpStatusCode) {
                 BrowserTab tab = tabFor(browser);
                 if (tab == null || !frame.isMain()) return;
+                tab.reapplyZoom(); // a new page may have brought another tab's zoom for the same site
                 // The page names its own icon; find it in the HTML (this java-cef has no favicon callback).
+                // A page that names none gets the wiki's shared icon rather than a guessed /favicon.ico request.
                 browser.getSource(html -> {
-                    String icon = FaviconSupport.findIconUrl(html, browser.getURL());
-                    if (icon != null && tabs.contains(tab)) tab.setIconUrl(icon);
+                    if (!tabs.contains(tab)) return;
+                    String page = browser.getURL();
+                    String declared = FaviconSupport.declaredIconUrl(html, page);
+                    String icon = declared != null ? declared : FaviconSupport.fallbackIconUrl(page);
+                    if (icon != null) tab.setIconUrl(icon, declared != null);
                 });
             }
         });

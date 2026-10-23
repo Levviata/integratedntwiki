@@ -26,6 +26,8 @@ import net.minecraft.client.Minecraft;
 import net.neoforged.fml.loading.FMLPaths;
 import org.cef.misc.CefCursorType;
 import org.lwjgl.glfw.GLFW;
+import org.lwjgl.glfw.GLFWImage;
+import org.lwjgl.system.MemoryStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,6 +36,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -258,9 +261,49 @@ public final class MCEF {
     /** Helper method to get a GLFW cursor handle for the given {@link CefCursorType} cursor type. */
     static long getGLFWCursorHandle(CefCursorType cursorType) {
         if (CEF_TO_GLFW_CURSORS.containsKey(cursorType)) return CEF_TO_GLFW_CURSORS.get(cursorType);
+        AutoscrollCursor.Direction panning = panningDirection(cursorType);
+        if (panning != null) {
+            long handle = createCustomCursor(panning);
+            CEF_TO_GLFW_CURSORS.put(cursorType, handle);
+            return handle;
+        }
         // Some CEF cursor types have no GLFW equivalent (glfwId 0); GLFW rejects those, so use the default cursor.
         long glfwCursorHandle = cursorType.glfwId == 0 ? 0L : GLFW.glfwCreateStandardCursor(cursorType.glfwId);
         CEF_TO_GLFW_CURSORS.put(cursorType, glfwCursorHandle);
         return glfwCursorHandle;
+    }
+
+    /** The autoscroll cursor direction for one of Chromium's nine "panning" cursor types, or null for any other type. */
+    private static AutoscrollCursor.Direction panningDirection(CefCursorType type) {
+        return switch (type) {
+            case MIDDLE_PANNING -> AutoscrollCursor.Direction.CENTER;
+            case NORTH_PANNING -> AutoscrollCursor.Direction.NORTH;
+            case NORTH_EAST_PANNING -> AutoscrollCursor.Direction.NORTH_EAST;
+            case EAST_PANNING -> AutoscrollCursor.Direction.EAST;
+            case SOUTH_EAST_PANNING -> AutoscrollCursor.Direction.SOUTH_EAST;
+            case SOUTH_PANNING -> AutoscrollCursor.Direction.SOUTH;
+            case SOUTH_WEST_PANNING -> AutoscrollCursor.Direction.SOUTH_WEST;
+            case WEST_PANNING -> AutoscrollCursor.Direction.WEST;
+            case NORTH_WEST_PANNING -> AutoscrollCursor.Direction.NORTH_WEST;
+            default -> null;
+        };
+    }
+
+    /**
+     * A real GLFW cursor from {@link AutoscrollCursor}'s pixels. Being the OS cursor it replaces the arrow instead of
+     * being drawn next to it. GLFW copies the pixels, so the buffer only has to live for this call. Returns 0 (the default
+     * arrow) if the platform refuses the image, so autoscroll still works, just without its icon.
+     */
+    private static long createCustomCursor(AutoscrollCursor.Direction direction) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            byte[] rgba = AutoscrollCursor.rgba(direction);
+            ByteBuffer pixels = stack.malloc(rgba.length);
+            pixels.put(rgba).flip();
+            GLFWImage image = GLFWImage.malloc(stack);
+            image.set(AutoscrollCursor.SIZE, AutoscrollCursor.SIZE, pixels);
+            long handle = GLFW.glfwCreateCursor(image, AutoscrollCursor.HOT, AutoscrollCursor.HOT);
+            if (handle == 0L) LOGGER.warn("GLFW could not create the autoscroll cursor ({}); the arrow is shown instead", direction);
+            return handle;
+        }
     }
 }

@@ -59,10 +59,11 @@ public class MCEFBrowser extends CefBrowserOsr {
      */
     private MCEFCursorChangeListener cursorChangeListener;
     /**
-     * Whether MCEF should mimic the controls of a typical web browser.
-     * E.g. CTRL+R for reload, CTRL+Left for back, CTRL+Right for forward, etc...
+     * Whether this class itself mimics browser shortcuts (Ctrl+R, Alt+Left, Ctrl+wheel zoom...), as the original MCEF does.
+     * Off here: the browser window owns every shortcut in one place ({@code Shortcuts} and the screen), so a key can never
+     * be handled twice. Turn it on only for a bare browser with no shell around it.
      */
-    private boolean browserControls = true;
+    private boolean browserControls = false;
     /**
      * Used to track when a full repaint should occur.
      */
@@ -283,11 +284,15 @@ public class MCEFBrowser extends CefBrowserOsr {
         sendKeyEvent(e);
     }
 
-    public void sendMouseMove(int mouseX, int mouseY) {
+    /**
+     * @param keyFlags CEF event flags ({@code EventFlags.EVENTFLAG_SHIFT_DOWN} ...) for the keys held right now. Without them
+     *                 Chromium cannot tell Ctrl+click (background tab) or Shift+click from a plain click.
+     */
+    public void sendMouseMove(int mouseX, int mouseY, int keyFlags) {
         mouseX = scaleX(mouseX);
         mouseY = scaleY(mouseY);
 
-        CefMouseEvent e = new CefMouseEvent(CefMouseEvent.MOUSE_MOVED, mouseX, mouseY, 0, 0, dragContext.getVirtualModifiers(btnMask));
+        CefMouseEvent e = new CefMouseEvent(CefMouseEvent.MOUSE_MOVED, mouseX, mouseY, 0, 0, dragContext.getVirtualModifiers(btnMask) | keyFlags);
         sendMouseEvent(e);
 
         if (dragContext.isDragging())
@@ -300,7 +305,7 @@ public class MCEFBrowser extends CefBrowserOsr {
      * @param clickCount 1 for a single click, 2 for a double-click (word select), 3 for a triple-click (paragraph).
      *                   Chromium never counts clicks itself, so this must be right or double-click does nothing.
      */
-    public void sendMousePress(int mouseX, int mouseY, int button, int clickCount) {
+    public void sendMousePress(int mouseX, int mouseY, int button, int clickCount, int keyFlags) {
         mouseX = scaleX(mouseX);
         mouseY = scaleY(mouseY);
 
@@ -312,13 +317,13 @@ public class MCEFBrowser extends CefBrowserOsr {
         else if (button == 1) btnMask |= CefMouseEvent.BUTTON2_MASK;
         else if (button == 2) btnMask |= CefMouseEvent.BUTTON3_MASK;
 
-        CefMouseEvent e = new CefMouseEvent(GLFW_PRESS, mouseX, mouseY, clickCount, button, btnMask);
+        CefMouseEvent e = new CefMouseEvent(GLFW_PRESS, mouseX, mouseY, clickCount, button, btnMask | keyFlags);
         sendMouseEvent(e);
     }
 
     // TODO: it may be necessary to add modifiers here
     /** @param clickCount the same count that was sent with the matching press (Chromium needs both to agree) */
-    public void sendMouseRelease(int mouseX, int mouseY, int button, int clickCount) {
+    public void sendMouseRelease(int mouseX, int mouseY, int button, int clickCount, int keyFlags) {
         mouseX = scaleX(mouseX);
         mouseY = scaleY(mouseY);
 
@@ -330,7 +335,7 @@ public class MCEFBrowser extends CefBrowserOsr {
         else if (button == 1 && (btnMask & CefMouseEvent.BUTTON2_MASK) != 0) btnMask ^= CefMouseEvent.BUTTON2_MASK;
         else if (button == 2 && (btnMask & CefMouseEvent.BUTTON3_MASK) != 0) btnMask ^= CefMouseEvent.BUTTON3_MASK;
 
-        CefMouseEvent e = new CefMouseEvent(GLFW_RELEASE, mouseX, mouseY, clickCount, button, btnMask);
+        CefMouseEvent e = new CefMouseEvent(GLFW_RELEASE, mouseX, mouseY, clickCount, button, btnMask | keyFlags);
         sendMouseEvent(e);
 
         // drag&drop
@@ -342,12 +347,13 @@ public class MCEFBrowser extends CefBrowserOsr {
     }
 
     // TODO: smooth scrolling
+    /** @param modifiers CEF event flags; with SHIFT_DOWN Chromium scrolls horizontally, as it does for Shift+wheel in any browser */
     public void sendMouseWheel(int mouseX, int mouseY, double amount, int modifiers) {
         mouseX = scaleX(mouseX);
         mouseY = scaleY(mouseY);
 
         if (browserControls) {
-            if ((modifiers & GLFW_MOD_CONTROL) != 0) {
+            if ((modifiers & org.cef.misc.EventFlags.EVENTFLAG_CONTROL_DOWN) != 0) {
                 if (amount > 0) {
                     if (getZoomLevel() < 9) setZoomLevel(getZoomLevel() + 1);
                 } else if (getZoomLevel() > -9) setZoomLevel(getZoomLevel() - 1);
@@ -446,6 +452,18 @@ public class MCEFBrowser extends CefBrowserOsr {
 
     /** The cursor the page last asked for (Chromium only re-sends it when it changes). */
     private int pageCursor = 0;
+
+    /**
+     * Whether Chromium's middle-click autoscroll is running. Chromium announces it only through the cursor: it shows one
+     * of the nine "panning" cursors for as long as the autoscroll lasts and goes back to a normal one when it ends.
+     */
+    public boolean isAutoscrolling() {
+        return isPanning(pageCursor);
+    }
+
+    static boolean isPanning(int cursorId) {
+        return cursorId >= CefCursorType.MIDDLE_PANNING.ordinal() && cursorId <= CefCursorType.WEST_PANNING.ordinal();
+    }
 
     /** Puts the page's own cursor back, e.g. when the pointer re-enters the view after crossing the browser shell. */
     public void restoreCursor() {

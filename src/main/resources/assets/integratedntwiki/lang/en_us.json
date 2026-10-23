@@ -25,5 +25,8 @@
   "integratedntwiki.urlbar.hint": "Search the wiki or enter an address",
   "integratedntwiki.urlbar.blocked": "Only nucleartech.wiki can be opened in this browser",
   "integratedntwiki.configuration.shellScale": "Window shell scale",
-  "integratedntwiki.configuration.shellScale.tooltip": "Size of the browser window's tabs and toolbar in screen pixels per unit. 0 = follow Minecraft's GUI scale. Ctrl+scroll over the frame or toolbar changes it live."
+  "integratedntwiki.configuration.shellScale.tooltip": "Size of the browser window's tabs and toolbar in screen pixels per unit. 0 = follow Minecraft's GUI scale. Ctrl+scroll over the frame or toolbar changes it live.",
+  "integratedntwiki.zoom.reset": "Reset",
+  "integratedntwiki.zoom.invalid": "Enter a zoom between 25% and 500%",
+  "integratedntwiki.find.hint": "Find in page"
 }

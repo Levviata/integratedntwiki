@@ -13,8 +13,13 @@ import com.levviata.integratedntwiki.shell.ShellLayout.Hit;
 import com.levviata.integratedntwiki.shell.ShellLayout.Part;
 import com.levviata.integratedntwiki.shell.ShellLayout.Rect;
 import com.levviata.integratedntwiki.shell.ShellScale;
+import com.levviata.integratedntwiki.shell.Shortcuts;
 import com.levviata.integratedntwiki.shell.TextField;
 import com.levviata.integratedntwiki.shell.UrlBarState;
+import com.levviata.integratedntwiki.shell.Zoom;
+import java.util.HashSet;
+import java.util.OptionalInt;
+import java.util.Set;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
@@ -34,6 +39,11 @@ import org.lwjgl.glfw.GLFW;
  * Size: the shell is laid out in "shell units" of {@link ShellScale#unit} physical pixels each (setting {@code shellScale},
  * 0 = follow the GUI scale), independent of the Chromium page, whose size is the content rectangle in physical pixels.
  * All mouse coordinates are converted to shell units on entry; the shell is drawn under one pose scale.
+ * <p>
+ * Phase 6: the Chromium keyboard/mouse controls. Browser shortcuts come from one table ({@link Shortcuts}); a key that matches
+ * is handled here and never also reaches the page or Minecraft. Zoom is Chromium's own page zoom, kept per tab. The find bar
+ * and the zoom menu are shell overlays drawn above the page; neither takes the keyboard away from the page unless one of
+ * their text fields is being edited.
  * (Still named ChromiumProofScreen: the legacy WikiScreen keeps serving the H key until the NTM integration phase.)
  */
 public final class ChromiumProofScreen extends Screen {
@@ -69,11 +79,28 @@ public final class ChromiumProofScreen extends Screen {
 
     // URL bar (Phase 5). Visibility rules live in the session's UrlBarState; this is the editing side.
     private final TextField urlText = new TextField();
-    private boolean urlFocused, urlDragging;
+    private boolean urlFocused;
+    /** The text field the pointer is dragging a selection in (URL bar, find bar or zoom value), or null. */
+    private TextField draggingField;
     /** The tab URL the field was last filled from; while the field is not being edited it follows the tab. */
     private String syncedUrl = "";
     private long caretBlinkStart, ignoreCharsUntil, statusUntil;
     private String status = "";
+
+    // Zoom menu (Phase 6): "[-  100%  +  [Reset]]". Clicking the percentage turns it into a field to type a zoom into.
+    private boolean zoomMenuOpen, zoomEditing;
+    private final TextField zoomText = new TextField();
+    private double wheelZoomAccumulator;
+
+    // Find in page (Phase 6). The bar belongs to one tab; switching tabs closes it.
+    private boolean findOpen, findFocused;
+    private final TextField findText = new TextField();
+    private BrowserTab findTab;
+    /** What was last handed to Chromium's search; a different text starts a new search, the same one continues it. */
+    private String searchedText = "";
+
+    /** Keys whose press this screen consumed (shortcuts, Esc): their release must not reach the page either. */
+    private final Set<Integer> consumedKeys = new HashSet<>();
 
     private ChromiumProofScreen(Screen parent) {
         super(Component.translatable("integratedntwiki.title"));
@@ -118,7 +145,21 @@ public final class ChromiumProofScreen extends Screen {
     }
 
     private Hit hitAt(double guiX, double guiY) {
-        return session.layout().hit(toShell(guiX), toShell(guiY), session.activeIndex(), session.urlBar().visible());
+        return session.layout().hit(toShell(guiX), toShell(guiY), session.activeIndex(), session.urlBar().visible(), zoomMenuOpen, findOpen);
+    }
+
+    private static boolean isZoomPart(Part part) {
+        return part == Part.ZOOM_BUTTON || part == Part.ZOOM_MENU || part == Part.ZOOM_OUT || part == Part.ZOOM_VALUE
+                || part == Part.ZOOM_IN || part == Part.ZOOM_RESET;
+    }
+
+    private static boolean isFindPart(Part part) {
+        return part == Part.FIND_BAR || part == Part.FIND_FIELD || part == Part.FIND_PREVIOUS || part == Part.FIND_NEXT || part == Part.FIND_CLOSE;
+    }
+
+    /** Parts that are drawn over the page and swallow what happens on them (the zoom button itself is in the toolbar). */
+    private static boolean isOverlay(Part part) {
+        return (isZoomPart(part) && part != Part.ZOOM_BUTTON) || isFindPart(part);
     }
 
     /** The setting changed (Ctrl+scroll, or the config screen): keep the window's physical size and position. */
@@ -180,6 +221,8 @@ public final class ChromiumProofScreen extends Screen {
         tab.resizeIfNeeded(pw, ph);
         tab.input().setViewport(content.x(), content.y(), content.w(), content.h(), unit);
         tab.input().updateWindowFocus();
+        keepAutoscrollSane(tab.input());
+        keepFindOnItsTab(tab);
         updateUrlBar(tab, (int) Math.floor(toShell(mouseX)), (int) Math.floor(toShell(mouseY)));
 
         MCEF.pump();
@@ -193,7 +236,7 @@ public final class ChromiumProofScreen extends Screen {
 
     /** Draws the shell; everything here is in shell units (the caller applied the pose scale), mouse included. */
     private void drawShell(GuiGraphicsExtractor g, ShellLayout layout, BrowserTab active, int mouseX, int mouseY, int unit) {
-        Hit hover = drag == Drag.NONE ? layout.hit(mouseX, mouseY, session.activeIndex(), session.urlBar().visible()) : Hit.NONE;
+        Hit hover = drag == Drag.NONE ? layout.hit(mouseX, mouseY, session.activeIndex(), session.urlBar().visible(), zoomMenuOpen, findOpen) : Hit.NONE;
         Rect win = layout.window();
         g.fill(win.x(), win.y(), win.right(), win.bottom(), EDGE);
         g.fill(win.x() + 1, win.y() + 1, win.right() - 1, win.bottom() - 1, BG);
@@ -218,6 +261,10 @@ public final class ChromiumProofScreen extends Screen {
         Rect urlButton = layout.urlButton();
         button(g, urlButton, hover.part() == Part.URL_BUTTON, Part.URL_BUTTON, true, Icons.GLOBE, false);
         if (session.urlBar().pinned()) g.fill(urlButton.x() + 2, urlButton.bottom() - 2, urlButton.right() - 2, urlButton.bottom(), ACCENT);
+        Rect zoomButton = layout.zoomButton();
+        button(g, zoomButton, hover.part() == Part.ZOOM_BUTTON, Part.ZOOM_BUTTON, true, Icons.ZOOM, false);
+        // like Chrome's magnifier in the address bar: marked while this page is not at 100%, and while the menu is open
+        if (zoomMenuOpen || Math.abs(active.zoomLevel()) > 1e-6) g.fill(zoomButton.x() + 2, zoomButton.bottom() - 2, zoomButton.right() - 2, zoomButton.bottom(), ACCENT);
         if (active.loading()) { // indeterminate bar along the bottom of the toolbar
             int seg = Math.max(40, tool.w() / 4);
             int pos = (int) ((System.currentTimeMillis() % 1400) / 1400.0 * (tool.w() + seg)) - seg;
@@ -241,6 +288,9 @@ public final class ChromiumProofScreen extends Screen {
             g.pose().popMatrix();
         }
 
+        if (findOpen) drawFindBar(g, layout, hover);
+        if (zoomMenuOpen) drawZoomMenu(g, layout, active, hover);
+
         // resize grip in the frame corner
         int rx = win.right(), by = win.bottom();
         g.fill(rx - 3, by - 3, rx - 1, by - 1, TEXT_DIM);
@@ -249,28 +299,69 @@ public final class ChromiumProofScreen extends Screen {
     }
 
     private void drawUrlField(GuiGraphicsExtractor g, ShellLayout layout) {
-        Rect f = layout.urlField();
+        drawField(g, layout.urlField(), urlText, urlFocused, Component.translatable("integratedntwiki.urlbar.hint").getString());
+    }
+
+    /** A single-line text field in the shell: frame, selection, text (or the hint when empty) and a blinking caret. */
+    private void drawField(GuiGraphicsExtractor g, Rect f, TextField field, boolean focused, String hint) {
         int inner = f.w() - 8;
-        g.fill(f.x(), f.y(), f.right(), f.bottom(), urlFocused ? ACCENT : EDGE);
+        g.fill(f.x(), f.y(), f.right(), f.bottom(), focused ? ACCENT : EDGE);
         g.fill(f.x() + 1, f.y() + 1, f.right() - 1, f.bottom() - 1, FIELD_BG);
-        String visible = urlText.view(metrics(), inner);
-        int textX = f.x() + 4, textY = f.y() + (f.h() - font.lineHeight) / 2, first = urlText.first();
-        if (urlText.text().isEmpty()) {
-            g.text(font, fit(Component.translatable("integratedntwiki.urlbar.hint").getString(), inner), textX, textY, TEXT_DIM, false);
-            return;
-        }
-        if (urlFocused && urlText.hasSelection()) {
-            int from = Math.max(first, urlText.selectionStart()), to = Math.min(first + visible.length(), urlText.selectionEnd());
-            if (to > from) {
-                int x0 = textX + font.width(urlText.text().substring(first, from)), x1 = textX + font.width(urlText.text().substring(first, to));
-                g.fill(x0, textY - 1, x1, textY + font.lineHeight, SELECTION);
+        String visible = field.view(metrics(), inner);
+        int textX = f.x() + 4, textY = f.y() + (f.h() - font.lineHeight) / 2, first = field.first();
+        if (field.text().isEmpty()) {
+            if (!hint.isEmpty()) g.text(font, fit(hint, inner), textX, textY, TEXT_DIM, false);
+        } else {
+            if (focused && field.hasSelection()) {
+                int from = Math.max(first, field.selectionStart()), to = Math.min(first + visible.length(), field.selectionEnd());
+                if (to > from) {
+                    int x0 = textX + font.width(field.text().substring(first, from)), x1 = textX + font.width(field.text().substring(first, to));
+                    g.fill(x0, textY - 1, x1, textY + font.lineHeight, SELECTION);
+                }
             }
+            g.text(font, visible, textX, textY, TEXT, false);
         }
-        g.text(font, visible, textX, textY, TEXT, false);
-        if (urlFocused && (System.currentTimeMillis() - caretBlinkStart) / CARET_BLINK_MILLIS % 2 == 0) {
-            int caretX = textX + font.width(urlText.text().substring(first, urlText.caret()));
+        if (focused && (System.currentTimeMillis() - caretBlinkStart) / CARET_BLINK_MILLIS % 2 == 0) {
+            int caretX = textX + font.width(field.text().substring(first, field.caret()));
             g.fill(caretX, textY - 1, caretX + 1, textY + font.lineHeight, TEXT);
         }
+    }
+
+    private void drawFindBar(GuiGraphicsExtractor g, ShellLayout layout, Hit hover) {
+        Rect f = layout.findBar();
+        g.fill(f.x(), f.y(), f.right(), f.bottom(), EDGE);
+        g.fill(f.x() + 1, f.y() + 1, f.right() - 1, f.bottom() - 1, TAB_ACTIVE);
+        drawField(g, layout.findField(), findText, findFocused, Component.translatable("integratedntwiki.find.hint").getString());
+        overlayButton(g, layout.findPrevious(), hover.part() == Part.FIND_PREVIOUS, Part.FIND_PREVIOUS, Icons.CHEVRON_UP);
+        overlayButton(g, layout.findNext(), hover.part() == Part.FIND_NEXT, Part.FIND_NEXT, Icons.CHEVRON_DOWN);
+        overlayButton(g, layout.findClose(), hover.part() == Part.FIND_CLOSE, Part.FIND_CLOSE, Icons.CLOSE);
+    }
+
+    private void drawZoomMenu(GuiGraphicsExtractor g, ShellLayout layout, BrowserTab tab, Hit hover) {
+        Rect m = layout.zoomMenu();
+        g.fill(m.x(), m.y(), m.right(), m.bottom(), EDGE);
+        g.fill(m.x() + 1, m.y() + 1, m.right() - 1, m.bottom() - 1, TAB_ACTIVE);
+        overlayButton(g, layout.zoomOut(), hover.part() == Part.ZOOM_OUT, Part.ZOOM_OUT, Icons.MINUS);
+        overlayButton(g, layout.zoomIn(), hover.part() == Part.ZOOM_IN, Part.ZOOM_IN, Icons.PLUS);
+        Rect v = layout.zoomValue();
+        if (zoomEditing) {
+            drawField(g, v, zoomText, true, "");
+        } else {
+            boolean over = hover.part() == Part.ZOOM_VALUE;
+            if (over) g.fill(v.x(), v.y(), v.right(), v.bottom(), pressed != null && pressed.part() == Part.ZOOM_VALUE ? BUTTON_PRESSED : BUTTON_HOVER);
+            String label = Zoom.label(tab.actualZoomLevel()); // what Chromium really has, not what was last asked for
+            g.text(font, label, v.x() + (v.w() - font.width(label)) / 2, v.y() + (v.h() - font.lineHeight) / 2, TEXT, false);
+        }
+        Rect r = layout.zoomReset();
+        boolean overReset = hover.part() == Part.ZOOM_RESET;
+        g.fill(r.x(), r.y(), r.right(), r.bottom(), overReset ? (pressed != null && pressed.part() == Part.ZOOM_RESET ? BUTTON_PRESSED : BUTTON_HOVER) : TAB_IDLE);
+        String reset = fit(Component.translatable("integratedntwiki.zoom.reset").getString(), r.w() - 4);
+        g.text(font, reset, r.x() + (r.w() - font.width(reset)) / 2, r.y() + (r.h() - font.lineHeight) / 2, TEXT, false);
+    }
+
+    private void overlayButton(GuiGraphicsExtractor g, Rect r, boolean hovered, Part part, String[] glyph) {
+        if (hovered) g.fill(r.x(), r.y(), r.right(), r.bottom(), pressed != null && pressed.part() == part ? BUTTON_PRESSED : BUTTON_HOVER);
+        Icons.drawCentered(g, glyph, r.x(), r.y(), r.w(), r.h(), TEXT);
     }
 
     /** Hover reveal / auto-hide, and keeping the field in step with the tab's address while it is not being edited. */
@@ -278,7 +369,8 @@ public final class ChromiumProofScreen extends Screen {
         ShellLayout layout = session.layout();
         UrlBarState bar = session.urlBar();
         boolean inTopStrip = drag == Drag.NONE && layout.hoverZone().contains(shellX, shellY);
-        boolean overBar = layout.title().contains(shellX, shellY) || layout.urlButton().contains(shellX, shellY);
+        boolean overBar = layout.title().contains(shellX, shellY) || layout.urlButton().contains(shellX, shellY)
+                || layout.zoomButton().contains(shellX, shellY);
         bar.update(inTopStrip, overBar, urlFocused, System.currentTimeMillis());
         if (!bar.visible() && urlFocused) blurUrlField(true);
         if (!urlFocused && !tab.url().equals(syncedUrl)) {
@@ -289,9 +381,14 @@ public final class ChromiumProofScreen extends Screen {
 
     private void focusUrlField(boolean selectAll) {
         BrowserTab tab = session.active();
+        findFocused = false; // one text field has the caret at a time
+        zoomEditing = false;
         urlFocused = true;
         caretBlinkStart = System.currentTimeMillis();
-        if (tab != null) tab.input().focusMinecraft(); // the browser must not also receive what is typed here
+        if (tab != null) {
+            tab.input().cancelAutoscroll(); // before the page loses the keyboard
+            tab.input().focusMinecraft(); // the browser must not also receive what is typed here
+        }
         if (selectAll) urlText.selectAll();
     }
 
@@ -299,7 +396,7 @@ public final class ChromiumProofScreen extends Screen {
     private void blurUrlField(boolean returnToPage) {
         BrowserTab tab = session.active();
         urlFocused = false;
-        urlDragging = false;
+        draggingField = null;
         if (tab != null) {
             syncedUrl = tab.url();
             urlText.setText(syncedUrl);
@@ -329,10 +426,10 @@ public final class ChromiumProofScreen extends Screen {
         focusUrlField(false);
         if (!wasFocused || doubleClick) { // like a browser: the first click selects the whole address
             urlText.selectAll();
-            urlDragging = false;
+            draggingField = null;
         } else {
             urlText.setCaretFromX((int) shellX - (session.layout().urlField().x() + 4), false, metrics());
-            urlDragging = true;
+            draggingField = urlText;
         }
     }
 
@@ -360,46 +457,246 @@ public final class ChromiumProofScreen extends Screen {
     }
 
     private boolean urlKey(BrowserTab tab, KeyEvent event) {
+        caretBlinkStart = System.currentTimeMillis();
+        switch (event.key()) {
+            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> submitUrl(tab);
+            case GLFW.GLFW_KEY_ESCAPE -> escapeUrlField(tab);
+            default -> editKey(urlText, event);
+        }
+        return true; // while the field is focused nothing reaches the page
+    }
+
+    /** The text-editing keys every shell field shares (the Excel's Editing rows): caret, selection, delete, clipboard, undo/redo. */
+    private void editKey(TextField field, KeyEvent event) {
         int key = event.key();
         boolean ctrl = (event.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0, shift = (event.modifiers() & GLFW.GLFW_MOD_SHIFT) != 0;
         long window = GLFW.glfwGetCurrentContext();
         caretBlinkStart = System.currentTimeMillis();
         switch (key) {
-            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> submitUrl(tab);
-            case GLFW.GLFW_KEY_ESCAPE -> escapeUrlField(tab);
-            case GLFW.GLFW_KEY_LEFT -> urlText.left(shift, ctrl);
-            case GLFW.GLFW_KEY_RIGHT -> urlText.right(shift, ctrl);
-            case GLFW.GLFW_KEY_HOME -> urlText.home(shift);
-            case GLFW.GLFW_KEY_END -> urlText.end(shift);
-            case GLFW.GLFW_KEY_BACKSPACE -> urlText.backspace(ctrl);
-            case GLFW.GLFW_KEY_DELETE -> urlText.delete(ctrl);
+            case GLFW.GLFW_KEY_LEFT -> field.left(shift, ctrl);
+            case GLFW.GLFW_KEY_RIGHT -> field.right(shift, ctrl);
+            case GLFW.GLFW_KEY_HOME -> field.home(shift);
+            case GLFW.GLFW_KEY_END -> field.end(shift);
+            case GLFW.GLFW_KEY_BACKSPACE -> field.backspace(ctrl);
+            case GLFW.GLFW_KEY_DELETE -> field.delete(ctrl);
             case GLFW.GLFW_KEY_A -> {
-                if (ctrl) urlText.selectAll();
+                if (ctrl) field.selectAll();
             }
             case GLFW.GLFW_KEY_C -> {
-                if (ctrl && urlText.hasSelection()) GLFW.glfwSetClipboardString(window, urlText.selectedText());
+                if (ctrl && field.hasSelection()) GLFW.glfwSetClipboardString(window, field.selectedText());
             }
             case GLFW.GLFW_KEY_X -> {
-                if (ctrl && urlText.hasSelection()) {
-                    GLFW.glfwSetClipboardString(window, urlText.selectedText());
-                    urlText.deleteSelection();
+                if (ctrl && field.hasSelection()) {
+                    GLFW.glfwSetClipboardString(window, field.selectedText());
+                    field.deleteSelection();
                 }
             }
             case GLFW.GLFW_KEY_V -> {
-                if (ctrl) paste(window);
+                if (ctrl) paste(field, window); // Ctrl+V and Ctrl+Shift+V: these fields only hold plain text anyway
+            }
+            case GLFW.GLFW_KEY_Z -> {
+                if (ctrl) {
+                    if (shift) field.redo();
+                    else field.undo();
+                }
+            }
+            case GLFW.GLFW_KEY_Y -> {
+                if (ctrl) field.redo();
             }
             case GLFW.GLFW_KEY_INSERT -> {
-                if (shift) paste(window);
-                else if (ctrl && urlText.hasSelection()) GLFW.glfwSetClipboardString(window, urlText.selectedText());
+                if (shift) paste(field, window);
+                else if (ctrl && field.hasSelection()) GLFW.glfwSetClipboardString(window, field.selectedText());
             }
             default -> { }
         }
-        return true; // while the field is focused nothing reaches the page
     }
 
-    private void paste(long window) {
+    private void paste(TextField field, long window) {
         String clip = GLFW.glfwGetClipboardString(window);
-        if (clip != null) urlText.insert(clip);
+        if (clip != null) field.insert(clip);
+    }
+
+    // ---- zoom (Chromium's own page zoom; kept per tab)
+
+    private void zoomStep(int direction) {
+        BrowserTab tab = session.active();
+        if (tab != null) tab.setZoomLevel(Zoom.step(tab.zoomLevel(), direction));
+    }
+
+    private void zoomReset() {
+        BrowserTab tab = session.active();
+        if (tab != null) tab.setZoomLevel(0.0);
+    }
+
+    private void toggleZoomMenu() {
+        if (zoomMenuOpen) {
+            closeZoomMenu();
+            return;
+        }
+        BrowserTab tab = session.active();
+        if (tab != null) tab.input().cancelAutoscroll();
+        zoomMenuOpen = true;
+        zoomEditing = false;
+    }
+
+    private void closeZoomMenu() {
+        zoomMenuOpen = false;
+        draggingField = draggingField == zoomText ? null : draggingField;
+        if (zoomEditing) {
+            zoomEditing = false;
+            returnKeyboardToPage();
+        }
+    }
+
+    /** Clicking the percentage: it becomes a field with the current value selected. */
+    private void beginZoomEdit() {
+        BrowserTab tab = session.active();
+        if (tab == null || zoomEditing) return;
+        if (urlFocused) blurUrlField(false);
+        findFocused = false;
+        tab.input().cancelAutoscroll();
+        zoomEditing = true;
+        zoomText.setText(String.valueOf(Zoom.percent(tab.actualZoomLevel())));
+        zoomText.selectAll();
+        caretBlinkStart = System.currentTimeMillis();
+        tab.input().focusMinecraft();
+    }
+
+    private void applyZoomText() {
+        BrowserTab tab = session.active();
+        OptionalInt percent = Zoom.parsePercent(zoomText.text());
+        if (tab == null || percent.isEmpty()) {
+            showStatus(Component.translatable("integratedntwiki.zoom.invalid").getString());
+            return;
+        }
+        tab.setZoomLevel(Zoom.levelForPercent(percent.getAsInt()));
+        zoomEditing = false;
+        returnKeyboardToPage();
+    }
+
+    /** Gives the page the keyboard back unless one of the shell's text fields is still being edited. */
+    private void returnKeyboardToPage() {
+        BrowserTab tab = session.active();
+        if (tab != null && !urlFocused && !findFocused && !zoomEditing) tab.input().focusBrowser();
+    }
+
+    private void wheelZoom(double scrollY) {
+        if (wheelZoomAccumulator * scrollY < 0) wheelZoomAccumulator = 0; // direction changed
+        wheelZoomAccumulator += scrollY;
+        while (wheelZoomAccumulator >= 1) {
+            zoomStep(1);
+            wheelZoomAccumulator -= 1;
+        }
+        while (wheelZoomAccumulator <= -1) {
+            zoomStep(-1);
+            wheelZoomAccumulator += 1;
+        }
+    }
+
+    // ---- find in page (Ctrl+F, Ctrl+G, Ctrl+Shift+G); Chromium does the searching and highlighting
+
+    private void openFind(boolean searchNow) {
+        BrowserTab tab = session.active();
+        if (tab == null) return;
+        closeZoomMenu();
+        if (urlFocused) blurUrlField(false);
+        findOpen = true;
+        findTab = tab;
+        focusFind();
+        findText.selectAll(); // like Chrome: the previous search text is selected, typing replaces it
+        if (searchNow && !findText.text().isEmpty()) runFind(true, false);
+    }
+
+    private void focusFind() {
+        BrowserTab tab = session.active();
+        urlFocused = false;
+        zoomEditing = false;
+        findFocused = true;
+        caretBlinkStart = System.currentTimeMillis();
+        if (tab != null) {
+            tab.input().cancelAutoscroll();
+            tab.input().focusMinecraft();
+        }
+    }
+
+    private void closeFind() {
+        if (!findOpen) return;
+        findOpen = false;
+        findFocused = false;
+        draggingField = draggingField == findText ? null : draggingField;
+        if (findTab != null && !findTab.browser().isClosed()) findTab.browser().stopFinding(false); // the current match stays selected, as in Chrome
+        findTab = null;
+        searchedText = "";
+        returnKeyboardToPage();
+    }
+
+    /** The find bar belongs to the tab it was opened on: when that tab is no longer the active one, it goes away. */
+    private void keepFindOnItsTab(BrowserTab active) {
+        if (!findOpen || findTab == active) return;
+        findOpen = false;
+        findFocused = false;
+        searchedText = "";
+        if (findTab != null && !findTab.browser().isClosed()) findTab.browser().stopFinding(true);
+        findTab = null;
+    }
+
+    private void runFind(boolean forward, boolean next) {
+        BrowserTab tab = session.active();
+        if (tab == null) return;
+        String text = findText.text();
+        if (text.isEmpty()) {
+            tab.browser().stopFinding(true);
+            searchedText = "";
+            return;
+        }
+        // "find next" only continues a search that is for this very text; otherwise it is a new search
+        tab.browser().find(text, forward, false, next && text.equals(searchedText));
+        searchedText = text;
+    }
+
+    private void liveFind() {
+        if (!findText.text().equals(searchedText)) runFind(true, false);
+    }
+
+    /** Ctrl+G / Ctrl+Shift+G: open the bar if it is closed (with the last text), then go to the next / previous match. */
+    private void findStep(boolean forward) {
+        if (!findOpen) openFind(false);
+        runFind(forward, true);
+    }
+
+    private void clickFindField(double shellX, boolean doubleClick) {
+        boolean was = findFocused;
+        focusFind();
+        if (!was || doubleClick) {
+            findText.selectAll();
+            draggingField = null;
+        } else {
+            findText.setCaretFromX((int) shellX - (session.layout().findField().x() + 4), false, metrics());
+            draggingField = findText;
+        }
+    }
+
+    private int fieldOrigin(TextField field) {
+        ShellLayout layout = session.layout();
+        Rect r = field == findText ? layout.findField() : field == zoomText ? layout.zoomValue() : layout.urlField();
+        return r.x() + 4;
+    }
+
+    // ---- autoscroll upkeep
+
+    /**
+     * Autoscroll must never stay stuck: it ends when the game window loses focus, or when the pointer has left the
+     * window with no button held (the page would otherwise keep scrolling at the last speed with nothing to stop it).
+     */
+    private void keepAutoscrollSane(BrowserInput input) {
+        input.tick();
+        if (!input.autoscrolling()) return;
+        long window = GLFW.glfwGetCurrentContext();
+        boolean hovered = GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_HOVERED) == GLFW.GLFW_TRUE;
+        boolean held = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_MIDDLE) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
+        if (!hovered && !held) input.cancelAutoscroll();
     }
 
     private void drawTab(GuiGraphicsExtractor g, ShellLayout layout, int i, Hit hover) {
@@ -454,7 +751,10 @@ public final class ChromiumProofScreen extends Screen {
         boolean inContent = hitAt(guiX, guiY).part() == Part.CONTENT;
         double x = toShell(guiX), y = toShell(guiY);
         BrowserInput input = tab.input();
-        if (inContent) {
+        // During autoscroll the page keeps following the pointer wherever it goes: how far it is from where autoscroll
+        // started is the scroll speed, and telling the page the pointer "left" would stall or cancel it.
+        boolean following = overContent && input.autoscrolling();
+        if (inContent || following) {
             if (!overContent) { // re-entering: Chromium only re-sends its cursor when it changes
                 overContent = true;
                 tab.browser().restoreCursor();
@@ -477,20 +777,53 @@ public final class ChromiumProofScreen extends Screen {
         if (tab == null) return true;
         double x = toShell(event.x()), y = toShell(event.y());
         int button = event.button();
+        // Mouse buttons 4 and 5 (X1 / X2): Chromium's Back and Forward, wherever the pointer is.
+        if (button == GLFW.GLFW_MOUSE_BUTTON_4 || button == GLFW.GLFW_MOUSE_BUTTON_5) {
+            tab.input().cancelAutoscroll();
+            closeZoomMenu();
+            if (button == GLFW.GLFW_MOUSE_BUTTON_4) goBack(tab);
+            else goForward(tab);
+            return true;
+        }
         Hit hit = hitAt(event.x(), event.y());
+        // The zoom menu closes when the user clicks anywhere else (the zoom button toggles it itself).
+        if (zoomMenuOpen && !isZoomPart(hit.part())) closeZoomMenu();
+        // A click outside the page ends an autoscroll and does nothing else (inside the page Chromium ends it itself).
+        if (hit.part() != Part.CONTENT && tab.input().autoscrolling()) {
+            tab.input().cancelAutoscroll();
+            return true;
+        }
         if (hit.part() == Part.CONTENT) {
             if (urlFocused) blurUrlField(false);
+            findFocused = false;
             tab.input().mousePressed(x, y, button, doubleClick);
             return true;
         }
         if (urlFocused && hit.part() != Part.URL_FIELD) blurUrlField(false);
+        if (findFocused && hit.part() != Part.FIND_FIELD) findFocused = false;
         tab.input().focusMinecraft(); // clicking anything that is not the page takes the keyboard from it
         if (hit.part() == Part.NONE) return true;
         if (hit.part() == Part.URL_FIELD) {
             if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) clickUrlField(x, doubleClick);
             return true;
         }
+        if (hit.part() == Part.FIND_FIELD) {
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) clickFindField(x, doubleClick);
+            return true;
+        }
+        if (hit.part() == Part.ZOOM_VALUE && zoomEditing) { // a click inside the value being edited moves its caret
+            if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+                zoomText.setCaretFromX((int) x - fieldOrigin(zoomText), false, metrics());
+                draggingField = zoomText;
+            }
+            return true;
+        }
         if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            // Double-click on the empty part of the tab strip toggles maximized / windowed, like Chrome.
+            if (hit.part() == Part.DRAG && doubleClick && session.layout().tabBar().contains(x, y)) {
+                session.toggleMaximize(shellW(), shellH());
+                return true;
+            }
             pressed = hit;
             switch (hit.part()) {
                 case DRAG -> {
@@ -511,7 +844,7 @@ public final class ChromiumProofScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) urlDragging = false;
+        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) draggingField = null;
         if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && (pressed != null || drag != Drag.NONE)) {
             Hit down = pressed;
             pressed = null;
@@ -528,8 +861,8 @@ public final class ChromiumProofScreen extends Screen {
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         double x = toShell(event.x()), y = toShell(event.y());
-        if (urlDragging) {
-            urlText.setCaretFromX((int) x - (session.layout().urlField().x() + 4), true, metrics());
+        if (draggingField != null) {
+            draggingField.setCaretFromX((int) x - fieldOrigin(draggingField), true, metrics());
             return true;
         }
         switch (drag) {
@@ -548,13 +881,19 @@ public final class ChromiumProofScreen extends Screen {
     @Override
     public boolean mouseScrolled(double guiX, double guiY, double scrollX, double scrollY) {
         Part over = hitAt(guiX, guiY).part();
+        if (isOverlay(over)) return true; // the zoom menu and find bar swallow the wheel
         // Ctrl+scroll over the shell (not the page, where it zooms the page) resizes the shell itself
         if (over != Part.CONTENT && over != Part.NONE && scrollY != 0 && ctrlDown()) {
             adjustShellScale(scrollY > 0 ? 1 : -1);
             return true;
         }
         BrowserTab tab = session.active();
-        if (tab != null) tab.input().mouseScrolled(toShell(guiX), toShell(guiY), scrollY);
+        if (tab == null) return true;
+        if (over == Part.CONTENT && scrollY != 0 && ctrlDown()) { // Ctrl+wheel: Chromium page zoom, one step per notch
+            wheelZoom(scrollY);
+            return true;
+        }
+        tab.input().mouseScrolled(toShell(guiX), toShell(guiY), scrollX, scrollY);
         return true;
     }
 
@@ -565,19 +904,33 @@ public final class ChromiumProofScreen extends Screen {
         switch (hit.part()) {
             case TAB -> session.select(hit.index());
             case TAB_CLOSE -> closeTabAt(hit.index());
-            case NEW_TAB -> {
-                Rect c = session.layout().content();
-                session.openTab(WikiUrls.HOME_URL, true, c.w() * session.unit(), c.h() * session.unit());
-            }
+            case NEW_TAB -> openNewTab(false);
             case URL_BUTTON -> toggleUrlBar();
+            // the zoom menu must not cost the page the keyboard: it goes straight back unless the value is being typed
+            case ZOOM_BUTTON -> {
+                toggleZoomMenu();
+                returnKeyboardToPage();
+            }
+            case ZOOM_OUT -> {
+                zoomStep(-1);
+                returnKeyboardToPage();
+            }
+            case ZOOM_IN -> {
+                zoomStep(1);
+                returnKeyboardToPage();
+            }
+            case ZOOM_RESET -> {
+                zoomReset();
+                returnKeyboardToPage();
+            }
+            case ZOOM_VALUE -> beginZoomEdit();
+            case FIND_PREVIOUS -> runFind(false, true);
+            case FIND_NEXT -> runFind(true, true);
+            case FIND_CLOSE -> closeFind();
             case MINIMIZE -> onClose();
             case CLOSE -> closeWindow();
-            case BACK -> {
-                if (tab != null && tab.canGoBack()) tab.browser().goBack();
-            }
-            case FORWARD -> {
-                if (tab != null && tab.canGoForward()) tab.browser().goForward();
-            }
+            case BACK -> goBack(tab);
+            case FORWARD -> goForward(tab);
             case RELOAD -> {
                 if (tab != null) {
                     if (tab.loading()) tab.browser().stopLoad();
@@ -588,8 +941,31 @@ public final class ChromiumProofScreen extends Screen {
         }
     }
 
+    private void goBack(BrowserTab tab) {
+        if (tab != null && tab.canGoBack()) tab.browser().goBack();
+    }
+
+    private void goForward(BrowserTab tab) {
+        if (tab != null && tab.canGoForward()) tab.browser().goForward();
+    }
+
     private void closeTabAt(int index) {
         if (session.closeTab(index)) closeWindow();
+    }
+
+    /** Ctrl+T / the + button. Like Chrome, the keyboard shortcut also puts the caret in the address bar. */
+    private void openNewTab(boolean focusAddress) {
+        Rect c = session.layout().content();
+        leaveFields();
+        BrowserTab opened = session.openTab(WikiUrls.HOME_URL, true, c.w() * session.unit(), c.h() * session.unit());
+        if (opened != null && focusAddress) revealUrlBar();
+    }
+
+    /** Before the active tab changes by keyboard: the shell's own fields and menus do not follow into the next tab. */
+    private void leaveFields() {
+        closeZoomMenu();
+        if (urlFocused) blurUrlField(false);
+        findFocused = false;
     }
 
     /** Close button / last tab closed: the session ends and every Chromium browser is released. */
@@ -614,30 +990,185 @@ public final class ChromiumProofScreen extends Screen {
         }
         // Shell shortcuts belong to Minecraft even while the page has the keyboard (never sent to the page).
         if (WikiKeys.pressed(WikiKeys.TOGGLE_URL_BAR, event)) {
+            consumedKeys.add(key);
             toggleUrlBar();
             return true;
         }
-        int chord = event.modifiers() & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SHIFT | GLFW.GLFW_MOD_ALT);
-        if ((key == GLFW.GLFW_KEY_L && chord == GLFW.GLFW_MOD_CONTROL) || (key == GLFW.GLFW_KEY_D && chord == GLFW.GLFW_MOD_ALT)) {
-            revealUrlBar(); // Chromium's "focus address bar"
+        if (tab == null) return key == GLFW.GLFW_KEY_ESCAPE && escapeNoTab();
+        // Browser shortcuts (the Chromium controls table): handled here, once, whoever has the keyboard.
+        Shortcuts.Match shortcut = Shortcuts.match(key, event.modifiers());
+        if (shortcut != null) {
+            consumedKeys.add(key);
+            runShortcut(shortcut, tab);
             return true;
         }
-        if (urlFocused && tab != null) return urlKey(tab, event);
         if (key == GLFW.GLFW_KEY_ESCAPE) {
-            onClose(); // minimize: the tabs stay alive in the session
+            consumedKeys.add(key);
+            escape(tab);
             return true;
         }
-        return tab != null && tab.input().keyPressed(event);
+        if (zoomEditing) {
+            caretBlinkStart = System.currentTimeMillis();
+            if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) applyZoomText();
+            else editKey(zoomText, event);
+            return true;
+        }
+        if (findFocused) {
+            if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+                runFind((event.modifiers() & GLFW.GLFW_MOD_SHIFT) == 0, true); // Enter: next match, Shift+Enter: previous
+                caretBlinkStart = System.currentTimeMillis();
+            } else {
+                editKey(findText, event);
+                liveFind(); // Chrome searches as you type
+            }
+            return true;
+        }
+        if (urlFocused) return urlKey(tab, event);
+        return tab.input().keyPressed(event);
+    }
+
+    private boolean escapeNoTab() {
+        onClose();
+        return true;
+    }
+
+    /**
+     * Esc, in the order Chromium's own "cancel the current operation" would apply it. One thing handles it, nothing else
+     * sees it: autoscroll, the zoom field/menu, the find bar, the address bar, a drag in the page, a page still loading
+     * (Chromium's Stop) and finally, when there is nothing left to cancel, minimizing the window.
+     */
+    private void escape(BrowserTab tab) {
+        if (tab.input().autoscrolling()) {
+            tab.input().cancelAutoscroll();
+        } else if (zoomEditing) {
+            zoomEditing = false;
+            returnKeyboardToPage();
+        } else if (zoomMenuOpen) {
+            closeZoomMenu();
+        } else if (findOpen) {
+            closeFind();
+        } else if (urlFocused) {
+            escapeUrlField(tab);
+        } else if (tab.browser().getDragContext().isDragging()) {
+            tab.browser().cancelDrag();
+        } else if (tab.loading()) {
+            tab.browser().stopLoad();
+        } else {
+            onClose(); // minimize: the tabs stay alive in the session
+        }
+    }
+
+    private void runShortcut(Shortcuts.Match shortcut, BrowserTab tab) {
+        switch (shortcut.action()) {
+            case NEW_TAB -> openNewTab(true);
+            case REOPEN_TAB -> {
+                Rect c = session.layout().content();
+                leaveFields();
+                session.reopenClosedTab(c.w() * session.unit(), c.h() * session.unit());
+            }
+            case CLOSE_TAB -> {
+                leaveFields();
+                closeTabAt(session.activeIndex());
+            }
+            case CLOSE_WINDOW -> closeWindow();
+            case NEXT_TAB -> {
+                leaveFields();
+                session.nextTab();
+            }
+            case PREVIOUS_TAB -> {
+                leaveFields();
+                session.previousTab();
+            }
+            case SELECT_TAB -> {
+                leaveFields();
+                session.selectNumber(shortcut.tab());
+            }
+            case LAST_TAB -> {
+                leaveFields();
+                session.lastTab();
+            }
+            case BACK -> {
+                closeZoomMenu();
+                goBack(tab);
+            }
+            case FORWARD -> {
+                closeZoomMenu();
+                goForward(tab);
+            }
+            case HOME -> {
+                closeZoomMenu();
+                tab.browser().loadURL(WikiUrls.HOME_URL);
+            }
+            case FOCUS_ADDRESS_BAR -> revealUrlBar(); // Chromium's "focus address bar"
+            case CYCLE_PANES -> cyclePanes(tab, 1);
+            case CYCLE_PANES_REVERSE -> cyclePanes(tab, -1);
+            case RELOAD -> {
+                closeZoomMenu();
+                tab.browser().reload();
+            }
+            case HARD_RELOAD -> {
+                closeZoomMenu();
+                tab.browser().reloadIgnoreCache();
+            }
+            case FIND -> openFind(true);
+            case FIND_NEXT -> findStep(true);
+            case FIND_PREVIOUS -> findStep(false);
+            case ZOOM_IN -> zoomStep(1);
+            case ZOOM_OUT -> zoomStep(-1);
+            case ZOOM_RESET -> zoomReset();
+        }
+    }
+
+    /**
+     * F6 / Shift+F6: moves the keyboard between the browser's panes: the page, the address bar (shown if hidden) and the
+     * find bar while it is open.
+     */
+    private void cyclePanes(BrowserTab tab, int direction) {
+        int panes = findOpen ? 3 : 2; // 0 page, 1 address bar, 2 find bar
+        int current = urlFocused ? 1 : findFocused ? 2 : 0;
+        int next = ((current + direction) % panes + panes) % panes;
+        switch (next) {
+            case 0 -> {
+                if (urlFocused) {
+                    session.urlBar().dismissTemporary();
+                    blurUrlField(true);
+                }
+                findFocused = false;
+                closeZoomMenu();
+                tab.input().focusBrowser();
+            }
+            case 1 -> revealUrlBar();
+            default -> {
+                if (urlFocused) blurUrlField(false);
+                focusFind();
+                findText.selectAll();
+            }
+        }
     }
 
     @Override
     public boolean keyReleased(KeyEvent event) {
+        if (consumedKeys.remove(event.key())) return true; // its press was handled here; the page never saw it
         BrowserTab tab = session.active();
         return tab != null && tab.input().keyReleased(event);
     }
 
     @Override
     public boolean charTyped(CharacterEvent event) {
+        if (zoomEditing) {
+            int cp = event.codepoint();
+            if ((cp >= '0' && cp <= '9') || cp == '%') { // a zoom is a number
+                zoomText.insert(new String(Character.toChars(cp)));
+                caretBlinkStart = System.currentTimeMillis();
+            }
+            return true;
+        }
+        if (findFocused) {
+            findText.insert(new String(Character.toChars(event.codepoint())));
+            caretBlinkStart = System.currentTimeMillis();
+            liveFind();
+            return true;
+        }
         if (urlFocused) {
             // the hotkey that opened the field may also deliver its character (Alt+U on some systems)
             if (System.currentTimeMillis() >= ignoreCharsUntil) {
@@ -659,7 +1190,11 @@ public final class ChromiumProofScreen extends Screen {
     @Override
     public void removed() {
         urlFocused = false;
-        urlDragging = false;
+        draggingField = null;
+        BrowserTab shown = session.active();
+        if (shown != null) shown.input().cancelAutoscroll(); // nothing would end it while this screen receives no input
+        if (findOpen && findTab != null && !findTab.browser().isClosed()) findTab.browser().stopFinding(false);
+        findOpen = findFocused = zoomMenuOpen = zoomEditing = false;
         if (!disposed) {
             session.urlBar().dismissTemporary(); // a peeking bar does not survive minimizing; a pinned one does
             session.onScreenHidden();

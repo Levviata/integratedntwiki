@@ -32,6 +32,23 @@ public final class FaviconSupport {
 
     /** The absolute icon URL the page declares, or {@code /favicon.ico} on its origin; null if the page URL is unusable. */
     public static String findIconUrl(String html, String pageUrl) {
+        String declared = declaredIconUrl(html, pageUrl);
+        return declared != null ? declared : fallbackIconUrl(pageUrl);
+    }
+
+    /** {@code /favicon.ico} on the page's origin (a guess: the page does not name an icon); null if the page URL is unusable. */
+    public static String fallbackIconUrl(String pageUrl) {
+        try {
+            URI page = new URI(pageUrl);
+            if (page.getScheme() == null || page.getHost() == null) return null;
+            return page.resolve("/favicon.ico").toString();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** The absolute icon URL the page's {@code <link rel="icon">} names, or null if it names none (or the page URL is unusable). */
+    public static String declaredIconUrl(String html, String pageUrl) {
         URI page;
         try {
             page = new URI(pageUrl);
@@ -55,7 +72,7 @@ public final class FaviconSupport {
                 }
             }
         }
-        return page.resolve("/favicon.ico").toString();
+        return null;
     }
 
     /** @return {@code SIZE*SIZE} ARGB pixels, row by row */
