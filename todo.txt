@@ -1,1 +1,0 @@
-shift+t doesnt open last closed tab
