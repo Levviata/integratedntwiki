@@ -5,4 +5,6 @@
 - `org\cef\` is the **CinemaMod/java-cef** fork of JCEF, compiled into the mod jar as MCEF does.
 - The Chromium/CEF natives are downloaded at runtime from the CinemaMod mirror and are not redistributed in this repository.
 
+jcef-commit.txt is the commit hash for the used JCEF module.
+
 You should have received JAVA-CEF-LICENSE.txt and MCEF-LICENSE.txt these are the respective licenses of each bundled project.
