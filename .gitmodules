@@ -1,3 +1,6 @@
 [submodule "java-cef"]
 	path = java-cef
 	url = https://github.com/CinemaMod/java-cef
+[submodule "src/main/java/com/levviata/integratedntwiki/mcef"]
+	path = src/main/java/com/levviata/integratedntwiki/mcef
+	url = https://github.com/Levviata/MCEF-26.2.git
