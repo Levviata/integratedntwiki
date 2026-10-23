@@ -1,7 +1,4 @@
 # Integrated Nuclear Tech Wiki
-_Disclaimer_
-
-A 26.2 port for MCEF library is packaged with the mod, by LGPL, you can find the source code of the modified library at GitHub.
 
 _What?_
 
@@ -124,3 +121,7 @@ Point at an NTM block, machine, fluid, entity, or hover an item in your inventor
 | shellScale            | 0 (0 = follows current GUI scale; 1–8) | Tab and toolbar size; Ctrl+wheel on the browser shell changes it live                      |
 | mappedObjects         | (empty)                                | Entries «registry_id=Item» or «Name=Item»; without mapping, only hbm: objects are searched |
 | externalBrowserPath   | Edge Browser or empty                  | Program used to open links leaving the wiki (empty = system browser)                       |
+
+# Disclaimer
+
+A 26.2 port for MCEF library is packaged with the mod, by LGPL, you can find the source code and differences of the modified library at GitHub. A fork of JCEF is also bundled as MCEF also does. Check out the bundled THIRD_PARTY_NOTICES.md file for more information.
