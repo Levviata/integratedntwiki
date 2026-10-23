@@ -8,6 +8,7 @@ import com.levviata.integratedntwiki.shell.BrowserSession;
 import com.levviata.integratedntwiki.shell.BrowserTab;
 import com.levviata.integratedntwiki.shell.Favicons;
 import com.levviata.integratedntwiki.shell.Icons;
+import com.levviata.integratedntwiki.shell.LoadErrors;
 import com.levviata.integratedntwiki.shell.ShellLayout;
 import com.levviata.integratedntwiki.shell.ShellLayout.Hit;
 import com.levviata.integratedntwiki.shell.ShellLayout.Part;
@@ -793,7 +794,9 @@ public final class ChromiumProofScreen extends Screen {
         if (tab == null) return true;
         double x = toShell(event.x()), y = toShell(event.y());
         int button = event.button();
-        if (menuOpen) { // the menu takes the click: an item runs on left click, anything else only closes it
+        if (menuOpen && button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+            closeContextMenu(); // a right-click while the menu is open closes it and goes on to the page: it opens the new menu
+        } else if (menuOpen) { // the menu takes the click: an item runs on left click, anything else only closes it
             int item = menuItemAt(x, y);
             MenuItem chosen = item >= 0 ? menuItems.get(item) : null;
             closeContextMenu();
@@ -1106,11 +1109,31 @@ public final class ChromiumProofScreen extends Screen {
     /** The wiki could not be loaded: the error replaces the page area (Chromium's own error page is a navigation we do not control). */
     private void drawLoadError(GuiGraphicsExtractor g, Rect c, BrowserTab tab) {
         g.fill(c.x(), c.y(), c.right(), c.bottom(), PAGE_BASE);
-        int cx = c.x() + c.w() / 2, y = c.y() + Math.max(10, c.h() / 3);
+        int cx = c.x() + c.w() / 2, y = c.y() + Math.max(10, c.h() / 4), maxW = Math.max(40, c.w() - 24);
         g.centeredText(font, Component.translatable("integratedntwiki.error.title"), cx, y, ERROR_COLOR);
-        g.centeredText(font, Component.literal(fit(tab.errorText(), c.w() - 20)), cx, y + 14, TEXT);
-        if (tab.errorUrl() != null) g.centeredText(font, Component.literal(fit(tab.errorUrl(), c.w() - 20)), cx, y + 26, TEXT_DIM);
-        g.centeredText(font, Component.translatable("integratedntwiki.error.retry"), cx, y + 42, TEXT_DIM);
+        y += 16;
+        // why it failed, in plain words, then what to do about it (wrapped to the window)
+        String why = Component.translatable("integratedntwiki.error.why." + LoadErrors.reason(tab.errorText())).getString();
+        StringBuilder row = new StringBuilder();
+        for (String word : why.split(" ")) {
+            if (row.length() > 0 && font.width(row + " " + word) > maxW) {
+                g.centeredText(font, Component.literal(row.toString()), cx, y, TEXT);
+                y += 11;
+                row.setLength(0);
+            }
+            if (row.length() > 0) row.append(' ');
+            row.append(word);
+        }
+        if (row.length() > 0) {
+            g.centeredText(font, Component.literal(row.toString()), cx, y, TEXT);
+            y += 11;
+        }
+        y += 6;
+        if (tab.errorUrl() != null) g.centeredText(font, Component.literal(fit(tab.errorUrl(), maxW)), cx, y, TEXT_DIM);
+        y += 12;
+        g.centeredText(font, Component.literal(fit(tab.errorText(), maxW)), cx, y, TEXT_DIM); // the technical code, for reports
+        y += 16;
+        g.centeredText(font, Component.translatable("integratedntwiki.error.retry"), cx, y, TEXT_DIM);
     }
 
     private void closeTabAt(int index) {

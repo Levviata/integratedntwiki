@@ -90,3 +90,7 @@ Not touched: `WikiUrls`, `WikiBrowserSecurity`, `client/*`, `wiki/*`, `BrowserIn
 7. Disconnect the network, open a wiki page: error text appears, no crash; reconnect, F5 loads it.
 8. Cookies: change a wiki preference that uses storage, restart the game, it persists.
 9. Regressions: Phase 3-6 checklists, blocked URLs (Ctrl+Shift+F1..F9), H-key legacy screen.
+
+## Follow-up after in-game test (checklist items 1-3, 5-9 passed; 4 partly)
+- **Right-click flakiness (item 4)**: a real bug in the new menu, not your mouse. While a context menu was open, the next right-click was swallowed only to close the menu, so the page never got it and no new menu opened (that is the "several right clicks" effect). Now a right-click while the menu is open closes it and goes on to the page, which opens the new menu at once; left-click outside still just closes it. Untested in game. If it still drops clicks, the next suspect is rapid right-clicks being counted as a double-click (`ClickCounter`) before they reach Chromium; send the log lines `Chromium context menu requested` for the missed clicks.
+- **Error page context (item 7)**: the error now explains why in plain words (offline, DNS, timeout, connection refused/reset, secure-connection problem, redirect loop, other), shows the address, the technical Chromium code for reports, and the retry hint. Mapping is the pure `shell/LoadErrors` (checked with a quick test: 8/8); texts are in `en_us.json` (`integratedntwiki.error.why.*`). Files: `LoadErrors`, `BrowserSession`, `ChromiumProofScreen`, lang.

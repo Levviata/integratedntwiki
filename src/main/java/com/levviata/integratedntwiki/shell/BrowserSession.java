@@ -344,8 +344,7 @@ public final class BrowserSession {
                 if (tab == null || !frame.isMain()) return;
                 if (errorCode == CefLoadHandler.ErrorCode.ERR_ABORTED || errorCode == CefLoadHandler.ErrorCode.ERR_BLOCKED_BY_CLIENT) return;
                 IntegratedNTWiki.LOGGER.warn("Page failed to load: {} ({} {})", failedUrl, errorCode, errorText);
-                String text = errorText != null && !errorText.isBlank() ? errorText : String.valueOf(errorCode);
-                tab.setLoadError(text, failedUrl);
+                tab.setLoadError(String.valueOf(errorCode), failedUrl); // the code name; the shell explains it (LoadErrors)
             }
 
             @Override

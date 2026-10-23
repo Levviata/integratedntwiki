@@ -45,5 +45,12 @@
   "integratedntwiki.menu.openLinkTab": "Open link in new tab",
   "integratedntwiki.menu.copyLink": "Copy link address",
   "integratedntwiki.menu.openImageTab": "Open image in new tab",
-  "integratedntwiki.menu.copyImageUrl": "Copy image address"
+  "integratedntwiki.menu.copyImageUrl": "Copy image address",
+  "integratedntwiki.error.why.offline": "You appear to be offline, or your network just changed. Check your internet connection.",
+  "integratedntwiki.error.why.dns": "The address nucleartech.wiki could not be found. Your DNS or network may be blocking it, or the site's domain is down.",
+  "integratedntwiki.error.why.timeout": "The wiki took too long to answer. Your connection may be slow, or the site may be overloaded.",
+  "integratedntwiki.error.why.server": "A connection to the wiki could not be made or was cut off. The site may be down, or a firewall, VPN or proxy is in the way.",
+  "integratedntwiki.error.why.secure": "A secure connection to the wiki could not be established (certificate or encryption problem). Check your system date and time and any antivirus or proxy that inspects HTTPS.",
+  "integratedntwiki.error.why.redirect": "The wiki redirected the page in a loop or to an unsafe address, so it was stopped.",
+  "integratedntwiki.error.why.other": "The wiki could not be loaded. The code below says what Chromium reported."
 }
