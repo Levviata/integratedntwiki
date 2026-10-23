@@ -106,6 +106,27 @@ public final class Icons {
             "....1....",
             ".........",
             "........."};
+    public static final String[] MAXIMIZE = {
+            "111111111",
+            "111111111",
+            "1.......1",
+            "1.......1",
+            "1.......1",
+            "1.......1",
+            "1.......1",
+            "1.......1",
+            "111111111"};
+    /** Shown while maximized: two overlapping windows. */
+    public static final String[] RESTORE = {
+            "..1111111",
+            "..1111111",
+            "..1.....1",
+            "111111..1",
+            "111111..1",
+            "1....1111",
+            "1....1...",
+            "1....1...",
+            "111111..."};
     public static final int SIZE = 9;
 
     private Icons() {}

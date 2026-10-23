@@ -165,6 +165,10 @@ public class Phase6SelfTest {
 
     static void layout() {
         ShellLayout l = new ShellLayout(10, 10, 640, 400, 2);
+        check("maximize sits between minimize and close", l.minimizeButton().right() == l.maximizeButton().x() && l.maximizeButton().right() == l.closeButton().x());
+        eq("maximize hit", l.hit(l.maximizeButton().x() + 2, l.maximizeButton().y() + 2, 0, false).part(), Part.MAXIMIZE);
+        eq("minimize still hits", l.hit(l.minimizeButton().x() + 2, l.minimizeButton().y() + 2, 0, false).part(), Part.MINIMIZE);
+        check("tabs do not run under the buttons", l.newTabButton().right() <= l.minimizeButton().x());
         check("zoom button left of globe", l.zoomButton().right() <= l.urlButton().x());
         check("title does not run under zoom button", l.title().right() <= l.zoomButton().x());
         check("zoom button inside toolbar", l.toolbar().contains(l.zoomButton().x(), l.zoomButton().y()));

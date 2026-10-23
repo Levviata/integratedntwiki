@@ -33,7 +33,7 @@ public final class ShellLayout {
     }
 
     public enum Part {
-        NONE, TAB, TAB_CLOSE, NEW_TAB, MINIMIZE, CLOSE, BACK, FORWARD, RELOAD, URL_BUTTON,
+        NONE, TAB, TAB_CLOSE, NEW_TAB, MINIMIZE, MAXIMIZE, CLOSE, BACK, FORWARD, RELOAD, URL_BUTTON,
         /** The editable URL field (only while the URL bar is visible; otherwise that area shows the title and drags the window). */
         URL_FIELD,
         /** The zoom button in the toolbar, and the parts of the zoom menu it opens ("- 100% + Reset"). */
@@ -62,7 +62,8 @@ public final class ShellLayout {
     public Rect window() { return new Rect(x, y, w, h); }
     public Rect tabBar() { return new Rect(x + FRAME, y + FRAME_TOP, w - 2 * FRAME, TAB_BAR); }
     public Rect closeButton() { Rect b = tabBar(); return new Rect(b.right() - WIN_BUTTON_W, b.y(), WIN_BUTTON_W, TAB_BAR); }
-    public Rect minimizeButton() { Rect c = closeButton(); return new Rect(c.x() - WIN_BUTTON_W, c.y(), WIN_BUTTON_W, TAB_BAR); }
+    public Rect maximizeButton() { Rect c = closeButton(); return new Rect(c.x() - WIN_BUTTON_W, c.y(), WIN_BUTTON_W, TAB_BAR); }
+    public Rect minimizeButton() { Rect m = maximizeButton(); return new Rect(m.x() - WIN_BUTTON_W, m.y(), WIN_BUTTON_W, TAB_BAR); }
     public Rect toolbar() { Rect b = tabBar(); return new Rect(b.x(), b.bottom(), b.w(), TOOLBAR); }
     public Rect back() { Rect t = toolbar(); return new Rect(t.x() + 2, t.y() + 1, TOOL_BUTTON, TOOLBAR - 2); }
     public Rect forward() { Rect b = back(); return new Rect(b.right() + 2, b.y(), TOOL_BUTTON, TOOLBAR - 2); }
@@ -156,6 +157,7 @@ public final class ShellLayout {
     public Hit hit(double px, double py, int activeTab, boolean urlBarVisible, boolean zoomMenuOpen, boolean findOpen) {
         if (!window().contains(px, py)) return Hit.NONE;
         if (closeButton().contains(px, py)) return new Hit(Part.CLOSE, -1);
+        if (maximizeButton().contains(px, py)) return new Hit(Part.MAXIMIZE, -1);
         if (minimizeButton().contains(px, py)) return new Hit(Part.MINIMIZE, -1);
         for (int i = 0; i < tabCount; i++) {
             if (tabCloseVisible(i, activeTab) && tabClose(i).contains(px, py)) return new Hit(Part.TAB_CLOSE, i);

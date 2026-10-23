@@ -1,8 +1,0 @@
-phase 6
-fix autoscroll not showing an icon and being clunky
-add a zoom button which will show and store current zoom
-favicon sometimes fails to start:
-    [12:10:31] [NTWiki-Favicon/INFO] [co.le.in.IntegratedNTWiki/]: No favicon from https://nucleartech.wiki/favicon.ico: java.io.IOException: HTTP 404
-
-new features:
-add a maximize button, the new browser shell should be [_ ◻ x]

@@ -247,6 +247,7 @@ public final class ChromiumProofScreen extends Screen {
         for (int i = 0; i < session.tabCount(); i++) drawTab(g, layout, i, hover);
         button(g, layout.newTabButton(), hover.part() == Part.NEW_TAB, Part.NEW_TAB, true, Icons.PLUS, false);
         button(g, layout.minimizeButton(), hover.part() == Part.MINIMIZE, Part.MINIMIZE, true, Icons.MINIMIZE, false);
+        button(g, layout.maximizeButton(), hover.part() == Part.MAXIMIZE, Part.MAXIMIZE, true, session.maximized() ? Icons.RESTORE : Icons.MAXIMIZE, false);
         button(g, layout.closeButton(), hover.part() == Part.CLOSE, Part.CLOSE, true, Icons.CLOSE, true);
 
         // toolbar
@@ -928,6 +929,7 @@ public final class ChromiumProofScreen extends Screen {
             case FIND_NEXT -> runFind(true, true);
             case FIND_CLOSE -> closeFind();
             case MINIMIZE -> onClose();
+            case MAXIMIZE -> session.toggleMaximize(shellW(), shellH()); // same as double-clicking the empty tab strip
             case CLOSE -> closeWindow();
             case BACK -> goBack(tab);
             case FORWARD -> goForward(tab);
