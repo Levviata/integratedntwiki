@@ -1,11 +1,13 @@
-The browser shell should be able to be out bounds of Minecraft's window, when outside minecraft's window, the focus should go to whichever screen is currently active.
-
-F9 can be pressed in any other screen and it will overlay over. When overlaying another screen, the wiki screen should not have a background.
-
-Different sections of the screen make the window shell snap to it (ex: left, up, right, down), when out of minecraft's window the screen should naturally snap to the center before left, up, right, or down snaps are available. The snap should be visible before actually doing it, so the player has feedback
-
 Porting should have guidelines to be able to be repeated several times over. Targets are: NeoForge and Fabric: 26.2 (original source). Forge and fabric: 1.20.1, 1.12.2, and 1.7.10.
 
 over seeded by out of bounds scren:
 
 JEI + browser integration, JEI should be opened with a new icon which will look like [JEI], on press the window shell will resize horizontally to let JEI's GUI coexist.
+
+l 6:
+
+The browser shell should be able to be out bounds of Minecraft's window, when outside minecraft's window, the focus should go to whichever screen is currently active.
+
+F9 can be pressed in any other screen and it will overlay over. When overlaying another screen, the wiki screen should not have a background.
+
+Different sections of the screen make the window shell snap to it (ex: left, up, right, down), when out of minecraft's window the screen should naturally snap to the center before left, up, right, or down snaps are available. The snap should be visible before actually doing it, so the player has feedback
