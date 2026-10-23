@@ -88,6 +88,8 @@ public final class ChromiumProofScreen extends Screen {
     private MenuKind menuKind = MenuKind.PAGE;
     /** The tab a TAB menu acts on (the right-clicked tab, not necessarily the active one). */
     private BrowserTab menuTarget;
+    /** The right button went down on the shell (tab menu): its release is not forwarded to the page. */
+    private boolean swallowRightRelease;
     private static final int MENU_ITEM_H = 12;
     private boolean menuOpen;
     private BrowserTab menuTab;
@@ -852,6 +854,7 @@ public final class ChromiumProofScreen extends Screen {
         // menu cannot open from it, and a right-click in the page never gets here, so the tab menu cannot open from that.
         if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT && (hit.part() == Part.TAB || hit.part() == Part.TAB_CLOSE)) {
             openTabMenu(hit.index(), x, y);
+            swallowRightRelease = true; // Chromium opens its menu on the right button's RELEASE: that release must not reach it
             return true;
         }
         if (hit.part() == Part.CONTENT) {
@@ -920,6 +923,10 @@ public final class ChromiumProofScreen extends Screen {
             drag = Drag.NONE;
             // a button fires only when released over the control it was pressed on
             if (down != null && down.equals(hitAt(event.x(), event.y()))) activate(down);
+            return true;
+        }
+        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT && swallowRightRelease) {
+            swallowRightRelease = false;
             return true;
         }
         BrowserTab tab = session.active();
@@ -1168,6 +1175,7 @@ public final class ChromiumProofScreen extends Screen {
     private void pollContextMenu(BrowserTab tab) {
         BrowserContextMenu.Request r = BrowserContextMenu.take();
         if (r == null || tab == null || r.browser() != tab.browser() || drag != Drag.NONE) return;
+        if (menuOpen && menuKind == MenuKind.TAB) return; // a tab menu is open: a page-menu request must not replace it
         org.cef.browser.CefFrame frame = r.frame() != null ? r.frame() : tab.browser().getFocusedFrame();
         java.util.List<MenuItem> items = new java.util.ArrayList<>();
         boolean hasSelection = !r.selection().isBlank();
