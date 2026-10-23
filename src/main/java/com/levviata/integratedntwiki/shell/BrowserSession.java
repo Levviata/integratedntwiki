@@ -230,6 +230,9 @@ public final class BrowserSession {
     public void moveTab(int from, int to) {
         if (from < 0 || from >= tabs.size()) return;
         to = Math.max(0, Math.min(to, tabs.size() - 1));
+        // pinned tabs stay in the group at the left, the others in the group after it
+        int pinnedCount = pinnedCount();
+        to = tabs.get(from).pinned() ? Math.min(to, pinnedCount - 1) : Math.max(to, pinnedCount);
         if (from == to) return;
         BrowserTab activeTab = tabs.get(active);
         BrowserTab moved = tabs.remove(from);
@@ -238,6 +241,102 @@ public final class BrowserSession {
     }
 
     public boolean hasClosedTabs() { return !closed.isEmpty(); }
+
+    // ---- tab context menu support (Phase 8): pin, duplicate and the bulk closes
+
+    public int indexOf(BrowserTab tab) { return tabs.indexOf(tab); }
+
+    public int pinnedCount() {
+        int n = 0;
+        for (BrowserTab t : tabs) if (t.pinned()) n++;
+        return n;
+    }
+
+    /** Pins or unpins a tab: it moves to the end of the pinned group (pin) or to just after it (unpin). */
+    public void setPinned(BrowserTab tab, boolean pin) {
+        int i = tabs.indexOf(tab);
+        if (i < 0 || tab.pinned() == pin) return;
+        tab.setPinned(pin);
+        moveTab(i, pin ? pinnedCount() - 1 : pinnedCount());
+    }
+
+    /**
+     * Opens a copy of a tab right after it and switches to it (same address and zoom; a fresh history, as for a reopened
+     * tab). @return the new tab, or null (tab limit, or an address that cannot be opened)
+     */
+    public BrowserTab duplicateTab(BrowserTab source, int pixelW, int pixelH) {
+        int i = tabs.indexOf(source);
+        String url = source.url();
+        if (i < 0 || url == null || url.isBlank() || !WikiUrls.isTopLevelAllowed(url)) return null;
+        BrowserTab copy = openTab(url, true, pixelW, pixelH);
+        if (copy == null) return null;
+        copy.setZoomLevel(source.zoomLevel());
+        moveTab(tabs.indexOf(copy), i + 1);
+        return copy;
+    }
+
+    /** Closes every tab the test selects (never all of them) and keeps the shown tab, or else shows {@code fallback}. */
+    private int closeMatching(java.util.function.Predicate<BrowserTab> doomed, BrowserTab fallback) {
+        BrowserTab wasActive = active();
+        List<BrowserTab> gone = new ArrayList<>();
+        for (BrowserTab t : tabs) if (doomed.test(t)) gone.add(t);
+        if (gone.isEmpty() || gone.size() == tabs.size()) return 0;
+        for (int i = gone.size() - 1; i >= 0; i--) { // leftmost is remembered last, so it is reopened first
+            BrowserTab t = gone.get(i);
+            tabs.remove(t);
+            remember(t.url());
+            t.close();
+        }
+        if (tabs.contains(wasActive)) active = tabs.indexOf(wasActive);
+        else select(Math.max(0, tabs.indexOf(fallback)));
+        return gone.size();
+    }
+
+    private boolean isOther(BrowserTab t, BrowserTab keep) { return t != keep && !t.pinned(); }
+
+    private boolean isRightOf(BrowserTab t, BrowserTab from) { return tabs.indexOf(t) > tabs.indexOf(from) && !t.pinned(); }
+
+    public int countOthers(BrowserTab keep) {
+        int n = 0;
+        for (BrowserTab t : tabs) if (isOther(t, keep)) n++;
+        return n;
+    }
+
+    public int countToRight(BrowserTab from) {
+        int n = 0;
+        for (BrowserTab t : tabs) if (isRightOf(t, from)) n++;
+        return n;
+    }
+
+    /** "Close other tabs": pinned tabs stay. */
+    public int closeOtherTabs(BrowserTab keep) { return closeMatching(t -> isOther(t, keep), keep); }
+
+    /** "Close tabs to the right". */
+    public int closeTabsToRight(BrowserTab from) { return closeMatching(t -> isRightOf(t, from), from); }
+
+    private static String key(BrowserTab t) {
+        String u = t.url();
+        return u == null || u.isBlank() ? "\0" + System.identityHashCode(t) : u; // a tab with no address yet is nobody's duplicate
+    }
+
+    /** One tab per address survives: a pinned one, else {@code preferred}, else the leftmost. */
+    private java.util.function.Predicate<BrowserTab> duplicates(BrowserTab preferred) {
+        java.util.Map<String, BrowserTab> keep = new java.util.HashMap<>();
+        for (BrowserTab t : tabs) if (t.pinned()) keep.putIfAbsent(key(t), t);
+        keep.putIfAbsent(key(preferred), preferred);
+        for (BrowserTab t : tabs) keep.putIfAbsent(key(t), t);
+        return t -> keep.get(key(t)) != t && !t.pinned();
+    }
+
+    public int countDuplicates(BrowserTab preferred) {
+        var test = duplicates(preferred);
+        int n = 0;
+        for (BrowserTab t : tabs) if (test.test(t)) n++;
+        return n;
+    }
+
+    /** "Close duplicate tabs": tabs showing the same address as another one. */
+    public int closeDuplicateTabs(BrowserTab preferred) { return closeMatching(duplicates(preferred), preferred); }
 
     /** Ctrl+Shift+T: opens the most recently closed tab again and switches to it. @return the new tab, or null */
     public BrowserTab reopenClosedTab(int pixelW, int pixelH) {

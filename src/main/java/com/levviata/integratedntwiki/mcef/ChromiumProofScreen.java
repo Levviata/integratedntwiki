@@ -9,6 +9,7 @@ import com.levviata.integratedntwiki.shell.BrowserTab;
 import com.levviata.integratedntwiki.shell.Favicons;
 import com.levviata.integratedntwiki.shell.Icons;
 import com.levviata.integratedntwiki.shell.LoadErrors;
+import com.levviata.integratedntwiki.shell.PageKeys;
 import com.levviata.integratedntwiki.shell.ShellLayout;
 import com.levviata.integratedntwiki.shell.ShellLayout.Hit;
 import com.levviata.integratedntwiki.shell.ShellLayout.Part;
@@ -52,7 +53,7 @@ public final class ChromiumProofScreen extends Screen {
             TAB_ACTIVE = 0xFF3A3A3A, TAB_IDLE = 0xFF262626, TAB_HOVER = 0xFF303030, TOOLBAR_BG = 0xFF3A3A3A,
             BUTTON_HOVER = 0xFF555555, BUTTON_PRESSED = 0xFF6E6E6E, CLOSE_HOVER = 0xFFB02020, PAGE_BASE = 0xFF101010,
             TEXT = 0xFFE6E6E6, TEXT_DIM = 0xFF808080, ACCENT = 0xFF4FA0FF, ERROR_COLOR = 0xFFFF5555,
-            FIELD_BG = 0xFF161616, SELECTION = 0xAA3A6EA5;
+            FIELD_BG = 0xFF161616, SELECTION = 0xAA3A6EA5, PIN_COLOR = 0xFFD8A83A;
     private static final long STATUS_MILLIS = 4000, CARET_BLINK_MILLIS = 530, CHARS_AFTER_HOTKEY_IGNORED_MILLIS = 120;
 
     /** Ctrl+Shift+F1..F9 load these through the browser to prove the boundary; all but the first must be blocked. */
@@ -78,7 +79,15 @@ public final class ChromiumProofScreen extends Screen {
     private int dragTab = -1;
 
     // Context menu (Phase 8): Chromium says when and about what (BrowserContextMenu); the shell draws it.
-    private record MenuItem(String label, boolean enabled, Runnable action) {}
+    /** A menu row. {@code label == null} is a separator line. {@code shortcut} is shown right-aligned, as a hint. */
+    private record MenuItem(String label, String shortcut, boolean enabled, Runnable action) {
+        boolean separator() { return label == null; }
+    }
+    /** Two different menus: the page's (Chromium says what was clicked) and a tab's (the shell's own). They never share state. */
+    private enum MenuKind { PAGE, TAB }
+    private MenuKind menuKind = MenuKind.PAGE;
+    /** The tab a TAB menu acts on (the right-clicked tab, not necessarily the active one). */
+    private BrowserTab menuTarget;
     private static final int MENU_ITEM_H = 12;
     private boolean menuOpen;
     private BrowserTab menuTab;
@@ -220,6 +229,7 @@ public final class ChromiumProofScreen extends Screen {
         }
         if (!MCEF.initialize()) return;
         session.ensureHandlers();
+        PageQuery.install(MCEF.getClient());
 
         syncUnit();
         int unit = session.unit();
@@ -234,10 +244,11 @@ public final class ChromiumProofScreen extends Screen {
         tab.input().updateWindowFocus();
         keepAutoscrollSane(tab.input());
         keepFindOnItsTab(tab);
-        if (menuOpen && session.active() != menuTab) closeContextMenu();
+        if (menuOpen && (menuKind == MenuKind.PAGE ? session.active() != menuTab : session.indexOf(menuTarget) < 0)) closeContextMenu();
         updateUrlBar(tab, (int) Math.floor(toShell(mouseX)), (int) Math.floor(toShell(mouseY)));
 
         MCEF.pump();
+        PageQuery.tick();
         pollContextMenu(session.active());
         float scale = (float) (unit / guiScale());
         g.pose().pushMatrix();
@@ -487,7 +498,6 @@ public final class ChromiumProofScreen extends Screen {
     private void editKey(TextField field, KeyEvent event) {
         int key = event.key();
         boolean ctrl = (event.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0, shift = (event.modifiers() & GLFW.GLFW_MOD_SHIFT) != 0;
-        long window = GLFW.glfwGetCurrentContext();
         caretBlinkStart = System.currentTimeMillis();
         switch (key) {
             case GLFW.GLFW_KEY_LEFT -> field.left(shift, ctrl);
@@ -495,21 +505,28 @@ public final class ChromiumProofScreen extends Screen {
             case GLFW.GLFW_KEY_HOME -> field.home(shift);
             case GLFW.GLFW_KEY_END -> field.end(shift);
             case GLFW.GLFW_KEY_BACKSPACE -> field.backspace(ctrl);
-            case GLFW.GLFW_KEY_DELETE -> field.delete(ctrl);
+            case GLFW.GLFW_KEY_DELETE -> {
+                if (shift && !ctrl && field.hasSelection()) { // Shift+Delete: cut
+                    ClipboardBridge.write(field.selectedText());
+                    field.deleteSelection();
+                } else {
+                    field.delete(ctrl);
+                }
+            }
             case GLFW.GLFW_KEY_A -> {
                 if (ctrl) field.selectAll();
             }
             case GLFW.GLFW_KEY_C -> {
-                if (ctrl && field.hasSelection()) GLFW.glfwSetClipboardString(window, field.selectedText());
+                if (ctrl && field.hasSelection()) ClipboardBridge.write(field.selectedText());
             }
             case GLFW.GLFW_KEY_X -> {
                 if (ctrl && field.hasSelection()) {
-                    GLFW.glfwSetClipboardString(window, field.selectedText());
+                    ClipboardBridge.write(field.selectedText());
                     field.deleteSelection();
                 }
             }
             case GLFW.GLFW_KEY_V -> {
-                if (ctrl) paste(field, window); // Ctrl+V and Ctrl+Shift+V: these fields only hold plain text anyway
+                if (ctrl) paste(field); // Ctrl+V and Ctrl+Shift+V: these fields only hold plain text anyway
             }
             case GLFW.GLFW_KEY_Z -> {
                 if (ctrl) {
@@ -521,16 +538,22 @@ public final class ChromiumProofScreen extends Screen {
                 if (ctrl) field.redo();
             }
             case GLFW.GLFW_KEY_INSERT -> {
-                if (shift) paste(field, window);
-                else if (ctrl && field.hasSelection()) GLFW.glfwSetClipboardString(window, field.selectedText());
+                if (shift) paste(field);
+                else if (ctrl && field.hasSelection()) ClipboardBridge.write(field.selectedText());
             }
             default -> { }
         }
     }
 
-    private void paste(TextField field, long window) {
-        String clip = GLFW.glfwGetClipboardString(window);
-        if (clip != null) field.insert(clip);
+    /** Pastes the OS clipboard's text into a shell field (the address is trimmed). Says so when there is no text to paste. */
+    private void paste(TextField field) {
+        String clip = ClipboardBridge.read();
+        if (clip == null || clip.isEmpty()) {
+            MCEF.LOGGER.info("Paste into a shell field: the OS clipboard holds no text");
+            showStatus(Component.translatable("integratedntwiki.clipboard.noText").getString());
+            return;
+        }
+        field.insert(field == urlText ? clip.strip() : clip);
     }
 
     // ---- zoom (Chromium's own page zoom; kept per tab)
@@ -723,6 +746,7 @@ public final class ChromiumProofScreen extends Screen {
         boolean hovered = hover.index() == i && (hover.part() == Part.TAB || hover.part() == Part.TAB_CLOSE);
         g.fill(t.x(), t.y(), t.right(), t.bottom(), isActive ? TAB_ACTIVE : hovered ? TAB_HOVER : TAB_IDLE);
         if (tab.loading()) g.fill(t.x(), t.bottom() - 2, t.right(), t.bottom(), ACCENT);
+        if (tab.pinned()) g.fill(t.x(), t.y(), t.right(), t.y() + 2, PIN_COLOR); // pinned: a gold line along the top
 
         int textX = t.x() + 5;
         Identifier icon = Favicons.texture(tab.icon());
@@ -730,7 +754,7 @@ public final class ChromiumProofScreen extends Screen {
             g.blit(RenderPipelines.GUI_TEXTURED, icon, t.x() + 4, t.y() + 1, 0F, 0F, 16, 16, 16, 16);
             textX = t.x() + 4 + 16 + 4;
         }
-        boolean closeShown = layout.tabCloseVisible(i, session.activeIndex());
+        boolean closeShown = !tab.pinned() && layout.tabCloseVisible(i, session.activeIndex());
         int textRight = closeShown ? layout.tabClose(i).x() - 2 : t.right() - 4;
         if (textRight - textX > 8) g.text(font, fit(tab.displayTitle(), textRight - textX), textX, t.y() + (t.h() - font.lineHeight) / 2, TEXT, false);
         if (closeShown) {
@@ -799,6 +823,7 @@ public final class ChromiumProofScreen extends Screen {
         } else if (menuOpen) { // the menu takes the click: an item runs on left click, anything else only closes it
             int item = menuItemAt(x, y);
             MenuItem chosen = item >= 0 ? menuItems.get(item) : null;
+            if (chosen != null && chosen.separator()) return true; // a separator line is not a choice: the menu stays
             closeContextMenu();
             if (chosen != null && chosen.enabled() && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) chosen.action().run();
             return true;
@@ -821,6 +846,12 @@ public final class ChromiumProofScreen extends Screen {
         // A click outside the page ends an autoscroll and does nothing else (inside the page Chromium ends it itself).
         if (hit.part() != Part.CONTENT && tab.input().autoscrolling()) {
             tab.input().cancelAutoscroll();
+            return true;
+        }
+        // Right-click on a tab: the TAB menu, drawn and run by the shell. The click never reaches Chromium, so the page
+        // menu cannot open from it, and a right-click in the page never gets here, so the tab menu cannot open from that.
+        if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT && (hit.part() == Part.TAB || hit.part() == Part.TAB_CLOSE)) {
+            openTabMenu(hit.index(), x, y);
             return true;
         }
         if (hit.part() == Part.CONTENT) {
@@ -921,9 +952,10 @@ public final class ChromiumProofScreen extends Screen {
                 ShellLayout l = session.layout();
                 int target = (int) Math.floor((x - l.tab(0).x()) / (double) l.tabWidth());
                 target = Math.max(0, Math.min(target, session.tabCount() - 1));
-                if (dragTab >= 0 && target != dragTab) {
-                    session.moveTab(dragTab, target);
-                    dragTab = target;
+                if (dragTab >= 0 && dragTab < session.tabCount() && target != dragTab) {
+                    BrowserTab dragged = session.tab(dragTab);
+                    session.moveTab(dragTab, target); // pinned and unpinned tabs keep to their own group
+                    dragTab = session.indexOf(dragged);
                 }
             }
             case NONE -> {
@@ -963,7 +995,10 @@ public final class ChromiumProofScreen extends Screen {
         BrowserTab tab = session.active();
         switch (hit.part()) {
             case TAB -> session.select(hit.index());
-            case TAB_CLOSE -> closeTabAt(hit.index());
+            case TAB_CLOSE -> { // a pinned tab shows no close button: the click only selects it
+                if (hit.index() < session.tabCount() && session.tab(hit.index()).pinned()) session.select(hit.index());
+                else closeTabAt(hit.index());
+            }
             case NEW_TAB -> openNewTab(false);
             case URL_BUTTON -> toggleUrlBar();
             // the zoom menu must not cost the page the keyboard: it goes straight back unless the value is being typed
@@ -1016,6 +1051,7 @@ public final class ChromiumProofScreen extends Screen {
         menuOpen = false;
         menuItems = java.util.List.of();
         menuTab = null;
+        menuTarget = null;
     }
 
     private int menuItemAt(double x, double y) {
@@ -1025,7 +1061,7 @@ public final class ChromiumProofScreen extends Screen {
     }
 
     private static void copyToClipboard(String text) {
-        if (text != null && !text.isEmpty()) GLFW.glfwSetClipboardString(GLFW.glfwGetCurrentContext(), text);
+        ClipboardBridge.write(text);
     }
 
     private void openInNewTab(String url) {
@@ -1034,7 +1070,98 @@ public final class ChromiumProofScreen extends Screen {
     }
 
     private static MenuItem item(String key, boolean enabled, Runnable action) {
-        return new MenuItem(Component.translatable("integratedntwiki.menu." + key).getString(), enabled, action);
+        return item(key, "", enabled, action);
+    }
+
+    private static MenuItem item(String key, String shortcut, boolean enabled, Runnable action) {
+        return new MenuItem(Component.translatable("integratedntwiki.menu." + key).getString(), shortcut, enabled, action);
+    }
+
+    private static MenuItem separator() {
+        return new MenuItem(null, "", false, null);
+    }
+
+    /** Sizes the menu to its rows and shows it at a shell position, kept inside the screen. */
+    private void showMenu(java.util.List<MenuItem> items, int atX, int atY) {
+        int w = 0;
+        for (MenuItem it : items) {
+            if (it.separator()) continue;
+            w = Math.max(w, font.width(it.label()) + (it.shortcut().isEmpty() ? 0 : 18 + font.width(it.shortcut())));
+        }
+        menuItems = items;
+        menuW = w + 14;
+        menuH = items.size() * MENU_ITEM_H + 4;
+        menuX = Math.max(0, Math.min(atX, shellW() - menuW));
+        menuY = Math.max(0, Math.min(atY, shellH() - menuH));
+        menuOpen = true;
+        closeZoomMenu();
+    }
+
+    /** Minecraft's own full screen (what F11 does), including the option so it is remembered. */
+    private void toggleFullScreen() {
+        minecraft.getWindow().toggleFullScreen();
+        minecraft.options.fullscreen().set(minecraft.getWindow().isFullscreen());
+    }
+
+    private void reloadAllTabs() {
+        for (int i = 0; i < session.tabCount(); i++) session.tab(i).browser().reload();
+    }
+
+    /** Ctrl+Shift+T / "Reopen last closed tab": one implementation for both. */
+    private void reopenClosedTab() {
+        Rect c = session.layout().content();
+        leaveFields();
+        if (session.reopenClosedTab(c.w() * session.unit(), c.h() * session.unit()) == null) {
+            if (session.tabLimitReached()) tabLimitMessage();
+            else showStatus(Component.translatable("integratedntwiki.tabs.noneClosed").getString());
+        }
+    }
+
+    /** The menu of a tab (right-click on it): the shell's own, never Chromium's. Acts on the right-clicked tab. */
+    private void openTabMenu(int index, double shellX, double shellY) {
+        if (index < 0 || index >= session.tabCount()) return;
+        BrowserTab target = session.tab(index);
+        BrowserContextMenu.take(); // a page-menu request still waiting must not pop up over this menu
+        leaveFields();
+        Rect c = session.layout().content();
+        int pw = c.w() * session.unit(), ph = c.h() * session.unit();
+        boolean limit = session.tabLimitReached();
+        String url = target.url();
+        boolean hasUrl = url != null && !url.isBlank();
+        java.util.List<MenuItem> items = new java.util.ArrayList<>();
+        items.add(item("tabNew", "Ctrl+T", !limit, () -> openNewTab(false)));
+        items.add(item("reload", "Ctrl+R", true, () -> target.browser().reload()));
+        items.add(item("reloadAll", "", true, this::reloadAllTabs));
+        items.add(item("copyPageUrl", "", hasUrl, () -> copyToClipboard(target.url())));
+        items.add(separator());
+        items.add(item("duplicateTab", "", !limit && hasUrl && WikiUrls.isTopLevelAllowed(url), () -> {
+            leaveFields();
+            if (session.duplicateTab(target, pw, ph) == null) tabLimitMessage();
+        }));
+        items.add(item(target.pinned() ? "unpinTab" : "pinTab", "", true, () -> session.setPinned(target, !target.pinned())));
+        items.add(separator());
+        items.add(item("closeTab", "Ctrl+W", true, () -> {
+            leaveFields();
+            closeTabAt(session.indexOf(target));
+        }));
+        items.add(item("closeOtherTabs", "", session.countOthers(target) > 0, () -> {
+            leaveFields();
+            session.closeOtherTabs(target);
+        }));
+        items.add(item("closeTabsRight", "", session.countToRight(target) > 0, () -> {
+            leaveFields();
+            session.closeTabsToRight(target);
+        }));
+        items.add(item("closeDuplicateTabs", "", session.countDuplicates(target) > 0, () -> {
+            leaveFields();
+            session.closeDuplicateTabs(target);
+        }));
+        items.add(separator());
+        items.add(item("reopenClosedTab", "Ctrl+Shift+T", session.hasClosedTabs(), this::reopenClosedTab));
+        menuKind = MenuKind.TAB;
+        menuTab = null;
+        menuTarget = target;
+        showMenu(items, (int) shellX, (int) shellY);
     }
 
     /** Builds the menu Chromium asked for (about a link, an image, a selection, an editable field or the page). */
@@ -1056,42 +1183,45 @@ public final class ChromiumProofScreen extends Screen {
             items.add(item("copyImageUrl", true, () -> copyToClipboard(image)));
         }
         if (r.editable()) {
-            items.add(item("cut", (flags & org.cef.callback.CefContextMenuParams.EditStateFlags.CM_EDITFLAG_CAN_CUT) != 0, () -> { frame.cut(); returnKeyboardToPage(); }));
+            items.add(item("cut", "Ctrl+X", (flags & org.cef.callback.CefContextMenuParams.EditStateFlags.CM_EDITFLAG_CAN_CUT) != 0, () -> {
+                ClipboardBridge.copy(tab.browser(), true); // read through the page, so it lands on the OS clipboard
+                returnKeyboardToPage();
+            }));
         }
         if (r.editable() || hasSelection) {
             boolean canCopy = r.editable() ? (flags & org.cef.callback.CefContextMenuParams.EditStateFlags.CM_EDITFLAG_CAN_COPY) != 0 : true;
             String selected = r.selection();
-            items.add(item("copy", canCopy, () -> {
-                frame.copy(); // Chromium's own copy (OS clipboard); the plain text is also put there as a fallback
-                if (!r.editable()) copyToClipboard(selected);
+            items.add(item("copy", "Ctrl+C", canCopy, () -> {
+                // Chromium told us the selection when the menu opened: put exactly that on the OS clipboard; if it did not, ask the page
+                if (!selected.isBlank()) copyToClipboard(selected);
+                else ClipboardBridge.copy(tab.browser(), false);
                 returnKeyboardToPage();
             }));
         }
         if (r.editable()) {
-            items.add(item("paste", (flags & org.cef.callback.CefContextMenuParams.EditStateFlags.CM_EDITFLAG_CAN_PASTE) != 0, () -> { frame.paste(); returnKeyboardToPage(); }));
+            items.add(item("paste", "Ctrl+V", (flags & org.cef.callback.CefContextMenuParams.EditStateFlags.CM_EDITFLAG_CAN_PASTE) != 0, () -> { frame.paste(); returnKeyboardToPage(); }));
         }
-        if (r.linkUrl() == null && r.imageUrl() == null && !r.editable() && !hasSelection) {
-            items.add(item("back", tab.canGoBack(), () -> goBack(tab)));
-            items.add(item("forward", tab.canGoForward(), () -> goForward(tab)));
-            items.add(item("reload", true, () -> tab.browser().reload()));
+        boolean plainPage = r.linkUrl() == null && r.imageUrl() == null && !r.editable() && !hasSelection;
+        if (plainPage) { // the page menu: Back, Forward, Reload, full screen, Copy address
+            items.add(item("back", "Alt+Left", tab.canGoBack(), () -> goBack(tab)));
+            items.add(item("forward", "Shift+Backspace", tab.canGoForward(), () -> goForward(tab)));
+            items.add(item("reload", "F5", true, () -> tab.browser().reload()));
+            items.add(separator());
+            items.add(item(minecraft.getWindow().isFullscreen() ? "fullscreenExit" : "fullscreenEnter", "F11", true, this::toggleFullScreen));
+            items.add(item("copyAddress", "", tab.url() != null && !tab.url().isBlank(), () -> copyToClipboard(tab.url())));
+            items.add(separator());
         }
         if (r.editable() || r.linkUrl() == null && r.imageUrl() == null) {
-            items.add(item("selectAll", true, () -> {
+            items.add(item("selectAll", "Ctrl+A", true, () -> {
                 frame.executeJavaScript("document.execCommand('selectAll')", frame.getURL(), 0);
                 returnKeyboardToPage();
             }));
         }
         if (items.isEmpty()) return;
-        int w = 0;
-        for (MenuItem it : items) w = Math.max(w, font.width(it.label()));
-        menuItems = items;
-        menuW = w + 14;
-        menuH = items.size() * MENU_ITEM_H + 4;
-        menuX = Math.max(0, Math.min(rightClickX, shellW() - menuW));
-        menuY = Math.max(0, Math.min(rightClickY, shellH() - menuH));
+        menuKind = MenuKind.PAGE;
+        menuTarget = null;
         menuTab = tab;
-        menuOpen = true;
-        closeZoomMenu();
+        showMenu(items, rightClickX, rightClickY);
     }
 
     private void drawContextMenu(GuiGraphicsExtractor g, int mouseX, int mouseY) {
@@ -1101,8 +1231,14 @@ public final class ChromiumProofScreen extends Screen {
         for (int i = 0; i < menuItems.size(); i++) {
             MenuItem it = menuItems.get(i);
             int y = menuY + 2 + i * MENU_ITEM_H;
+            if (it.separator()) {
+                g.fill(menuX + 4, y + MENU_ITEM_H / 2, menuX + menuW - 4, y + MENU_ITEM_H / 2 + 1, EDGE);
+                continue;
+            }
             if (i == hovered && it.enabled()) g.fill(menuX + 1, y, menuX + menuW - 1, y + MENU_ITEM_H, BUTTON_HOVER);
-            g.text(font, it.label(), menuX + 7, y + (MENU_ITEM_H - font.lineHeight) / 2 + 1, it.enabled() ? TEXT : TEXT_DIM, false);
+            int textY = y + (MENU_ITEM_H - font.lineHeight) / 2 + 1;
+            g.text(font, it.label(), menuX + 7, textY, it.enabled() ? TEXT : TEXT_DIM, false);
+            if (!it.shortcut().isEmpty()) g.text(font, it.shortcut(), menuX + menuW - 7 - font.width(it.shortcut()), textY, TEXT_DIM, false);
         }
     }
 
@@ -1223,8 +1359,33 @@ public final class ChromiumProofScreen extends Screen {
             return true;
         }
         if (urlFocused) return urlKey(tab, event);
+        if (tab.input().owner() == BrowserInput.Owner.BROWSER) {
+            // Copy / cut go through the clipboard bridge (the page's selection -> the OS clipboard), not to Chromium as keys.
+            PageKeys.Clip clip = PageKeys.clip(key, event.modifiers());
+            if (clip != null) {
+                consumedKeys.add(key);
+                ClipboardBridge.copy(tab.browser(), clip == PageKeys.Clip.CUT);
+                return true;
+            }
+            // Shift+Backspace is "Forward" unless a text field has the keyboard (there it is Backspace): the key still goes
+            // to the page, and the page says whether a field is focused.
+            if (PageKeys.forwardChord(key, event.modifiers())) {
+                boolean handled = tab.input().keyPressed(event);
+                PageQuery.ask(tab.browser(), null, FIELD_PROBE, answer -> {
+                    if ("nav".equals(answer) && session.active() == tab) goForward(tab);
+                }, null);
+                return handled;
+            }
+        }
         return tab.input().keyPressed(event);
     }
+
+    /** JavaScript for the page: "edit" when a text field or editable area has the keyboard, else "nav". */
+    private static final String FIELD_PROBE = "var a=document.activeElement;if(!a)return 'nav';var t=a.tagName;"
+            + "if(t==='TEXTAREA'||t==='SELECT')return 'edit';"
+            + "if(t==='INPUT'){var y=(a.type||'text').toLowerCase();"
+            + "return ['button','checkbox','radio','submit','reset','image','file','range','color'].indexOf(y)>=0?'nav':'edit';}"
+            + "return a.isContentEditable?'edit':'nav';";
 
     private boolean escapeNoTab() {
         onClose();
@@ -1260,14 +1421,7 @@ public final class ChromiumProofScreen extends Screen {
     private void runShortcut(Shortcuts.Match shortcut, BrowserTab tab) {
         switch (shortcut.action()) {
             case NEW_TAB -> openNewTab(true);
-            case REOPEN_TAB -> {
-                Rect c = session.layout().content();
-                leaveFields();
-                if (session.reopenClosedTab(c.w() * session.unit(), c.h() * session.unit()) == null) {
-                    if (session.tabLimitReached()) tabLimitMessage();
-                    else showStatus(Component.translatable("integratedntwiki.tabs.noneClosed").getString());
-                }
-            }
+            case REOPEN_TAB -> reopenClosedTab();
             case CLOSE_TAB -> {
                 leaveFields();
                 closeTabAt(session.activeIndex());

@@ -51,7 +51,7 @@ Legend: AV = Already implemented, verified (code reading) · AC = corrected · P
 ### Clipboard
 | Feature | Result |
 |---|---|
-| Copy/cut/paste/select all/plain paste in the page | **NC** (keys) + **MI** (menu). Ctrl+C/X/V/A, Ctrl+Shift+V are forwarded to Chromium untouched (no shortcut matches them), so Chromium uses the OS clipboard. G. The new context menu calls Chromium's `frame.cut/copy/paste` and `execCommand('selectAll')`. |
+| Copy/cut/paste/select all/plain paste in the page | **Copy and cut: superseded by Pass 2 below (they did not reach the OS clipboard in game).** Original note: **NC** (keys) + **MI** (menu). Ctrl+C/X/V/A, Ctrl+Shift+V are forwarded to Chromium untouched (no shortcut matches them), so Chromium uses the OS clipboard. G. The new context menu calls Chromium's `frame.cut/copy/paste` and `execCommand('selectAll')`. |
 | Address/find/zoom fields | **NC**. Shell fields use the OS clipboard (`glfwGet/SetClipboardString`), Ctrl+A/C/X/V, Shift/Ctrl+Insert, undo/redo (unit-tested). |
 | "Paste without formatting" in the menu | **KL**. No Chromium call for it in this java-cef; Ctrl+Shift+V still works through Chromium. |
 
@@ -94,3 +94,72 @@ Not touched: `WikiUrls`, `WikiBrowserSecurity`, `client/*`, `wiki/*`, `BrowserIn
 ## Follow-up after in-game test (checklist items 1-3, 5-9 passed; 4 partly)
 - **Right-click flakiness (item 4)**: a real bug in the new menu, not your mouse. While a context menu was open, the next right-click was swallowed only to close the menu, so the page never got it and no new menu opened (that is the "several right clicks" effect). Now a right-click while the menu is open closes it and goes on to the page, which opens the new menu at once; left-click outside still just closes it. Untested in game. If it still drops clicks, the next suspect is rapid right-clicks being counted as a double-click (`ClickCounter`) before they reach Chromium; send the log lines `Chromium context menu requested` for the missed clicks.
 - **Error page context (item 7)**: the error now explains why in plain words (offline, DNS, timeout, connection refused/reset, secure-connection problem, redirect loop, other), shows the address, the technical Chromium code for reports, and the retry hint. Mapping is the pure `shell/LoadErrors` (checked with a quick test: 8/8); texts are in `en_us.json` (`integratedntwiki.error.why.*`). Files: `LoadErrors`, `BrowserSession`, `ChromiumProofScreen`, lang.
+
+---
+
+# Pass 2: clipboard bridge, tab context menu, page context menu
+
+Status: **implemented; NOT built with Gradle and NOT run in game.** Everything in "Verified" means read and type-checked, not seen working.
+
+## What was already there before this pass
+- **No clipboard bridge existed in the code I was given.** The brief said one had been started; the project zip contains no such code (searched every source file for clipboard use). So it was written here from scratch rather than finished. If you have a newer copy with half a bridge in it, send it and I will merge instead.
+- Address / find / zoom fields: `editKey` already did Ctrl+A/C/X/V, Shift/Ctrl+Insert and undo/redo against the OS clipboard through GLFW. On reading it, that code is correct, so the URL bar was **not** intentionally different and had no obvious bug of its own (see the diagnosis below).
+- Page keys: Ctrl+C/X/V/A went to Chromium as plain key events, and the context-menu Copy had a text fallback (a hint that Chromium's own copy was already known to be unreliable).
+- Tab shortcuts (Ctrl+T/W/R/Shift+T), reload, back, forward, `BrowserSession.closeTab/reopenClosedTab/moveTab`, the page context menu (Back/Forward/Reload/Select all, link, image, selection, editable items).
+- Right-click on a tab did nothing. There was no tab menu and no pinning.
+
+## Diagnosis (clipboard and URL bar)
+One cause explains both reports, by reading the code: Chromium in an off-screen browser did not surface its selection on the OS clipboard, so **Ctrl+C in the page left the OS clipboard unchanged**. Then "paste into the URL bar" pasted the old contents, which looks like "I cannot copy text into the URL bar". The URL-bar paste path itself reads the OS clipboard directly and reads correctly. This is the most likely explanation but I could not reproduce it (no game here), so it is **a diagnosis, not a confirmed fact**. The URL bar was also hardened (below), and its paste now says so when the clipboard has no text, so a second cause would show up instead of failing silently.
+
+## Clipboard fix (`mcef/ClipboardBridge`, `mcef/PageQuery`, `shell/PageKeys`)
+- Ctrl+C, Ctrl+Insert (copy) and Ctrl+X, Shift+Delete (cut) in the page are no longer sent to Chromium as keys. The shell asks the page, in the focused frame (so iframes work), for its selected text and writes it to the **real OS clipboard** with GLFW. There is no internal-only clipboard.
+- The page answers over `console.log`, which arrives in `onConsoleMessage` (this java-cef has no message router wired up). Each question carries a random one-time number and is accepted only from the browser that was asked, so a page cannot trigger actions by logging text.
+- Selection behaviour is untouched: nothing is cleared. Works for mouse, keyboard, double/triple click and Select all, and for text selected inside input/textarea fields. Password fields are never copied. No selection means the clipboard is left alone.
+- Cut copies the same way, then deletes the selection in editable fields only (a read-only page does nothing, as in Chrome).
+- Safety net: if the page does not answer within 400 ms (script blocked, page navigating) Chromium's own `frame.copy()` / `frame.cut()` runs, so this is never worse than before, and a warning is logged.
+- The context-menu Copy / Cut use the same path (Copy writes the selection Chromium reported when the menu opened). Paste is unchanged (`frame.paste()`).
+- Paste with Ctrl+V in the page is **not** bridged: Chromium reads the OS clipboard itself, and what was copied is now on it.
+- Limits: text only (no rich HTML or image copy; Chromium's own copy only runs as the fallback); copy events a page registers do not fire for bridged copies.
+
+## URL bar (and find / zoom fields)
+- `editKey` now goes through `ClipboardBridge.read/write` (same OS clipboard calls, with error handling), pastes the address trimmed, and shows "The clipboard holds no text to paste." instead of doing nothing silently. Added Shift+Delete = cut. Ctrl+C / X / V / A, Shift/Ctrl+Insert, undo/redo, caret, selection and typing are otherwise unchanged. The architecture (the shell owns the field, not Chromium) is kept.
+
+## Tab context menu (right-click on a tab): its own menu
+Opened by `openTabMenu`, drawn and run by the shell. The click never reaches Chromium, so the page menu cannot open from a tab, and a right-click on the page never reaches the tab code. The two use a separate `MenuKind` and target (the right-clicked tab, not necessarily the active one). Stale page-menu requests are discarded when a tab menu opens.
+
+The brief says 10 actions but lists 11; all 11 are there:
+| Item | Hint | Implementation |
+|---|---|---|
+| New tab | Ctrl+T | existing `openNewTab` (disabled at the tab limit) |
+| Reload | Ctrl+R | `browser.reload()` on that tab |
+| Reload all pages | | reloads every tab |
+| Copy page URL | | that tab's address to the OS clipboard |
+| Duplicate tab | | `BrowserSession.duplicateTab`: new tab right after it, same address and zoom, fresh history (as for reopened tabs); disabled at the limit or for an address `WikiUrls` refuses |
+| Pin tab / Unpin tab | | new: `BrowserTab.pinned`; pinned tabs form a group at the left, show a gold line and no close button, and cannot be dragged out of their group |
+| Close tab | Ctrl+W | existing `closeTabAt` (closing the last tab ends the session, as before) |
+| Close other tabs | | pinned tabs stay (as Chrome); disabled when nothing would close |
+| Close tabs to the right | | pinned tabs are never to the right; disabled when nothing would close |
+| Close duplicate tabs | | one tab per address survives: a pinned one, else the right-clicked one, else the leftmost; tabs with no address yet are not duplicates |
+| Reopen last closed tab | Ctrl+Shift+T | the same `reopenClosedTab` the shortcut now calls (extracted, not copied); disabled when none |
+Bulk closes go through `closeMatching`: closed addresses are remembered for reopening (leftmost reopens first), the shown tab stays shown, and it never closes every tab.
+
+## Page context menu (right-click on the page): separate
+Plain page: **Back** (Alt+Left), **Forward** (Shift+Backspace), **Reload** (F5), **Enter / Exit full screen** (F11), **Copy address**, then Select all (kept from before). Link, image, selection and editable-field menus are as before, now with shortcut hints and the bridged Copy/Cut.
+- Back/Reload and Alt+Left / F5 were already real shortcuts. **Full screen** calls Minecraft's own toggle (what F11 does; F11 itself is handled by Minecraft before this screen sees it) and saves the option.
+- **Shift+Backspace was not a shortcut and is now one, with a guard.** Binding it blindly would turn Shift+Backspace in a search box into "Forward". The key still goes to the page; the page is then asked whether a text field has focus, and only if not does the browser go Forward. If the page does not answer, nothing happens.
+
+## Files changed
+New: `mcef/ClipboardBridge`, `mcef/PageQuery`, `shell/PageKeys`, `tools/Phase8SelfTest`. Changed: `mcef/ChromiumProofScreen`, `shell/BrowserSession`, `shell/BrowserTab`, `resources/.../lang/en_us.json` (the copy under `src/main/resources`; the stale one under `src/main/java/resources` was left alone), `PHASE8.md`. Not touched: `jcef_commit`, `WikiUrls`, `WikiBrowserSecurity`, `BrowserInput`, `MCEFBrowser`, rendering, `client/*`, `wiki/*`.
+
+## What was verified, and what was not
+- Run here: `Phase8SelfTest` (34 checks: the copy/cut/Forward chords, Num/Caps Lock bits, AltGr and Ctrl+Shift not matching, and that `Shortcuts` leaves those keys alone), `ShellSelfTest` (143) and `Phase6SelfTest` (233): 0 failures.
+- Compiled here against the real java-cef sources, with small stand-ins for GLFW, slf4j and `Component`: `BrowserSession`, `BrowserTab`, `PageQuery`, `ClipboardBridge`, `PageKeys` have no errors. `ChromiumProofScreen` could not be compiled (it needs the Minecraft jars); I checked that no error remains in it except missing Minecraft symbols and stand-in artifacts. **The Minecraft calls I added there are unchecked: `minecraft.getWindow().toggleFullScreen()`, `.isFullscreen()` and `minecraft.options.fullscreen().set(..)`.** If the build rejects them, only `toggleFullScreen()` needs changing.
+- **Not run in game, so not proven:** that the page really answers over the console channel in your JCEF build, that `glfwSetClipboardString` then lands on the Windows clipboard, and everything visual. Please run `gradlew build` first.
+
+## Checklist to run in game (F9)
+1. **Copy:** select wiki text, Ctrl+C, paste in another application. Also try double/triple click, Select all, text inside the wiki search box, Ctrl+X in that box. Log: `Copied N chars from the page to the OS clipboard`. If instead you see `The page did not answer the copy request`, the console channel is blocked and only the old Chromium copy ran: send me that log line.
+2. **Paste in:** copy text elsewhere, click the URL bar, Ctrl+V; also Shift+Insert. With an image on the clipboard the status line should say there is no text.
+3. **Copy out of the URL bar:** select address text, Ctrl+C, paste elsewhere; Ctrl+X; typing, Home/End, Shift+arrows, Ctrl+Z.
+4. **Tab menu:** right-click a tab: only the tab menu opens (11 rows). Try each row, on a non-active tab too. Pin two tabs, drag a pinned tab (stays in its group), close others (pinned stay), open the same page twice and Close duplicates, Reopen last closed.
+5. **Page menu:** right-click the page: Back/Forward/Reload/full screen/Copy address (paste the address in the URL bar); right-click a tab right after: only the tab menu. Press Shift+Backspace on a page (Forward) and inside the wiki search box (deletes a character, does not navigate).
+6. **Regressions:** tab switching, creating and closing tabs, Ctrl+Shift+T, URL navigation, text selection, mouse buttons 4/5, Ctrl+wheel zoom, find (Ctrl+F), the H/JEI wiki screen, blocked URLs (Ctrl+Shift+F1..F9).
