@@ -3,6 +3,7 @@ package com.levviata.integratedntwiki.shell;
 import com.levviata.integratedntwiki.IntegratedNTWiki;
 import com.levviata.integratedntwiki.browser.WikiBrowserSecurity;
 import com.levviata.integratedntwiki.browser.WikiUrls;
+import com.levviata.integratedntwiki.config.WikiConfig;
 import com.levviata.integratedntwiki.mcef.MCEF;
 import com.levviata.integratedntwiki.mcef.MCEFBrowser;
 import com.levviata.integratedntwiki.mcef.MCEFClient;
@@ -116,6 +117,17 @@ public final class BrowserSession {
         clamp(screenW, screenH);
     }
 
+    /** A maximized window is pulled by its tab strip: back to its previous size, under the pointer (shell units). */
+    public void restoreUnderPointer(int pointerX, int pointerY, int screenW, int screenH) {
+        if (!maximized) return;
+        maximized = false;
+        w = restoreW;
+        h = restoreH;
+        x = WindowRestore.x(pointerX, screenW, w);
+        y = WindowRestore.y(pointerY);
+        clamp(screenW, screenH);
+    }
+
     public void moveTo(int nx, int ny, int screenW, int screenH) {
         maximized = false;
         x = nx;
@@ -148,6 +160,11 @@ public final class BrowserSession {
 
     // ---- tabs
 
+    /** The configured tab limit (config {@code maxTabs}, default 8). Tabs already open when it is lowered stay. */
+    public static int maxTabs() { return WikiConfig.MAX_TABS.get(); }
+
+    public boolean tabLimitReached() { return tabs.size() >= maxTabs(); }
+
     public int tabCount() { return tabs.size(); }
     public int activeIndex() { return active; }
     public BrowserTab tab(int i) { return tabs.get(i); }
@@ -156,7 +173,7 @@ public final class BrowserSession {
 
     /** Opens a tab. Needs Chromium to be running. Pixel size is the content area. */
     public BrowserTab openTab(String url, boolean activate, int pixelW, int pixelH) {
-        if (tabs.size() >= ShellLayout.MAX_TABS) return null;
+        if (tabs.size() >= maxTabs()) return null;
         MCEFBrowser browser = MCEF.createBrowser(url, false, Math.max(1, pixelW), Math.max(1, pixelH));
         BrowserTab tab = new BrowserTab(browser, url, pixelW, pixelH);
         tabs.add(tab);
@@ -167,7 +184,7 @@ public final class BrowserSession {
 
     /** Chromium wants a link in a new tab; it is created on the next frame (not from inside a CEF callback). */
     private boolean queueTab(String url) {
-        if (tabs.size() + pending.size() >= ShellLayout.MAX_TABS) return false;
+        if (tabs.size() + pending.size() >= maxTabs()) return false;
         // Ctrl+click and middle-click open a background tab; Ctrl+Shift+click opens it and switches to it. Chromium's
         // callback does not say which, but the keys are still down while it runs inside the click.
         long window = GLFW.glfwGetCurrentContext();
@@ -205,6 +222,7 @@ public final class BrowserSession {
 
     /** Ctrl+Shift+T: opens the most recently closed tab again and switches to it. @return the new tab, or null */
     public BrowserTab reopenClosedTab(int pixelW, int pixelH) {
+        IntegratedNTWiki.LOGGER.info("Reopen closed tab: {} remembered, {} open (limit {})", closed.size(), tabs.size(), maxTabs());
         if (closed.isEmpty()) return null;
         String url = closed.pop();
         BrowserTab tab = openTab(url, true, pixelW, pixelH);
@@ -235,6 +253,7 @@ public final class BrowserSession {
         BrowserTab gone = tabs.remove(i);
         String url = gone.url();
         if (url != null && WikiUrls.isTopLevelAllowed(url)) {
+            IntegratedNTWiki.LOGGER.info("Closed tab remembered for reopening: {}", url);
             closed.push(url);
             while (closed.size() > MAX_CLOSED) closed.removeLast();
         }

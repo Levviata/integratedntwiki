@@ -34,8 +34,16 @@ public final class Shortcuts {
         return new Match(a, 0);
     }
 
-    /** @return the matching shortcut, or null when the key is not a browser shortcut */
+    /** @return the matching shortcut, or null when the key is not a browser shortcut (no tab limit: every Ctrl+digit exists) */
     public static Match match(int key, int modifiers) {
+        return match(key, modifiers, Integer.MAX_VALUE);
+    }
+
+    /**
+     * @param maxTabs the configured tab limit: Ctrl+N only exists for N up to it, and Ctrl+9 ("last tab") only when it is 9 or
+     *                more. A disabled Ctrl+digit is no shortcut at all, so it is simply left to the page.
+     */
+    public static Match match(int key, int modifiers, int maxTabs) {
         int chord = modifiers & CHORD;
         boolean ctrl = chord == MOD_CONTROL, ctrlShift = chord == (MOD_CONTROL | MOD_SHIFT), alt = chord == MOD_ALT;
         // Zoom: Chrome accepts Ctrl+= and Ctrl+Shift+= (that is "+"), Ctrl+- and Ctrl+Shift+- (that is "_"), and the keypad.
@@ -55,10 +63,10 @@ public final class Shortcuts {
                 case K_G: return of(Action.FIND_NEXT);
                 case K_L: return of(Action.FOCUS_ADDRESS_BAR);
                 case K_0: case K_KP_0: return of(Action.ZOOM_RESET);
-                case K_9: case K_KP_9: return of(Action.LAST_TAB);
+                case K_9: case K_KP_9: return maxTabs >= 9 ? of(Action.LAST_TAB) : null;
                 default:
-                    if (key >= K_1 && key <= K_8) return new Match(Action.SELECT_TAB, key - K_1 + 1);
-                    if (key >= K_KP_1 && key <= K_KP_8) return new Match(Action.SELECT_TAB, key - K_KP_1 + 1);
+                    if (key >= K_1 && key <= K_8 && key - K_1 + 1 <= maxTabs) return new Match(Action.SELECT_TAB, key - K_1 + 1);
+                    if (key >= K_KP_1 && key <= K_KP_8 && key - K_KP_1 + 1 <= maxTabs) return new Match(Action.SELECT_TAB, key - K_KP_1 + 1);
                     return null;
             }
         }

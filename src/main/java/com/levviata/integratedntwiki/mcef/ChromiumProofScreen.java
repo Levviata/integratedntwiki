@@ -73,7 +73,7 @@ public final class ChromiumProofScreen extends Screen {
     private BrowserSession session;
     private boolean shown, disposed, overContent;
     private Drag drag = Drag.NONE;
-    private int grabX, grabY;
+    private int grabX, grabY, pressShellX, pressShellY;
     /** The shell control the left button went down on; it only fires if the button is released on the same control. */
     private Hit pressed;
 
@@ -710,7 +710,7 @@ public final class ChromiumProofScreen extends Screen {
 
         int textX = t.x() + 5;
         Identifier icon = Favicons.texture(tab.icon());
-        if (icon != null) {
+        if (icon != null && t.w() >= 28) { // a very narrow tab (many tabs) has no room for its icon
             g.blit(RenderPipelines.GUI_TEXTURED, icon, t.x() + 4, t.y() + 1, 0F, 0F, 16, 16, 16, 16);
             textX = t.x() + 4 + 16 + 4;
         }
@@ -829,6 +829,8 @@ public final class ChromiumProofScreen extends Screen {
             switch (hit.part()) {
                 case DRAG -> {
                     drag = Drag.MOVE;
+                    pressShellX = (int) x;
+                    pressShellY = (int) y;
                     grabX = (int) x - session.windowX();
                     grabY = (int) y - session.windowY();
                 }
@@ -867,7 +869,16 @@ public final class ChromiumProofScreen extends Screen {
             return true;
         }
         switch (drag) {
-            case MOVE -> session.moveTo((int) x - grabX, (int) y - grabY, shellW(), shellH());
+            case MOVE -> {
+                if (session.maximized()) {
+                    // Pulling a maximized window by its tab strip picks it up at its previous size, under the pointer.
+                    if (Math.abs(x - pressShellX) < 4 && Math.abs(y - pressShellY) < 4) return true;
+                    session.restoreUnderPointer((int) x, (int) y, shellW(), shellH());
+                    grabX = (int) x - session.windowX();
+                    grabY = (int) y - session.windowY();
+                }
+                session.moveTo((int) x - grabX, (int) y - grabY, shellW(), shellH());
+            }
             case RIGHT -> session.resizeTo((int) x - session.windowX() + 1, session.windowH(), shellW(), shellH());
             case BOTTOM -> session.resizeTo(session.windowW(), (int) y - session.windowY() + 1, shellW(), shellH());
             case CORNER -> session.resizeTo((int) x - session.windowX() + 1, (int) y - session.windowY() + 1, shellW(), shellH());
@@ -960,7 +971,12 @@ public final class ChromiumProofScreen extends Screen {
         Rect c = session.layout().content();
         leaveFields();
         BrowserTab opened = session.openTab(WikiUrls.HOME_URL, true, c.w() * session.unit(), c.h() * session.unit());
-        if (opened != null && focusAddress) revealUrlBar();
+        if (opened == null) tabLimitMessage();
+        else if (focusAddress) revealUrlBar();
+    }
+
+    private void tabLimitMessage() {
+        showStatus(Component.translatable("integratedntwiki.tabs.limit", String.valueOf(BrowserSession.maxTabs())).getString());
     }
 
     /** Before the active tab changes by keyboard: the shell's own fields and menus do not follow into the next tab. */
@@ -998,7 +1014,7 @@ public final class ChromiumProofScreen extends Screen {
         }
         if (tab == null) return key == GLFW.GLFW_KEY_ESCAPE && escapeNoTab();
         // Browser shortcuts (the Chromium controls table): handled here, once, whoever has the keyboard.
-        Shortcuts.Match shortcut = Shortcuts.match(key, event.modifiers());
+        Shortcuts.Match shortcut = Shortcuts.match(key, event.modifiers(), BrowserSession.maxTabs());
         if (shortcut != null) {
             consumedKeys.add(key);
             runShortcut(shortcut, tab);
@@ -1066,7 +1082,10 @@ public final class ChromiumProofScreen extends Screen {
             case REOPEN_TAB -> {
                 Rect c = session.layout().content();
                 leaveFields();
-                session.reopenClosedTab(c.w() * session.unit(), c.h() * session.unit());
+                if (session.reopenClosedTab(c.w() * session.unit(), c.h() * session.unit()) == null) {
+                    if (session.tabLimitReached()) tabLimitMessage();
+                    else showStatus(Component.translatable("integratedntwiki.tabs.noneClosed").getString());
+                }
             }
             case CLOSE_TAB -> {
                 leaveFields();

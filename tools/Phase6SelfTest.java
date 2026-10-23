@@ -6,6 +6,7 @@ import com.levviata.integratedntwiki.shell.ShellLayout.Part;
 import com.levviata.integratedntwiki.shell.Shortcuts;
 import com.levviata.integratedntwiki.shell.Shortcuts.Action;
 import com.levviata.integratedntwiki.shell.TextField;
+import com.levviata.integratedntwiki.shell.WindowRestore;
 import com.levviata.integratedntwiki.shell.Zoom;
 
 /**
@@ -25,7 +26,7 @@ public class Phase6SelfTest {
     static Action act(int key, int mods) { Shortcuts.Match m = Shortcuts.match(key, mods); return m == null ? null : m.action(); }
 
     public static void main(String[] a) {
-        zoom(); shortcuts(); cursor(); undo(); layout(); favicons();
+        zoom(); shortcuts(); tabLimit(); restore(); cursor(); undo(); layout(); favicons();
         System.out.println(checks + " checks, " + failures + " failures");
         if (failures > 0) System.exit(1);
     }
@@ -106,6 +107,35 @@ public class Phase6SelfTest {
         eq("Esc is not in the table", act(256, 0), null);
         eq("Ctrl+Alt+T (AltGr) is not NEW_TAB", act(84, C | A), null);
         eq("Alt+Left with Shift is not back", act(263, A | S), null);
+    }
+
+    static Action lim(int key, int max) { Shortcuts.Match m = Shortcuts.match(key, C, max); return m == null ? null : m.action(); }
+
+    static void tabLimit() {
+        for (int n = 1; n <= 8; n++) {
+            eq("default 8: Ctrl+" + n + " on", lim(48 + n, 8), Action.SELECT_TAB);
+            eq("limit 3: Ctrl+" + n + (n <= 3 ? " on" : " off"), lim(48 + n, 3), n <= 3 ? Action.SELECT_TAB : null);
+        }
+        eq("limit 8: Ctrl+9 off", lim(57, 8), null);
+        eq("limit 9: Ctrl+9 = last tab", lim(57, 9), Action.LAST_TAB);
+        eq("limit 24: Ctrl+9 = last tab", lim(57, 24), Action.LAST_TAB);
+        eq("limit 1: Ctrl+1 on", lim(49, 1), Action.SELECT_TAB);
+        eq("limit 1: Ctrl+2 off", lim(50, 1), null);
+        eq("keypad follows the limit", lim(323, 2), null); // KP_3
+        eq("keypad 2 within limit", lim(322, 2), Action.SELECT_TAB);
+        eq("limit does not touch Ctrl+T", lim(84, 1), Action.NEW_TAB);
+        eq("limit does not touch Ctrl+Tab", lim(258, 1), Action.NEXT_TAB);
+    }
+
+    static void restore() {
+        eq("pointer at left edge -> window at 0", WindowRestore.x(0, 1000, 600), 0);
+        eq("pointer in the middle -> centred on it", WindowRestore.x(500, 1000, 600), 200);
+        eq("pointer at right edge -> window flush right", WindowRestore.x(1000, 1000, 600), 400);
+        eq("pointer at 1/4 keeps proportion", WindowRestore.x(250, 1000, 600), 100);
+        check("never off screen", WindowRestore.x(999, 1000, 900) + 900 <= 1000 && WindowRestore.x(1, 1000, 900) >= 0);
+        eq("restored size equals screen", WindowRestore.x(300, 1000, 1000), 0);
+        check("pointer lands in the tab strip", WindowRestore.y(40) <= 40 && 40 - WindowRestore.y(40) < ShellLayout.TAB_BAR + 1);
+        eq("y clamps at 0", WindowRestore.y(2), 0);
     }
 
     static void cursor() {

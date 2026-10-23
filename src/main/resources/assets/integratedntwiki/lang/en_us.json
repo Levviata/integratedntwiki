@@ -28,5 +28,9 @@
   "integratedntwiki.configuration.shellScale.tooltip": "Size of the browser window's tabs and toolbar in screen pixels per unit. 0 = follow Minecraft's GUI scale. Ctrl+scroll over the frame or toolbar changes it live.",
   "integratedntwiki.zoom.reset": "Reset",
   "integratedntwiki.zoom.invalid": "Enter a zoom between 25% and 500%",
-  "integratedntwiki.find.hint": "Find in page"
+  "integratedntwiki.find.hint": "Find in page",
+  "integratedntwiki.tabs.limit": "Tab limit reached (%s). Close a tab, or raise maxTabs in the config.",
+  "integratedntwiki.tabs.noneClosed": "No closed tab to reopen",
+  "integratedntwiki.configuration.maxTabs": "Maximum tabs",
+  "integratedntwiki.configuration.maxTabs.tooltip": "Most tabs open at once (1-24, default 8). Ctrl+1..N and Ctrl+9 only work up to this number."
 }

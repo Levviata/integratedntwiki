@@ -2,7 +2,6 @@ package com.levviata.integratedntwiki.mcef;
 
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import org.cef.misc.EventFlags;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -88,15 +87,16 @@ public final class BrowserInput {
     }
 
     /**
-     * Ctrl / Shift / Alt as Chromium's event flags, read from the keyboard at the moment of the event (not remembered from
-     * the last key event, which goes stale when a key is released while another screen part had focus).
+     * Ctrl / Shift / Alt as GLFW modifier bits (what this java-cef's native code decodes for mouse, wheel and key events:
+     * {@code GetCefModifiersGlfw}; it adds the button masks itself), read from the keyboard at the moment of the event
+     * (not remembered from the last key event, which goes stale when a key is released while another screen part had focus).
      */
     static int heldFlags() {
         long w = GLFW.glfwGetCurrentContext();
         int f = 0;
-        if (down(w, GLFW.GLFW_KEY_LEFT_SHIFT) || down(w, GLFW.GLFW_KEY_RIGHT_SHIFT)) f |= EventFlags.EVENTFLAG_SHIFT_DOWN;
-        if (down(w, GLFW.GLFW_KEY_LEFT_CONTROL) || down(w, GLFW.GLFW_KEY_RIGHT_CONTROL)) f |= EventFlags.EVENTFLAG_CONTROL_DOWN;
-        if (down(w, GLFW.GLFW_KEY_LEFT_ALT) || down(w, GLFW.GLFW_KEY_RIGHT_ALT)) f |= EventFlags.EVENTFLAG_ALT_DOWN;
+        if (down(w, GLFW.GLFW_KEY_LEFT_SHIFT) || down(w, GLFW.GLFW_KEY_RIGHT_SHIFT)) f |= GLFW.GLFW_MOD_SHIFT;
+        if (down(w, GLFW.GLFW_KEY_LEFT_CONTROL) || down(w, GLFW.GLFW_KEY_RIGHT_CONTROL)) f |= GLFW.GLFW_MOD_CONTROL;
+        if (down(w, GLFW.GLFW_KEY_LEFT_ALT) || down(w, GLFW.GLFW_KEY_RIGHT_ALT)) f |= GLFW.GLFW_MOD_ALT;
         return f;
     }
 
@@ -165,7 +165,7 @@ public final class BrowserInput {
         int flags = heldFlags();
         if (scrollY != 0) browser.sendMouseWheel(pixelX(x), pixelY(y), scrollY, flags);
         // Chromium's wheel delta is the direction the content moves, so a turn to the right (+x) is a negative delta.
-        if (scrollX != 0) browser.sendMouseWheel(pixelX(x), pixelY(y), -scrollX, flags | EventFlags.EVENTFLAG_SHIFT_DOWN);
+        if (scrollX != 0) browser.sendMouseWheel(pixelX(x), pixelY(y), -scrollX, flags | GLFW.GLFW_MOD_SHIFT);
         return true;
     }
 
@@ -208,6 +208,9 @@ public final class BrowserInput {
         modifiers = event.modifiers();
         if (owner != Owner.BROWSER) return false;
         browser.sendKeyPress(event.key(), event.scancode(), event.modifiers());
+        // GLFW sends no character for Enter, but Chromium submits forms and follows focused links on the text event.
+        if ((event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) && (event.modifiers() & GLFW.GLFW_MOD_ALT) == 0)
+            browser.sendKeyTyped('\r', event.modifiers() & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SHIFT));
         return true;
     }
 
@@ -228,8 +231,8 @@ public final class BrowserInput {
         // Only Shift is attached, and only to Space: Shift+Space is "page up" in Chromium and it reads that from the text
         // event, not the key event. Other modifiers stay off so AltGr (reported as Ctrl+Alt) still types its character.
         int flags = heldFlags();
-        boolean shiftSpace = event.codepoint() == ' ' && (flags & EventFlags.EVENTFLAG_SHIFT_DOWN) != 0
-                && (flags & (EventFlags.EVENTFLAG_CONTROL_DOWN | EventFlags.EVENTFLAG_ALT_DOWN)) == 0;
+        boolean shiftSpace = event.codepoint() == ' ' && (flags & GLFW.GLFW_MOD_SHIFT) != 0
+                && (flags & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_ALT)) == 0;
         for (char c : Character.toChars(event.codepoint())) browser.sendKeyTyped(c, shiftSpace ? GLFW.GLFW_MOD_SHIFT : 0);
         return true;
     }

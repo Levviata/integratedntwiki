@@ -43,6 +43,12 @@ public final class WikiConfig {
                             "Ctrl+scroll over the window frame or toolbar changes it while the browser is open.")
                     .defineInRange("shellScale", 0, 0, 8);
 
+    public static final ModConfigSpec.IntValue MAX_TABS =
+            BUILDER.comment(
+                            "Most tabs the browser window may have open at once (new tabs and links stop opening at the limit).",
+                            "Ctrl+1..Ctrl+N switch to tab N and only exist up to this number; Ctrl+9 (last tab) needs 9 or more.")
+                    .defineInRange("maxTabs", 8, 1, 24);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private WikiConfig() {}

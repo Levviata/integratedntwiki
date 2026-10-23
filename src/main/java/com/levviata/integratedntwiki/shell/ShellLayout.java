@@ -16,8 +16,7 @@ public final class ShellLayout {
     public static final int FRAME = 3, FRAME_TOP = 1;
     public static final int TAB_BAR = 20, TOOLBAR = 20;
     public static final int WIN_BUTTON_W = 22, TOOL_BUTTON = 18, NEW_TAB_SIZE = 16;
-    public static final int TAB_MIN_W = 24, TAB_MAX_W = 150, TAB_FULL_CONTROLS_W = 56;
-    public static final int MAX_TABS = 8;
+    public static final int TAB_MIN_W = 16, TAB_MAX_W = 150, TAB_FULL_CONTROLS_W = 56;
     public static final int MIN_W = 300, MIN_H = 180;
     /** Height of the top-edge strip whose hover reveals the URL bar (the frame above the tabs; flush with the screen edge when the window is). */
     public static final int HOVER_ZONE = 3;

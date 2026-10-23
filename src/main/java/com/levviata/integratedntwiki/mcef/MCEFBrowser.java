@@ -285,7 +285,7 @@ public class MCEFBrowser extends CefBrowserOsr {
     }
 
     /**
-     * @param keyFlags CEF event flags ({@code EventFlags.EVENTFLAG_SHIFT_DOWN} ...) for the keys held right now. Without them
+     * @param keyFlags GLFW modifier bits ({@code GLFW_MOD_CONTROL} ...) for the keys held right now. Without them
      *                 Chromium cannot tell Ctrl+click (background tab) or Shift+click from a plain click.
      */
     public void sendMouseMove(int mouseX, int mouseY, int keyFlags) {
@@ -347,13 +347,13 @@ public class MCEFBrowser extends CefBrowserOsr {
     }
 
     // TODO: smooth scrolling
-    /** @param modifiers CEF event flags; with SHIFT_DOWN Chromium scrolls horizontally, as it does for Shift+wheel in any browser */
+    /** @param modifiers GLFW modifier bits; with {@code GLFW_MOD_SHIFT} the native code turns the delta horizontal, like Shift+wheel in any browser */
     public void sendMouseWheel(int mouseX, int mouseY, double amount, int modifiers) {
         mouseX = scaleX(mouseX);
         mouseY = scaleY(mouseY);
 
         if (browserControls) {
-            if ((modifiers & org.cef.misc.EventFlags.EVENTFLAG_CONTROL_DOWN) != 0) {
+            if ((modifiers & GLFW_MOD_CONTROL) != 0) {
                 if (amount > 0) {
                     if (getZoomLevel() < 9) setZoomLevel(getZoomLevel() + 1);
                 } else if (getZoomLevel() > -9) setZoomLevel(getZoomLevel() - 1);
