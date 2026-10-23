@@ -5,7 +5,7 @@ package com.levviata.integratedntwiki.shell;
  * <pre>
  * +-----------------------------------------------------------+  window
  * | [tab][tab][tab] [+]                          [ _ ] [ X ]  |  tab bar     (drag to move the window)
- * | [<] [>] [R]  page title ...                     [zoom][globe]|  toolbar     (title, or the URL field when the URL bar is shown; [zoom] opens the zoom menu, [globe] toggles the URL bar)
+ * | [<] [>] [R]  page title ...               [mark][zoom][globe]|  toolbar     (title, or the URL field when the URL bar is shown; [zoom] opens the zoom menu, [globe] toggles the URL bar)
  * | +-------------------------------------------------------+ |
  * | |                  Chromium view                        | |  content
  * | +-------------------------------------------------------+ |
@@ -24,6 +24,8 @@ public final class ShellLayout {
     public static final int CORNER = 9;
     public static final int ZOOM_MENU_W = 150, ZOOM_MENU_H = 24, ZOOM_CELL = 18;
     public static final int FIND_W = 210, FIND_H = 22, FIND_CELL = 16;
+    /** The marker panel (Phase 8.5): header with the add button, then one row per marker (a delete cell at its right end). */
+    public static final int MARKER_W = 230, MARKER_HEADER = 20, MARKER_ROW = 16, MARKER_MAX_ROWS = 8, MARKER_CELL = 16;
 
     public record Rect(int x, int y, int w, int h) {
         public int right() { return x + w; }
@@ -37,6 +39,8 @@ public final class ShellLayout {
         URL_FIELD,
         /** The zoom button in the toolbar, and the parts of the zoom menu it opens ("- 100% + Reset"). */
         ZOOM_BUTTON, ZOOM_MENU, ZOOM_OUT, ZOOM_VALUE, ZOOM_IN, ZOOM_RESET,
+        /** The marker button in the toolbar and the parts of the marker panel it opens (row and delete carry the visible row index). */
+        MARKER_BUTTON, MARKER_PANEL, MARKER_ADD, MARKER_ROW, MARKER_DELETE,
         /** The find-in-page bar over the top-right of the page. */
         FIND_BAR, FIND_FIELD, FIND_PREVIOUS, FIND_NEXT, FIND_CLOSE,
         /** Empty tab-bar / toolbar / frame area: dragging it moves the window. */
@@ -71,11 +75,13 @@ public final class ShellLayout {
     public Rect urlButton() { Rect t = toolbar(); return new Rect(t.right() - 2 - TOOL_BUTTON, t.y() + 1, TOOL_BUTTON, TOOLBAR - 2); }
     public Rect zoomButton() { Rect u = urlButton(); return new Rect(u.x() - 2 - TOOL_BUTTON, u.y(), TOOL_BUTTON, TOOLBAR - 2); }
 
-    /** Space for the page title, or the URL field while the URL bar is visible, between the navigation buttons and the URL button. */
+    public Rect markerButton() { Rect z = zoomButton(); return new Rect(z.x() - 2 - TOOL_BUTTON, z.y(), TOOL_BUTTON, TOOLBAR - 2); }
+
+    /** Space for the page title, or the URL field while the URL bar is visible, between the navigation buttons and the marker button. */
     public Rect title() {
         Rect t = toolbar();
         int left = reload().right() + 8;
-        return new Rect(left, t.y(), Math.max(0, zoomButton().x() - 4 - left), TOOLBAR);
+        return new Rect(left, t.y(), Math.max(0, markerButton().x() - 4 - left), TOOLBAR);
     }
 
     public Rect urlField() { Rect t = title(); return new Rect(t.x(), t.y() + 2, t.w(), TOOLBAR - 4); }
@@ -99,6 +105,24 @@ public final class ShellLayout {
     public Rect zoomValue() { return zoomCell(3 + ZOOM_CELL + 2, 44); }
     public Rect zoomIn() { return zoomCell(3 + ZOOM_CELL + 2 + 44 + 2, ZOOM_CELL); }
     public Rect zoomReset() { Rect i = zoomIn(); Rect m = zoomMenu(); return new Rect(i.right() + 4, i.y(), Math.max(0, m.right() - 3 - (i.right() + 4)), ZOOM_CELL); }
+
+    // ---- marker panel: header "[Markers (n)        [+]]" and rows, dropping from the toolbar's right end over the page
+
+    /** How many rows the panel shows for {@code count} markers: at least one (the "no markers" line), at most what fits. */
+    public int markerRows(int count) {
+        int fit = Math.max(1, (content().h() - MARKER_HEADER - 8) / MARKER_ROW);
+        return Math.max(1, Math.min(Math.min(count, MARKER_MAX_ROWS), fit));
+    }
+
+    public Rect markerPanel(int rows) {
+        Rect t = toolbar();
+        int w = Math.min(MARKER_W, t.w());
+        return new Rect(Math.max(t.x(), t.right() - w - 2), t.bottom() + 1, w, MARKER_HEADER + rows * MARKER_ROW + 4);
+    }
+
+    public Rect markerAdd(int rows) { Rect p = markerPanel(rows); return new Rect(p.right() - 3 - MARKER_CELL, p.y() + 2, MARKER_CELL, MARKER_CELL); }
+    public Rect markerRow(int rows, int i) { Rect p = markerPanel(rows); return new Rect(p.x() + 2, p.y() + MARKER_HEADER + i * MARKER_ROW, p.w() - 4, MARKER_ROW); }
+    public Rect markerDelete(int rows, int i) { Rect r = markerRow(rows, i); return new Rect(r.right() - MARKER_CELL, r.y(), MARKER_CELL, MARKER_ROW); }
 
     // ---- find bar: "[ text  ][^][v][x]" at the top right of the page
 
@@ -154,6 +178,11 @@ public final class ShellLayout {
 
     /** @param zoomMenuOpen / findOpen the two overlays drawn over the page; when open they take the clicks over their area */
     public Hit hit(double px, double py, int activeTab, boolean urlBarVisible, boolean zoomMenuOpen, boolean findOpen) {
+        return hit(px, py, activeTab, urlBarVisible, zoomMenuOpen, findOpen, 0);
+    }
+
+    /** @param markerRows rows of the open marker panel (see {@link #markerRows}); 0 = the panel is closed. It is drawn over the zoom menu and find bar and takes the clicks over its area. */
+    public Hit hit(double px, double py, int activeTab, boolean urlBarVisible, boolean zoomMenuOpen, boolean findOpen, int markerRows) {
         if (!window().contains(px, py)) return Hit.NONE;
         if (closeButton().contains(px, py)) return new Hit(Part.CLOSE, -1);
         if (maximizeButton().contains(px, py)) return new Hit(Part.MAXIMIZE, -1);
@@ -168,7 +197,16 @@ public final class ShellLayout {
         if (reload().contains(px, py)) return new Hit(Part.RELOAD, -1);
         if (urlButton().contains(px, py)) return new Hit(Part.URL_BUTTON, -1);
         if (zoomButton().contains(px, py)) return new Hit(Part.ZOOM_BUTTON, -1);
+        if (markerButton().contains(px, py)) return new Hit(Part.MARKER_BUTTON, -1);
         if (urlBarVisible && urlField().contains(px, py)) return new Hit(Part.URL_FIELD, -1);
+        if (markerRows > 0 && markerPanel(markerRows).contains(px, py)) {
+            if (markerAdd(markerRows).contains(px, py)) return new Hit(Part.MARKER_ADD, -1);
+            for (int i = 0; i < markerRows; i++) {
+                if (markerDelete(markerRows, i).contains(px, py)) return new Hit(Part.MARKER_DELETE, i);
+                if (markerRow(markerRows, i).contains(px, py)) return new Hit(Part.MARKER_ROW, i);
+            }
+            return new Hit(Part.MARKER_PANEL, -1);
+        }
         if (zoomMenuOpen && zoomMenu().contains(px, py)) {
             if (zoomOut().contains(px, py)) return new Hit(Part.ZOOM_OUT, -1);
             if (zoomValue().contains(px, py)) return new Hit(Part.ZOOM_VALUE, -1);

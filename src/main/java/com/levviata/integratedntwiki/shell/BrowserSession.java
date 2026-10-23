@@ -7,6 +7,7 @@ import com.levviata.integratedntwiki.config.WikiConfig;
 import com.levviata.integratedntwiki.mcef.MCEF;
 import com.levviata.integratedntwiki.mcef.MCEFBrowser;
 import com.levviata.integratedntwiki.mcef.MCEFClient;
+import com.levviata.integratedntwiki.mcef.PageQuery;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -16,6 +17,7 @@ import org.cef.browser.CefFrame;
 import org.cef.handler.CefDisplayHandlerAdapter;
 import org.cef.handler.CefLoadHandler;
 import org.cef.handler.CefLoadHandlerAdapter;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -49,6 +51,8 @@ public final class BrowserSession {
     private int unit;
     private final UrlBarState urlBar = new UrlBarState();
     private MCEFClient handlersOn;
+    /** A message about a marker navigation (restored approximately, page failed ...) for the screen to show once. */
+    private String notice;
 
     private BrowserSession() {}
 
@@ -406,6 +410,7 @@ public final class BrowserSession {
     /** Ends the session: every Chromium browser and icon texture is released. */
     public void dispose() {
         pending.clear();
+        notice = null;
         // Like Chrome, closing the window keeps its tabs reopenable: remember them (the list is static, so it outlives
         // this session object; it holds only addresses, no browsers). Pushed last-to-first so tab 1 is reopened first.
         for (int i = tabs.size() - 1; i >= 0; i--) remember(tabs.get(i).url());
@@ -440,7 +445,9 @@ public final class BrowserSession {
             @Override
             public void onLoadStart(CefBrowser browser, CefFrame frame, org.cef.network.CefRequest.TransitionType transitionType) {
                 BrowserTab tab = tabFor(browser);
-                if (tab != null && frame.isMain()) tab.clearLoadError();
+                if (tab == null || !frame.isMain()) return;
+                tab.clearLoadError();
+                markerLoadStarted(tab);
             }
 
             /**
@@ -452,6 +459,7 @@ public final class BrowserSession {
             public void onLoadError(CefBrowser browser, CefFrame frame, CefLoadHandler.ErrorCode errorCode, String errorText, String failedUrl) {
                 BrowserTab tab = tabFor(browser);
                 if (tab == null || !frame.isMain()) return;
+                markerLoadFailed(tab, errorCode, failedUrl);
                 if (errorCode == CefLoadHandler.ErrorCode.ERR_ABORTED || errorCode == CefLoadHandler.ErrorCode.ERR_BLOCKED_BY_CLIENT) return;
                 IntegratedNTWiki.LOGGER.warn("Page failed to load: {} ({} {})", failedUrl, errorCode, errorText);
                 tab.setLoadError(String.valueOf(errorCode), failedUrl); // the code name; the shell explains it (LoadErrors)
@@ -462,6 +470,9 @@ public final class BrowserSession {
                 BrowserTab tab = tabFor(browser);
                 if (tab == null || !frame.isMain()) return;
                 tab.reapplyZoom(); // a new page may have brought another tab's zoom for the same site
+                // Phase 8.5: remember what is right-clicked (for "Add marker here"), and go to the saved place if a marker sent us here
+                frame.executeJavaScript(MarkerScripts.CONTEXT_HOOK, frame.getURL(), 0);
+                markerLoadFinished(tab, httpStatusCode);
                 // The page names its own icon; find it in the HTML (this java-cef has no favicon callback).
                 // A page that names none gets the wiki's shared icon rather than a guessed /favicon.ico request.
                 browser.getSource(html -> {
@@ -491,6 +502,119 @@ public final class BrowserSession {
             if (!queued) IntegratedNTWiki.LOGGER.info("Tab limit reached; opening {} in the current tab", url);
             return queued;
         });
+    }
+
+    // ---- markers (Phase 8.5): go to a saved place, here or in a new tab
+
+    /** What {@link #openMarker} did. */
+    public enum MarkerOpen { NAVIGATING, RESTORING, NEW_TAB, BLOCKED, TAB_LIMIT, NO_TAB }
+
+    /** A message the screen should show once (about the outcome of a marker navigation), or null. */
+    public String takeNotice() {
+        String n = notice;
+        notice = null;
+        return n;
+    }
+
+    private void notifyMarker(String key, Object... args) {
+        notice = Component.translatable("integratedntwiki.marker." + key, args).getString();
+    }
+
+    /**
+     * Takes the browser to a marker: loads its page and, once the page has loaded, scrolls to the saved place. In the
+     * current tab this is an ordinary navigation (the tab's history gets an entry, Back returns to where it was); when
+     * the tab already shows that page nothing is loaded again and only the position is restored. The marker is never
+     * linked to the tab: only this one tab's transient "restore when loaded" note refers to it.
+     *
+     * @param inNewTab open it in a new tab (which is switched to) instead of the current one
+     */
+    public MarkerOpen openMarker(Marker marker, boolean inNewTab, int pixelW, int pixelH) {
+        if (!WikiUrls.isTopLevelAllowed(marker.url())) { // a hand-edited entry can never make the browser load anything else
+            IntegratedNTWiki.LOGGER.warn("Marker {} points to an address the browser may not open: {}", marker.id(), marker.url());
+            return MarkerOpen.BLOCKED;
+        }
+        long now = System.currentTimeMillis();
+        if (inNewTab) {
+            BrowserTab opened = openTab(marker.url(), true, pixelW, pixelH);
+            if (opened == null) return MarkerOpen.TAB_LIMIT;
+            opened.setPendingMarker(new MarkerNavigation.Pending(marker, now, false));
+            IntegratedNTWiki.LOGGER.info("Marker {} opened in a new tab", marker.id());
+            return MarkerOpen.NEW_TAB;
+        }
+        BrowserTab tab = active();
+        if (tab == null) return MarkerOpen.NO_TAB;
+        boolean samePage = marker.url().equals(MarkerCodec.canonicalUrl(tab.url()));
+        if (samePage && tab.errorText() == null) {
+            if (tab.loading()) { // its load is under way: restore when that load ends
+                tab.setPendingMarker(new MarkerNavigation.Pending(marker, now, true));
+            } else {
+                tab.setPendingMarker(null);
+                restorePosition(tab, marker);
+            }
+            return MarkerOpen.RESTORING;
+        }
+        tab.setPendingMarker(new MarkerNavigation.Pending(marker, now, false));
+        tab.browser().loadURL(marker.url());
+        IntegratedNTWiki.LOGGER.info("Marker {} navigating", marker.id());
+        return MarkerOpen.NAVIGATING;
+    }
+
+    /** Asks the page to scroll to the marker's place and tells the user when it could only be approximated or not found. */
+    private void restorePosition(BrowserTab tab, Marker marker) {
+        MCEFBrowser browser = tab.browser();
+        PageQuery.ask(browser, browser.getMainFrame(), MarkerScripts.restoreBody(marker.position()), answer -> {
+            if (!tabs.contains(tab)) return;
+            switch (answer) {
+                case "exact" -> { }
+                case "text", "section", "approx" -> notifyMarker("approximate");
+                default -> notifyMarker("notFound");
+            }
+        }, () -> {
+            if (tabs.contains(tab)) notifyMarker("notFound");
+        }, PageQuery.SLOW_TIMEOUT_MILLIS);
+    }
+
+    /** A main-frame load began: a marker navigation waiting for one is now the load being watched (or it expired). */
+    private void markerLoadStarted(BrowserTab tab) {
+        tab.setPendingMarker(MarkerNavigation.loadStarted(tab.pendingMarker(), System.currentTimeMillis()));
+    }
+
+    /** The main frame failed to load: if it was the marker's page, say so; if the watched load was cancelled, forget it. */
+    private void markerLoadFailed(BrowserTab tab, CefLoadHandler.ErrorCode code, String failedUrl) {
+        MarkerNavigation.Pending p = tab.pendingMarker();
+        if (p == null) return;
+        boolean aborted = code == CefLoadHandler.ErrorCode.ERR_ABORTED;
+        boolean markerUrl = p.marker().url().equals(MarkerCodec.canonicalUrl(failedUrl));
+        switch (MarkerNavigation.loadFailed(p, aborted, markerUrl)) {
+            case DROP_SILENTLY -> tab.setPendingMarker(null);
+            case DROP_AND_REPORT -> {
+                tab.setPendingMarker(null);
+                notifyMarker("pageFailed");
+            }
+            case KEEP -> { }
+        }
+    }
+
+    /** The main frame finished loading: restore the position the tab was waiting to restore. */
+    private void markerLoadFinished(BrowserTab tab, int httpStatus) {
+        MarkerNavigation.Pending p = tab.pendingMarker();
+        if (p == null) return;
+        switch (MarkerNavigation.loadFinished(p, System.currentTimeMillis(), tab.errorText() != null, httpStatus)) {
+            case IGNORE -> { }
+            case DROP_EXPIRED -> tab.setPendingMarker(null);
+            case REPORT_PAGE_FAILED -> {
+                tab.setPendingMarker(null);
+                notifyMarker("pageFailed");
+            }
+            case REPORT_HTTP_ERROR -> {
+                tab.setPendingMarker(null);
+                notifyMarker("pageStatus", String.valueOf(httpStatus));
+            }
+            case RESTORE -> {
+                tab.setPendingMarker(null);
+                restorePosition(tab, p.marker());
+            }
+        }
     }
 
     /** Opens the first tab if the session has none. */

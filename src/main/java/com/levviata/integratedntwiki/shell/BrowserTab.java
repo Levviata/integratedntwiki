@@ -19,6 +19,8 @@ public final class BrowserTab {
     private double zoomLevel;
     /** Pinned tabs sit at the left, show no close button and are kept by "Close other tabs". */
     private boolean pinned;
+    /** A marker this tab was sent to; its saved position is restored when the page has loaded (Phase 8.5). */
+    private volatile MarkerNavigation.Pending pendingMarker;
 
     BrowserTab(MCEFBrowser browser, String url, int pixelWidth, int pixelHeight) {
         this.browser = browser;
@@ -38,6 +40,7 @@ public final class BrowserTab {
     public String errorText() { return errorText; }
     public String errorUrl() { return errorUrl; }
     public boolean pinned() { return pinned; }
+    public MarkerNavigation.Pending pendingMarker() { return pendingMarker; }
 
     /** The title to show: the page title, else its address, else "New Tab". */
     public String displayTitle() {
@@ -51,6 +54,7 @@ public final class BrowserTab {
     void clearLoadError() { this.errorText = null; this.errorUrl = null; }
     void setTitle(String title) { this.title = title; }
     void setPinned(boolean pinned) { this.pinned = pinned; }
+    void setPendingMarker(MarkerNavigation.Pending pending) { this.pendingMarker = pending; }
     void setUrl(String url) { this.url = url; }
     void setLoadingState(boolean loading, boolean canGoBack, boolean canGoForward) {
         this.loading = loading;

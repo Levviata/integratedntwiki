@@ -127,6 +127,17 @@ public final class Icons {
             "1....1...",
             "1....1...",
             "111111..."};
+    /** A flag on a pole: the marker button. */
+    public static final String[] MARKER = {
+            "1111.....",
+            "1.1111...",
+            "1.111111.",
+            "1.111111.",
+            "1.1111...",
+            "1111.....",
+            "1........",
+            "1........",
+            "1........"};
     public static final int SIZE = 9;
 
     private Icons() {}

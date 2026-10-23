@@ -66,6 +66,17 @@ public final class WikiConfig {
             BUILDER.comment("Reach in blocks of the long-range liquid search (Ctrl+Alt+H). Independent of the other three ranges.")
                     .defineInRange("liquidLongRangeSearch", 32.0, 0.5, 512.0);
 
+    /**
+     * Saved page markers (Phase 8.5): one line per marker, written and read by the browser window ({@code MarkerCodec}
+     * format). Any string is accepted here on purpose: a single damaged line must never make the config reject the whole
+     * list, so reading skips what it cannot parse instead.
+     */
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> MARKERS =
+            BUILDER.comment(
+                            "Saved wiki page markers. Managed from the browser window (marker button, Ctrl+D, right-click > Add marker here).",
+                            "One line per marker; lines that cannot be read are skipped. Delete a line to delete that marker.")
+                    .defineListAllowEmpty("markers", List.of(), () -> "", o -> o instanceof String);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private WikiConfig() {}
