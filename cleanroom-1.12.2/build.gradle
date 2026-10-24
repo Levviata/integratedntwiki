@@ -142,3 +142,8 @@ tasks.withType(Javadoc).configureEach {
     options.addStringOption('Xdoclint:none', '-quiet')
     failOnError = false
 }
+
+// Every task that reads the source set (the conventions plugin's checkstyle config generator, spotless-style checks) needs the staged sources first.
+tasks.matching { it.name.startsWith('generateConventions') || it.name.startsWith('checkstyle') }.configureEach {
+    dependsOn 'stageCommonSources', 'stageConfigShims'
+}
