@@ -8,11 +8,47 @@
 
 // Seams for every 1.7.10 target (Minecraft-version common layer). [from, to, expected number of matches over all staged files]
 ext.integratedntwikiCommonSeams = [
-    // (seams are added as the CI compile of forge-1.7.10 shows what the shared sources need)
+    // 26.x input / graphics / text / widget types -> 1.7.10 stand-ins in com.levviata.integratedntwiki.compat (our own package, no namespace squatting)
+    [from: 'import net.minecraft.client.gui.GuiGraphicsExtractor;', to: 'import com.levviata.integratedntwiki.compat.GuiGraphicsExtractor;', count: 3],
+    [from: 'import net.minecraft.client.input.KeyEvent;', to: 'import com.levviata.integratedntwiki.compat.KeyEvent;', count: 3],
+    [from: 'import net.minecraft.client.input.MouseButtonEvent;', to: 'import com.levviata.integratedntwiki.compat.MouseButtonEvent;', count: 2],
+    [from: 'import net.minecraft.client.input.CharacterEvent;', to: 'import com.levviata.integratedntwiki.compat.CharacterEvent;', count: 3],
+    [from: 'import net.minecraft.resources.Identifier;', to: 'import com.levviata.integratedntwiki.compat.Identifier;', count: 3],
+    [from: 'import net.minecraft.client.renderer.RenderPipelines;', to: 'import com.levviata.integratedntwiki.compat.RenderPipelines;', count: 1],
+    [from: 'import net.minecraft.client.gui.screens.Screen;', to: 'import com.levviata.integratedntwiki.compat.Screen;', count: 2],
+    [from: 'import net.minecraft.client.Minecraft;', to: 'import com.levviata.integratedntwiki.compat.Minecraft;', count: 6],
+    [from: 'import net.minecraft.network.chat.Component;', to: 'import com.levviata.integratedntwiki.compat.Component;', count: 6],
+    [from: 'import net.minecraft.network.chat.Style;', to: 'import com.levviata.integratedntwiki.compat.Style;', count: 1],
+    [from: 'import net.minecraft.util.FormattedCharSequence;', to: 'import com.levviata.integratedntwiki.compat.FormattedCharSequence;', count: 1],
+    [from: 'import net.minecraft.client.gui.Font;', to: 'import com.levviata.integratedntwiki.compat.Font;', count: 1],
+    [from: 'import net.minecraft.client.gui.components.EditBox;', to: 'import com.levviata.integratedntwiki.compat.EditBox;', count: 1],
+    [from: 'import net.minecraft.client.gui.components.Button;', to: 'import com.levviata.integratedntwiki.compat.Button;', count: 1],
+    [from: 'import net.minecraft.client.gui.components.AbstractWidget;', to: 'import com.levviata.integratedntwiki.compat.AbstractWidget;', count: 1],
+    [from: 'import net.minecraft.client.KeyMapping;', to: 'import com.levviata.integratedntwiki.compat.KeyMapping;', count: 1],
+    [from: 'import com.mojang.blaze3d.platform.NativeImage;', to: 'import com.levviata.integratedntwiki.compat.NativeImage;', count: 2],
+    [from: 'import net.minecraft.client.renderer.texture.DynamicTexture;', to: 'import com.levviata.integratedntwiki.compat.DynamicTexture;', count: 2],
+    [from: 'import org.lwjgl.glfw.GLFW;', to: 'import com.levviata.integratedntwiki.compat.GLFW;', count: 8],
+    [from: 'import org.lwjgl.glfw.GLFWImage;', to: 'import com.levviata.integratedntwiki.compat.GLFWImage;', count: 1],
+    [from: 'import org.lwjgl.system.MemoryStack;', to: 'import com.levviata.integratedntwiki.compat.MemoryStack;', count: 1],
+    [from: 'import static org.lwjgl.glfw.GLFW.*;', to: 'import static com.levviata.integratedntwiki.compat.GLFW.*;', count: 1],
+    [from: 'net.minecraft.client.Minecraft minecraft', to: 'com.levviata.integratedntwiki.compat.Minecraft minecraft', count: 4],
+    [from: 'net.minecraft.client.KeyMapping key', to: 'com.levviata.integratedntwiki.compat.KeyMapping key', count: 1],
+    [from: 'com.mojang.blaze3d.platform.InputConstants.getKey(key.saveString()).getValue()', to: 'key.glfwKey()', count: 1],
+    [from: 'mc.options.keyMappings;', to: 'mc.options.keyMappings();', count: 1],
+    [from: 'import org.slf4j.Logger;', to: 'import org.apache.logging.log4j.Logger;', count: 1],
+    [from: 'import org.slf4j.LoggerFactory;', to: 'import org.apache.logging.log4j.LogManager;', count: 1],
+    [from: 'LoggerFactory.getLogger(', to: 'LogManager.getLogger(', count: 1],
+    [from: 'JsonParser.parseString(response.body())', to: 'new JsonParser().parse(response.body())', count: 1],
+    [from: 'hits.isEmpty()', to: 'hits.size() == 0', count: 1],
 ]
 
 // Shared classes replaced for every 1.7.10 target (the replacements live in common-1.7.10/src/main/java).
 ext.integratedntwikiCommonReplaced = [
+    // no system-wide hotkey on 1.7.10 (no FFM, no JNA): common-1.7.10/src/main/java
+    'com/levviata/integratedntwiki/shell/desktop/GlobalHotkey.java',
+    // JEI-only; 1.7.10 has NEI, read by reflection in the loader's WikiTargets / WikiEvents
+    'com/levviata/integratedntwiki/client/jei/JeiHover.java',
+    'com/levviata/integratedntwiki/client/jei/WikiJeiPlugin.java',
 ]
 
 /**
