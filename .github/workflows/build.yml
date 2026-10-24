@@ -118,7 +118,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "25" # Loom 1.19 itself needs Java 25 to run; the mod still compiles at Java 17 (sourceCompatibility)
       - uses: gradle/actions/setup-gradle@v4
       - run: set -o pipefail; chmod +x gradlew; ./gradlew build --stacktrace 2>&1 | tee ../build.log
         working-directory: fabric-1.20.1
