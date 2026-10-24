@@ -1,0 +1,129 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'maven-publish'
+}
+
+base {
+	archivesName = "${mod_id}-fabric-${minecraft_version}"
+}
+
+repositories {
+	maven {
+		url = uri("https://maven.blamejared.com/")
+		content { includeGroup("mezz.jei") }
+	}
+}
+
+loom {
+	mods {
+		"${mod_id}" {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// JEI is optional (see fabric.mod.json "suggests"): the common API is what the shared WikiJeiPlugin uses, the Fabric API
+	// adds IJeiFluidIngredient for the Fabric variant of JeiHover.
+	compileOnly "mezz.jei:jei-${project.minecraft_version}-common-api:${project.jei_version}"
+	compileOnly "mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_version}"
+}
+
+// ---- shared sources -------------------------------------------------------------------------------------------------
+// The feature code lives once, in ../src/main/java (NeoForge 26.2, protected: never edited from here). It is staged into
+// build/ without the files the Fabric target replaces, so that this folder's own versions (same package and class name)
+// take their place. See COMPAT.md for the reasons of every replacement and shim.
+def commonJava = layout.projectDirectory.dir('../src/main/java')
+def stagedJava = layout.buildDirectory.dir('staged-common-java')
+
+// Replaced by Fabric-only classes of the same name in src/main/java.
+def replacedByFabric = [
+	'com/levviata/integratedntwiki/IntegratedNTWiki.java',
+	'com/levviata/integratedntwiki/client/WikiKeys.java',
+	'com/levviata/integratedntwiki/client/jei/JeiHover.java',
+]
+
+// The only two NeoForge-only call sites left in the shared code (additions NeoForge patches into vanilla classes).
+// Each must occur exactly once or the build stops, so a change to the NeoForge file can never be silently skipped.
+def wikiTargets = 'com/levviata/integratedntwiki/client/WikiTargets.java'
+def seams = [
+	'container.getSlotUnderMouse()'                       : 'com.levviata.integratedntwiki.fabric.FabricCompat.hoveredSlot(container)',
+	'source.getFluidType().getDescription().getString()'  : 'com.levviata.integratedntwiki.fabric.FabricCompat.fluidName(source)',
+]
+
+tasks.register('stageCommonSources', Sync) {
+	from(commonJava) {
+		include '**/*.java'
+		exclude replacedByFabric
+	}
+	into stagedJava
+	doLast {
+		File target = new File(destinationDir, wikiTargets)
+		String text = target.getText('UTF-8')
+		seams.each { from, to ->
+			int count = text.count(from)
+			if (count != 1)
+				throw new GradleException("Fabric port: expected exactly one '${from}' in ${wikiTargets}, found ${count}. " +
+						'The NeoForge file changed: update the seams in fabric-26.2/build.gradle.')
+			text = text.replace(from, to)
+		}
+		target.setText(text, 'UTF-8')
+	}
+}
+
+// java-cef (CinemaMod fork MCEF is built on) is compiled into the mod exactly as in the NeoForge project.
+def jcefMarker = layout.projectDirectory.file('../java-cef/java/org/cef/CefApp.java')
+tasks.register('verifyJcefSources') {
+	doLast {
+		if (!jcefMarker.asFile.exists())
+			throw new GradleException('java-cef sources are missing: expected ' + jcefMarker.asFile + ' (see ../PHASE1.md)')
+	}
+}
+
+sourceSets.main.java {
+	srcDir stagedJava
+	srcDir '../java-cef/java'
+	exclude '**/tests/**'
+}
+sourceSets.main.resources.srcDir '../src/main/resources'
+
+tasks.named('compileJava') { dependsOn 'stageCommonSources', 'verifyJcefSources' }
+tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn 'stageCommonSources' }
+
+processResources {
+	def modVersion = project.version
+	inputs.property 'version', modVersion
+	filesMatching('fabric.mod.json') {
+		expand 'version': modVersion
+	}
+	// Same generated resource as the NeoForge build (its templates folder also holds neoforge.mods.toml, which is not wanted here).
+	from('../src/main/templates') {
+		include 'jcef-commit.txt'
+		expand 'jcef_commit': project.jcef_commit
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			from components.java
+		}
+	}
+	repositories {
+	}
+}
