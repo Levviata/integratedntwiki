@@ -25,8 +25,18 @@ public final class AwtMonitors {
      * once, the first time any AWT class asks, so {@link #allowDesktop()} must run before that (the mod constructor does).
      */
     public static boolean available() {
-        return !GraphicsEnvironment.isHeadless();
+        try {
+            return !GraphicsEnvironment.isHeadless();
+        } catch (LinkageError e) { // no java.awt in this runtime (a trimmed JRE)
+            lastProblem = e.toString();
+            return false;
+        }
     }
+
+    private static volatile String lastProblem = "";
+
+    /** Why the last monitor / AWT query failed (empty if none): shown when the desktop window cannot open. */
+    public static String lastProblem() { return lastProblem; }
 
     /**
      * Makes the JVM non-headless unless the user set the property themselves (a headless JVM can never show the pop-out window,
@@ -52,7 +62,8 @@ public final class AwtMonitors {
                 Box work = new Box(b.x + in.left, b.y + in.top, b.width - in.left - in.right, b.height - in.top - in.bottom);
                 out.add(new Monitor(bounds, work.isEmpty() ? bounds : work, gc.getDefaultTransform().getScaleX()));
             }
-        } catch (RuntimeException e) { // a display going away mid-query
+        } catch (RuntimeException | LinkageError e) { // a display going away mid-query, or no usable AWT
+            lastProblem = e.toString();
             out.clear();
         }
         return out;

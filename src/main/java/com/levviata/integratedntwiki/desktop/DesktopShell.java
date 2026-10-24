@@ -59,14 +59,35 @@ public final class DesktopShell {
 
     public static boolean visible() { return shown; }
 
+    private static volatile String failure = "";
+
+    /** Why the desktop window last could not open (short, for the status line; the log has the same text). */
+    public static String failureReason() { return failure; }
+
+    private static boolean fail(String why) {
+        failure = why;
+        WikiLog.warn("Desktop window unavailable: {}", why);
+        return false;
+    }
+
+    /** Names the first condition that rules the desktop window out, or null when it can be tried. */
+    private static String blocker() {
+        if (!WikiConfig.DESKTOP_WINDOW.get()) return "the desktopWindow config option is off";
+        if (!AwtMonitors.available()) return "AWT is headless or missing (java.awt.headless=" + System.getProperty("java.awt.headless") + ") " + AwtMonitors.lastProblem();
+        if (MCEF.state() == MCEF.State.FAILED) return "Chromium failed to start";
+        return null;
+    }
+
     // ---- entering the desktop
 
     /** The window opens at its remembered place, or centred on the monitor the pointer is on (F9 outside Minecraft, "move to desktop"). */
     public static boolean openCentered() {
-        if (!available()) return false;
+        String why = blocker();
+        if (why != null) return fail(why);
         MCEF.prepare();
         List<Monitor> monitors = AwtMonitors.read();
-        if (monitors.isEmpty() || !ensureWindow()) return false; // nothing changes when there is no window to show
+        if (monitors.isEmpty()) return fail("AWT reported no monitors " + AwtMonitors.lastProblem());
+        if (!ensureWindow()) return false; // nothing changes when there is no window to show (the reason is set)
         SnapSettings s = WikiConfig.snapSettings();
         Point p = AwtMonitors.pointer();
         Monitor here = p == null ? monitors.get(0) : Desktop.monitorAt(monitors, p.x, p.y);
@@ -86,10 +107,11 @@ public final class DesktopShell {
 
     /** The pointer pulled the shell out of the Minecraft window; the window appears under the pointer and follows it until release. */
     public static boolean tearOff(int grabShellX, int grabShellY, int shellW, int shellH, int unit) {
-        if (!available()) return false;
+        String why = blocker();
+        if (why != null) return fail(why);
         Point p = AwtMonitors.pointer();
         List<Monitor> monitors = AwtMonitors.read();
-        if (p == null || monitors.isEmpty()) return false;
+        if (p == null || monitors.isEmpty()) return fail("AWT gave no pointer position or monitors " + AwtMonitors.lastProblem());
         MCEF.prepare();
         if (!ensureWindow()) return false;
         Monitor m = Desktop.monitorAt(monitors, p.x, p.y);
@@ -163,6 +185,8 @@ public final class DesktopShell {
             else SwingUtilities.invokeAndWait(create);
         } catch (Exception e) {
             WikiLog.error("Could not create the desktop window", e);
+            Throwable root = e.getCause() != null ? e.getCause() : e;
+            failure = "could not create the window: " + root;
             return false;
         }
         window = made[0];
