@@ -39,6 +39,16 @@ public final class WikiKeys {
             "key.integratedntwiki.toggleUrlBar", KeyConflictContext.UNIVERSAL, KeyModifier.ALT,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, CATEGORY);
 
+    /** Shows the controls key map (also the [Keys] button of either shell). */
+    public static final KeyMapping OPEN_CONTROL_LIST = new KeyMapping(
+            "key.integratedntwiki.openControlList", KeyConflictContext.UNIVERSAL, KeyModifier.ALT,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, CATEGORY);
+
+    /** Starts the desktop browser window directly (or brings it forward), continuing where the last desktop session left off. */
+    public static final KeyMapping OPEN_DESKTOP_SHELL = new KeyMapping(
+            "key.integratedntwiki.openDesktopShell", KeyConflictContext.UNIVERSAL, KeyModifier.NONE,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F10, CATEGORY);
+
     private WikiKeys() {}
 
     public static void register(RegisterKeyMappingsEvent event) {
@@ -47,6 +57,30 @@ public final class WikiKeys {
         event.register(OPEN_WIKI_LONG);
         event.register(OPEN_CHROMIUM_TEST);
         event.register(TOGGLE_URL_BAR);
+        event.register(OPEN_CONTROL_LIST);
+        event.register(OPEN_DESKTOP_SHELL);
+    }
+
+    /** The key as the player sees it, modifier included ("Alt + K"): Forge's own text already carries the modifier. */
+    public static String keyText(KeyMapping mapping) {
+        return mapping.getTranslatedKeyMessage().getString();
+    }
+
+    /** True when the mapping was pressed since the last call (all queued presses are drained). */
+    public static boolean consume(KeyMapping mapping) {
+        boolean any = false;
+        while (mapping.consumeClick()) any = true;
+        return any;
+    }
+
+    /** The GLFW modifier bits (Ctrl / Shift / Alt) a mapping needs besides its key; 0 when none. */
+    public static int modifierMask(KeyMapping mapping) {
+        return switch (mapping.getKeyModifier()) {
+            case CONTROL -> GLFW.GLFW_MOD_CONTROL;
+            case SHIFT -> GLFW.GLFW_MOD_SHIFT;
+            case ALT -> GLFW.GLFW_MOD_ALT;
+            default -> 0;
+        };
     }
 
     /** Which search a raw key press inside a screen asks for, or null when it is not a wiki key. Long chords first. */
@@ -76,12 +110,6 @@ public final class WikiKeys {
     }
 
     private static boolean chord(KeyMapping mapping, KeyEvent event) {
-        int mask = switch (mapping.getKeyModifier()) {
-            case CONTROL -> GLFW.GLFW_MOD_CONTROL;
-            case SHIFT -> GLFW.GLFW_MOD_SHIFT;
-            case ALT -> GLFW.GLFW_MOD_ALT;
-            default -> 0;
-        };
-        return KeyChords.chord(mapping, mask, event);
+        return KeyChords.chord(mapping, modifierMask(mapping), event);
     }
 }
