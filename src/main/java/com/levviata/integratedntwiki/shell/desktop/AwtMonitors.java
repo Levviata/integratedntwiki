@@ -44,9 +44,19 @@ public final class AwtMonitors {
      * a machine with no display: {@link #available()} then still reports false and the menu entry stays disabled for that reason.
      */
     public static void allowDesktop() {
-        if (System.getProperty("java.awt.headless") != null) return;
         if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("mac")) return;
-        System.setProperty("java.awt.headless", "false");
+        String set = System.getProperty("java.awt.headless");
+        // The game or loader sets it to "true" at start-up even when the launcher passes -Djava.awt.headless=false, so only an
+        // explicit "false" is left alone; anything else (unset or "true") becomes "false".
+        if (!"false".equalsIgnoreCase(set)) System.setProperty("java.awt.headless", "false");
+        available(); // AWT reads the property once and keeps the answer: asking now, with the right value, pins it for the whole run
+    }
+
+    /** For messages: the property and what AWT actually decided (they differ when AWT already cached an older value). */
+    public static String describe() {
+        String awt;
+        try { awt = String.valueOf(GraphicsEnvironment.isHeadless()); } catch (LinkageError e) { awt = e.toString(); }
+        return "java.awt.headless=" + System.getProperty("java.awt.headless") + ", GraphicsEnvironment.isHeadless()=" + awt;
     }
 
     /** All monitors; empty when there is no desktop session. */

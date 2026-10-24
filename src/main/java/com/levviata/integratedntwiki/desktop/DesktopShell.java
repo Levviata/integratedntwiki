@@ -73,7 +73,7 @@ public final class DesktopShell {
     /** Names the first condition that rules the desktop window out, or null when it can be tried. */
     private static String blocker() {
         if (!WikiConfig.DESKTOP_WINDOW.get()) return "the desktopWindow config option is off";
-        if (!AwtMonitors.available()) return "AWT is headless or missing (java.awt.headless=" + System.getProperty("java.awt.headless") + ") " + AwtMonitors.lastProblem();
+        if (!AwtMonitors.available()) return "AWT is headless or missing (" + AwtMonitors.describe() + ") " + AwtMonitors.lastProblem();
         if (MCEF.state() == MCEF.State.FAILED) return "Chromium failed to start";
         return null;
     }
