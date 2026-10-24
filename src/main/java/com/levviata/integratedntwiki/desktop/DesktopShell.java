@@ -1,6 +1,7 @@
 package com.levviata.integratedntwiki.desktop;
 
-import com.levviata.integratedntwiki.IntegratedNTWiki;
+import com.levviata.integratedntwiki.WikiLog;
+import com.levviata.integratedntwiki.browser.ExternalBrowser;
 import com.levviata.integratedntwiki.browser.UrlInput;
 import com.levviata.integratedntwiki.browser.WikiUrls;
 import com.levviata.integratedntwiki.client.WikiKeys;
@@ -65,8 +66,7 @@ public final class DesktopShell {
         if (!available()) return false;
         MCEF.prepare();
         List<Monitor> monitors = AwtMonitors.read();
-        if (monitors.isEmpty()) return false;
-        ensureWindow();
+        if (monitors.isEmpty() || !ensureWindow()) return false; // nothing changes when there is no window to show
         SnapSettings s = WikiConfig.snapSettings();
         Point p = AwtMonitors.pointer();
         Monitor here = p == null ? monitors.get(0) : Desktop.monitorAt(monitors, p.x, p.y);
@@ -78,7 +78,9 @@ public final class DesktopShell {
         session.shell().toDesktop();
         shown = true;
         DesktopShellWindow w = window;
-        SwingUtilities.invokeLater(() -> { w.setSettings(s); w.show(bounds, true); });
+        SwingUtilities.invokeLater(() -> {
+            try { w.setSettings(s); w.show(bounds, true); } catch (Throwable t) { showFailed(t); }
+        });
         return true;
     }
 
@@ -89,7 +91,7 @@ public final class DesktopShell {
         List<Monitor> monitors = AwtMonitors.read();
         if (p == null || monitors.isEmpty()) return false;
         MCEF.prepare();
-        ensureWindow();
+        if (!ensureWindow()) return false;
         Monitor m = Desktop.monitorAt(monitors, p.x, p.y);
         Box at = Desktop.tearOff(p.x, p.y, grabShellX, grabShellY, shellW, shellH, unit, m.scale());
         int gx = Desktop.shellToDesktop(grabShellX, unit, m.scale()), gy = Desktop.shellToDesktop(grabShellY, unit, m.scale());
@@ -98,7 +100,9 @@ public final class DesktopShell {
         handoff = true;
         DesktopShellWindow w = window;
         SnapSettings s = WikiConfig.snapSettings();
-        SwingUtilities.invokeLater(() -> { w.setSettings(s); w.beginHandoff(at, gx, gy); });
+        SwingUtilities.invokeLater(() -> {
+            try { w.setSettings(s); w.beginHandoff(at, gx, gy); } catch (Throwable t) { showFailed(t); }
+        });
         return true;
     }
 
@@ -138,18 +142,31 @@ public final class DesktopShell {
         if (w != null) SwingUtilities.invokeLater(() -> w.show(w.bounds(), true));
     }
 
-    private static void ensureWindow() {
-        if (window != null) return;
+    /**
+     * The window could not be shown (AWT failed on the AWT thread). The shell must not stay in desktop mode with nothing on the
+     * desktop, or the browser would be neither in Minecraft nor on screen: it goes back to Minecraft and F9 opens it there again.
+     */
+    private static void showFailed(Throwable t) {
+        WikiLog.error("The desktop window could not be shown; the browser stays in Minecraft", t);
+        inbox.add(() -> {
+            hide();
+            BrowserSession.get().shell().dock(false);
+        });
+    }
+
+    private static boolean ensureWindow() {
+        if (window != null) return true;
         DesktopShellWindow[] made = new DesktopShellWindow[1];
         Runnable create = () -> made[0] = new DesktopShellWindow(new Host(), Component.translatable("integratedntwiki.desktop.title").getString());
         try {
             if (SwingUtilities.isEventDispatchThread()) create.run();
             else SwingUtilities.invokeAndWait(create);
         } catch (Exception e) {
-            IntegratedNTWiki.LOGGER.warn("Could not create the desktop window", e);
-            return;
+            WikiLog.error("Could not create the desktop window", e);
+            return false;
         }
         window = made[0];
+        return window != null;
     }
 
     // ---- leaving the desktop
@@ -224,11 +241,11 @@ public final class DesktopShell {
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null) return;
-        GlobalHotkey.setLogger(m -> IntegratedNTWiki.LOGGER.warn(m));
+        GlobalHotkey.setLogger(m -> WikiLog.warn(m));
         hotkey(mc);
         Runnable task;
         while ((task = inbox.poll()) != null) {
-            try { task.run(); } catch (RuntimeException e) { IntegratedNTWiki.LOGGER.warn("Desktop shell task failed", e); }
+            try { task.run(); } catch (RuntimeException e) { WikiLog.error("Desktop shell task failed", e); }
         }
         DesktopShellWindow w = window;
         if (!shown || w == null) return;
@@ -257,6 +274,8 @@ public final class DesktopShell {
             }
             DesktopPump.frame();
         }
+        String failure = ExternalBrowser.takeFailure();
+        if (failure != null) say(Component.translatable("integratedntwiki.external." + failure + "Failed").getString());
         if (System.currentTimeMillis() < statusUntil) message = status;
         w.setToggleKey(toggleKeyCode());
         w.publish(snapshot(session, message));
@@ -333,6 +352,10 @@ public final class DesktopShell {
                 var url = UrlInput.toUrl(typed);
                 BrowserTab t = BrowserSession.get().active();
                 if (url.isEmpty() || t == null) return;
+                if (WikiUrls.isMailto(url.get())) {
+                    if (!ExternalBrowser.open(url.get())) say(Component.translatable("integratedntwiki.urlbar.blocked").getString());
+                    return;
+                }
                 if (!WikiUrls.isTopLevelAllowed(url.get())) { say(Component.translatable("integratedntwiki.urlbar.blocked").getString()); return; }
                 t.browser().loadURL(url.get());
             });

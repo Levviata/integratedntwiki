@@ -131,7 +131,31 @@ public class WikiUrlsSelfTest {
         ext("https://discord.gg/abc", true);
         ext("file:///C:/Windows/win.ini", false);
         ext("javascript:alert(1)", false);
-        ext("mailto:a@b.c", false);
+        ext("mailto:a@b.c", false); // not a public domain (one-letter TLD)
+        // mailto: (regression: these were all refused)
+        ext("mailto:someone@example.com", true);
+        ext("MAILTO:someone@example.com", true);
+        ext("mailto:a@example.com,b@example.org", true);
+        ext("mailto:someone@example.com?subject=Hello%20there&body=Line%201%0D%0ALine%202", true);
+        ext("mailto:someone@example.com?subject=Caf%C3%A9&cc=c@example.com&bcc=d@example.com", true);
+        ext("mailto:?to=someone@example.com&subject=Hi", true);
+        ext("mailto:someone%40example.com", true);
+        ext("mailto:someone@example.com?body=a|b^c", true); // raw characters Chromium may leave are re-encoded
+        ext("mailto:someone@example.com?attach=C:/secret.txt", false); // unknown header
+        ext("mailto:someone@example.com?attachment=x", false);
+        ext("mailto:someone@example.com?subject=Hi%0D%0ABcc:evil@example.com", false); // header injection
+        ext("mailto:someone@example.com?subject=%ZZ", false); // bad escape
+        ext("mailto:someone@example.com?subject=%", false); // truncated escape
+        ext("mailto:someone@example.com?subject=%C3", false); // invalid UTF-8
+        ext("mailto:someone@localhost", false);
+        ext("mailto:someone@10.0.0.1", false);
+        ext("mailto:not an address", false);
+        ext("mailto:someone@example.com#frag", false);
+        ext("mailto:someone@example.com?subject", false);
+        ext("mailto:someone@exa\u00e9mple.com", false);
+        check("normalizeMailto encodes |", WikiUrls.normalizeMailto("mailto:someone@example.com?body=a|b").map(s -> !s.contains("|") && s.contains("%7C")).orElse(false), true);
+        check("mailto is never a top-level page", WikiUrls.isTopLevelAllowed("mailto:someone@example.com"), false);
+        check("mailto is not a subresource", WikiUrls.isAllowed("mailto:someone@example.com", Kind.IMAGE), false);
         ext("steam://run/1", false);
         ext("ms-msdt:/id", false);
         ext("http://localhost/", false);

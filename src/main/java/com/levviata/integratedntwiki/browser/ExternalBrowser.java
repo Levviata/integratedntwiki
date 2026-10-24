@@ -1,6 +1,6 @@
 package com.levviata.integratedntwiki.browser;
 
-import com.levviata.integratedntwiki.IntegratedNTWiki;
+import com.levviata.integratedntwiki.WikiLog;
 import com.levviata.integratedntwiki.config.WikiConfig;
 import java.awt.Desktop;
 import java.io.File;
@@ -13,11 +13,15 @@ import java.util.Locale;
  * Hands a link the integrated browser refused to the user's own browser. This opens the URL in a separate
  * program; it never loads anything in the integrated browser, so it cannot bypass the wiki-only restriction.
  * Only public http(s) URLs pass {@link WikiUrls#isExternalOpenAllowed}, and processes are started with an
- * argument array (never through a shell).
+ * argument array (never through a shell). A valid {@code mailto:} link ({@link WikiUrls#normalizeMailto}) goes to the user's
+ * mail program through the OS (never to the configured web browser). A launch that fails is logged and reported through
+ * {@link #takeFailure} so the window can tell the user.
  */
 public final class ExternalBrowser {
     private static final long COOLDOWN_MILLIS = 1000;
     private static long lastOpen;
+    private static volatile boolean failed;
+    private static volatile boolean failedMail;
 
     private ExternalBrowser() {}
 
@@ -25,15 +29,39 @@ public final class ExternalBrowser {
     public static synchronized boolean open(String url) {
         long now = System.currentTimeMillis();
         if (now - lastOpen < COOLDOWN_MILLIS || !WikiUrls.isExternalOpenAllowed(url)) {
-            IntegratedNTWiki.LOGGER.info("External link not opened: {}", url);
+            WikiLog.info("External link not opened: {}", url);
             return false;
         }
         lastOpen = now;
-        URI uri = URI.create(url);
-        Thread launcher = new Thread(() -> launch(uri), "NTWiki-ExternalBrowser");
+        boolean mail = WikiUrls.isMailto(url);
+        URI uri = URI.create(mail ? WikiUrls.normalizeMailto(url).orElseThrow() : url);
+        Thread launcher = new Thread(() -> { if (mail) launchMail(uri); else launch(uri); }, "NTWiki-ExternalBrowser");
         launcher.setDaemon(true);
         launcher.start();
         return true;
+    }
+
+    /** The message to show for the last failed launch, or null: "mail" for the mail program, "browser" for the web browser. One-shot. */
+    public static String takeFailure() {
+        if (!failed) return null;
+        failed = false;
+        return failedMail ? "mail" : "browser";
+    }
+
+    private static void launchMail(URI uri) {
+        String target = uri.toASCIIString();
+        try {
+            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.MAIL)) {
+                Desktop.getDesktop().mail(uri);
+            } else {
+                new ProcessBuilder(osFallbackCommand(target)).start();
+            }
+            WikiLog.info("Opened a mail link in the user's mail program ({} characters)", target.length());
+        } catch (IOException | RuntimeException e) {
+            failedMail = true;
+            failed = true;
+            WikiLog.error("Could not open a mail link (no mail program registered?): {}", e.toString());
+        }
     }
 
     private static void launch(URI uri) {
@@ -47,9 +75,11 @@ public final class ExternalBrowser {
             } else {
                 new ProcessBuilder(osFallbackCommand(target)).start();
             }
-            IntegratedNTWiki.LOGGER.info("Opened external link in the user's browser: {}", target);
+            WikiLog.info("Opened external link in the user's browser: {}", target);
         } catch (IOException | RuntimeException e) {
-            IntegratedNTWiki.LOGGER.error("Could not open external link {}", target, e);
+            failedMail = false;
+            failed = true;
+            WikiLog.error("Could not open external link {}", target, e);
         }
     }
 

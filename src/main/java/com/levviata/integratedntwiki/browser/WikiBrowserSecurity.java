@@ -1,6 +1,6 @@
 package com.levviata.integratedntwiki.browser;
 
-import com.levviata.integratedntwiki.IntegratedNTWiki;
+import com.levviata.integratedntwiki.WikiLog;
 import com.levviata.integratedntwiki.browser.WikiUrls.Kind;
 import org.cef.CefClient;
 import org.cef.browser.CefBrowser;
@@ -56,7 +56,7 @@ public final class WikiBrowserSecurity {
     }
 
     private static void blocked(String what, String url) {
-        IntegratedNTWiki.LOGGER.info("Blocked {}: {}", what, url);
+        WikiLog.info("Blocked {}: {}", what, url);
     }
 
     private static final class Navigation extends CefRequestHandlerAdapter {
@@ -79,7 +79,7 @@ public final class WikiBrowserSecurity {
          */
         @Override
         public boolean onOpenURLFromTab(CefBrowser browser, CefFrame frame, String targetUrl, boolean userGesture) {
-            IntegratedNTWiki.LOGGER.info("Chromium asked to open a link in a new tab: {} (userGesture={})", targetUrl, userGesture);
+            WikiLog.debug("Chromium asked to open a link in a new tab: {} (userGesture={})", targetUrl, userGesture);
             if (WikiUrls.isTopLevelAllowed(targetUrl)) {
                 NewTabHandler handler = newTabHandler;
                 if (handler == null || !handler.open(browser, targetUrl)) browser.loadURL(targetUrl);
@@ -114,7 +114,14 @@ public final class WikiBrowserSecurity {
 
         @Override
         public void onProtocolExecution(CefBrowser browser, CefFrame frame, CefRequest request, BoolRef allowOsExecution) {
-            blocked("external protocol", request.getURL());
+            // Chromium never starts an OS handler itself. A mail link the user clicked normally arrives in onBeforeBrowse (above) and is
+            // handed over there; this is the fallback for a click that reaches here instead (link / explicit transitions only, never scripts).
+            String url = request.getURL();
+            CefRequest.TransitionType t = request.getTransitionType();
+            boolean userAction = t == null || t.getSource() == CefRequest.TransitionType.TT_LINK.getSource()
+                    || t.getSource() == CefRequest.TransitionType.TT_EXPLICIT.getSource();
+            if (WikiUrls.isMailto(url) && userAction && ExternalBrowser.open(url)) return;
+            blocked("external protocol", url);
             allowOsExecution.set(false);
         }
     }
@@ -122,7 +129,7 @@ public final class WikiBrowserSecurity {
     private static final class Popups extends CefLifeSpanHandlerAdapter {
         @Override
         public boolean onBeforePopup(CefBrowser browser, CefFrame frame, String targetUrl, String targetFrameName) {
-            IntegratedNTWiki.LOGGER.info("Chromium popup request reached Java: {}", targetUrl);
+            WikiLog.debug("Chromium popup request reached Java: {}", targetUrl);
             if (WikiUrls.isTopLevelAllowed(targetUrl)) {
                 browser.loadURL(targetUrl); // Phase 8 will open this in a new tab instead
             } else {

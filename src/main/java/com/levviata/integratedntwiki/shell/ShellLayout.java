@@ -18,8 +18,6 @@ public final class ShellLayout {
     public static final int WIN_BUTTON_W = 22, TOOL_BUTTON = 18, NEW_TAB_SIZE = 16;
     public static final int TAB_MIN_W = 16, TAB_MAX_W = 150, TAB_FULL_CONTROLS_W = 56;
     public static final int MIN_W = 300, MIN_H = 180;
-    /** Height of the top-edge strip whose hover reveals the URL bar (the frame above the tabs; flush with the screen edge when the window is). */
-    public static final int HOVER_ZONE = 3;
     /** Length of the resize corner along the frame. */
     public static final int CORNER = 9;
     public static final int ZOOM_MENU_W = 150, ZOOM_MENU_H = 24, ZOOM_CELL = 18;
@@ -86,8 +84,12 @@ public final class ShellLayout {
 
     public Rect urlField() { Rect t = title(); return new Rect(t.x(), t.y() + 2, t.w(), TOOLBAR - 4); }
 
-    /** The narrow strip along the very top of the window that reveals the URL bar on hover. */
-    public Rect hoverZone() { return new Rect(x, y, w, HOVER_ZONE); }
+    /**
+     * Where hovering reveals the URL bar: exactly the area the bar itself occupies (the same rectangle as {@link #title()} and
+     * {@link #urlField()}'s row), so the bar opens under the pointer instead of from a thin strip elsewhere. The marker, zoom and
+     * globe buttons next to it are not part of it (they have their own meaning).
+     */
+    public Rect hoverZone() { return title(); }
 
     // ---- zoom menu: "[-  100%  +  [Reset]]", dropping down from the toolbar's right end over the page
 

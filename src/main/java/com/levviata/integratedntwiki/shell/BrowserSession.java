@@ -1,5 +1,7 @@
 package com.levviata.integratedntwiki.shell;
 
+import com.levviata.integratedntwiki.WikiLog;
+
 import com.levviata.integratedntwiki.IntegratedNTWiki;
 import com.levviata.integratedntwiki.browser.WikiBrowserSecurity;
 import com.levviata.integratedntwiki.browser.WikiUrls;
@@ -283,7 +285,7 @@ public final class BrowserSession {
 
     private static void remember(String url) {
         if (url == null || !WikiUrls.isTopLevelAllowed(url)) return;
-        IntegratedNTWiki.LOGGER.info("Closed tab remembered for reopening: {}", url);
+        WikiLog.info("Closed tab remembered for reopening: {}", url);
         closed.push(url);
         while (closed.size() > MAX_CLOSED) closed.removeLast();
     }
@@ -402,7 +404,7 @@ public final class BrowserSession {
 
     /** Ctrl+Shift+T: opens the most recently closed tab again and switches to it. @return the new tab, or null */
     public BrowserTab reopenClosedTab(int pixelW, int pixelH) {
-        IntegratedNTWiki.LOGGER.info("Reopen closed tab: {} remembered, {} open (limit {})", closed.size(), tabs.size(), maxTabs());
+        WikiLog.info("Reopen closed tab: {} remembered, {} open (limit {})", closed.size(), tabs.size(), maxTabs());
         if (closed.isEmpty()) return null;
         String url = closed.pop();
         BrowserTab tab = openTab(url, true, pixelW, pixelH);
@@ -508,7 +510,7 @@ public final class BrowserSession {
                 if (tab == null || !frame.isMain()) return;
                 markerLoadFailed(tab, errorCode, failedUrl);
                 if (errorCode == CefLoadHandler.ErrorCode.ERR_ABORTED || errorCode == CefLoadHandler.ErrorCode.ERR_BLOCKED_BY_CLIENT) return;
-                IntegratedNTWiki.LOGGER.warn("Page failed to load: {} ({} {})", failedUrl, errorCode, errorText);
+                WikiLog.info("Page failed to load: {} ({} {})", failedUrl, errorCode, errorText);
                 tab.setLoadError(String.valueOf(errorCode), failedUrl); // the code name; the shell explains it (LoadErrors)
             }
 
@@ -546,7 +548,7 @@ public final class BrowserSession {
         });
         WikiBrowserSecurity.setNewTabHandler((source, url) -> {
             boolean queued = queueTab(url);
-            if (!queued) IntegratedNTWiki.LOGGER.info("Tab limit reached; opening {} in the current tab", url);
+            if (!queued) WikiLog.info("Tab limit reached; opening {} in the current tab", url);
             return queued;
         });
     }
@@ -585,7 +587,7 @@ public final class BrowserSession {
             BrowserTab opened = openTab(marker.url(), true, pixelW, pixelH);
             if (opened == null) return MarkerOpen.TAB_LIMIT;
             opened.setPendingMarker(new MarkerNavigation.Pending(marker, now, false));
-            IntegratedNTWiki.LOGGER.info("Marker {} opened in a new tab", marker.id());
+            WikiLog.info("Marker {} opened in a new tab", marker.id());
             return MarkerOpen.NEW_TAB;
         }
         BrowserTab tab = active();
@@ -602,7 +604,7 @@ public final class BrowserSession {
         }
         tab.setPendingMarker(new MarkerNavigation.Pending(marker, now, false));
         tab.browser().loadURL(marker.url());
-        IntegratedNTWiki.LOGGER.info("Marker {} navigating", marker.id());
+        WikiLog.info("Marker {} navigating", marker.id());
         return MarkerOpen.NAVIGATING;
     }
 

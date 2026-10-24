@@ -20,8 +20,23 @@ import java.util.List;
 public final class AwtMonitors {
     private AwtMonitors() {}
 
+    /**
+     * Whether AWT windows can be created. Minecraft's launcher/JVM may start with {@code java.awt.headless=true}; AWT reads that
+     * once, the first time any AWT class asks, so {@link #allowDesktop()} must run before that (the mod constructor does).
+     */
     public static boolean available() {
         return !GraphicsEnvironment.isHeadless();
+    }
+
+    /**
+     * Makes the JVM non-headless unless the user set the property themselves (a headless JVM can never show the pop-out window,
+     * which left its menu entry permanently disabled). Not on macOS, where AWT and GLFW both want the first thread. Harmless on
+     * a machine with no display: {@link #available()} then still reports false and the menu entry stays disabled for that reason.
+     */
+    public static void allowDesktop() {
+        if (System.getProperty("java.awt.headless") != null) return;
+        if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("mac")) return;
+        System.setProperty("java.awt.headless", "false");
     }
 
     /** All monitors; empty when there is no desktop session. */

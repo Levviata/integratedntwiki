@@ -1,5 +1,7 @@
 package com.levviata.integratedntwiki.shell;
 
+import com.levviata.integratedntwiki.WikiLog;
+
 import com.levviata.integratedntwiki.IntegratedNTWiki;
 import com.levviata.integratedntwiki.browser.WikiUrls;
 import com.levviata.integratedntwiki.browser.WikiUrls.Kind;
@@ -62,7 +64,7 @@ public final class Favicons {
         if (lookup.fetch()) {
             if (WikiUrls.isAllowed(url, Kind.IMAGE)) POOL.execute(() -> fetch(lookup.slot()));
             else {
-                IntegratedNTWiki.LOGGER.info("Favicon not allowed: {}", url);
+                WikiLog.info("Favicon not allowed: {}", url);
                 STORE.failed(lookup.slot(), Long.MAX_VALUE / 2); // never retried
             }
         }
@@ -96,8 +98,8 @@ public final class Favicons {
         }
         STORE.failed(slot, System.currentTimeMillis());
         // Quiet once the wiki icon is known (the shared icon is shown instead), informative until then.
-        if (STORE.hasShared()) IntegratedNTWiki.LOGGER.debug("No favicon from {}: {}", url, String.valueOf(last));
-        else IntegratedNTWiki.LOGGER.info("No favicon from {} (retrying later, no icon shown until one loads): {}", url, String.valueOf(last));
+        if (STORE.hasShared()) WikiLog.debug("No favicon from {}: {}", url, String.valueOf(last));
+        else WikiLog.info("No favicon from {} (retrying later, no icon shown until one loads): {}", url, String.valueOf(last));
     }
 
     private static boolean isWikiHost(String url) {

@@ -21,6 +21,7 @@ public class IntegratedNTWiki {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public IntegratedNTWiki(IEventBus modBus, ModContainer container) {
+        com.levviata.integratedntwiki.shell.desktop.AwtMonitors.allowDesktop(); // before any AWT class is touched (pop-out window needs it)
         container.registerConfig(ModConfig.Type.CLIENT, WikiConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener(WikiKeys::register);

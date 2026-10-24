@@ -93,6 +93,9 @@ public final class DesktopShellWindow {
     private volatile int toggleKey = -1;
 
     private final AtomicBoolean repaintQueued = new AtomicBoolean();
+    /** Runs only while a snap zone is waiting for its activation delay with the pointer held still (AWT sends no events then). */
+    private final Timer snapTimer = new Timer(15, e -> snapTick());
+    private Box snapArea;
     private boolean urlBarShown, maximized, windowDragging, moved, pageDragging, previewShown;
     private int pageButton = -1, pageClicks = 1, resizeMask;
     private Hit pressedHit = Hit.NONE;
@@ -147,7 +150,7 @@ public final class DesktopShellWindow {
         });
         frame.addWindowListener(new WindowAdapter() {
             @Override public void windowClosing(WindowEvent e) { host.hide(); }
-            @Override public void windowDeactivated(WindowEvent e) { setPageKeyboard(false); }
+            @Override public void windowDeactivated(WindowEvent e) { setPageKeyboard(false); abandonDrag(); }
             @Override public void windowActivated(WindowEvent e) { if (!addressField.isFocusOwner()) setPageKeyboard(true); }
         });
         frame.addComponentListener(new ComponentAdapter() {
@@ -260,6 +263,7 @@ public final class DesktopShellWindow {
     }
 
     public void hide() {
+        snapTimer.stop();
         hidePreview();
         drag.cancel();
         state.cancelDrag();
@@ -267,6 +271,7 @@ public final class DesktopShellWindow {
     }
 
     public void dispose() {
+        snapTimer.stop();
         hidePreview();
         preview.dispose();
         frame.dispose();
@@ -319,15 +324,31 @@ public final class DesktopShellWindow {
         if (monitors.isEmpty()) monitors = AwtMonitors.read();
         if (monitors.isEmpty()) return;
         Monitor m = Desktop.monitorAt(monitors, px, py);
-        SnapDrag.Frame f = drag.update(px, py, m.work(), settings);
+        snapArea = m.work();
+        SnapDrag.Frame f = drag.update(px, py, snapArea, settings, System.currentTimeMillis());
         maximized = false;
         frame.setBounds(f.window().x(), f.window().y(), f.window().w(), f.window().h()); // free: the window never jumps to the zone while previewing
         state.preview(f.zone());
         showPreview(f.preview());
+        syncSnapTimer();
+    }
+
+    private void syncSnapTimer() {
+        if (windowDragging && drag.waiting()) { if (!snapTimer.isRunning()) snapTimer.start(); }
+        else snapTimer.stop();
+    }
+
+    private void snapTick() {
+        if (!windowDragging || snapArea == null || !drag.waiting()) { snapTimer.stop(); return; }
+        SnapDrag.Frame f = drag.tick(snapArea, settings, System.currentTimeMillis());
+        state.preview(f.zone());
+        showPreview(f.preview());
+        syncSnapTimer();
     }
 
     private void endWindowDrag() {
         windowDragging = false;
+        snapTimer.stop();
         hidePreview();
         if (!moved) { // a click, not a drag
             drag.cancel();
@@ -344,6 +365,22 @@ public final class DesktopShellWindow {
             Box ok = Desktop.ensureReachable(r.window(), monitors, ShellLayout.TAB_BAR + ShellLayout.FRAME_TOP, 100);
             if (!ok.equals(r.window())) frame.setBounds(ok.x(), ok.y(), ok.w(), ok.h());
         }
+    }
+
+    /**
+     * Focus left the window (Alt+Tab, a click on another monitor ...) in the middle of a drag: the button release may never
+     * reach this window, and the always-on-top preview rectangle would stay over that part of the desktop and swallow its input.
+     * The drag is cancelled and nothing is snapped; the window stays where the pointer last put it.
+     */
+    private void abandonDrag() {
+        if (!windowDragging) return;
+        windowDragging = false;
+        snapTimer.stop();
+        hidePreview();
+        drag.cancel();
+        state.cancelDrag();
+        pageDragging = false;
+        resizeMask = 0;
     }
 
     private void showPreview(Box box) {

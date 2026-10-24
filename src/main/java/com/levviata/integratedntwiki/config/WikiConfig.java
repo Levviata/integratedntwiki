@@ -78,6 +78,13 @@ public final class WikiConfig {
                             "One line per marker; lines that cannot be read are skipped. Delete a line to delete that marker.")
                     .defineListAllowEmpty("markers", List.of(), () -> "", o -> o instanceof String);
 
+    public static final ModConfigSpec.BooleanValue VERBOSE_LOGGING =
+            BUILDER.comment(
+                            "Print routine diagnostics (navigation, tabs, snapping, desktop window, Chromium lifecycle) to the log.",
+                            "Off by default; warnings and errors are always logged. Can also be turned on without editing this file with",
+                            "-Dintegratedntwiki.debug=true or the environment variable INTEGRATEDNTWIKI_DEBUG=true.")
+                    .define("verboseLogging", false);
+
     // ---- desktop shell and snapping (Phase 10)
 
     public static final ModConfigSpec.BooleanValue DESKTOP_WINDOW =
@@ -100,6 +107,18 @@ public final class WikiConfig {
     public static final ModConfigSpec.IntValue SNAP_ACTIVATION =
             BUILDER.comment("How close (pixels) the pointer must be to a screen edge for the snap preview to appear.")
                     .defineInRange("snapActivationDistance", SnapSettings.DEFAULT_ACTIVATION, SnapSettings.MIN_ACTIVATION, SnapSettings.MAX_ACTIVATION);
+
+    public static final ModConfigSpec.IntValue SNAP_INTENT_DELAY =
+            BUILDER.comment("Milliseconds the pointer must stay at an edge before the snap preview appears when the move looks deliberate (thrown at the edge or pressed against it).")
+                    .defineInRange("snapIntentDelayMillis", SnapSettings.DEFAULT_INTENT_DELAY, 0, SnapSettings.MAX_DELAY);
+
+    public static final ModConfigSpec.IntValue SNAP_IDLE_DELAY =
+            BUILDER.comment("Milliseconds before the snap preview appears when the move does not look deliberate (slow drift, lingering near an edge). Keeps accidental snaps away.")
+                    .defineInRange("snapDelayMillis", SnapSettings.DEFAULT_IDLE_DELAY, 0, SnapSettings.MAX_DELAY);
+
+    public static final ModConfigSpec.IntValue SNAP_INTENT_SPEED =
+            BUILDER.comment("Speed (screen pixels per second) towards an edge from which a move counts as deliberate.")
+                    .defineInRange("snapIntentSpeed", SnapSettings.DEFAULT_INTENT_SPEED, 50, 20000);
 
     public static final ModConfigSpec.BooleanValue SNAP_PREVIEW =
             BUILDER.comment("Show the outline of where the window will snap while dragging. The snap still happens on release when off.")
@@ -138,7 +157,8 @@ public final class WikiConfig {
     /** The snapping / desktop-window settings as one value (call on the render thread; it is safe to hand to other threads). */
     public static SnapSettings snapSettings() {
         return new SnapSettings(SNAP_ENABLED.get(), SNAP_ACTIVATION.get(), SnapSettings.DEFAULT_EXIT_FACTOR, SNAP_PREVIEW.get(),
-                SNAP_FRACTION.get(), DESKTOP_WIDTH.get(), DESKTOP_HEIGHT.get(), TEAR_OFF_DISTANCE.get());
+                SNAP_FRACTION.get(), DESKTOP_WIDTH.get(), DESKTOP_HEIGHT.get(), TEAR_OFF_DISTANCE.get(),
+                SNAP_INTENT_DELAY.get(), SNAP_IDLE_DELAY.get(), SNAP_INTENT_SPEED.get());
     }
 
     private static boolean validMapping(Object entry) {

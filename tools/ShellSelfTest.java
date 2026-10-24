@@ -83,10 +83,31 @@ public class ShellSelfTest {
             }
         }
         ShellLayout l = new ShellLayout(0, 0, 400, 300, 2);
-        check("hover zone is the top strip", l.hoverZone().contains(100, 0) && l.hoverZone().contains(100, ShellLayout.HOVER_ZONE - 1)
-                && !l.hoverZone().contains(100, ShellLayout.HOVER_ZONE));
-        check("hover zone is above the tabs", l.hoverZone().bottom() <= l.tab(0).y());
-        eq("hover zone width", l.hoverZone().w(), 400);
+        eq("hover zone is the URL bar's own place", l.hoverZone(), l.title());
+        ShellLayout.Rect hz = l.hoverZone(), fld = l.urlField();
+        check("hover zone covers the field", hz.contains(fld.x(), fld.y()) && hz.contains(fld.right() - 1, fld.bottom() - 1));
+        check("hover zone centre and both edges", hz.contains(hz.x() + hz.w() / 2, hz.y() + 5) && hz.contains(hz.x(), hz.y()) && hz.contains(hz.right() - 1, hz.bottom() - 1));
+        check("hover zone excludes the top frame strip", !hz.contains(100, 0) && !hz.contains(100, l.tabBar().y()));
+        check("hover zone excludes the marker/zoom/globe buttons", !hz.contains(l.markerButton().x() + 2, l.markerButton().y() + 2)
+                && !hz.contains(l.zoomButton().x() + 2, l.zoomButton().y() + 2) && !hz.contains(l.urlButton().x() + 2, l.urlButton().y() + 2));
+        check("hover zone excludes the page", !hz.contains(hz.x() + 5, l.content().y() + 2));
+        ShellLayout big = new ShellLayout(37, 21, 900, 640, 3), small = new ShellLayout(37, 21, 320, 200, 1);
+        eq("hover zone follows the window (resize)", big.hoverZone(), big.title());
+        eq("hover zone follows the window (small)", small.hoverZone(), small.title());
+        check("hover zone stays inside the window when small", small.window().contains(small.hoverZone().x(), small.hoverZone().y()) && small.hoverZone().right() <= small.window().right());
+        eq("bare email -> mailto", UrlInput.toUrl("someone@example.com").orElse(""), "mailto:someone@example.com");
+        eq("typed mailto kept", UrlInput.toUrl("mailto:someone@example.com?subject=Hi").orElse(""), "mailto:someone@example.com?subject=Hi");
+        check("email with spaces is a search", UrlInput.toUrl("some one@example.com").map(u -> u.startsWith(UrlInput.SEARCH_URL)).orElse(false));
+        check("normal host still https", UrlInput.toUrl("nucleartech.wiki/wiki/Steel").map(u -> u.startsWith("https://")).orElse(false));
+        // moving from the revealed bar onto the field keeps it (the bar's rectangle is inside the zone)
+        UrlBarState st = new UrlBarState();
+        st.update(true, true, false, 0);
+        check("hover reveals", st.visible());
+        st.update(false, true, false, 5000);
+        check("pointer over the bar keeps it open", st.visible());
+        st.update(false, false, false, 6000);
+        st.update(false, false, false, 6000 + UrlBarState.GRACE_MILLIS + 1);
+        check("pointer away hides it after the grace period", !st.visible());
         eq("old 3-arg hit still works", l.hit(l.content().x() + 3, l.content().y() + 3, 0).part(), Part.CONTENT);
     }
 

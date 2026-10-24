@@ -17,6 +17,7 @@ public final class SnapDrag {
     private int grabX, grabY;
     private SnapZone zone = SnapZone.NONE;
     private Box preview;
+    private final SnapIntent intent = new SnapIntent();
 
     public boolean active() { return active; }
     public SnapZone zone() { return zone; }
@@ -43,6 +44,7 @@ public final class SnapDrag {
         window = new Box(pointerX - grabX, pointerY - grabY, from.w(), from.h());
         zone = SnapZone.NONE;
         preview = null;
+        intent.reset();
         active = true;
     }
 
@@ -54,6 +56,7 @@ public final class SnapDrag {
         this.grabY = grabY;
         zone = SnapZone.NONE;
         preview = null;
+        intent.reset();
         active = true;
     }
 
@@ -66,6 +69,32 @@ public final class SnapDrag {
         return new Frame(window, zone, settings.preview() ? preview : null);
     }
 
+    /**
+     * Like {@link #update(int, int, Box, SnapSettings)}, but the preview only appears after the activation delay of
+     * {@link SnapIntent} (short when the move looks deliberate, long when it does not). Use this for real pointer input.
+     * @param now milliseconds on any steady clock
+     */
+    public Frame update(int pointerX, int pointerY, Box area, SnapSettings settings, long now) {
+        if (!active) return new Frame(window, SnapZone.NONE, null);
+        window = new Box(pointerX - grabX, pointerY - grabY, window.w(), window.h());
+        return timed(area, settings, intent.update(area, pointerX, pointerY, now, settings));
+    }
+
+    /** Time passed with the pointer held still (it may be waiting at an edge); call while {@link #waiting} is true. */
+    public Frame tick(Box area, SnapSettings settings, long now) {
+        if (!active) return new Frame(window, SnapZone.NONE, null);
+        return timed(area, settings, intent.tick(area, now, settings));
+    }
+
+    /** A zone is waiting for its activation delay: the caller should keep calling {@link #tick}. */
+    public boolean waiting() { return active && intent.pending(); }
+
+    private Frame timed(Box area, SnapSettings settings, SnapZone shown) {
+        zone = shown;
+        preview = zone.snapped() ? SnapEngine.target(area, zone, settings) : null;
+        return new Frame(window, zone, settings.preview() ? preview : null);
+    }
+
     /** The button was released: a previewed zone wins, otherwise the free window stays where the pointer put it. */
     public Result end() {
         if (!active) return new Result(window, SnapZone.NONE);
@@ -73,6 +102,7 @@ public final class SnapDrag {
         Result result = new Result(zone.snapped() && preview != null ? preview : window, zone);
         zone = SnapZone.NONE;
         preview = null;
+        intent.reset();
         return result;
     }
 
@@ -81,6 +111,7 @@ public final class SnapDrag {
         active = false;
         zone = SnapZone.NONE;
         preview = null;
+        intent.reset();
         return start;
     }
 }

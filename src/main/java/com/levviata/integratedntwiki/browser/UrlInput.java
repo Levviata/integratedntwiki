@@ -17,6 +17,9 @@ public final class UrlInput {
     private static final Pattern LOOKS_LIKE_HOST = Pattern.compile("(?i)[a-z0-9-]+(\\.[a-z0-9-]+)*\\.[a-z]{2,}(:\\d+)?([/?#]\\S*)?");
     private static final Pattern OPAQUE_SCHEME = Pattern.compile("(?i)(javascript|data|file|mailto|about|blob|view-source|chrome|ftp):.*", Pattern.DOTALL);
 
+    /** A bare address such as {@code someone@example.com}: no scheme, no spaces; it opens the mail program rather than a wiki search. */
+    private static final Pattern EMAIL = Pattern.compile("[A-Za-z0-9._%+'!#$&*/=^`{|}~-]{1,64}@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}");
+
     private UrlInput() {}
 
 
@@ -28,6 +31,7 @@ public final class UrlInput {
         String text = typed == null ? "" : typed.strip();
         if (text.isEmpty()) return Optional.empty();
         if (text.contains("://") || OPAQUE_SCHEME.matcher(text).matches()) return Optional.of(text); // the policy decides
+        if (EMAIL.matcher(text).matches()) return Optional.of("mailto:" + text);
         if (text.startsWith("//")) return Optional.of("https:" + text);
         if (WIKI_HOST.matcher(text).matches() || LOOKS_LIKE_HOST.matcher(text).matches()) return Optional.of("https://" + text);
         if (text.startsWith("/wiki/") || text.startsWith("/w/")) return Optional.of("https://" + WikiUrls.WIKI_HOST + text);
