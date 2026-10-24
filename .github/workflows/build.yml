@@ -1,0 +1,87 @@
+name: build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+# The repository has no Gradle wrapper jar (gradle/ is git-ignored), so Gradle itself is installed by setup-gradle.
+# java-cef and the mcef sources are submodules: they must be checked out for the build to compile.
+env:
+  GRADLE_VERSION: "9.2.0"
+
+jobs:
+  selftests:
+    name: Pure-logic self-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Fetch the mcef submodule (AutoscrollCursor is tested)
+        run: git submodule update --init --depth 1 src/main/java/com/levviata/integratedntwiki/mcef
+      - run: bash tools/run-selftests.sh
+
+  neoforge:
+    name: NeoForge 26.2 (authoritative)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+      - run: set -o pipefail; gradle build --stacktrace 2>&1 | tee build.log
+      - if: failure()
+        run: bash tools/annotate-build-log.sh build.log
+      - if: failure()
+        name: Loom versions on the Fabric maven (diagnostic)
+        run: |
+          v=$(curl -s -m 30 https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -o '<version>[^<]*' | sed 's/<version>//' | tail -15 | tr '\n' ' ')
+          echo "::notice::loom versions: $v"
+          s=$(curl -s -m 30 https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -o '<release>[^<]*\|<latest>[^<]*' | tr '\n' ' ')
+          echo "::notice::$s"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neoforge-26.2-jar
+          path: build/libs/*.jar
+          if-no-files-found: warn
+
+  fabric:
+    name: Fabric 26.2
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: current # Loom requires a newer Gradle plugin API than the 9.2.0 used for NeoForge
+      - run: set -o pipefail; gradle build --stacktrace 2>&1 | tee ../build.log
+        working-directory: fabric-26.2
+      - if: failure()
+        run: bash tools/annotate-build-log.sh build.log
+      - if: failure()
+        name: Loom versions on the Fabric maven (diagnostic)
+        run: |
+          v=$(curl -s -m 30 https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -o '<version>[^<]*' | sed 's/<version>//' | tail -15 | tr '\n' ' ')
+          echo "::notice::loom versions: $v"
+          s=$(curl -s -m 30 https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -o '<release>[^<]*\|<latest>[^<]*' | tr '\n' ' ')
+          echo "::notice::$s"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fabric-26.2-jar
+          path: fabric-26.2/build/libs/*.jar
+          if-no-files-found: warn
