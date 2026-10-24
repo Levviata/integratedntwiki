@@ -1,0 +1,63 @@
+# Forge 1.7.10: how it reuses the NeoForge 26.2 code
+
+NeoForge 26.2 (`../src`, `../build.gradle`, ...) is authoritative and **not modified**. `forge-1.7.10/` is a standalone Gradle build
+([GTNewHorizons/ExampleMod1.7.10](https://github.com/GTNewHorizons/ExampleMod1.7.10) layout: RetroFuturaGradle through the GTNH convention plugin 2.0.33, Forge
+10.13.4.1614, MCP stable_12) that compiles the same shared sources plus `common-1.7.10/` plus a small loader layer.
+Build: `cd forge-1.7.10 && gradle build` (Gradle 9.7, Java 25 toolchain). Needs `../java-cef` like the other targets.
+
+## Java 8 bytecode
+
+1.7.10 runs on Java 8 (or on newer Java through lwjgl3ify), the shared sources are Java 17+. `enableModernJavaSyntax = jvmDowngrader` (`downgradeTargetVersion = 8`,
+`jvmDowngraderStubsProvider = shade`): the build compiles with the Java 25 toolchain, then `downgradeJar` -> `shadeDowngradedApi` -> `reobfJar` produces
+Java 8 (class version 52) classes with the backported `java.*` APIs (`java.net.http`, `Map.of`, ...) shaded in as `xyz.wagyourtail.jvmdg` stubs; a multi-release tree
+(`META-INF/versions/21`) serves Java 21+ runtimes. CI prints a bytecode audit of every produced jar (`tools/audit-jar.sh`, log `audit-forge-1.7.10` on the `ci-logs` branch).
+
+## Layer map (PORTING_GUIDELINE §5/§6)
+
+| Layer                   | Where                                                              | What                                                                                                                                       |
+|-------------------------|--------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| Project-wide common     | `../src/main/java` (staged, unchanged except seams)                | browser shell, MCEF/JCEF, wiki logic, config definition, screens                                                                            |
+| Legacy compat           | `../common-1.12.2/src/main/java/.../compat` (16 files, staged unchanged) | `Component`, `GLFW`, key/mouse/char events, `Style`, widgets (`EditBox`, `Button`), `NativeImage`, `DynamicTexture`, `Font`, `Identifier`... |
+| Minecraft 1.7.10 common | `common-1.7.10/`                                                   | `compat/Screen`, `Minecraft` facade, `GuiGraphicsExtractor`, `KeyMapping`, `GLFWImage`, `MemoryStack`, `GlobalHotkey` (none), `staging.gradle` |
+| Loader-specific         | `forge-1.7.10/src`                                                 | entry point, `WikiKeys`, `WikiEvents`, `WikiTargets` (+ NEI by reflection), `FMLPaths`/`ModList` shims                                      |
+| Build-time seams        | `staging.gradle` (common) + `forge-1.7.10/build.gradle`            | exact-match rewrites of the staged copy; each declares its match count and **fails the build** if the NeoForge file changed                 |
+
+## Replaced shared classes (same FQN, excluded from staging)
+
+| Class                                   | Why                                                                                                                              |
+|-----------------------------------------|----------------------------------------------------------------------------------------------------------------------------------|
+| `IntegratedNTWiki`                      | Forge `@Mod` (no client-only flag in 1.7.10: every handler returns on a dedicated server); config bound to `config/integratedntwiki-client.toml` |
+| `client.WikiKeys`                       | 1.7.10 `KeyBinding`s have no modifiers and one binding per key code: chords are kept by `compat.KeyMapping`                      |
+| `client.WikiEvents`                     | FML tick / render / key-input events; 1.7.10 has no keyboard event for screens, so chord keys are polled once per frame over a screen |
+| `client.WikiTargets`                    | 1.7.10 registries, `MovingObjectPosition`; hovered stack via NEI (reflection) or the container slot (FML `ReflectionHelper`)       |
+| `shell.desktop.GlobalHotkey`            | no `java.lang.foreign`, no JNA on 1.7.10: every call is a no-op, `supported()` is false                                           |
+| `client.jei.JeiHover`, `WikiJeiPlugin`  | JEI does not exist on 1.7.10 (excluded, not replaced)                                                                             |
+
+## Shims (same FQN as NeoForge, no fork)
+
+`net.neoforged.fml.loading.FMLPaths`, `net.neoforged.fml.ModList` (written in `forge-1.7.10/src`); `net.neoforged.neoforge.common.ModConfigSpec` is staged **unchanged from `../fabric-26.2`**.
+
+## Seams (see `staging.gradle`)
+
+The same import swaps as Cleanroom 1.12.2 (`GuiGraphicsExtractor`, events, `Identifier`, `Screen`, `Minecraft`, `Component`, widgets, `KeyMapping`, `NativeImage`, `DynamicTexture`,
+`GLFW`, `GLFWImage`, `MemoryStack`), plus: `org.slf4j` -> Log4j 2 (1.7.10 ships no slf4j; 2), `JsonParser.parseString(..)` -> `new JsonParser().parse(..)` and `JsonArray.isEmpty()` ->
+`size() == 0` (Gson 2.2.4). Language files: JSON is converted to `en_US.lang` style files at build time (`generateLangFiles`).
+
+## Documented differences from NeoForge 26.2
+
+| Feature                         | NeoForge 26.2                                   | Forge 1.7.10                                                                            | Reason                                                    | Solvable later?          |
+|---------------------------------|-------------------------------------------------|-----------------------------------------------------------------------------------------|-----------------------------------------------------------|--------------------------|
+| Key chords (Ctrl+H, Alt+H ...)  | modifier mappings                               | kept by the mod; a rebind drops the modifier; vanilla Controls shows only the key         | 1.7.10 `KeyBinding` has no modifiers                      | Partly                   |
+| Lookup key over a screen        | the key is swallowed                            | polled once per frame; the screen also receives the key; a tap shorter than a frame can be missed | no GUI keyboard event in Forge 1.7.10                | Yes (mixin)              |
+| Hover target                    | JEI                                             | NotEnoughItems (GTNH) by reflection, else the container slot; no JEI                      | JEI is a 1.8+ mod                                         | -                        |
+| Global hotkey (F9 outside MC)   | Windows, FFM                                    | none                                                                                    | no FFM, no JNA                                            | Yes (bundle JNA)         |
+| Horizontal wheel / mouse mods / click flag | see Cleanroom                          | same as Cleanroom 1.12.2 (LWJGL 2)                                                        | LWJGL 2 input                                             | Maybe                    |
+| Standard cursor shapes          | arrow / hand / I-beam                           | default arrow only; autoscroll cursor is real                                             | LWJGL 2 `Cursor`                                          | Maybe                    |
+| Config screen                   | `ConfigurationScreen`                           | none; edit `config/integratedntwiki-client.toml`                                         | -                                                         | Yes                      |
+| Fluid lookup                    | `FluidType` + registry id                       | fluid block's registry name                                                             | Forge fluids carry no mod id                              | depends on NTM           |
+| Dedicated server                | client-only                                     | loads and does nothing                                                                  | no client-only `@Mod` flag                                | -                        |
+
+## NOT verified
+
+CI compiles, downgrades and reobfuscates this target (all 10 jobs green); nothing was run in game. Unverified at runtime: the stub shading (see the audit), the per-frame key polling, the NEI reflection hooks
+(`LayoutManager.searchField`, `GuiContainerManager.getStackMouseOver`), JCEF startup on a Java 8 game, and the Chromium texture upload.

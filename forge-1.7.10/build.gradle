@@ -1,0 +1,76 @@
+plugins {
+    id 'com.gtnewhorizons.gtnhconvention'
+}
+
+apply from: '../common-1.7.10/staging.gradle'
+
+// Used by CI (tools/dump-api.sh) to read the real 1.7.10 / Forge signatures instead of guessing them.
+tasks.register('printCompileClasspath') {
+    doLast { println 'CP=' + sourceSets.main.compileClasspath.asPath }
+}
+
+// Shared sources + java-cef + common-1.7.10 + shared resources. Classes this loader replaces (same FQN) are listed first.
+integratedntwikiStaging(project, [
+        // the Forge 1.7.10 loader layer (src/main/java of this folder): entry point, key mappings, FML event glue, world picking
+        'com/levviata/integratedntwiki/IntegratedNTWiki.java',
+        'com/levviata/integratedntwiki/client/WikiKeys.java',
+        'com/levviata/integratedntwiki/client/WikiEvents.java',
+        'com/levviata/integratedntwiki/client/WikiTargets.java',
+], [
+])
+
+// Stand-ins whose source is identical on 1.12.2 and 1.7.10 (text, widgets, GLFW key translation, texture wrappers...) are staged unchanged from
+// common-1.12.2 instead of being copied; a missing file stops the build.
+def legacyCompat = [
+        'Component', 'GLFW', 'KeyEvent', 'CharacterEvent', 'MouseButtonEvent', 'Style', 'FormattedCharSequence', 'RenderPipelines',
+        'NativeImage', 'AbstractWidget', 'Button', 'EditBox', 'Identifier', 'Font', 'TextureManager', 'DynamicTexture',
+].collect { "com/levviata/integratedntwiki/compat/${it}.java".toString() }
+def legacyDir = layout.buildDirectory.dir('staged-legacy-compat')
+tasks.register('stageLegacyCompat', Sync) {
+    from('../common-1.12.2/src/main/java') { include legacyCompat }
+    into legacyDir
+    doLast {
+        legacyCompat.each {
+            if (!new File(destinationDir, it).exists())
+                throw new GradleException("Forge 1.7.10 port: ${it} not found in ../common-1.12.2/src/main/java")
+        }
+    }
+}
+sourceSets.main.java.srcDir legacyDir
+
+// The config spec is the Fabric 26.2 shim (same FQN as NeoForge's ModConfigSpec, a TOML file under config/): staged unchanged, so
+// the config semantics stay single-sourced.
+def configShims = ['net/neoforged/neoforge/common/ModConfigSpec.java']
+def shimDir = layout.buildDirectory.dir('staged-config-shims')
+tasks.register('stageConfigShims', Sync) {
+    from('../fabric-26.2/src/main/java') { include configShims }
+    into shimDir
+    doLast {
+        configShims.each {
+            if (!new File(destinationDir, it).exists())
+                throw new GradleException("Forge 1.7.10 port: shim ${it} not found in ../fabric-26.2/src/main/java")
+        }
+    }
+}
+sourceSets.main.java.srcDir shimDir
+
+// Everything that reads the source set needs the staged copies first.
+tasks.matching { it.name in ['compileJava', 'sourcesJar', 'javadoc'] || it.name.startsWith('generateConventions') || it.name.startsWith('checkstyle') || it.name.startsWith('spotless') }
+        .configureEach { dependsOn 'stageCommonSources', 'stageLegacyCompat', 'stageConfigShims' }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '100000']
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.addStringOption('Xdoclint:none', '-quiet')
+    failOnError = false
+}
+
+// The GTNH conventions enforce spotless formatting on src/main/java; the shared sources and the loader layer follow the NeoForge
+// project's style, not GTNH's, and the shared files are not edited from here, so the format check is off for this target.
+tasks.matching { it.name.startsWith('spotless') && it.name.endsWith('Check') }.configureEach { enabled = false }
+
+// Checkstyle (GTNH conventions) is likewise for GTNH's own style; the shared sources are not edited from here.
+tasks.withType(Checkstyle).configureEach { enabled = false }

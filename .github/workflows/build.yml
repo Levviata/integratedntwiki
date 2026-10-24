@@ -223,3 +223,85 @@ jobs:
           name: fabric-1.21.1-jar
           path: fabric-1.21.1/build/libs/*.jar
           if-no-files-found: warn
+
+  cleanroom-1_12_2:
+    name: Cleanroom 1.12.2
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # only to publish the build log to the ci-logs branch (tools/push-ci-log.sh)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0 # CleanroomGradle's Versioning reads git tags
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.1" # the CleanroomModTemplate wrapper version
+      - run: set -o pipefail; gradle build --stacktrace 2>&1 | tee ../build.log
+        working-directory: cleanroom-1.12.2
+      - name: API dump (1.12.2 / Cleanroom / JEI signatures)
+        if: always()
+        run: bash tools/dump-api.sh cleanroom-1.12.2 tools/api-classes-1.12.2.txt api-dump.out || true
+      - if: always()
+        run: |
+          bash tools/push-ci-log.sh cleanroom-1.12.2 build.log
+          bash tools/push-ci-log.sh api-cleanroom-1.12.2 api-dump.out
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - if: failure()
+        run: bash tools/annotate-build-log.sh build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cleanroom-1.12.2-jar
+          path: cleanroom-1.12.2/build/libs/*.jar
+          if-no-files-found: warn
+
+  forge-1_7_10:
+    name: Forge 1.7.10
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # only to publish the build log to the ci-logs branch (tools/push-ci-log.sh)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0 # the GTNH convention plugin reads git tags for the version
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.7.1" # the GTNH ExampleMod1.7.10 wrapper version
+      - run: set -o pipefail; gradle build --stacktrace 2>&1 | tee ../build.log
+        working-directory: forge-1.7.10
+      - name: API dump (1.7.10 / Forge signatures)
+        if: always()
+        run: bash tools/dump-api.sh forge-1.7.10 tools/api-classes-1.7.10.txt api-dump.out || true
+      - name: Bytecode audit (Java 8 target)
+        if: always()
+        run: |
+          ls -la forge-1.7.10/build/libs/ > audit.out 2>&1 || true
+          for jar in $(ls forge-1.7.10/build/libs/*.jar 2>/dev/null | grep -v -- '-sources\|-javadoc'); do
+            echo "" >> audit.out; echo "######## $jar" >> audit.out
+            bash tools/audit-jar.sh "$jar" audit.one || true
+            cat audit.one >> audit.out
+          done
+      - if: always()
+        run: |
+          bash tools/push-ci-log.sh forge-1.7.10 build.log
+          bash tools/push-ci-log.sh api-forge-1.7.10 api-dump.out
+          bash tools/push-ci-log.sh audit-forge-1.7.10 audit.out
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - if: failure()
+        run: bash tools/annotate-build-log.sh build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forge-1.7.10-jar
+          path: forge-1.7.10/build/libs/*.jar
+          if-no-files-found: warn

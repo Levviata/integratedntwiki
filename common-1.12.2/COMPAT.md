@@ -1,0 +1,63 @@
+# Cleanroom 1.12.2: how it reuses the NeoForge 26.2 code
+
+NeoForge 26.2 (`../src`, `../build.gradle`, ...) is authoritative and **not modified**. `cleanroom-1.12.2/` is a standalone Gradle build
+([CleanroomModTemplate](https://github.com/CleanroomMC/CleanroomModTemplate) layout: CleanroomGradle, `cleanroom.userdev`, `tokens.properties`,
+`mcmod.info`) that compiles the same shared sources plus `common-1.12.2/` plus a small loader layer.
+Build: `cd cleanroom-1.12.2 && gradle build` (Gradle 9.8, Java 25 toolchain; Cleanroom is the only 1.12.2 loader this project targets, not vanilla Forge/RFG).
+Needs `../java-cef` like the other targets.
+
+## Layer map (PORTING_GUIDELINE §5/§6)
+
+| Layer                   | Where                                                              | What                                                                                                                           |
+|-------------------------|--------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| Project-wide common     | `../src/main/java` (staged, unchanged except seams)                | browser shell, MCEF/JCEF, wiki logic, config definition, screens                                                                |
+| Minecraft 1.12.2 common | `common-1.12.2/`                                                   | `compat/` (26.x-shaped types over 1.12.2 APIs: `Screen`, `Minecraft`, `Component`, `GuiGraphicsExtractor`, widgets, `GLFW`...), `staging.gradle` |
+| Loader-specific         | `cleanroom-1.12.2/src`                                             | entry point, `WikiKeys`, `WikiEvents`, `WikiTargets`, JEI 4.x glue, `FMLPaths`/`ModList` shims                                  |
+| Build-time seams        | `staging.gradle` (common) + `cleanroom-1.12.2/build.gradle`        | exact-match rewrites of the staged copy; each declares its match count and **fails the build** if the NeoForge file changed     |
+
+## Replaced shared classes (same FQN, excluded from staging)
+
+| Class                          | Why                                                                                                                                      |
+|--------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| `IntegratedNTWiki`             | Forge `@Mod` (client only) instead of NeoForge's constructor injection; config bound to `config/integratedntwiki-client.toml`            |
+| `client.WikiKeys`              | Forge `KeyBinding`s (LWJGL 2 key codes) behind the shared `KeyMapping` stand-in; same members and chords                                  |
+| `client.WikiEvents`            | Forge tick / render / `GuiScreenEvent` instead of NeoForge's bus; 1.12.2 screens have no focus tree, so a focused `GuiTextField` is found by reflection |
+| `client.WikiTargets`           | 1.12.2 registries, `RayTraceResult`, `GuiContainer#getSlotUnderMouse`; Forge fluids have no mod id, so the fluid block's registry name is used |
+| `client.jei.JeiHover`, `WikiJeiPlugin` | JEI 4.x API (`@JEIPlugin`, untyped `getIngredientUnderMouse()`), not the typed JEI 15+ API                                         |
+
+## Shims (same FQN as NeoForge, no fork)
+
+`net.neoforged.fml.loading.FMLPaths`, `net.neoforged.fml.ModList` (written in `cleanroom-1.12.2/src`); `net.neoforged.neoforge.common.ModConfigSpec` is staged **unchanged from `../fabric-26.2`**.
+
+## Seams (see `staging.gradle`)
+
+Import swaps to `compat.*` for `GuiGraphicsExtractor`, `KeyEvent`, `MouseButtonEvent`, `CharacterEvent`, `Identifier`, `RenderPipelines`, `Screen`, `Minecraft`, `Component`, `Style`,
+`FormattedCharSequence`, `Font`, `EditBox`, `Button`, `AbstractWidget`, `KeyMapping`, `NativeImage`, `DynamicTexture`, `GLFW`, `GLFWImage`; the fully qualified `Minecraft` (4) and `KeyMapping` (1)
+uses; `InputConstants.getKey(..).getValue()` -> `KeyMapping.glfwKey()`; `options.keyMappings` -> `options.keyMappings()`.
+Language files: the shared JSON language files are converted to `.lang` at build time (`generateLangFiles`), the JSON is not shipped.
+
+## Why a GLFW stand-in
+
+Cleanroom ships LWJGL 3 with SDL 3 input and an LWJGL 2-shaped layer (`org.lwjgl.input.Keyboard/Mouse`, `Display`, `Cursor`); there is **no GLFW** on the classpath (checked against the real classpath in CI).
+The shared code speaks GLFW key codes, so `compat.GLFW` carries the constants it uses and translates LWJGL 2 key codes to and from GLFW's. `compat.Screen` routes `handleMouseInput` /
+`handleKeyboardInput` into the 26.x-shaped overrides of the shared screens.
+
+## Documented differences from NeoForge 26.2
+
+| Feature                          | NeoForge 26.2                                   | Cleanroom 1.12.2                                                                         | Reason                                                       | Solvable later?                 |
+|----------------------------------|-------------------------------------------------|------------------------------------------------------------------------------------------|--------------------------------------------------------------|---------------------------------|
+| Horizontal wheel in the browser  | tilt wheel scrolls sideways                     | not delivered                                                                            | LWJGL 2 input has one wheel                                  | Maybe (SDL events)              |
+| Click count                      | Minecraft's double-click flag is a lower bound  | flag always false; `ClickCounter` alone counts                                           | no flag in 1.12.2                                            | No need                         |
+| Mouse modifiers                  | from the event                                  | read from the keyboard at the event                                                      | LWJGL 2 mouse events carry none                              | n/a                             |
+| Standard cursor shapes           | arrow / hand / I-beam                           | default arrow only; the autoscroll cursor is a real custom cursor                        | LWJGL 2 `Cursor` cannot create OS standard shapes            | Maybe                           |
+| Restore / focus the game window  | `glfwRestoreWindow` / `glfwFocusWindow`         | no-ops                                                                                   | no LWJGL 2 equivalent                                        | Maybe (SDL)                     |
+| In-game config screen            | `ConfigurationScreen`                           | none; edit `config/integratedntwiki-client.toml` (same file/keys/defaults)               | no NeoForge config screen API                                | Yes (custom screen)             |
+| Screen background                | dimmed                                          | none (as the shared browser screens already draw none)                                   | 1.12.2 screens draw their own                                | n/a                             |
+| Text fields                      | vanilla `EditBox`                               | `compat.EditBox` (caret, selection, clipboard, password mask)                            | 1.12.2 `GuiTextField` cannot mask text                       | n/a                             |
+| Fluid lookup                     | `FluidType` description + registry id           | fluid block's registry name; fluids without a block are not looked up                    | Forge fluids carry no mod id                                 | depends on NTM:CE registrations |
+| Global hotkey                    | FFM                                             | shared JNA path (`jna-platform` ships with Cleanroom)                                    | -                                                            | -                               |
+
+## NOT verified
+
+CI compiles and packages this target; nothing was run in game (no Minecraft here). In particular unverified at runtime: SDL3/LWJGL 2 key translation, the scissor mapping, cursor creation, the Chromium texture upload through
+`DynamicTexture`, JEI hover reads, and the lang conversion.

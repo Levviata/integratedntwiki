@@ -1,0 +1,149 @@
+plugins {
+    id 'java'
+    id 'com.cleanroommc.cleanroomgradle'
+    id 'com.cleanroommc.conventions' version '1.4.0'
+}
+
+apply from: '../common-1.12.2/staging.gradle'
+
+group = root_package
+
+base {
+    archivesName = "${mod_id}-cleanroom-1.12.2"
+}
+
+def accessTransformerNames = access_transformers.tokenize()
+
+conventions {
+    if (mod_authors) {
+        author = mod_authors
+    }
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name 'CurseMaven'
+                url 'https://curse.cleanroommc.com'
+            }
+        }
+        filter {
+            includeGroup 'curse.maven'
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name 'CleanroomMC'
+                url 'https://maven.cleanroommc.com'
+            }
+        }
+        filter {
+            includeGroup 'mezz'
+        }
+    }
+}
+
+dependencies {
+    implementation cleanroom.userdev(cleanroom_version) {
+        accessTransformers.from(accessTransformerNames.collect { "src/main/resources/META-INF/$it" })
+    }
+    // JEI (HEI on Cleanroom) is optional, as on every other target
+    compileOnly 'mezz:jei:4.36.1:dev'
+}
+
+cleanroom {
+    runs {
+        client {
+            configure {
+                username = minecraft_username
+                jvmArgs extra_jvm_args.tokenize()
+            }
+        }
+        server {
+            configure {
+                jvmArgs extra_jvm_args.tokenize()
+            }
+        }
+    }
+}
+
+tokenEnvoy {
+    set 'MOD_VERSION', project.version
+    set 'MOD_AUTHORS', mod_authors.tokenize(',')*.trim().join('", "')
+    set file('tokens.properties')
+}
+
+// Shared sources + java-cef + common-1.12.2 + shared resources. Classes this loader replaces (same FQN) are listed first.
+integratedntwikiStaging(project, [
+        // the Cleanroom loader layer (src/main/java of this folder): entry point, key mappings, Forge event glue, world picking, JEI 4.x
+        'com/levviata/integratedntwiki/IntegratedNTWiki.java',
+        'com/levviata/integratedntwiki/client/WikiKeys.java',
+        'com/levviata/integratedntwiki/client/WikiEvents.java',
+        'com/levviata/integratedntwiki/client/WikiTargets.java',
+        'com/levviata/integratedntwiki/client/jei/JeiHover.java',
+        'com/levviata/integratedntwiki/client/jei/WikiJeiPlugin.java',
+], [
+])
+
+// The config spec is the Fabric 26.2 shim (same FQN as NeoForge's ModConfigSpec, a TOML file under config/): staged unchanged, so
+// the config semantics stay single-sourced.
+def configShims = ['net/neoforged/neoforge/common/ModConfigSpec.java']
+def shimDir = layout.buildDirectory.dir('staged-config-shims')
+tasks.register('stageConfigShims', Sync) {
+    from('../fabric-26.2/src/main/java') { include configShims }
+    into shimDir
+    doLast {
+        configShims.each {
+            if (!new File(destinationDir, it).exists())
+                throw new GradleException("Cleanroom 1.12.2 port: shim ${it} not found in ../fabric-26.2/src/main/java")
+        }
+    }
+}
+sourceSets.main.java.srcDir shimDir
+tasks.named('compileJava') { dependsOn 'stageConfigShims' }
+tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn 'stageConfigShims' }
+
+jar {
+    manifest {
+        if (accessTransformerNames) {
+            attributes 'FMLAT': accessTransformerNames.join(' ')
+        }
+    }
+}
+
+tasks.withType(Checkstyle).configureEach {
+    enabled = enable_checkstyle.toBoolean()
+}
+
+tasks.matching { it.name in ['clearSkiesCheck', 'formatJavaCheck'] }.configureEach {
+    enabled = enable_formatting.toBoolean()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '100000']
+}
+
+// TODO (CleanroomModTemplate): fundamental Foundation issue
+tasks.withType(JavaExec).configureEach {
+    systemProperty 'foundation.loadsall', 'true'
+}
+
+// Used by CI (tools/dump-api.sh) to read the real 1.12.2 / Cleanroom / JEI signatures instead of guessing them.
+tasks.register('printCompileClasspath') {
+    doLast { println 'CP=' + sourceSets.main.compileClasspath.asPath }
+}
+
+// The javadoc task (run by `build`) applies strict doclint to the shared NeoForge sources and java-cef, whose comments are not written
+// for it (bare '<', '&', unresolved @see). The comments are not changed from here, so the lint is off for this target.
+tasks.withType(Javadoc).configureEach {
+    options.addStringOption('Xdoclint:none', '-quiet')
+    failOnError = false
+}
+
+// Every task that reads the source set (the conventions plugin's checkstyle config generator, spotless-style checks) needs the staged sources first.
+tasks.matching { it.name.startsWith('generateConventions') || it.name.startsWith('checkstyle') }.configureEach {
+    dependsOn 'stageCommonSources', 'stageConfigShims'
+}
