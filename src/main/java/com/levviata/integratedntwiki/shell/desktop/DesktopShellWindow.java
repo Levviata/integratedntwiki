@@ -89,6 +89,7 @@ public final class DesktopShellWindow {
     private volatile int contentPixelsW = 1, contentPixelsH = 1;
     private volatile double scale = 1.0;
     private volatile SnapSettings settings = SnapSettings.DEFAULTS;
+    private volatile boolean onTop;
     /** The key (GLFW code) of the open/close hotkey, so it also hides the window when the global hotkey is not in use. */
     private volatile int toggleKey = -1;
 
@@ -199,6 +200,13 @@ public final class DesktopShellWindow {
     }
 
     public void setSettings(SnapSettings s) { settings = s; }
+
+    /** Keep the window above other windows (including Minecraft) for as long as it is shown. Cheap to call every frame. */
+    public void setOnTop(boolean on) {
+        if (onTop == on) return;
+        onTop = on;
+        SwingUtilities.invokeLater(() -> { if (frame.isAlwaysOnTopSupported()) frame.setAlwaysOnTop(on); });
+    }
     public void setToggleKey(int glfwKey) { toggleKey = glfwKey; }
 
     public int contentPixelsW() { return contentPixelsW; }
@@ -239,12 +247,20 @@ public final class DesktopShellWindow {
 
     /** Shows the window at {@code bounds} (desktop space). {@code raise}: bring it in front once (the hotkey case) without making it stay on top. */
     public void show(Box bounds, boolean raise) {
+        show(bounds, raise, true);
+    }
+
+    /** {@code focus} false: the window appears (or comes forward) without taking the keyboard from the game. */
+    public void show(Box bounds, boolean raise, boolean focus) {
         frame.setBounds(bounds.x(), bounds.y(), bounds.w(), bounds.h());
         maximized = false;
         state.toDesktop();
+        frame.setAutoRequestFocus(focus);
         if (!frame.isVisible()) frame.setVisible(true);
+        frame.setAutoRequestFocus(true);
         if ((frame.getExtendedState() & JFrame.ICONIFIED) != 0) frame.setExtendedState(JFrame.NORMAL);
         geometryChanged();
+        if (!focus) { frame.toFront(); return; }
         if (raise) raise();
         chrome.requestFocusInWindow();
     }
@@ -253,7 +269,7 @@ public final class DesktopShellWindow {
         if (frame.isAlwaysOnTopSupported()) {
             frame.setAlwaysOnTop(true);
             frame.toFront();
-            Timer t = new Timer(500, e -> frame.setAlwaysOnTop(false)); // it came to the front; it does not stay there
+            Timer t = new Timer(500, e -> frame.setAlwaysOnTop(onTop)); // it came to the front; it stays only if "on top" is on
             t.setRepeats(false);
             t.start();
         } else {

@@ -82,6 +82,11 @@ public final class DesktopShell {
 
     /** The window opens at its remembered place, or centred on the monitor the pointer is on (F9 outside Minecraft, "move to desktop"). */
     public static boolean openCentered() {
+        return openCentered(true);
+    }
+
+    /** @param focus false: show without taking the keyboard (a lookup from the game: the player keeps playing) */
+    public static boolean openCentered(boolean focus) {
         String why = blocker();
         if (why != null) return fail(why);
         MCEF.prepare();
@@ -100,7 +105,7 @@ public final class DesktopShell {
         shown = true;
         DesktopShellWindow w = window;
         SwingUtilities.invokeLater(() -> {
-            try { w.setSettings(s); w.show(bounds, true); } catch (Throwable t) { showFailed(t); }
+            try { w.setSettings(s); w.show(bounds, focus, focus); } catch (Throwable t) { showFailed(t); }
         });
         return true;
     }
@@ -152,16 +157,16 @@ public final class DesktopShell {
         if (window == null || !session.shell().onDesktop()) return false;
         if (url != null) {
             session.showAddress(url);
-            if (!shown) openCentered();
-            else raise();
+            if (!shown) openCentered(false); // H / JEI lookups: the page appears over the game, the game keeps the keyboard
+            else raise(false);
         } else if (shown) hide();
         else openCentered();
         return true;
     }
 
-    private static void raise() {
+    private static void raise(boolean focus) {
         DesktopShellWindow w = window;
-        if (w != null) SwingUtilities.invokeLater(() -> w.show(w.bounds(), true));
+        if (w != null) SwingUtilities.invokeLater(() -> w.show(w.bounds(), focus, focus));
     }
 
     /**
@@ -301,6 +306,7 @@ public final class DesktopShell {
         String failure = ExternalBrowser.takeFailure();
         if (failure != null) say(Component.translatable("integratedntwiki.external." + failure + "Failed").getString());
         if (System.currentTimeMillis() < statusUntil) message = status;
+        w.setOnTop(WikiConfig.DESKTOP_ON_TOP.get());
         w.setToggleKey(toggleKeyCode());
         w.publish(snapshot(session, message));
     }

@@ -100,6 +100,7 @@
   "integratedntwiki.external.mailFailed": "Could not open your email program for this link.",
   "integratedntwiki.external.browserFailed": "Could not open the link in your browser.",
   "integratedntwiki.configuration.verboseLogging": "Verbose logging",
+  "integratedntwiki.configuration.desktopWindowOnTop": "Desktop window stays on top",
   "integratedntwiki.configuration.snapIntentDelayMillis": "Snap delay (deliberate)",
   "integratedntwiki.configuration.snapDelayMillis": "Snap delay (hesitant)",
   "integratedntwiki.configuration.snapIntentSpeed": "Deliberate snap speed",

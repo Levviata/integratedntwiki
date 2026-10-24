@@ -93,6 +93,12 @@ public final class WikiConfig {
                             "(drag it past the edge of the game window, or use the window menu). Needs a desktop session (not headless).")
                     .define("desktopWindow", true);
 
+    public static final ModConfigSpec.BooleanValue DESKTOP_ON_TOP =
+            BUILDER.comment(
+                            "Keep the desktop browser window above the Minecraft window, so you can keep playing, search JEI or press H while it is visible.",
+                            "Clicking Minecraft does not hide it. Needs Minecraft in windowed or borderless mode (an exclusive fullscreen game draws over every window).")
+                    .define("desktopWindowOnTop", true);
+
     public static final ModConfigSpec.BooleanValue GLOBAL_HOTKEY =
             BUILDER.comment(
                             "Windows only: F9 (the key bound to 'Open browser window') also works while Minecraft is not the active window.",
