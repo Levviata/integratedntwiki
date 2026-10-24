@@ -20,11 +20,13 @@ public class IntegratedNTWiki {
     public static final Logger LOGGER = LogManager.getLogger("IntegratedNTWiki");
 
     public IntegratedNTWiki() {
+        if (!cpw.mods.fml.common.FMLCommonHandler.instance().getSide().isClient()) return;
         com.levviata.integratedntwiki.shell.desktop.AwtMonitors.allowDesktop(); // before any AWT class is touched (pop-out window needs it)
     }
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
+        if (!event.getSide().isClient()) return; // 1.7.10 has no client-only @Mod flag: on a dedicated server the mod does nothing
         // NeoForge: container.registerConfig(ModConfig.Type.CLIENT, SPEC) -> config/integratedntwiki-client.toml
         WikiConfig.SPEC.bindAndLoad(FMLPaths.CONFIGDIR.get().resolve(MODID + "-client.toml"));
         WikiKeys.register();
@@ -32,6 +34,7 @@ public class IntegratedNTWiki {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
+        if (!event.getSide().isClient()) return;
         WikiEvents.register();
     }
 }
