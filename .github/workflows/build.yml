@@ -68,7 +68,7 @@ jobs:
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: ${{ env.GRADLE_VERSION }}
+          gradle-version: current # Loom requires a newer Gradle plugin API than the 9.2.0 used for NeoForge
       - run: set -o pipefail; gradle build --stacktrace 2>&1 | tee ../build.log
         working-directory: fabric-26.2
       - if: failure()
