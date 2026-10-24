@@ -16,3 +16,14 @@ I cant pop out the browser neither using the menu option (its there but I cant c
 l 3 ->
 
 1.20.1 fabric and forge port
+
+
+issues:
+
+Having the screen in-bounds in minecraft's window makes any screen below break when the browser renders, so i want to regress behaviour to what it was before.
+
+Mailto can be clicked but it doesn't seem to use the external browser config option? It opens a different browser to what there is in the config.
+
+support xmpp:uffr_7894@macaw.me emails as well
+
+I want the desktop window to be able to pop-in to minecraft's window.
