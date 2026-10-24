@@ -1,0 +1,620 @@
+
+######## GTNHGradle JVMDowngraderModule (full)
+                .set(intermediateVersions);
+        }
+    }
+
+    private void configureCompileDependencies(Project project, GTNHGradlePlugin.GTNHExtension gtnh, int downgradeTarget,
+        JvmDowngraderStubsProvider stubsProvider) {
+        final DependencyHandler deps = project.getDependencies();
+        final String downgradedApiDep = UpdateableConstants.jvmdgApiDependency(downgradeTarget);
+        deps.add(JavaPlugin.COMPILE_ONLY_CONFIGURATION_NAME, downgradedApiDep);
+        deps.add(JavaPlugin.TEST_RUNTIME_ONLY_CONFIGURATION_NAME, downgradedApiDep);
+
+        addJabelStub(project, deps);
+
+        if (!stubsProvider.shouldShadeStubs() && !stubsProvider.isExternal()) {
+            project.getConfigurations()
+                .all(c -> {
+                    if (c.isCanBeDeclared()) {
+                        deps.getConstraints()
+                            .add(
+                                c.getName(),
+                                UpdateableConstants.MIN_GTNHLIB_FOR_JVMDG_STUBS,
+                                constraint -> constraint
+                                    .because("Required for JVM Downgrader stubs when not shading them"));
+                    }
+                });
+        }
+    }
+
+    private void ensureJvmdgSnapshotRepo(Project project) {
+        if (UpdateableConstants.JVMDG_VERSION.contains("-SNAPSHOT")) {
+            project.getRepositories()
+                .maven(repo -> {
+                    repo.setName("WagYourTail Maven Snapshots");
+                    repo.setUrl(UpdateableConstants.JVMDG_SNAPSHOT_REPO);
+                    repo.mavenContent(MavenRepositoryContentDescriptor::snapshotsOnly);
+                    repo.content(desc -> desc.includeGroup(UpdateableConstants.JVMDG_GROUP));
+                });
+        }
+    }
+
+    private Configuration createDowngradedApiConfiguration(Project project, ConfigurationContainer cfgs,
+        int downgradeTarget) {
+        final String configName = "jvmdgApiForJava" + downgradeTarget;
+        return cfgs.create(configName, config -> {
+            config.setDescription("JVM Downgrader API jar for Java " + downgradeTarget);
+            config.setCanBeConsumed(false);
+            config.setCanBeResolved(true);
+            config.setTransitive(false);
+            config.getDependencies()
+                .add(
+                    project.getDependencies()
+                        .create(UpdateableConstants.jvmdgApiDependency(downgradeTarget)));
+        });
+    }
+
+    /** Adds Jabel stub jar for @Desugar annotation compatibility. */
+    private void addJabelStub(Project project, DependencyHandler deps) {
+        deps.add(JavaPlugin.COMPILE_ONLY_CONFIGURATION_NAME, UpdateableConstants.JABEL_STUBS);
+    }
+
+    private static class DowngradeTasks {
+
+        final TaskProvider<DowngradeFiles> main;
+        final @Nullable TaskProvider<DowngradeFiles> mixin;
+        final TaskProvider<DowngradeFiles> test;
+        final SourceSet mainSourceSet;
+        final @Nullable SourceSet mixinSourceSet;
+        final SourceSet testSourceSet;
+
+        DowngradeTasks(TaskProvider<DowngradeFiles> main, @Nullable TaskProvider<DowngradeFiles> mixin,
+            TaskProvider<DowngradeFiles> test, SourceSet mainSourceSet, @Nullable SourceSet mixinSourceSet,
+            SourceSet testSourceSet) {
+            this.main = main;
+            this.mixin = mixin;
+            this.test = test;
+            this.mainSourceSet = mainSourceSet;
+            this.mixinSourceSet = mixinSourceSet;
+            this.testSourceSet = testSourceSet;
+        }
+    }
+
+    private DowngradeTasks registerDowngradeTasks(Project project, GTNHGradlePlugin.GTNHExtension gtnh,
+        JavaVersion targetVersion) {
+
+        final TaskContainer tasks = project.getTasks();
+        final JavaPluginExtension java = project.getExtensions()
+            .getByType(JavaPluginExtension.class);
+        final SourceSetContainer sourceSets = java.getSourceSets();
+
+        final SourceSet mainSourceSet = sourceSets.getByName(SourceSet.MAIN_SOURCE_SET_NAME);
+        final SourceSet testSourceSet = sourceSets.getByName(SourceSet.TEST_SOURCE_SET_NAME);
+        final String mixinSourceSetName = gtnh.configuration.separateMixinSourceSet;
+        final SourceSet mixinSourceSet = sourceSets.findByName(mixinSourceSetName);
+
+        final TaskProvider<DowngradeFiles> downgradeMainClasses = registerDowngradeTask(
+            project,
+            "downgradeMainClasses",
+            mainSourceSet,
+            targetVersion,
+            tasks.named("classes"));
+
+        TaskProvider<DowngradeFiles> downgradeMixinClasses = null;
+        if (mixinSourceSet != null) {
+            downgradeMixinClasses = registerDowngradeTask(
+                project,
+                "downgradeMixinClasses",
+                mixinSourceSet,
+                targetVersion,
+                tasks.named(mixinSourceSetName + "Classes"));
+        }
+
+        final TaskProvider<DowngradeFiles> downgradeTestClasses = tasks
+            .register("downgradeTestClasses", DowngradeFiles.class, task -> {
+                task.setInputCollection(
+                    testSourceSet.getOutput()
+                        .getClassesDirs());
+                task.setClasspath(testSourceSet.getCompileClasspath());
+                task.getDowngradeTo()
+                    .set(targetVersion);
+                task.getMultiReleaseOriginal()
+                    .set(false);
+                task.getMultiReleaseVersions()
+                    .set(Collections.emptySet());
+                task.dependsOn(tasks.named("testClasses"));
+            });
+
+        return new DowngradeTasks(
+            downgradeMainClasses,
+            downgradeMixinClasses,
+            downgradeTestClasses,
+            mainSourceSet,
+            mixinSourceSet,
+            testSourceSet);
+    }
+
+    private TaskProvider<DowngradeFiles> registerDowngradeTask(Project project, String taskName, SourceSet sourceSet,
+        JavaVersion targetVersion, TaskProvider<?> dependsOn) {
+
+        return project.getTasks()
+            .register(taskName, DowngradeFiles.class, task -> {
+                task.setInputCollection(
+                    sourceSet.getOutput()
+                        .getClassesDirs());
+                task.setClasspath(sourceSet.getCompileClasspath());
+                task.getDowngradeTo()
+                    .set(targetVersion);
+                task.dependsOn(dependsOn);
+            });
+    }
+
+    private void configureTestTask(Project project, GTNHGradlePlugin.GTNHExtension gtnh,
+        DowngradeTasks downgradeTasks) {
+        project.getTasks()
+            .named(JavaPlugin.TEST_TASK_NAME, Test.class)
+            .configure(test -> {
+                test.dependsOn(downgradeTasks.test, downgradeTasks.main);
+                if (downgradeTasks.mixin != null) {
+                    test.dependsOn(downgradeTasks.mixin);
+                }
+
+                final FileCollection mainClassesDirs = downgradeTasks.mainSourceSet.getOutput()
+                    .getClassesDirs();
+                final FileCollection testClassesDirs = downgradeTasks.testSourceSet.getOutput()
+                    .getClassesDirs();
+                FileCollection excludedDirs = mainClassesDirs.plus(testClassesDirs);
+                if (downgradeTasks.mixinSourceSet != null) {
+                    excludedDirs = excludedDirs.plus(
+                        downgradeTasks.mixinSourceSet.getOutput()
+                            .getClassesDirs());
+                }
+
+                final FileCollection finalExcludedDirs = excludedDirs;
+                final FileCollection testOutput = project
+                    .files(downgradeTasks.test.map(DowngradeFiles::getOutputCollection));
+                final FileCollection mainOutput = project
+                    .files(downgradeTasks.main.map(DowngradeFiles::getOutputCollection));
+
+                test.setTestClassesDirs(testOutput);
+
+                FileCollection newClasspath = testOutput.plus(mainOutput);
+                if (downgradeTasks.mixin != null) {
+                    newClasspath = newClasspath
+                        .plus(project.files(downgradeTasks.mixin.map(DowngradeFiles::getOutputCollection)));
+                }
+
+                final FileCollection downgradedClasspath = newClasspath;
+                test.setClasspath(
+                    downgradedClasspath.plus(
+                        test.getClasspath()
+                            .minus(finalExcludedDirs)));
+            });
+    }
+
+    private TaskProvider<? extends AbstractArchiveTask> configureJarTaskChain(GTNHGradlePlugin.GTNHExtension gtnh,
+        Project project, int downgradeTarget, JavaVersion targetVersion, boolean shadeStubs) {
+        final TaskContainer tasks = project.getTasks();
+        final ConfigurationContainer cfgs = project.getConfigurations();
+        final boolean usesShadow = gtnh.configuration.usesShadowedDependencies;
+
+        if (usesShadow) {
+            verifyShadowModuleApplied(project);
+        }
+
+        final TaskProvider<? extends AbstractArchiveTask> inputTask = configureInputTask(tasks, usesShadow);
+        final TaskProvider<DowngradeJar> downgradeJar = tasks.named(DOWNGRADE_JAR_TASK, DowngradeJar.class);
+        downgradeJar.configure(task -> {
+            task.dependsOn(inputTask);
+            task.getInputFile()
+                .set(inputTask.flatMap(AbstractArchiveTask::getArchiveFile));
+            task.getDowngradeTo()
+                .set(targetVersion);
+            task.getArchiveClassifier()
+                .set(shadeStubs ? "downgraded" : "dev");
+        });
+
+        final TaskProvider<? extends AbstractArchiveTask> publishableDevJar;
+        if (shadeStubs) {
+            publishableDevJar = configureStubShading(
+                project,
+                tasks,
+                cfgs,
+                downgradeJar,
+                downgradeTarget,
+                targetVersion);
+        } else {
+            tasks.named(REOBF_JAR_TASK, ReobfuscatedJar.class)
+                .configure(reobf -> {
+                    reobf.getInputJar()
+                        .set(downgradeJar.flatMap(DowngradeJar::getArchiveFile));
+                });
+            publishableDevJar = downgradeJar;
+        }
+
+        updateOutgoingArtifacts(project, cfgs, targetVersion, publishableDevJar);
+
+        return publishableDevJar;
+    }
+
+    private void verifyShadowModuleApplied(Project project) {
+        if (!project.getPlugins()
+            .hasPlugin("com.github.johnrengelman.shadow")) {
+            throw new GradleException(
+                "JVMDowngraderModule requires ShadowModule when usesShadowedDependencies is true.");
+        }
+    }
+
+    private TaskProvider<? extends AbstractArchiveTask> configureInputTask(TaskContainer tasks, boolean usesShadow) {
+        if (usesShadow) {
+            final TaskProvider<ShadowJar> shadowJar = tasks.named(SHADOW_JAR_TASK, ShadowJar.class);
+            shadowJar.configure(
+                sj -> sj.getArchiveClassifier()
+                    .set("predowngrade"));
+            return shadowJar;
+        } else {
+            final TaskProvider<Jar> jarTask = tasks.named(JavaPlugin.JAR_TASK_NAME, Jar.class);
+            jarTask.configure(
+                jar -> jar.getArchiveClassifier()
+                    .set("predowngrade"));
+            return jarTask;
+        }
+    }
+
+    private TaskProvider<ShadeJar> configureStubShading(Project project, TaskContainer tasks,
+        ConfigurationContainer cfgs, TaskProvider<DowngradeJar> downgradeJar, int downgradeTarget,
+        JavaVersion targetVersion) {
+
+        final FileCollection jvmdgApiFiles = createDowngradedApiConfiguration(project, cfgs, downgradeTarget);
+
+        final TaskProvider<ShadeJar> shadeDowngradedApi = tasks.named(SHADE_DOWNGRADED_API_TASK, ShadeJar.class);
+        shadeDowngradedApi.configure(task -> {
+            task.getInputFile()
+                .set(downgradeJar.flatMap(DowngradeJar::getArchiveFile));
+            task.getDowngradeTo()
+                .set(targetVersion);
+            task.getArchiveClassifier()
+                .set("dev");
+            task.getApiJar()
+                .set(project.provider(() -> new ArrayList<>(jvmdgApiFiles.getFiles())));
+        });
+
+        tasks.named(REOBF_JAR_TASK, ReobfuscatedJar.class)
+            .configure(reobf -> {
+                reobf.getInputJar()
+                    .set(shadeDowngradedApi.flatMap(ShadeJar::getArchiveFile));
+            });
+
+        return shadeDowngradedApi;
+    }
+
+    private void updateOutgoingArtifacts(Project project, ConfigurationContainer cfgs, JavaVersion targetVersion,
+        TaskProvider<? extends AbstractArchiveTask> publishableDevJar) {
+        for (final String outgoingConfig : List.of("runtimeElements", "apiElements")) {
+            final Configuration outgoing = cfgs.findByName(outgoingConfig);
+            if (outgoing != null) {
+                outgoing.getOutgoing()
+                    .getArtifacts()
+                    .clear();
+                outgoing.getOutgoing()
+                    .artifact(publishableDevJar);
+                outgoing.getAttributes()
+                    .attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, targetVersion.ordinal() + 1);
+            }
+        }
+
+        project.getExtensions()
+            .getExtraProperties()
+            .set("publishableDevJar", publishableDevJar);
+    }
+
+    private void configureApiJarDowngrade(GTNHGradlePlugin.GTNHExtension gtnh, Project project,
+        JavaVersion targetVersion) {
+        if (gtnh.configuration.apiPackage.isEmpty()) {
+            return;
+        }
+
+        final TaskContainer tasks = project.getTasks();
+
+        tasks.named("apiJar", Jar.class)
+            .configure(
+                jar -> jar.getArchiveClassifier()
+                    .set("api-predowngrade"));
+
+######## GTNHGradle ModernJavaSyntaxMode + toolchain
+package com.gtnewhorizons.gtnhgradle;
+
+import org.jetbrains.annotations.NotNull;
+
+/**
+ * Defines the available modes for modern Java syntax support.
+ */
+public enum ModernJavaSyntaxMode {
+
+    /** No modern syntax support - Java 8 only */
+    FALSE("false"),
+    /** Jabel-based syntax support (syntax only, no stdlib APIs) */
+    JABEL("jabel"),
+    /** JVM Downgrader support (syntax + stdlib APIs, multi-release jar) */
+    JVM_DOWNGRADER("jvmDowngrader"),
+    /** Native modern Java (no downgrading, requires modern JVM at runtime) */
+    MODERN("modern");
+
+    private final String propertyValue;
+
+    ModernJavaSyntaxMode(@NotNull String propertyValue) {
+        this.propertyValue = propertyValue;
+    }
+
+    /** The property value string for this mode */
+    @NotNull
+    public String getPropertyValue() {
+        return propertyValue;
+    }
+
+    /** Parses a property string, handling backwards-compatible boolean values. */
+    @NotNull
+    public static ModernJavaSyntaxMode fromString(@NotNull String value) {
+        if (value.isEmpty()) {
+            return FALSE;
+        }
+
+        // Handle backwards-compatible boolean values
+        if (value.equalsIgnoreCase("true")) {
+            return JABEL;
+        }
+        if (value.equalsIgnoreCase("false")) {
+            return FALSE;
+        }
+
+        for (ModernJavaSyntaxMode mode : values()) {
+            if (mode.propertyValue.equals(value)) {
+                return mode;
+            }
+        }
+        throw new IllegalArgumentException(
+            "Invalid value for enableModernJavaSyntax: '" + value
+                + "'. "
+                + "Valid values are: false, jabel, jvmDowngrader, modern");
+    }
+
+    public boolean usesJvmDowngrader() {
+        return this == JVM_DOWNGRADER;
+    }
+
+    public boolean requiresModernStdlib() {
+        return this == JVM_DOWNGRADER || this == MODERN;
+    }
+}
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/CodeStyleModule.java:15:import org.gradle.jvm.toolchain.JavaLanguageVersion;
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/CodeStyleModule.java:53:                            gtnh.getToolchainService()
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/IdeIntegrationModule.java:64:        final int forceToolchain = gtnh.configuration.forceToolchainVersion;
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/IdeIntegrationModule.java:65:        if (forceToolchain > 8) {
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/IdeIntegrationModule.java:66:            ejdt.setSourceCompatibility(JavaVersion.toVersion(forceToolchain));
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:73:        final int effectiveToolchainVersion = computeEffectiveToolchainVersion(
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:75:            gtnh.configuration.forceToolchainVersion,
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:86:        applyJvmdgPlugin(project, gtnh, targetVersion, effectiveToolchainVersion, multiReleaseVersions);
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:98:        validateLombokVersion(gtnh, project, effectiveToolchainVersion, multiReleaseVersions);
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:124:     * Computes the effective toolchain version based on mode, forced version, and multi-release versions.
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:126:    private static int computeEffectiveToolchainVersion(ModernJavaSyntaxMode mode, int forcedVersion,
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:147:                    "forceToolchainVersion=" + forcedVersion
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:154:                        + " toolchain. Either increase forceToolchainVersion or reduce jvmDowngraderMultiReleaseVersions.");
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:158:            // Auto toolchain version - use max of mode default and jvmDowngraderMultiReleaseVersions
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:164:        int effectiveToolchainVersion, Set<Integer> multiReleaseVersions) {
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:173:        configureMultiReleaseJar(jvmdgExt, effectiveToolchainVersion, multiReleaseVersions);
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:176:    private void configureMultiReleaseJar(JVMDowngraderExtension jvmdgExt, int toolchainVersion,
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:184:            if (version == toolchainVersion) {
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:187:            } else if (version < toolchainVersion) {
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:192:                        + " which exceeds toolchain version "
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:193:                        + toolchainVersion
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:589:        int effectiveToolchainVersion, Set<Integer> multiReleaseVersions) {
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java:597:        final boolean targetsJava25Plus = effectiveToolchainVersion >= 25 || multiReleaseVersions.stream()
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:21:import org.gradle.jvm.toolchain.JavaLanguageVersion;
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:22:import org.gradle.jvm.toolchain.JavaToolchainService;
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:23:import org.gradle.jvm.toolchain.JavaToolchainSpec;
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:24:import org.gradle.jvm.toolchain.JvmVendorSpec;
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:67:    public abstract JavaToolchainService getToolchainService();
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:90:        final Action<JavaToolchainSpec> java17Toolchain = (spec) -> {
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:96:        ext.set("java17Toolchain", java17Toolchain);
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:97:        final Action<JavaToolchainSpec> java21Toolchain = (spec) -> {
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:103:        ext.set("java21Toolchain", java21Toolchain);
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:104:        final Action<JavaToolchainSpec> java25Toolchain = (spec) -> {
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:110:        ext.set("java25Toolchain", java25Toolchain);
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:151:                t.setTargetForToolchain(java17Toolchain);
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:157:                t.setTargetForToolchain(java21Toolchain);
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:162:                t.setTargetForToolchain(java25Toolchain);
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:173:                .set(getToolchainService().launcherFor(java17Toolchain));
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:184:                .set(getToolchainService().launcherFor(java17Toolchain));
+gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/ModernJavaModule.java:196:                .set(getToolchainService().launcherFor(java21Toolchain));
+grep: write error: Broken pipe
+
+######## RFG docs/minecraft.md
+# Minecraft tasks & configuration
+
+The tasks defined in the package `com.gtnewhorizons.retrofuturagradle.minecraft` can fetch and run jars of the vanilla client&server.
+
+In order of operations (some of them can execute in parallel):
+ - The Mojang (`mojang`), Forge (`forge`) and MavenCentral maven repositories are added to the project
+ - On plugin application, after buildscript evaluation:
+   - If `minecraft { applyMcDependencies }` is set to true, all the dependencies needed to run the game are added to the project into a gradle configuration named `vanilla_minecraft`, accessible from the `MinecraftTasks` class.
+ - (no longer a task, runs during configuration) `downloadLauncherAllVersionsManifest` - downloads the `version_manifest.json` file from the Mojang launcher servers to `build/vanilla-mc/all_versions_manifest.json`
+ - (no longer a task, runs during configuration) `downloadLauncherVersionManifest` - downloads the `1.7.10.json` version manifest which specifies asset locations, client/server jar download urls and more, downloaded to `build/vanilla-mc/mc_version_manifest.json`
+ - `downloadAssetManifest` - downloads the `1.7.10.json` asset manifest into `GRADLE_USER_HOME/cache/retro_futura_gradle/assets/indexes/1.7.10.json` (on Linux user home is at `~/.gradle`)
+ - `downloadVanillaJars` - downloads `client.jar` and `server.jar` into `GRADLE_USER_HOME/cache/retro_futura_gradle/mc-vanilla/1.7.10/*.jar`
+ - `downloadVanillaAssets` - parses the asset manifest and downloads assets into `GRADLE_USER_HOME/cache/retro_futura_gradle/assets/objects/XX/SHA1`
+ - **`cleanVanillaAssets`** - can be executed to manually clear the asset cache from the previous task
+ - `extractNatives` - extracts the natives from the dependencies in the `vanilla_minecraft` configuration into `PROJECT_DIR/run/natives`
+ - `runVanillaClient` - runs the vanilla client jar at `PROJECT_DIR/run` with a dummy Developer account
+ - `runVanillaServer` - runs the vanilla server jar at `PROJECT_DIR/run`
+
+All of these tasks are registered in the `plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/minecraft/MinecraftTasks.java` constructor.
+This class also provides getters for all of the tasks and the mentioned files/directories for ease of use.
+
+######## RFG reobf task
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/mcp/ReobfuscatedJar.java:35:public abstract class ReobfuscatedJar extends Jar {
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/mcp/MCPTasks.java:135:    private final Configuration reobfJarConfiguration;
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/mcp/MCPTasks.java:645:            project.getTasks().register(taskName, ReobfuscatedJar.class, task -> {
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/mcp/MCPTasks.java:668:        final TaskProvider<ReobfuscatedJar> taskReobfJar = project.getTasks().named("reobfJar", ReobfuscatedJar.class);
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/mcp/MCPTasks.java:673:        reobfJarConfiguration = project.getConfigurations().create("reobfJarConfiguration");
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/mcp/MCPTasks.java:676:            reobfJarConfiguration.setCanBeConsumed(false);
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/mcp/MCPTasks.java:677:            reobfJarConfiguration.setCanBeResolved(true);
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/mcp/MCPTasks.java:678:            reobfJarConfiguration.setDescription("Reobfuscated jar");
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/mcp/MCPTasks.java:684:                final Configuration parentResolved = p.getConfigurations().create("reobfJarInputConfiguration", cfg -> {
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/mcp/MCPTasks.java:695:                reobfJarConfiguration.withDependencies(depset -> {
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/mcp/MCPTasks.java:742:            final AttributeContainer attributes = reobfJarConfiguration.getAttributes();
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/mcp/MCPTasks.java:755:            project.getArtifacts().add(reobfJarConfiguration.getName(), taskReobfJar);
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/mcp/MCPTasks.java:804:        obfRuntimeClasspathConfiguration.extendsFrom(reobfJarConfiguration);
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/mcp/MCPTasks.java:1179:        return reobfJarConfiguration;
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/MinecraftExtension.java:74:     * to reobfJarConfiguration as needed
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/modutils/ModUtils.java:55:import com.gtnewhorizons.retrofuturagradle.mcp.ReobfuscatedJar;
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/modutils/ModUtils.java:194:                TaskProvider<ReobfuscatedJar> reobfJarTask = project.getTasks()
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/modutils/ModUtils.java:195:                        .named("reobfJar", ReobfuscatedJar.class);
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/modutils/ModUtils.java:196:                reobfJarTask.configure(task -> task.getExtraSrgFiles().from(mixinSrg));
+rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/modutils/ModUtils.java:197:                Provider<RegularFile> reobfSrg = reobfJarTask.flatMap(ReobfuscatedJar::getSrg);
+package com.gtnewhorizons.retrofuturagradle.mcp;
+
+import java.io.File;
+import java.io.IOException;
+import java.net.URLClassLoader;
+import java.util.Set;
+
+import net.md_5.specialsource.JarMapping;
+import net.md_5.specialsource.JarRemapper;
+import net.md_5.specialsource.provider.ClassLoaderProvider;
+import net.md_5.specialsource.provider.JarProvider;
+import net.md_5.specialsource.provider.JointProvider;
+
+import org.apache.commons.io.FileUtils;
+import org.gradle.api.file.ConfigurableFileCollection;
+import org.gradle.api.file.RegularFileProperty;
+import org.gradle.api.internal.file.copy.CopyAction;
+import org.gradle.api.provider.ListProperty;
+import org.gradle.api.provider.Property;
+import org.gradle.api.tasks.CacheableTask;
+import org.gradle.api.tasks.Classpath;
+import org.gradle.api.tasks.Input;
+import org.gradle.api.tasks.InputFile;
+import org.gradle.api.tasks.InputFiles;
+import org.gradle.api.tasks.PathSensitive;
+import org.gradle.api.tasks.PathSensitivity;
+import org.gradle.api.tasks.TaskProvider;
+import org.gradle.jvm.tasks.Jar;
+
+import com.gtnewhorizons.retrofuturagradle.Constants;
+import com.gtnewhorizons.retrofuturagradle.fgpatchers.ReobfExceptor;
+import com.gtnewhorizons.retrofuturagradle.util.Utilities;
+
+@CacheableTask
+public abstract class ReobfuscatedJar extends Jar {
+
+    @InputFile
+    @PathSensitive(PathSensitivity.NONE)
+    public abstract RegularFileProperty getInputJar();
+
+    @Input
+    public abstract Property<String> getMcVersion();
+
+    @InputFile
+    @PathSensitive(PathSensitivity.NONE)
+    public abstract RegularFileProperty getSrg();
+
+    @InputFile
+    @PathSensitive(PathSensitivity.NONE)
+    public abstract RegularFileProperty getFieldCsv();
+
+    @InputFile
+    @PathSensitive(PathSensitivity.NONE)
+    public abstract RegularFileProperty getMethodCsv();
+
+    @InputFile
+    @PathSensitive(PathSensitivity.NONE)
+    public abstract RegularFileProperty getExceptorCfg();
+
+    @InputFile
+    @PathSensitive(PathSensitivity.NONE)
+    public abstract RegularFileProperty getRecompMcJar();
+
+    @Input
+    public abstract ListProperty<String> getExtraSrgEntries();
+
+    @InputFiles
+    @PathSensitive(PathSensitivity.NONE)
+    public abstract ConfigurableFileCollection getExtraSrgFiles();
+
+    @InputFiles
+    @Classpath
+    public abstract ConfigurableFileCollection getReferenceClasspath();
+
+    /**
+     * Sets the inputJar property to the output of the given Jar task, and copies all jar attributes (base name,
+     * appendix, version, extension) except the classifier as default values for the output jar properties.
+     */
+    public void setInputJarFromTask(TaskProvider<Jar> task) {
+        this.getInputJar().set(task.flatMap(Jar::getArchiveFile));
+
+######## JvmDowngrader coverage: net.http
+jd/java-api/src/java25/java/xyz/wagyourtail/jvmdg/j25/stub/java_net_http/J_N_H_HttpResponse.java:1:package xyz.wagyourtail.jvmdg.j25.stub.java_net_http;
+jd/java-api/src/java25/java/xyz/wagyourtail/jvmdg/j25/stub/java_net_http/J_N_H_HttpResponse.java:7:import java.net.http.HttpResponse;
+jd/java-api/src/java25/java/xyz/wagyourtail/jvmdg/j25/stub/java_net_http/J_N_H_HttpResponse.java:24:        @Stub(ref = @Ref("java/net/http/HttpResponse$BodyHandlers"))
+jd/java-api/src/java25/java/xyz/wagyourtail/jvmdg/j25/stub/java_net_http/J_N_H_HttpResponse.java:40:        @Stub(ref = @Ref("java/net/http/HttpResponse$BodySubscribers"))
+jd/java-api/src/java16/java/xyz/wagyourtail/jvmdg/j16/stub/java_net_http/J_N_H_HttpRequest.java:1:package xyz.wagyourtail.jvmdg.j16.stub.java_net_http;
+jd/java-api/src/java16/java/xyz/wagyourtail/jvmdg/j16/stub/java_net_http/J_N_H_HttpRequest.java:7:import java.net.http.HttpHeaders;
+jd/java-api/src/java16/java/xyz/wagyourtail/jvmdg/j16/stub/java_net_http/J_N_H_HttpRequest.java:8:import java.net.http.HttpRequest;
+jd/java-api/src/java16/java/xyz/wagyourtail/jvmdg/j16/stub/java_net_http/J_N_H_HttpRequest.java:19:    @Stub(ref = @Ref("Ljava/net/http/HttpRequest;"))
+jd/java-api/src/java16/java/xyz/wagyourtail/jvmdg/j16/stub/java_net_http/J_N_H_HttpRequest.java:54:        @Stub(ref = @Ref("java/net/http/HttpRequest$BodyPublishers"))
+jd/java-api/src/java9/java/xyz/wagyourtail/jvmdg/j9/intl/module/ModuleConstantHelper.java:24:        registerBootModule("java.net.http", "java.net.http");
+jd/java-api/src/java11/java/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient.java:1:package xyz.wagyourtail.jvmdg.j11.stub.java_net_http;
+jd/java-api/src/java11/java/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient.java:4:import xyz.wagyourtail.jvmdg.j11.impl.http.HttpClientBuilderImpl;
+jd/java-api/src/java11/java/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient.java:19: * HttpClient is a bit incomplete.
+jd/java-api/src/java11/java/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient.java:37: * @see xyz.wagyourtail.jvmdg.j11.impl.http.HttpClientImpl
+jd/java-api/src/java11/java/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient.java:39:@Adapter("Ljava/net/http/HttpClient;")
+jd/java-api/src/java11/java/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient.java:40:public abstract class J_N_H_HttpClient {
+jd/java-api/src/java11/java/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient.java:43:    public static J_N_H_HttpClient newHttpClient() {
+jd/java-api/src/java11/java/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient.java:44:        return new HttpClientBuilderImpl().build();
+jd/java-api/src/java11/java/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient.java:48:        return new HttpClientBuilderImpl();
+jd/java-api/src/java11/java/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient.java:75:    @Adapter("Ljava/net/http/HttpClient$Redirect;")
+java
+resources
+jd/java-api
+jd/java-api/src
+jd/java-api/src/java25
+jd/java-api/src/java25/java
+jd/java-api/src/java25/java/xyz
+jd/java-api/src/java25/java/xyz/wagyourtail
+jd/java-api/src/java25/java/xyz/wagyourtail/jvmdg
+jd/java-api/src/java16
+jd/java-api/src/java16/java
+jd/java-api/src/java16/java/xyz
+jd/java-api/src/java16/java/xyz/wagyourtail
+jd/java-api/src/java16/java/xyz/wagyourtail/jvmdg
+jd/java-api/src/java24
+jd/java-api/src/java24/java
+jd/java-api/src/java24/java/xyz
+jd/java-api/src/java24/java/xyz/wagyourtail
+jd/java-api/src/java24/java/xyz/wagyourtail/jvmdg
+jd/java-api/src/java13
+jd/java-api/src/java13/java
+jd/java-api/src/java13/java/xyz
+jd/java-api/src/java13/java/xyz/wagyourtail
+jd/java-api/src/java13/java/xyz/wagyourtail/jvmdg
+jd/java-api/src/java18
+jd/java-api/src/java18/java
+jd/java-api/src/java18/java/xyz
+jd/java-api/src/java18/java/xyz/wagyourtail
+jd/java-api/src/java18/java/xyz/wagyourtail/jvmdg
+jd/java-api/src/java23
+jd/java-api/src/java23/java
+jd/java-api/src/java23/java/xyz
+jd/java-api/src/java23/java/xyz/wagyourtail
+jd/java-api/src/java23/java/xyz/wagyourtail/jvmdg
+jd/java-api/src/java9
+jd/java-api/src/java9/java
+jd/java-api/src/java9/java/xyz
+jd/java-api/src/java9/java/xyz/wagyourtail
+jd/java-api/src/java9/java/xyz/wagyourtail/jvmdg
+jd/java-api/src/java8
+jd/java-api/src/java8/java
+jd/java-api/src/java8/java/xyz
+find: ‘standard output’: Broken pipe
+find: write error
