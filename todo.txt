@@ -1,8 +1,4 @@
-Porting should have guidelines to be able to be repeated several times over. Targets are: NeoForge and Fabric: 26.2 (original source). Forge and fabric: 1.20.1, 1.12.2, and 1.7.10.
-
-over seeded by out of bounds scren:
-
-JEI + browser integration, JEI should be opened with a new icon which will look like [JEI], on press the window shell will resize horizontally to let JEI's GUI coexist.
+The URL bar hover should be placed at directly on top of it, so it opens when you hover the url bar directly.
 
 l 6:
 
