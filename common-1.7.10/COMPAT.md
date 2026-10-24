@@ -45,17 +45,17 @@ The same import swaps as Cleanroom 1.12.2 (`GuiGraphicsExtractor`, events, `Iden
 
 ## Documented differences from NeoForge 26.2
 
-| Feature                         | NeoForge 26.2                                   | Forge 1.7.10                                                                            | Reason                                                    | Solvable later?          |
-|---------------------------------|-------------------------------------------------|-----------------------------------------------------------------------------------------|-----------------------------------------------------------|--------------------------|
-| Key chords (Ctrl+H, Alt+H ...)  | modifier mappings                               | kept by the mod; a rebind drops the modifier; vanilla Controls shows only the key         | 1.7.10 `KeyBinding` has no modifiers                      | Partly                   |
-| Lookup key over a screen        | the key is swallowed                            | polled once per frame; the screen also receives the key; a tap shorter than a frame can be missed | no GUI keyboard event in Forge 1.7.10                | Yes (mixin)              |
-| Hover target                    | JEI                                             | NotEnoughItems (GTNH) by reflection, else the container slot; no JEI                      | JEI is a 1.8+ mod                                         | -                        |
-| Global hotkey (F9 outside MC)   | Windows, FFM                                    | none                                                                                    | no FFM, no JNA                                            | Yes (bundle JNA)         |
-| Horizontal wheel / mouse mods / click flag | see Cleanroom                          | same as Cleanroom 1.12.2 (LWJGL 2)                                                        | LWJGL 2 input                                             | Maybe                    |
-| Standard cursor shapes          | arrow / hand / I-beam                           | default arrow only; autoscroll cursor is real                                             | LWJGL 2 `Cursor`                                          | Maybe                    |
-| Config screen                   | `ConfigurationScreen`                           | none; edit `config/integratedntwiki-client.toml`                                         | -                                                         | Yes                      |
-| Fluid lookup                    | `FluidType` + registry id                       | fluid block's registry name                                                             | Forge fluids carry no mod id                              | depends on NTM           |
-| Dedicated server                | client-only                                     | loads and does nothing                                                                  | no client-only `@Mod` flag                                | -                        |
+| Feature                                    | NeoForge 26.2             | Forge 1.7.10                                                                                      | Reason                                | Solvable later?  |
+|--------------------------------------------|---------------------------|---------------------------------------------------------------------------------------------------|---------------------------------------|------------------|
+| Key chords (Ctrl+H, Alt+H ...)             | modifier mappings         | kept by the mod; a rebind drops the modifier; vanilla Controls shows only the key                 | 1.7.10 `KeyBinding` has no modifiers  | Partly           |
+| Lookup key over a screen                   | the key is swallowed      | polled once per frame; the screen also receives the key; a tap shorter than a frame can be missed | no GUI keyboard event in Forge 1.7.10 | Yes (mixin)      |
+| Hover target                               | JEI                       | NotEnoughItems (GTNH) by reflection, else the container slot; no JEI                              | JEI is a 1.8+ mod                     | -                |
+| Global hotkey (F9 outside MC)              | Windows, FFM              | none                                                                                              | no FFM, no JNA                        | Yes (bundle JNA) |
+| Horizontal wheel / mouse mods / click flag | see Cleanroom             | same as Cleanroom 1.12.2 (LWJGL 2)                                                                | LWJGL 2 input                         | Maybe            |
+| Standard cursor shapes                     | arrow / hand / I-beam     | default arrow only; autoscroll cursor is real                                                     | LWJGL 2 `Cursor`                      | Maybe            |
+| Config screen                              | `ConfigurationScreen`     | none; edit `config/integratedntwiki-client.toml`                                                  | -                                     | Yes              |
+| Fluid lookup                               | `FluidType` + registry id | fluid block's registry name                                                                       | Forge fluids carry no mod id          | depends on NTM   |
+| Dedicated server                           | client-only               | loads and does nothing                                                                            | no client-only `@Mod` flag            | -                |
 
 ## NOT verified
 

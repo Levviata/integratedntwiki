@@ -4,22 +4,23 @@ _What?_
 
 A real browser inside Minecraft (locked to nucleartech.wiki domain) with keybinds to directly search HBM's objects, for example: hovered inventory slots; JEI ingredients (Items and Fluids); Blocks; Entities; Liquids. all may be searched.
 
-F9 opens the browser at Nuclear Tech wiki's main page where you can browse normally. F10 opens it as a desktop window straight away, where you left it. Alt+K (or the [Keys] button) lists every control.
+F9 opens the browser at Nuclear Tech wiki's main page where you can browse normally. F10 opens it as a desktop window straight away, where you left it. Alt+K (or the [Keys] button in the browser) lists every control.
 
 _How?_
 
 Point at an NTM block, machine, fluid, entity, or hover an item in your inventory or JEI, and press H to open its wiki article in-game.
 
-<details>
-<summary>In detail:</summary>
+In detail:
 
-- **NTM only.** Press H over an NTM item in any inventory or JEI list, or on a block or entity in the world. Ctrl+H targets fluids. Alt+H reaches farther, and Ctrl+Alt+H does the same for fluids. Reach distances are configurable. If the exact article isn’t found, you land on the wiki’s search results instead.
-- **Chromium based browser.** tabs that can be dragged, pinned, duplicated and reopened (Ctrl+Shift+T), back/forward, find in page, per-tab zoom, text selection and copy/paste to your system clipboard, and right-click menus for tabs and pages.
-- **Chrome-style controls.** Familiar shortcuts such as Ctrl+T/W/L/F/R and Ctrl+1–8, mouse back/forward buttons, middle-click autoscroll, and a URL bar that stays hidden until its hovered (or Alt+U).
-- **Wiki-only.** Navigation, redirects and page resources are limited to nucleartech.wiki. Links to other sites open in your own browser, never inside the game.
-- **Personalized layout.** Minimize without losing tabs, maximize, move, resize and scale the browser shell in the config.
+*   **NTM only.** Press H over an NTM item in any inventory or JEI list, or on a block or entity in the world. Ctrl+H targets fluids. Alt+H reaches farther, and Ctrl+Alt+H does the same for fluids. Reach distances are configurable. If the exact article isn’t found, you land on the wiki’s search results instead.
+*   **Chromium based browser.** tabs that can be dragged, pinned, duplicated and reopened (Ctrl+Shift+T), back/forward, find in page, per-tab zoom, text selection and copy/paste to your system clipboard, and right-click menus for tabs and pages.
+*   **Chrome-style controls.** Familiar shortcuts such as Ctrl+T/W/L/F/R and Ctrl+1–8, mouse back/forward buttons, middle-click autoscroll, and a URL bar that stays hidden until its hovered (or Alt+U).
+*   **Wiki-only.** Navigation, redirects and page resources are limited to nucleartech.wiki. Links to other sites open in your own browser, never inside the game.
+*   **Personalized layout.** Minimize without losing tabs, maximize, move, resize and scale the browser shell in the config.
 
-</details>
+_Modpack Usage?_
+
+Feel free to add it to your modpack. That's part of why I made this anyway.
 
 # Disclaimer
 
