@@ -1,13 +1,11 @@
-The URL bar hover should be placed at directly on top of it, so it opens when you hover the url bar directly.
-
-l 6:
-
-The browser shell should be able to be out bounds of Minecraft's window, when outside minecraft's window, the focus should go to whichever screen is currently active.
-
-F9 can be pressed in any other screen and it will overlay over. When overlaying another screen, the wiki screen should not have a background.
-
-Different sections of the screen make the window shell snap to it (ex: left, up, right, down), when out of minecraft's window the screen should naturally snap to the center before left, up, right, or down snaps are available. The snap should be visible before actually doing it, so the player has feedback
-
 issues:
 
 mailto and emails don't work (regression)
+
+The URL bar hover should be placed at directly on top of it, so it opens when you hover the url bar directly.
+
+snapping should have a reduced timer when reaching the border of the screen, so a intentioned snap takes a reduced time to work and a non-intentioned takes more time
+
+when opening the browser on another screen, the screen becomes unusable.
+
+I cant pop out the browser neither using the menu option (its there but I cant click it) or tear it out by dragging it outside the window
