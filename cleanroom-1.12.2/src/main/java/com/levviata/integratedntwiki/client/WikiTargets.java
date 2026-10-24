@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
@@ -87,7 +88,7 @@ final class WikiTargets {
         double bestDistance = maxDistance;
         List<Entity> candidates = mc.world.getEntitiesWithinAABBExcludingEntity(player, area);
         for (Entity e : candidates) {
-            if (e.isSpectator() || !e.canBeCollidedWith() || e == player.getRidingEntity()) continue;
+            if ((e instanceof EntityPlayer p && p.isSpectator()) || !e.canBeCollidedWith() || e == player.getRidingEntity()) continue;
             AxisAlignedBB box = e.getEntityBoundingBox().grow(e.getCollisionBorderSize());
             double d;
             if (box.contains(eye)) d = 0;
