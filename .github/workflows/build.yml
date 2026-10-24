@@ -42,6 +42,13 @@ jobs:
       - run: set -o pipefail; gradle build --stacktrace 2>&1 | tee build.log
       - if: failure()
         run: bash tools/annotate-build-log.sh build.log
+      - if: failure()
+        name: Loom versions on the Fabric maven (diagnostic)
+        run: |
+          v=$(curl -s -m 30 https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -o '<version>[^<]*' | sed 's/<version>//' | tail -15 | tr '\n' ' ')
+          echo "::notice::loom versions: $v"
+          s=$(curl -s -m 30 https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -o '<release>[^<]*\|<latest>[^<]*' | tr '\n' ' ')
+          echo "::notice::$s"
       - uses: actions/upload-artifact@v4
         with:
           name: neoforge-26.2-jar
@@ -66,6 +73,13 @@ jobs:
         working-directory: fabric-26.2
       - if: failure()
         run: bash tools/annotate-build-log.sh build.log
+      - if: failure()
+        name: Loom versions on the Fabric maven (diagnostic)
+        run: |
+          v=$(curl -s -m 30 https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -o '<version>[^<]*' | sed 's/<version>//' | tail -15 | tr '\n' ' ')
+          echo "::notice::loom versions: $v"
+          s=$(curl -s -m 30 https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -o '<release>[^<]*\|<latest>[^<]*' | tr '\n' ' ')
+          echo "::notice::$s"
       - uses: actions/upload-artifact@v4
         with:
           name: fabric-26.2-jar
