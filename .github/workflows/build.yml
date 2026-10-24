@@ -243,8 +243,13 @@ jobs:
           gradle-version: "9.8.1" # the CleanroomModTemplate wrapper version
       - run: set -o pipefail; gradle build --stacktrace 2>&1 | tee ../build.log
         working-directory: cleanroom-1.12.2
+      - name: API dump (1.12.2 / Cleanroom / JEI signatures)
+        if: always()
+        run: bash tools/dump-api.sh cleanroom-1.12.2 tools/api-classes-1.12.2.txt api-dump.out || true
       - if: always()
-        run: bash tools/push-ci-log.sh cleanroom-1.12.2 build.log
+        run: |
+          bash tools/push-ci-log.sh cleanroom-1.12.2 build.log
+          bash tools/push-ci-log.sh api-cleanroom-1.12.2 api-dump.out
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - if: failure()
