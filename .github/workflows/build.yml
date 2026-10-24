@@ -2,7 +2,7 @@ name: build
 
 on:
   push:
-    branches: [master]
+    branches: [master, 'ports-*', 'phase11-*']
   pull_request:
   workflow_dispatch:
 
@@ -128,4 +128,98 @@ jobs:
         with:
           name: fabric-1.20.1-jar
           path: fabric-1.20.1/build/libs/*.jar
+          if-no-files-found: warn
+
+  neoforge-26_1_2:
+    name: NeoForge 26.1.2
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+      - run: set -o pipefail; gradle build --stacktrace 2>&1 | tee ../build.log
+        working-directory: neoforge-26.1.2
+      - if: failure()
+        run: bash tools/annotate-build-log.sh build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neoforge-26.1.2-jar
+          path: neoforge-26.1.2/build/libs/*.jar
+          if-no-files-found: warn
+
+  fabric-26_1_2:
+    name: Fabric 26.1.2
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: current
+      - run: set -o pipefail; gradle build --stacktrace 2>&1 | tee ../build.log
+        working-directory: fabric-26.1.2
+      - if: failure()
+        run: bash tools/annotate-build-log.sh build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fabric-26.1.2-jar
+          path: fabric-26.1.2/build/libs/*.jar
+          if-no-files-found: warn
+
+  neoforge-1_21_1:
+    name: NeoForge 1.21.1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+      - run: set -o pipefail; gradle build --stacktrace 2>&1 | tee ../build.log
+        working-directory: neoforge-1.21.1
+      - if: failure()
+        run: bash tools/annotate-build-log.sh build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neoforge-1.21.1-jar
+          path: neoforge-1.21.1/build/libs/*.jar
+          if-no-files-found: warn
+
+  fabric-1_21_1:
+    name: Fabric 1.21.1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: set -o pipefail; chmod +x gradlew; ./gradlew build --stacktrace 2>&1 | tee ../build.log
+        working-directory: fabric-1.21.1
+      - if: failure()
+        run: bash tools/annotate-build-log.sh build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fabric-1.21.1-jar
+          path: fabric-1.21.1/build/libs/*.jar
           if-no-files-found: warn

@@ -1,0 +1,37 @@
+{
+	"schemaVersion": 1,
+	"id": "integratedntwiki",
+	"version": "${version}",
+	"name": "IntegratedNTWiki",
+	"description": "Press H over any NTM item, block, liquid or entity to open the Nuclear Tech wiki article in an integrated browser.",
+	"authors": [
+		"Levviata"
+	],
+	"license": "All Rights Reserved",
+	"icon": "logo.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.levviata.integratedntwiki.IntegratedNTWiki"
+		],
+		"jei_mod_plugin": [
+			"com.levviata.integratedntwiki.client.jei.WikiJeiPlugin"
+		]
+	},
+	"mixins": [
+		{
+			"config": "integratedntwiki.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.1.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"hbm": "*",
+		"jei": "*"
+	}
+}

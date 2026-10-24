@@ -1,0 +1,70 @@
+// Shared by neoforge-26.1.2/build.gradle and fabric-26.1.2/build.gradle (apply from: '../common-26.1.2/staging.gradle').
+//
+// The feature code lives once, in ../src/main/java (NeoForge 26.2: authoritative and protected, never edited from here).
+// A 26.1.2 build stages it into build/ (minus the classes a loader replaces) and applies the exact-match "seams" below.
+// Every seam declares how many times it must match: if the NeoForge file changes so that the count differs, the build stops
+// instead of silently skipping it. See common-26.1.2/COMPAT.md for the reason of every seam.
+
+// Minecraft 26.2 moved the current screen from Minecraft to Gui (neoforged/.github primers/26.2, "Gui Reorganization"):
+//   26.2: Minecraft.getInstance().gui.screen() / .gui.setScreen(..)    26.1.x: Minecraft.getInstance().screen / .setScreen(..)
+// Everything else the shared code imports (GuiGraphicsExtractor, KeyEvent & co, Identifier, RenderPipelines, KeyMapping.Category,
+// NativeImage/DynamicTexture, EditBox#addFormatter) is already in its 26.x shape in 26.1.
+ext.integratedntwikiCommonSeams = [
+    [from: '.gui.screen()',   to: '.screen',      count: 7],
+    [from: '.gui.setScreen(', to: '.setScreen(',  count: 6],
+]
+
+/**
+ * Registers the stageCommonSources task and wires the shared sources, java-cef and the shared resources into the main source set.
+ * @param loaderReplaced shared classes this loader replaces with its own (same FQN), relative to src/main/java
+ * @param loaderSeams    extra seams for this loader (same map shape as the common ones)
+ */
+ext.integratedntwikiStaging = { Project p, List<String> loaderReplaced, List<Map> loaderSeams ->
+    def commonJava = p.layout.projectDirectory.dir('../src/main/java')
+    def stagedJava = p.layout.buildDirectory.dir('staged-common-java')
+    def seams = integratedntwikiCommonSeams + loaderSeams
+
+    p.tasks.register('stageCommonSources', Sync) {
+        from(commonJava) {
+            include '**/*.java'
+            exclude loaderReplaced
+        }
+        into stagedJava
+        doLast {
+            def files = p.fileTree(dir: destinationDir, include: '**/*.java').files.toList()
+            def texts = [:]
+            files.each { texts[it] = it.getText('UTF-8') }
+            seams.each { seam ->
+                int total = 0
+                texts.each { f, t ->
+                    int from = 0, at
+                    while ((at = t.indexOf(seam.from, from)) >= 0) { total++; from = at + seam.from.length() }
+                }
+                if (total != seam.count)
+                    throw new GradleException("26.1.2 port: expected ${seam.count} match(es) of '${seam.from}' in the staged shared sources, found ${total}. " +
+                            'The NeoForge 26.2 sources changed: update the seams (see common-26.1.2/COMPAT.md).')
+                texts.keySet().toList().each { f -> texts[f] = texts[f].replace(seam.from, seam.to) }
+            }
+            texts.each { f, t -> f.setText(t, 'UTF-8') }
+        }
+    }
+
+    // java-cef (CinemaMod fork MCEF is built on) is compiled into the mod exactly as in the NeoForge 26.2 project.
+    def jcefMarker = p.layout.projectDirectory.file('../java-cef/java/org/cef/CefApp.java')
+    p.tasks.register('verifyJcefSources') {
+        doLast {
+            if (!jcefMarker.asFile.exists())
+                throw new GradleException('java-cef sources are missing: expected ' + jcefMarker.asFile + ' (see ../PHASE1.md)')
+        }
+    }
+
+    p.sourceSets.main.java {
+        srcDir stagedJava
+        srcDir '../java-cef/java'
+        exclude '**/tests/**'
+    }
+    p.sourceSets.main.resources.srcDir '../src/main/resources'
+
+    p.tasks.named('compileJava') { dependsOn 'stageCommonSources', 'verifyJcefSources' }
+    p.tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn 'stageCommonSources' }
+}
