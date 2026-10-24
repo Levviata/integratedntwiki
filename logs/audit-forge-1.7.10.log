@@ -1,4 +1,4 @@
-jar: forge-1.7.10/build/libs/integratedntwiki-3c63d95-ports-legacy+3c63d95d2e-dirty-downgraded.jar (1.3M)
+jar: forge-1.7.10/build/libs/integratedntwiki-bba9d11-ports-legacy+bba9d11e00-dirty-downgraded.jar (1.3M)
 == major versions (count per version, main tree)
     380 52
 == multi-release trees
@@ -10,6 +10,29 @@ jar: forge-1.7.10/build/libs/integratedntwiki-3c63d95-ports-legacy+3c63d95d2e-di
 == classes (main tree) referencing java/lang/Record
 == classes (main tree) referencing java/lang/runtime/ObjectMethods
 == downgraded API stub packages shaded into the jar
+== classes per package (top 40)
+     58 com/levviata/integratedntwiki/shell
+     50 org/cef/handler
+     46 org/cef/callback
+     38 com/levviata/integratedntwiki/shell/desktop
+     32 com/levviata/integratedntwiki/compat
+     31 com/levviata/integratedntwiki/mcef
+     20 org/cef/network
+     16 com/levviata/integratedntwiki/browser
+     15 org/cef/misc
+     14 org/cef/browser
+     14 org/cef
+      9 net/neoforged/neoforge/common
+      8 com/levviata/integratedntwiki/wiki
+      5 com/levviata/integratedntwiki/desktop
+      5 com/levviata/integratedntwiki/client/screen
+      5 com/levviata/integratedntwiki/client
+      4 com/levviata/integratedntwiki/config
+      4 com/levviata/integratedntwiki
+      3 org/cef/event
+      1 org/cef/browser/mac
+      1 net/neoforged/fml/loading
+      1 net/neoforged/fml
 == top-level entries
 JAVA-CEF-LICENSE.txt
 MCEF-LICENSE.txt
