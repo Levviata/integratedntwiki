@@ -1,0 +1,107 @@
+plugins {
+    id 'java'
+    id 'com.cleanroommc.cleanroomgradle'
+    id 'com.cleanroommc.conventions' version '1.4.0'
+}
+
+apply from: '../common-1.12.2/staging.gradle'
+
+group = root_package
+
+base {
+    archivesName = "${mod_id}-cleanroom-1.12.2"
+}
+
+def accessTransformerNames = access_transformers.tokenize()
+
+conventions {
+    if (mod_authors) {
+        author = mod_authors
+    }
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name 'CurseMaven'
+                url 'https://curse.cleanroommc.com'
+            }
+        }
+        filter {
+            includeGroup 'curse.maven'
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name 'CleanroomMC'
+                url 'https://maven.cleanroommc.com'
+            }
+        }
+        filter {
+            includeGroup 'mezz'
+        }
+    }
+}
+
+dependencies {
+    implementation cleanroom.userdev(cleanroom_version) {
+        accessTransformers.from(accessTransformerNames.collect { "src/main/resources/META-INF/$it" })
+    }
+    // JEI (HEI on Cleanroom) is optional, as on every other target
+    compileOnly 'mezz:jei:4.36.1:dev'
+}
+
+cleanroom {
+    runs {
+        client {
+            configure {
+                username = minecraft_username
+                jvmArgs extra_jvm_args.tokenize()
+            }
+        }
+        server {
+            configure {
+                jvmArgs extra_jvm_args.tokenize()
+            }
+        }
+    }
+}
+
+tokenEnvoy {
+    set 'MOD_VERSION', project.version
+    set 'MOD_AUTHORS', mod_authors.tokenize(',')*.trim().join('", "')
+    set file('tokens.properties')
+}
+
+// Shared sources + java-cef + common-1.12.2 + shared resources. Classes this loader replaces (same FQN) are listed first.
+integratedntwikiStaging(project, [
+        'com/levviata/integratedntwiki/IntegratedNTWiki.java',
+], [
+])
+
+jar {
+    manifest {
+        if (accessTransformerNames) {
+            attributes 'FMLAT': accessTransformerNames.join(' ')
+        }
+    }
+}
+
+tasks.withType(Checkstyle).configureEach {
+    enabled = enable_checkstyle.toBoolean()
+}
+
+tasks.matching { it.name in ['clearSkiesCheck', 'formatJavaCheck'] }.configureEach {
+    enabled = enable_formatting.toBoolean()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// TODO (CleanroomModTemplate): fundamental Foundation issue
+tasks.withType(JavaExec).configureEach {
+    systemProperty 'foundation.loadsall', 'true'
+}

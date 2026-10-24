@@ -223,3 +223,34 @@ jobs:
           name: fabric-1.21.1-jar
           path: fabric-1.21.1/build/libs/*.jar
           if-no-files-found: warn
+
+  cleanroom-1_12_2:
+    name: Cleanroom 1.12.2
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # only to publish the build log to the ci-logs branch (tools/push-ci-log.sh)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0 # CleanroomGradle's Versioning reads git tags
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.1" # the CleanroomModTemplate wrapper version
+      - run: set -o pipefail; gradle build --stacktrace 2>&1 | tee ../build.log
+        working-directory: cleanroom-1.12.2
+      - if: always()
+        run: bash tools/push-ci-log.sh cleanroom-1.12.2 build.log
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - if: failure()
+        run: bash tools/annotate-build-log.sh build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cleanroom-1.12.2-jar
+          path: cleanroom-1.12.2/build/libs/*.jar
+          if-no-files-found: warn
