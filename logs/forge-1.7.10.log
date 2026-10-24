@@ -48,15 +48,15 @@ Cleaning up generated debuginfo
 > Task :decompileSrgJar
 Didn't find cached decompiled jar, decompiling and saving to /home/runner/.gradle/caches/retro_futura_gradle/fernflower-cache/f857d0a5dc440e9576a099ffe2dcf0f57f62ec6a9a90cdd7e8a27d4573e0504b-d253f2106b6c42cd09e68e3eb271a05bffc1063ab065ac1a7425f1586d3b5891.jar
 Decompiling the srg jar with fernflower
-  Decompiling took 48525 ms
+  Decompiling took 28869 ms
 
 > Task :cleanupDecompSrgJar
 Fixup stage 1 - applying FF patches
-  Stage 1 took 5512 ms
+  Stage 1 took 3103 ms
 Fixup stage 2 - applying MCP patches
-  Stage 2 took 90 ms
+  Stage 2 took 53 ms
 Fixup stage 3 - applying MCP cleanup
-  Stage 3 took 10043 ms
+  Stage 3 took 5511 ms
 Saving the fixed-up jar
 
 > Task :patchDecompiledJar
@@ -264,7 +264,7 @@ Note: Recompile with -Xlint:unchecked for details.
 > Task :test NO-SOURCE
 > Task :check UP-TO-DATE
 > Task :build
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1792881956246.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1792882475526.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/integratedntwiki/integratedntwiki/forge-1.7.10/build/reports/problems/problems-report.html
 
@@ -274,5 +274,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 3m 34s
+BUILD SUCCESSFUL in 2m 57s
 38 actionable tasks: 38 executed
