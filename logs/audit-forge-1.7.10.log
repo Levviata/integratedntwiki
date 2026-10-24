@@ -1,17 +1,17 @@
-total 5352
-drwxr-xr-x  2 runner runner    4096 Oct 24 23:34 .
-drwxr-xr-x 15 runner runner    4096 Oct 24 23:35 ..
--rw-r--r--  1 runner runner 1382578 Oct 24 23:34 integratedntwiki-e93b57b-master+e93b57b83d-dirty-dev.jar
--rw-r--r--  1 runner runner 1322775 Oct 24 23:34 integratedntwiki-e93b57b-master+e93b57b83d-dirty-downgraded.jar
--rw-r--r--  1 runner runner  801199 Oct 24 23:34 integratedntwiki-e93b57b-master+e93b57b83d-dirty-predowngrade.jar
--rw-r--r--  1 runner runner  561867 Oct 24 23:34 integratedntwiki-e93b57b-master+e93b57b83d-dirty-sources.jar
--rw-r--r--  1 runner runner 1395018 Oct 24 23:34 integratedntwiki-e93b57b-master+e93b57b83d-dirty.jar
+total 5380
+drwxr-xr-x  2 runner runner    4096 Oct 24 23:55 .
+drwxr-xr-x 15 runner runner    4096 Oct 24 23:55 ..
+-rw-r--r--  1 runner runner 1390153 Oct 24 23:55 integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-dev.jar
+-rw-r--r--  1 runner runner 1330346 Oct 24 23:55 integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-downgraded.jar
+-rw-r--r--  1 runner runner  804685 Oct 24 23:55 integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-predowngrade.jar
+-rw-r--r--  1 runner runner  563694 Oct 24 23:55 integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-sources.jar
+-rw-r--r--  1 runner runner 1402657 Oct 24 23:55 integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty.jar
 
-######## forge-1.7.10/build/libs/integratedntwiki-e93b57b-master+e93b57b83d-dirty-dev.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-e93b57b-master+e93b57b83d-dirty-dev.jar (1.4M)
+######## forge-1.7.10/build/libs/integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-dev.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-dev.jar (1.4M)
 == major versions (count per version, main tree)
       2 51
-    425 52
+    427 52
 == multi-release trees
 21
 == classes (main tree) referencing java/net/http
@@ -47,7 +47,7 @@ integratedntwiki/xyz/wagyourtail/jvmdg
      58 com/levviata/integratedntwiki/shell
      50 org/cef/handler
      46 org/cef/callback
-     38 com/levviata/integratedntwiki/shell/desktop
+     40 com/levviata/integratedntwiki/shell/desktop
      32 com/levviata/integratedntwiki/compat
      31 com/levviata/integratedntwiki/mcef
      20 org/cef/network
@@ -125,7 +125,7 @@ integratedntwiki/xyz/wagyourtail
 integratedntwiki/xyz/wagyourtail/jvmdg
 == multi-release version 21 tree (package counts)
      51 META-INF/versions/21/com/levviata/integratedntwiki/shell
-     28 META-INF/versions/21/com/levviata/integratedntwiki/shell/desktop
+     30 META-INF/versions/21/com/levviata/integratedntwiki/shell/desktop
      25 META-INF/versions/21/com/levviata/integratedntwiki/mcef
      21 META-INF/versions/21/com/levviata/integratedntwiki/compat
      16 META-INF/versions/21/com/levviata/integratedntwiki/browser
@@ -141,10 +141,10 @@ integratedntwiki/xyz/wagyourtail/jvmdg
       4 META-INF/versions/21/org/cef/browser
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-e93b57b-master+e93b57b83d-dirty-downgraded.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-e93b57b-master+e93b57b83d-dirty-downgraded.jar (1.3M)
+######## forge-1.7.10/build/libs/integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-downgraded.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-downgraded.jar (1.3M)
 == major versions (count per version, main tree)
-    380 52
+    382 52
 == multi-release trees
 21
 == classes (main tree) referencing java/net/http
@@ -158,7 +158,7 @@ jar: forge-1.7.10/build/libs/integratedntwiki-e93b57b-master+e93b57b83d-dirty-do
      58 com/levviata/integratedntwiki/shell
      50 org/cef/handler
      46 org/cef/callback
-     38 com/levviata/integratedntwiki/shell/desktop
+     40 com/levviata/integratedntwiki/shell/desktop
      32 com/levviata/integratedntwiki/compat
      31 com/levviata/integratedntwiki/mcef
      20 org/cef/network
@@ -223,7 +223,7 @@ Web error: HTTP
 == any class path containing jvmdg/wagyourtail/stub
 == multi-release version 21 tree (package counts)
      51 META-INF/versions/21/com/levviata/integratedntwiki/shell
-     28 META-INF/versions/21/com/levviata/integratedntwiki/shell/desktop
+     30 META-INF/versions/21/com/levviata/integratedntwiki/shell/desktop
      25 META-INF/versions/21/com/levviata/integratedntwiki/mcef
      21 META-INF/versions/21/com/levviata/integratedntwiki/compat
      16 META-INF/versions/21/com/levviata/integratedntwiki/browser
@@ -239,10 +239,10 @@ Web error: HTTP
       4 META-INF/versions/21/org/cef/browser
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-e93b57b-master+e93b57b83d-dirty-predowngrade.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-e93b57b-master+e93b57b83d-dirty-predowngrade.jar (784K)
+######## forge-1.7.10/build/libs/integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-predowngrade.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-predowngrade.jar (788K)
 == major versions (count per version, main tree)
-    380 69
+    382 69
 == multi-release trees
 == classes (main tree) referencing java/net/http
 com/levviata/integratedntwiki/wiki/WikiSession.class
@@ -268,6 +268,7 @@ com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$TabInfo.class
 com/levviata/integratedntwiki/shell/desktop/SnapDrag$Frame.class
 com/levviata/integratedntwiki/shell/desktop/Monitor.class
 com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$MarkerPanel.class
+com/levviata/integratedntwiki/shell/desktop/AwtDiagnostics$Report.class
 com/levviata/integratedntwiki/shell/desktop/Box.class
 com/levviata/integratedntwiki/shell/Shortcuts$Binding.class
 com/levviata/integratedntwiki/shell/BrowserSession$Pending.class
@@ -279,7 +280,6 @@ com/levviata/integratedntwiki/shell/ControlList$Entry.class
 com/levviata/integratedntwiki/shell/TextField$Snapshot.class
 com/levviata/integratedntwiki/shell/ShellLayout$Rect.class
 com/levviata/integratedntwiki/shell/Shortcuts$Match.class
-com/levviata/integratedntwiki/mcef/BrowserContextMenu$Request.class
 == classes (main tree) referencing java/lang/runtime/ObjectMethods
 com/levviata/integratedntwiki/shell/Shortcuts$Described.class
 com/levviata/integratedntwiki/shell/Favicons$Gpu.class
@@ -299,6 +299,7 @@ com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$TabInfo.class
 com/levviata/integratedntwiki/shell/desktop/SnapDrag$Frame.class
 com/levviata/integratedntwiki/shell/desktop/Monitor.class
 com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$MarkerPanel.class
+com/levviata/integratedntwiki/shell/desktop/AwtDiagnostics$Report.class
 com/levviata/integratedntwiki/shell/desktop/Box.class
 com/levviata/integratedntwiki/shell/Shortcuts$Binding.class
 com/levviata/integratedntwiki/shell/BrowserSession$Pending.class
@@ -310,13 +311,12 @@ com/levviata/integratedntwiki/shell/ControlList$Entry.class
 com/levviata/integratedntwiki/shell/TextField$Snapshot.class
 com/levviata/integratedntwiki/shell/ShellLayout$Rect.class
 com/levviata/integratedntwiki/shell/Shortcuts$Match.class
-com/levviata/integratedntwiki/mcef/BrowserContextMenu$Request.class
 == downgraded API stub packages shaded into the jar
 == classes per package (top 40)
      58 com/levviata/integratedntwiki/shell
      50 org/cef/handler
      46 org/cef/callback
-     38 com/levviata/integratedntwiki/shell/desktop
+     40 com/levviata/integratedntwiki/shell/desktop
      32 com/levviata/integratedntwiki/compat
      31 com/levviata/integratedntwiki/mcef
      20 org/cef/network
@@ -382,11 +382,11 @@ Web error: HTTP
 == multi-release version 21 tree (package counts)
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-e93b57b-master+e93b57b83d-dirty.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-e93b57b-master+e93b57b83d-dirty.jar (1.4M)
+######## forge-1.7.10/build/libs/integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty.jar (1.4M)
 == major versions (count per version, main tree)
       2 51
-    425 52
+    427 52
 == multi-release trees
 21
 == classes (main tree) referencing java/net/http
@@ -422,7 +422,7 @@ integratedntwiki/xyz/wagyourtail/jvmdg
      58 com/levviata/integratedntwiki/shell
      50 org/cef/handler
      46 org/cef/callback
-     38 com/levviata/integratedntwiki/shell/desktop
+     40 com/levviata/integratedntwiki/shell/desktop
      32 com/levviata/integratedntwiki/compat
      31 com/levviata/integratedntwiki/mcef
      20 org/cef/network
@@ -500,7 +500,7 @@ integratedntwiki/xyz/wagyourtail
 integratedntwiki/xyz/wagyourtail/jvmdg
 == multi-release version 21 tree (package counts)
      51 META-INF/versions/21/com/levviata/integratedntwiki/shell
-     28 META-INF/versions/21/com/levviata/integratedntwiki/shell/desktop
+     30 META-INF/versions/21/com/levviata/integratedntwiki/shell/desktop
      25 META-INF/versions/21/com/levviata/integratedntwiki/mcef
      21 META-INF/versions/21/com/levviata/integratedntwiki/compat
      16 META-INF/versions/21/com/levviata/integratedntwiki/browser
