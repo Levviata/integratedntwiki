@@ -65,3 +65,7 @@ references `WikiEvents` uses; Fabric API 26.2 signatures (`KeyMappingHelper`, `S
 Still to confirm by building: JEI artifact `jei-26.2-fabric-api:30.39.0.233`, that vanilla 26.2 has no other NeoForge-only member
 used by the shared screens (a scan of the NeoForge patches found only the two seams and `WikiKeys`), and
 that the `renderFrame` hook runs every frame.
+
+## Levviata
+
+These comments take authority over any other "verification" or "test" comment. I have partially tested the mod, and it seems to work fine.
