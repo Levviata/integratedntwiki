@@ -134,7 +134,7 @@ configurations {
 
 dependencies {
     // NTM Next (required) - version is set in gradle.properties
-    implementation("com.hbm:ntm-next-neoforge:${ntm_version}+mc26.2")
+    compileOnly("com.hbm:ntm-next-neoforge:${ntm_version}+mc26.2")
 
     // JEI is optional: compile against the API only (same artifact NTM Next uses)
     compileOnly("mezz.jei:jei-26.2-common-api:${jei_version}")
