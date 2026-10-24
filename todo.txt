@@ -1,24 +1,8 @@
-l 6 ->
-implemented
-
-issues:
-
-mailto and emails don't work (regression)
-
-The URL bar hover should be placed at directly on top of it, so it opens when you hover the url bar directly.
-
-snapping should have a reduced timer when reaching the border of the screen, so a intentioned snap takes a reduced time to work and a non-intentioned takes more time
-
-when opening the browser on another screen, the screen becomes unusable.
-
-I cant pop out the browser neither using the menu option (its there but I cant click it) or tear it out by dragging it outside the window
-
 l 3 ->
 
 1.20.1 fabric and forge port
 
-
-issues:
+l 7 ->
 
 Having the wiki screen in-bounds in minecraft's window makes any screen below break when the browser renders, so I want the previous behaviour.
 
