@@ -1,4 +1,5 @@
 l 6 ->
+implemented
 
 issues:
 
@@ -11,3 +12,7 @@ snapping should have a reduced timer when reaching the border of the screen, so 
 when opening the browser on another screen, the screen becomes unusable.
 
 I cant pop out the browser neither using the menu option (its there but I cant click it) or tear it out by dragging it outside the window
+
+l 3 ->
+
+1.20.1 fabric and forge port
