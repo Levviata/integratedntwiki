@@ -8,6 +8,8 @@ Ports must be repeatable, maintainable, and behaviorally consistent. A port must
 
 **NeoForge 26.2 is the authoritative behavioral reference.** Other targets are implementations of that behavior.
 
+If no ports have been started, you can identify the current project as NeoForge 26.2.
+
 ---
 
 ## 2. Supported Targets
