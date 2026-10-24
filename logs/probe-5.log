@@ -1,0 +1,575 @@
+
+######## CleanroomModTemplate
+.
+..
+.editorconfig
+.git
+.gitattributes
+.github
+.gitignore
+HEADER
+LICENSE
+README.md
+build.gradle
+checkstyle.xml
+cliff.toml
+formatj.toml
+gradle
+gradle.properties
+gradlew
+gradlew.bat
+settings.gradle
+src
+tokens.properties
+./build.gradle
+./HEADER
+./gradlew
+./.github/workflows/ci.yml
+./.github/workflows/release.yml
+./LICENSE
+./.gitignore
+./formatj.toml
+./.gitattributes
+./.editorconfig
+./src/main/resources/mcmod.info
+./src/main/resources/pack.mcmeta
+./src/main/java/com/example/modid/ExampleMod.java
+./settings.gradle
+./README.md
+./checkstyle.xml
+./cliff.toml
+./gradlew.bat
+./gradle/wrapper/gradle-wrapper.jar
+./gradle/wrapper/gradle-wrapper.properties
+./gradle.properties
+./tokens.properties
+=== README.md
+# CleanroomModTemplate
+
+A mod development template for Cleanroom. Requires Cleanroom 0.7.0 or above. Uses [CleanroomGradle](https://github.com/CleanroomMC/CleanroomGradle) and [Conventions](https://github.com/CleanroomMC/Conventions).
+
+## Getting Started
+
+1. Set `root_package`, `mod_id` and `mod_name` in `gradle.properties`, and move the sources to match.
+2. Set `conventions.license`, then run `./gradlew extractConventions applyLicenseHeader`.
+3. Run `./gradlew runClient`.
+
+Every other option is documented next to its property in `gradle.properties`.
+
+## Versioning
+
+The version is computed from git tags. Tag `1.0.0` on `main` to release it, `./gradlew -q printVersion` prints the current value.
+
+## Tokens
+
+`@{NAME}` markers in classes and resources are replaced at build time. `tokens.properties` declares them.
+=== settings.gradle
+pluginManagement {
+    repositories {
+        maven {
+            url = 'https://maven.cleanroommc.com'
+        }
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    id 'com.cleanroommc.cleanroomgradle.settings' version '0.22.0'
+}
+=== build.gradle
+plugins {
+    id 'java'
+    id 'com.cleanroommc.cleanroomgradle'
+    id 'com.cleanroommc.conventions' version '1.4.0'
+}
+
+group = root_package
+
+base {
+    archivesName = mod_id
+}
+
+def accessTransformerNames = access_transformers.tokenize()
+def dependOnHei = depend_on_hei.toBoolean()
+def heiDependency = { dependOnHei ? it.requires('had-enough-items') : it.optional('had-enough-items') }
+
+conventions {
+    if (mod_authors) {
+        author = mod_authors
+    }
+    mods {
+        if (curseforge_project_id) {
+            curseforge {
+                projectId = curseforge_project_id
+                heiDependency(it)
+            }
+        }
+        if (modrinth_project_id) {
+            modrinth {
+                projectId = modrinth_project_id
+                heiDependency(it)
+            }
+        }
+    }
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name 'CurseMaven'
+                url 'https://curse.cleanroommc.com'
+            }
+        }
+        filter {
+            includeGroup 'curse.maven'
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name 'CleanroomMC'
+                url 'https://maven.cleanroommc.com'
+            }
+        }
+        filter {
+            includeGroup 'mezz'
+        }
+    }
+}
+
+dependencies {
+    implementation cleanroom.userdev(cleanroom_version) {
+        accessTransformers.from(accessTransformerNames.collect { "src/main/resources/META-INF/$it" })
+    }
+    if (dependOnHei) {
+        implementation 'mezz:jei:4.36.1:dev'
+    } else {
+        runtimeOnly 'mezz:jei:4.36.1:dev'
+    }
+}
+
+cleanroom {
+    runs {
+        client {
+            configure {
+                username = minecraft_username
+                jvmArgs extra_jvm_args.tokenize()
+            }
+        }
+        server {
+            configure {
+                jvmArgs extra_jvm_args.tokenize()
+            }
+        }
+    }
+}
+
+tokenEnvoy {
+    set 'MOD_VERSION', project.version
+    set 'MOD_AUTHORS', mod_authors.tokenize(',')*.trim().join('", "')
+    set file('tokens.properties')
+}
+
+jar {
+    manifest {
+        if (accessTransformerNames) {
+            attributes 'FMLAT': accessTransformerNames.join(' ')
+        }
+        if (coremod_plugin_class) {
+            attributes 'FMLCorePlugin': coremod_plugin_class
+            if (coremod_includes_mod.toBoolean()) {
+                attributes 'FMLCorePluginContainsFMLMod': true, 'ForceLoadAsMod': true
+            }
+        }
+    }
+}
+
+tasks.withType(Checkstyle).configureEach {
+    enabled = enable_checkstyle.toBoolean()
+}
+
+tasks.matching { it.name in ['clearSkiesCheck', 'formatJavaCheck'] }.configureEach {
+    enabled = enable_formatting.toBoolean()
+}
+
+// TODO: fundamental Foundation issue
+tasks.withType(JavaExec).configureEach {
+    systemProperty 'foundation.loadsall', 'true'
+}
+=== gradle.properties
+org.gradle.configuration-cache = true
+
+# Cleanroom
+# This template only works with Cleanroom 0.7.0 and above
+cleanroom_version = 0.7.4-alpha
+
+# Mod Information
+# The version is computed from git tags by Versioning, run `gradlew -q printVersion` to see it
+# Tag `1.0.0` to release it. A suffix on the tag picks the release type:
+#   1.0.0-alpha    = alpha
+#   1.0.0-beta     = beta
+#   1.0.0-rc       = release candidate, uploaded to CurseForge and Modrinth as beta
+#   1.0.0-release  = release, same as the bare `1.0.0`
+# Untagged builds inherit the type of the highest staged tag in the same major version,
+# else beta below 1.0.0 and release from there on
+root_package = com.example
+mod_id = modid
+mod_name = Mod Name
+
+# Mod Metadata (Optional)
+# Every property in the two sections above and below is a Token Envoy token, see tokens.properties
+mod_description =
+mod_url =
+mod_update_json =
+# Delimit authors with commas. When set, they also become the copyright holder in LICENSE and HEADER
+mod_authors =
+mod_credits =
+mod_logo_path =
+
+# Run Configurations
+# Delimit multiple JVM arguments with spaces
+minecraft_username = Developer
+extra_jvm_args =
+
+# Dependencies
+# true: HEI is on the runtime classpath and a required dependency on CurseForge and Modrinth
+# false: HEI is compile-only and an optional dependency on CurseForge and Modrinth
+depend_on_hei = false
+
+# Access Transformers (Optional)
+# File names under src/main/resources/META-INF, delimited with spaces, e.g. modid_at.cfg
+access_transformers =
+
+# Coremod (Optional)
+# Fully-qualified name of the class implementing IFMLLoadingPlugin
+coremod_plugin_class =
+# Set to false when the coremod jar has no @Mod class
+coremod_includes_mod = true
+
+# Mixin (Optional)
+# Name of the refmap the Mixin config points at, e.g. mixins.modid.refmap.json
+# Setting it adds the Mixin annotation processors and puts the refmap in both jars
+cg.userdev.refmap =
+
+# Publishing (Optional), ran by the release workflow through `publishMods`
+# Provide secrets: CURSEFORGE_TOKEN, MODRINTH_TOKEN
+# The CurseForge project ID is the numerical ID and not the slug
+curseforge_project_id =
+modrinth_project_id =
+
+# Conventions (https://github.com/CleanroomMC/Conventions#configuration)
+# One of: free (MIT), open (LGPLv3), visible (CleanroomMC License), none
+# Run `gradlew extractConventions applyLicenseHeader` after changing it
+conventions.license = open
+conventions.javaMajor = 25
+# Code Style
+# When true, `gradlew build` fails on a violation. The `Apply` tasks work either way
+# Checkstyle, with the rules in checkstyle.xml. It also requires the license header on every Java file
+enable_checkstyle = false
+# FormatJ and ClearSkies, fix with `gradlew clearSkiesApply formatJavaApply`
+enable_formatting = false
+
+# The branch release tags are cut from
+versioning.releaseBranch = main
+=== gradle/wrapper/gradle-wrapper.properties
+distributionBase=GRADLE_USER_HOME
+distributionPath=wrapper/dists
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.8.1-bin.zip
+networkTimeout=10000
+retries=0
+retryBackOffMs=500
+validateDistributionUrl=true
+zipStoreBase=GRADLE_USER_HOME
+zipStorePath=wrapper/dists
+=== .github/workflows/ci.yml
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'develop/**'
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, review_requested]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: CleanroomMC/Conventions/.github/workflows/build.yml@1.4.0
+    with:
+      release-branch: main
+=== .github/workflows/release.yml
+name: Release
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+      - '[0-9]+.[0-9]+.[0-9]+-*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+
+jobs:
+  release:
+    uses: CleanroomMC/Conventions/.github/workflows/release.yml@1.4.0
+    with:
+      publish-maven: false
+      # Needs curseforge_project_id or modrinth_project_id in gradle.properties, and the matching token secret
+      publish-mods: true
+    secrets: inherit
+src/main/resources/mcmod.info
+src/main/resources/pack.mcmeta
+src/main/java/com/example/modid/ExampleMod.java
+=== src/main/resources/mcmod.info
+[{
+	"modid": "@{MOD_ID}",
+	"name": "@{MOD_NAME}",
+	"version": "@{MOD_VERSION}",
+	"mcversion": "1.12.2",
+	"description": "@{MOD_DESCRIPTION}",
+	"authorList": ["@{MOD_AUTHORS}"],
+	"credits": "@{MOD_CREDITS}",
+	"url": "@{MOD_URL}",
+	"updateJSON": "@{MOD_UPDATE_JSON}",
+	"logoFile": "@{MOD_LOGO_PATH}"
+}]
+=== src/main/java/com/example/modid/ExampleMod.java
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ * SPDX-License-Identifier: LGPL-3.0-only
+ */
+
+package com.example.modid;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+
+@Mod(modid = "@{MOD_ID}", name = "@{MOD_NAME}", version = "@{MOD_VERSION}")
+public class ExampleMod {
+
+    public static final Logger LOGGER = LogManager.getLogger("@{MOD_NAME}");
+
+    /**
+     * <a href="https://cleanroommc.com/wiki/forge-mod-development/event#overview">
+     *     Take a look at how many FMLStateEvents you can listen to via the @Mod.EventHandler annotation here
+     * </a>
+     */
+    @Mod.EventHandler
+    public void preInit(FMLPreInitializationEvent event) {
+        LOGGER.info("Hello From {}!", "@{MOD_NAME}");
+    }
+
+}
+
+######## CleanroomGradle readme
+=== README.md
+# CleanroomGradle
+
+Gradle plugin for Cleanroom Loader development and Cleanroom-targeted mod development. The current release is `0.17.0`.
+
+## Usage
+
+The settings plugin adds the following maven repositories:
+  - Maven Central
+  - CleanroomMC (proxies MinecraftForge's maven)
+  - Mojang Libraries
+
+The project plugin registers the main toolchain and development tasks.
+
+```groovy file="settings.gradle"
+pluginManagement {
+    repositories {
+        maven {
+            url = 'https://maven.cleanroommc.com'
+        }
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    id 'com.cleanroommc.cleanroomgradle.settings' version '0.17.0'
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0' // If auto-provisioning is needed
+}
+```
+
+```groovy file="build.gradle"
+plugins {
+    id 'java'
+    id 'com.cleanroommc.cleanroomgradle'
+}
+```
+
+## Modes
+
+The plugin stays inert until an environment is registered.
+
+Loader and standalone vanilla development still use
+`cleanroom.mode = 'loader'` and `cleanroom.mode = 'vanilla'`.
+
+Whereas a mod workspace (userdev) is activated by its dependency:
+
+```groovy
+dependencies {
+    // Selects Cleanroom version 0.7.0-alpha
+    implementation cleanroom.userdev('0.7.0-alpha') {
+        accessTransformers.from('src/main/resources/META-INF/modid_at.cfg') // Optional
+    }
+}
+```
+
+## Configuration
+
+```groovy
+cleanroom {
+    caches {
+        // Global cache
+        directory = layout.projectDirectory.dir('.gradle/cleanroom-shared')
+        // 1.12.2 toolchain cache
+        versionDirectory = layout.projectDirectory.dir('.gradle/cleanroom-shared/versions/1.12.2')
+        // Project local generated/intermediate data
+        localDirectory = layout.buildDirectory.dir('cleanroom_gradle')
+        // Loader defaults false; other modes default true
+        discardIntermediates = true
+    }
+
+    mappings {
+        // Optional editable Tiny v2 source at <directory>/mappings.tiny
+        namesDirectory = layout.projectDirectory.dir('mappings')
+    }
+
+    loader {
+        accessTransformers.from('src/main/resources/META-INF/accesstransformer.cfg')
+        sideAnnotationStrippers.from('src/main/resources/META-INF/side_annotation_stripper.cfg')
+        intermediateRuns = true
+    }
+}
+```
+
+- The unsuffixed vanilla tasks always target Minecraft 1.12.2 and resolve that version through Mojang's launcher manifest into the shared cache.
+- Named vanilla environments are the way to work with other Minecraft versions.
+  - Available in every project mode. Override the Java launcher for a named environment with `javaVersion`.
+- For several versions in one project, declare them together:
+
+```groovy
+cleanroom {
+    vanilla {
+        "1.4.7" {
+            client {
+                args '--demo'
+                maxHeapSize = '2G'
+            }
+            server {
+                args '--custom-server-argument'
+            }
+        }
+        "26.1" {
+            javaVersion = 25 // Defaults to launcher metadata otherwise
+        }
+    }
+}
+```
+
+Letters, numbers, dots, underscores, and hyphens are accepted in environment names.
+
+An alias can target a different version:
+
+```groovy
+cleanroom {
+    vanilla {
+        legacy {
+            version = '1.4.7'
+        }
+    }
+}
+```
+
+That creates `runLegacyClient` while targeting Minecraft `1.4.7`.
+
+Named environments share downloaded assets and per-version metadata/JARs, but use isolated dependency configurations, extracted natives, and run directories.
+Launcher metadata supplies each vanilla client's main class and arguments.
+
+## Runs
+
+Use `cleanroom.runs` to configure existing runs and create custom runs.
+Each short name maps to `run` followed by the name with its first letter capitalized.
+
+```groovy
+cleanroom {
+    runs {
+        client { // Configures existing "runClient"
+            configure {
+                username = 'Developer'
+                jvmArgs '-Dmixin.debug.export=true'
+            }
+        }
+        custom { // Creates new "runCustom"
+            configure {
+                username = 'Tester'
+                maxHeapSize = '3G'
+                args '--demo'
+            }
+            inherit = 'client'
+        }
+    }
+}
+```
+
+- `inherit` can appear anywhere in the outer block and can reference a run declared later.
+- The parent supplies its built-in launch setup and its `configure` blocks before the child's `configure` blocks execute.
+- Inheritance can follow a chain of runs. Each block configures the destination task; `name` refers to that task.
+
+| Runs                                                                                   | Availability                                      |
+|----------------------------------------------------------------------------------------|---------------------------------------------------|
+| `client`, `server`                                                                     | Userdev mode                                      |
+| `vanillaClient`, `vanillaServer`                                                       | Any selected project mode                         |
+| `cleanroomClient`, `cleanroomServer`, `cleanroomNsightClient`                          | Loader mode                                       |
+| `srgClient`, `srgServer`, `reobfSrgClient`, `reobfSrgServer`, `mcpClient`, `mcpServer` | Loader mode with `loader.intermediateRuns = true` |
+| `<name>Client`, `<name>Server`                                                         | A declared named vanilla environment              |
+
+Kotlin DSL can use the typed `configure` overload to access the full task API.
+
+```kotlin
+import com.cleanroommc.gradle.api.task.mc.RunMinecraft
+
+cleanroom {
+    runs {
+        register("custom") {
+            inherit.set("client")
+            configure(RunMinecraft::class.java) {
+                username.set("Tester")
+                jvmArgs("-Dexample=true")
+            }
+        }
+    }
+}
+```
+
+## Mod Artifacts
+
+`assemble` produces both jars in `build/libs`. Maven uses different classifiers.
+
+| Names | BuilCHANGELOG.md
+HEADER
+LICENSE
+README.md
+build.gradle
+checkstyle.xml
+cliff.toml
+formatj.toml
+gradle
+gradle.properties
+gradlew
+gradlew.bat
+settings.gradle
+src
