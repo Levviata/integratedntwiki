@@ -24,7 +24,7 @@ If no ports have been started, you can identify the current project as NeoForge 
 | Fabric   | 1.21.1            | Low      | Supported         |
 | Forge    | 1.20.1            | **High** | Supported         |
 | Fabric   | 1.20.1            | **High** | Supported         |
-| Forge    | 1.12.2            | **High** | Supported         |
+| Cleanroom | 1.12.2           | **High** | Supported         |
 | Forge    | 1.7.10            | **High** | Supported         |
 
 This table is the authoritative supported-target list.
@@ -172,7 +172,7 @@ Unless the task specifies otherwise, prioritize:
 1. NeoForge 26.2 — authoritative and protected.
 2. Fabric 26.2.
 3. Forge/Fabric 1.20.1.
-4. Forge 1.12.2.
+4. Cleanroom 1.12.2 (the only 1.12.2 loader: CleanroomModTemplate layout).
 5. Forge 1.7.10.
 6. NeoForge/Fabric 26.1.2.
 7. NeoForge/Fabric 1.21.1.
@@ -246,7 +246,7 @@ High-priority targets are:
 - Fabric 26.2
 - Forge 1.20.1
 - Fabric 1.20.1
-- Forge 1.12.2
+- Cleanroom 1.12.2
 - Forge 1.7.10
 
 Low-priority targets are:
