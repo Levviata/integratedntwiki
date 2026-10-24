@@ -8,7 +8,35 @@
 
 // Seams for every 1.12.2 target (Minecraft-version common layer). [from, to, expected number of matches over all staged files]
 ext.integratedntwikiCommonSeams = [
-    // (seams are added as the CI compile of cleanroom-1.12.2 shows what the shared sources need)
+    // 26.x input / graphics / text / widget types -> 1.12.2 stand-ins in com.levviata.integratedntwiki.compat (our own package, no namespace squatting)
+    [from: 'import net.minecraft.client.gui.GuiGraphicsExtractor;', to: 'import com.levviata.integratedntwiki.compat.GuiGraphicsExtractor;', count: 3],
+    [from: 'import net.minecraft.client.input.KeyEvent;', to: 'import com.levviata.integratedntwiki.compat.KeyEvent;', count: 3],
+    [from: 'import net.minecraft.client.input.MouseButtonEvent;', to: 'import com.levviata.integratedntwiki.compat.MouseButtonEvent;', count: 2],
+    [from: 'import net.minecraft.client.input.CharacterEvent;', to: 'import com.levviata.integratedntwiki.compat.CharacterEvent;', count: 3],
+    [from: 'import net.minecraft.resources.Identifier;', to: 'import com.levviata.integratedntwiki.compat.Identifier;', count: 3],
+    [from: 'import net.minecraft.client.renderer.RenderPipelines;', to: 'import com.levviata.integratedntwiki.compat.RenderPipelines;', count: 1],
+    [from: 'import net.minecraft.client.gui.screens.Screen;', to: 'import com.levviata.integratedntwiki.compat.Screen;', count: 2],
+    [from: 'import net.minecraft.client.Minecraft;', to: 'import com.levviata.integratedntwiki.compat.Minecraft;', count: 6],
+    [from: 'import net.minecraft.network.chat.Component;', to: 'import com.levviata.integratedntwiki.compat.Component;', count: 6],
+    [from: 'import net.minecraft.network.chat.Style;', to: 'import com.levviata.integratedntwiki.compat.Style;', count: 1],
+    [from: 'import net.minecraft.util.FormattedCharSequence;', to: 'import com.levviata.integratedntwiki.compat.FormattedCharSequence;', count: 1],
+    [from: 'import net.minecraft.client.gui.Font;', to: 'import com.levviata.integratedntwiki.compat.Font;', count: 1],
+    [from: 'import net.minecraft.client.gui.components.EditBox;', to: 'import com.levviata.integratedntwiki.compat.EditBox;', count: 1],
+    [from: 'import net.minecraft.client.gui.components.Button;', to: 'import com.levviata.integratedntwiki.compat.Button;', count: 1],
+    [from: 'import net.minecraft.client.gui.components.AbstractWidget;', to: 'import com.levviata.integratedntwiki.compat.AbstractWidget;', count: 1],
+    [from: 'import net.minecraft.client.KeyMapping;', to: 'import com.levviata.integratedntwiki.compat.KeyMapping;', count: 1],
+    [from: 'import com.mojang.blaze3d.platform.NativeImage;', to: 'import com.levviata.integratedntwiki.compat.NativeImage;', count: 2],
+    [from: 'import net.minecraft.client.renderer.texture.DynamicTexture;', to: 'import com.levviata.integratedntwiki.compat.DynamicTexture;', count: 2],
+    // GLFW: Cleanroom has LWJGL 3 + an LWJGL 2 input layer but no GLFW; compat.GLFW translates the key codes (see COMPAT.md)
+    [from: 'import org.lwjgl.glfw.GLFW;', to: 'import com.levviata.integratedntwiki.compat.GLFW;', count: 8],
+    [from: 'import org.lwjgl.glfw.GLFWImage;', to: 'import com.levviata.integratedntwiki.compat.GLFWImage;', count: 1],
+    [from: 'import static org.lwjgl.glfw.GLFW.*;', to: 'import static com.levviata.integratedntwiki.compat.GLFW.*;', count: 1],
+    // fully qualified uses of the same types
+    [from: 'net.minecraft.client.Minecraft minecraft', to: 'com.levviata.integratedntwiki.compat.Minecraft minecraft', count: 4],
+    [from: 'net.minecraft.client.KeyMapping key', to: 'com.levviata.integratedntwiki.compat.KeyMapping key', count: 1],
+    [from: 'com.mojang.blaze3d.platform.InputConstants.getKey(key.saveString()).getValue()', to: 'key.glfwKey()', count: 1],
+    // the key mappings registered right now (a method here: 1.12.2 keeps them in GameSettings)
+    [from: 'mc.options.keyMappings;', to: 'mc.options.keyMappings();', count: 1],
 ]
 
 // Shared classes replaced for every 1.12.2 target (the replacements live in common-1.12.2/src/main/java).
@@ -67,7 +95,28 @@ ext.integratedntwikiStaging = { Project p, List<String> loaderReplaced, List<Map
         srcDir '../java-cef/java'
         exclude '**/tests/**'
     }
+    // 1.12.2 reads .lang files, not JSON: the shared JSON language files are converted (same keys and texts), the JSON is not shipped.
+    def langDir = p.layout.buildDirectory.dir('generated-lang')
+    p.tasks.register('generateLangFiles') {
+        def source = p.layout.projectDirectory.dir('../src/main/resources/assets')
+        inputs.dir(source)
+        outputs.dir(langDir)
+        doLast {
+            def out = langDir.get().asFile
+            out.deleteDir()
+            p.fileTree(dir: source.asFile, include: '*/lang/*.json').files.each { f ->
+                def ns = f.parentFile.parentFile.name
+                def entries = new groovy.json.JsonSlurper().parse(f, 'UTF-8') as Map
+                def target = new File(out, "assets/${ns}/lang/${f.name.replace('.json', '.lang')}")
+                target.parentFile.mkdirs()
+                target.setText(entries.collect { k, v -> "${k}=${v.toString().replace('\\', '\\\\').replace('\n', '\\n')}" }.join('\n') + '\n', 'UTF-8')
+            }
+        }
+    }
     p.sourceSets.main.resources.srcDir '../src/main/resources'
+    p.sourceSets.main.resources.exclude 'assets/*/lang/*.json'
+    p.sourceSets.main.resources.srcDir langDir
+    p.tasks.named('processResources') { dependsOn 'generateLangFiles' }
 
     p.tasks.named('compileJava') { dependsOn 'stageCommonSources', 'verifyJcefSources' }
     p.tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn 'stageCommonSources' }
