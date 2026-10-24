@@ -4,6 +4,8 @@ NeoForge 26.2 (`../src`, `../build.gradle`, ...) is authoritative and **not modi
 standalone Gradle builds (Java 17) that compile the same shared sources plus `common-1.20.1/` plus a small loader layer.
 Build: `cd forge-1.20.1 && ./gradlew build` / `cd fabric-1.20.1 && ./gradlew build`. Both need `../java-cef` like the other targets.
 
+> **CI update (2026-10-24):** the GitHub Actions workflow `build.yml` compiled and packaged this target successfully (run 40131378197), so the version numbers, plugin ids and seam counts below are confirmed to resolve and compile. Gameplay was not run; the "NOT verified" list below now applies to runtime behaviour only.
+
 ## Layer map (PORTING_GUIDELINE §5/§6)
 
 | Layer                   | Where                                                    | What                                                                                                                                           |

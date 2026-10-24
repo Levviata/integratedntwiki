@@ -5,6 +5,8 @@ standalone Gradle builds (Java 21) that compile the same shared sources through 
 loader layer. Build: `cd neoforge-1.21.1 && ./gradlew build` / `cd fabric-1.21.1 && ./gradlew build`. Both need `../java-cef` like the other targets.
 This is the 1.20.1 pattern (`../common-1.20.1/COMPAT.md`) applied to 1.21.1; the 1.20.1 compat files that are identical are compiled from there, not copied.
 
+> **CI update (2026-10-24):** the GitHub Actions workflow `build.yml` compiled and packaged this target successfully (run 40131378197), so the version numbers, plugin ids and seam counts below are confirmed to resolve and compile. Gameplay was not run; the "NOT verified" list below now applies to runtime behaviour only.
+
 ## Layer map (PORTING_GUIDELINE §5/§6)
 
 | Layer                   | Where                                                          | What                                                                                                                       |
