@@ -66,6 +66,7 @@ Before making changes, identify the files/directories belonging exclusively to N
 
 When working on another target:
 
+(NeoForge 26.2)
 - Inspect 26.2 freely.
 - Compare behavior against 26.2 freely.
 - Use 26.2 as the behavioral reference.
@@ -78,66 +79,44 @@ The shared porting architecture must be built around the protected implementatio
 
 ---
 
-## 5. Architecture
+## 5. Architecture and Maintenance Hierarchy
 
-Other supported targets may share as much implementation as is practical.
+Targets should share implementation where this reduces **total maintenance effort**. Minimum file count is not the goal.
 
-The goal is **minimum total maintenance effort**, not minimum file count.
+Use this hierarchy by **specificity**, not as a mandatory dependency graph:
 
-### Common
+```text
+Project-Wide Common
+        ↓
+Minecraft-Version Common
+        ↓
+Loader-Specific
+        ↓
+Target-Specific
+```
 
-Contains logic independent of a specific Minecraft/loader API:
+Place code at the **highest layer that can contain it correctly without unnecessary coupling**.
 
-- Feature/application logic
-- Data handling
-- Configuration semantics
-- Browser/wiki logic
-- Search logic
-- Input semantics
-- Portable UI state/navigation
+### Project-Wide Common
+Logic independent of Minecraft version and loader: feature/application logic, data handling, configuration semantics, browser/wiki and search logic, input semantics, and portable UI state/navigation.
+
+### Minecraft-Version Common
+Implementation shared by loaders using the same Minecraft version, including version-specific Minecraft APIs, rendering/screens/input, registries/networking, Minecraft integration, and Minecraft-version-specific MCEF integration.
 
 ### Loader-Specific
-
-Contains functionality tied to NeoForge, Fabric, or Forge:
-
-- Mod initialization
-- Event registration
-- Keybind registration
-- Registry integration
-- Loader lifecycle
-- Loader networking
-- Loader-specific configuration
-- Loader-specific client integration
-
-### Minecraft-Version-Specific
-
-Contains APIs or behavior that changed between Minecraft versions:
-
-- Rendering
-- Screens/GUIs
-- Input APIs
-- Registries
-- Items/blocks/entities/fluids
-- Networking
-- Window integration
-- Lifecycle APIs
+Functionality tied to Forge, Fabric, or NeoForge: initialization, events/keybinds, registries, lifecycle/networking, configuration, and client integration. Share across Minecraft versions only when APIs are sufficiently compatible.
 
 ### Target-Specific
+Code tied to one exact Minecraft + loader combination that cannot reasonably be isolated above this layer, such as unique APIs, lifecycle/window integration, dependencies, workarounds, or MCEF integration. Keep this layer as small as practical.
 
-Contains code that depends on a particular Minecraft + loader combination and cannot reasonably be isolated into another layer.
+### Placement Rule
+Ask in order:
+1. Can the code be independent of Minecraft and loader APIs?
+2. If not, can it be shared by loaders for this Minecraft version?
+3. If not, can it be shared by this loader across compatible versions?
+4. If not, is it genuinely target-specific?
 
-Examples include:
-
-- Unique APIs
-- Target-specific lifecycle behavior
-- Target-specific window integration
-- Target-specific dependency integration
-- Target-specific workarounds
-- Target-specific MCEF integration
-
-Keep target-specific code as small and isolated as practical.
-
----
+Do not force sharing when it makes compatibility fragile or harder to maintain. Do not duplicate logic merely because target-specific code is faster to write.
 
 ## 6. Version Sharing
 
@@ -168,6 +147,35 @@ Do not force versions to share code merely because they are numerically close.
 Do not introduce abstractions that make version differences harder to understand or maintain.
 
 ---
+
+## 7.1 Porting Decision Rules
+
+### A. Do Not Guess
+Do not invent API behavior, dependency compatibility, or target capabilities. Inspect source, mappings, documentation, build configuration, or existing implementations first. If uncertainty remains, state it rather than guessing.
+
+### B. Do Not Silently Fix NeoForge 26.2
+During normal ports, preserve NeoForge 26.2 behavior. Do not silently fix suspected bugs or change the reference; report suspected issues separately unless a NeoForge 26.2 change is explicitly requested.
+
+### C. Keep Port Scope Narrow
+Modify only what is needed for the target. Avoid unrelated cleanup, modernization, formatting, renaming, refactoring, or dependency changes unless required or explicitly requested.
+
+### D. Control Dependencies
+Do not upgrade, downgrade, replace, or remove dependencies merely to match another target. Any dependency change needs a target-specific reason.
+
+### E. Treat Build Configuration as Target Code
+Build files, loader metadata, mappings, mixins, access/run configuration, generated resources, and dependency declarations are part of the target. Change them only when required and justified.
+
+### F. Default Port Order
+Unless the task specifies otherwise, prioritize:
+1. NeoForge 26.2 — authoritative and protected.
+2. Fabric 26.2.
+3. Forge/Fabric 1.20.1.
+4. Forge 1.12.2.
+5. Forge 1.7.10.
+6. NeoForge/Fabric 26.1.2.
+7. NeoForge/Fabric 1.21.1.
+
+This is a default order, not a restriction on explicitly requested targets.
 
 ## 7. Compatibility Boundary
 
@@ -256,14 +264,14 @@ This does not permit omitting difficult work from high-priority targets.
 
 ## 10. Porting Workflow
 
-When porting from 26.2 NeoForge to another target:
+When porting from NeoForge 26.2 to another target:
 
 ### 1. Inspect
 
 Before editing:
 
 - Inspect the repository structure.
-- Identify the 26.2 implementation.
+- Identify the NeoForge 26.2 implementation.
 - Identify existing compatibility layers.
 - Identify the target version and loader.
 - Check existing implementations of similar functionality.
@@ -306,7 +314,7 @@ Do not assume similarly named APIs behave identically.
 - Reuse existing compatibility solutions where appropriate.
 - Add version/loader/target-specific code where necessary.
 - Keep differences isolated.
-- Do not modify the protected 26.2 implementation.
+- Do not modify the protected NeoForge 26.2 implementation.
 - Do not rewrite unrelated working code.
 
 ### 6. Build and Test
@@ -323,7 +331,7 @@ Compilation is necessary but not sufficient.
 
 ### 7. Compare
 
-Compare the target against 26.2:
+Compare the target against NeoForge 26.2:
 
 - Same operation?
 - Same inputs?
@@ -338,7 +346,7 @@ Compare the target against 26.2:
 For unavoidable differences, record:
 
 - Feature
-- Intended 26.2 behavior
+- Intended NeoForge 26.2 behavior
 - Target behavior
 - Technical reason
 - Whether the limitation may be solvable later
@@ -415,7 +423,7 @@ Avoid:
 - Target-specific code leaking into shared code.
 - Removing functionality because it is inconvenient to port.
 
-When 26.2 behavior changes, determine whether the change must propagate to other targets.
+When NeoForge 26.2 behavior changes, determine whether the change must propagate to other targets.
 
 When a target requires a workaround, isolate it to that target whenever possible.
 
@@ -436,7 +444,7 @@ For relevant dependencies, consider:
 - Equivalent alternatives
 - Required compatibility adapters
 
-Do not assume a dependency available on 26.2 works on another target.
+Do not assume a dependency available on NeoForge 26.2 works on another target.
 
 Configuration should preserve the same conceptual settings across targets.
 
@@ -470,57 +478,53 @@ Do not make a client feature depend on a server implementation merely because a 
 
 ## 16. AI-Assisted Porting Rules
 
-When asked to port, modify, or synchronize a target, the AI must:
+### MUST
+- Inspect the repository before editing; identify the target version/loader and read the porting documentation and matrix.
+- Identify the authoritative NeoForge 26.2 implementation and treat it as read-only unless explicitly asked to change NeoForge 26.2.
+- Understand feature behavior and inspect existing compatibility solutions before editing.
+- Preserve NeoForge 26.2 behavior wherever technically possible.
+- Place new code at the highest appropriate layer in the architecture hierarchy.
+- Isolate version-, loader-, and target-specific differences.
+- Build and test the affected target where possible; compare its behavior against NeoForge 26.2.
+- Update the porting matrix and document significant unavoidable differences.
 
-- Inspect the repository before editing.
-- Identify the 26.2 NeoForge implementation.
-- Treat 26.2 NeoForge as authoritative.
-- Treat 26.2 NeoForge as read-only unless the task explicitly requests a 26.2 change.
-- Identify the target version and loader.
-- Read the porting documentation and matrix.
-- Search for existing compatibility solutions.
-- Understand the feature before changing it.
-- Preserve intended behavior.
-- Reuse existing abstractions where appropriate.
-- Share code between targets when doing so reduces total maintenance effort.
-- Keep version/loader/target-specific code isolated.
-- Build the affected target.
-- Test the affected functionality where possible.
-- Update the matrix.
-- Document significant differences.
+### SHOULD
+- Reuse abstractions and compatibility solutions when appropriate.
+- Share code when doing so reduces total maintenance effort.
+- Prefer small interfaces over broad abstraction systems.
+- Keep workarounds at the narrowest applicable layer.
+- Leave the project at least as portable as before the port.
 
-The AI must not:
+### MAY
+- Create version-common, loader-specific, or target-specific implementations.
+- Introduce adapters when they genuinely isolate API differences.
+- Refactor target code when required for the port or explicitly requested.
 
-- Blindly copy source code.
-- Patch compilation errors without understanding the API difference.
-- Modify the protected 26.2 implementation during a normal port.
-- Refactor 26.2 to make another target easier to port.
-- Rewrite unrelated working code.
-- Duplicate common logic unnecessarily.
-- Create redundant compatibility abstractions.
-- Silently remove functionality.
-- Silently change user-facing behavior.
-- Treat another target as authoritative over 26.2.
-- Leave undocumented target-specific workarounds.
-- Claim a port is complete solely because it compiles.
+### MUST NOT
+- Blindly copy code or patch compilation errors without understanding the API difference.
+- Modify protected NeoForge 26.2 code during a normal port or refactor it to facilitate another target.
+- Rewrite unrelated working code, duplicate common logic unnecessarily, or create redundant abstractions.
+- Silently remove functionality or change user-facing behavior.
+- Treat another target as authoritative over NeoForge 26.2.
+- Leave target-specific workarounds undocumented.
+- Claim completion solely because the target compiles.
+- Guess when relevant information can be inspected.
+- Make unrelated dependency, build, or modernization changes.
 
 ### Conflict Rule
-
-When existing target code conflicts with 26.2 behavior, treat the existing target implementation as suspect until the difference is explained by a target limitation or documented design decision.
-
----
+When target code conflicts with NeoForge 26.2 behavior, treat the target code as suspect until the difference is explained by a target limitation or documented design decision. If it cannot be explained, preserve NeoForge 26.2 behavior.
 
 ## 17. Port Completion Checklist
 
 A port is complete only when:
 
-- [ ] 26.2 behavior was inspected.
+- [ ] NeoForge 26.2 behavior was inspected.
 - [ ] Target version and loader were identified.
 - [ ] Target architecture was inspected.
 - [ ] Existing compatibility solutions were checked.
-- [ ] Common and target-specific responsibilities were identified.
+- [ ] Project-common, version-common, loader-specific, and target-specific responsibilities were identified.
 - [ ] API differences were handled deliberately.
-- [ ] Behavior matches 26.2 where technically possible.
+- [ ] Behavior matches NeoForge 26.2 where technically possible.
 - [ ] Unavoidable differences have documented technical reasons.
 - [ ] The target builds successfully.
 - [ ] The affected functionality was tested.
@@ -528,7 +532,7 @@ A port is complete only when:
 - [ ] The porting matrix was updated.
 - [ ] New reusable compatibility patterns were documented.
 - [ ] No unnecessary duplication or port drift was introduced.
-- [ ] The protected 26.2 implementation was not modified.
+- [ ] The protected NeoForge 26.2 implementation was not modified.
 - [ ] The resulting architecture remains suitable for future ports.
 
 ---
@@ -545,7 +549,7 @@ Ask:
 
 > "How do I reproduce the authoritative behavior of this feature on this version while keeping the implementation maintainable and making the next port easier?"
 
-**26.2 NeoForge defines what the project should do.  
+**NeoForge 26.2 defines what the project should do.  
 The other targets determine how that behavior is implemented.**
 
 Every port should leave the project at least as portable as it was before the port began.
