@@ -1,673 +1,553 @@
 # Cross-Version Porting Guidelines
 
-## Purpose
+## 1. Purpose
 
-The project must be designed so that porting between supported Minecraft versions and mod loaders can be performed repeatedly, predictably, and with minimal manual rediscovery.
+The project is **one feature set implemented across multiple Minecraft versions and loaders**, not separate mods.
 
-A port is **not** a one-time migration and must not become an independent fork that gradually diverges from the authoritative implementation.
+Ports must be repeatable, maintainable, and behaviorally consistent. A port must not become an independent fork.
 
-The goal is to maintain **one project with multiple implementations of the same functionality**, with the 26.2 NeoForge implementation serving as the authoritative behavioral reference.
-
----
-
-## Supported Targets
-
-### Authoritative Source
-
-The original/authoritative implementations are:
-
-- NeoForge 26.2
-
-This version contains all the behaviour that all ports must follow, it is the mother source code that is passed down.
-
-The project must support:
-
-| Loader   | Minecraft Version | Role              |
-|----------|-------------------|-------------------|
-| NeoForge | 26.2              | **Authoritative** |
-| Fabric   | 26.2              | Supported target  |
-| NeoForge | 26.1.2            | Supported target  |
-| Fabric   | 26.1.2            | Supported target  |
-| NeoForge | 1.21.1            | Supported target  |
-| Fabric   | 1.21.1            | Supported target  |
-| Forge    | 1.20.1            | Supported target  |
-| Fabric   | 1.20.1            | Supported target  |
-| Forge    | 1.12.2            | Supported target  |
-| Forge    | 1.7.10            | Supported target  |
-
-The exact APIs and architecture may differ substantially between these versions and loaders. The implementation should therefore be adapted rather than mechanically copied.
-
-# MCEF and Browser Runtime Porting
-
-MCEF is a **version-specific component** and must be ported independently for each supported Minecraft/loader target. It is the main library of the mod so its importance is critical.
-
-MCEF must never be assumed to be directly portable between Minecraft versions.
-
-The project should treat MCEF as a compatibility boundary:
-
-```text
-                    Common Browser/Wiki Logic
-                              │
-                              ▼
-                    Browser Runtime Interface
-                              │
-        ┌─────────────────────┼─────────────────────┐
-        │                     │                     │
-        ▼                     ▼                     ▼
-   MCEF 26.2             MCEF 26.1.2           MCEF 1.21.1
-   NeoForge                NeoForge                NeoForge
-        │                     │                     │
-        └───────────────┬─────┴─────────────────────┘
-                        │
-                  Target-specific MCEF
-                        │
-              ┌─────────┼──────────┐
-              ▼         ▼          ▼
-           Fabric     Forge      Legacy
-```
-
-### Normal Porting Direction
-
-The normal development and porting direction is:
-
-```text
-                         26.2
-                    ┌──────┴──────┐
-                    │             │
-                NeoForge        Fabric
-                    │             │
-          ┌─────────┴─────────────┴─────────┐
-          │                                   │
-       26.1.2                              1.21.1
-          │                                   │
-          └──────────────┬────────────────────┘
-                         │
-                      1.20.1
-                    ┌────┴────┐
-                  Forge     Fabric
-                    │
-                 1.12.2
-                    │
-                 1.7.10
-```
-
-This describes the general relationship between targets, not a mandatory technical implementation path. A direct port is preferable whenever it is more appropriate.
-
-The 26.2 NeoForge implementation is the primary source, which all other ports should refer to.
-
-A legacy implementation may contain version-specific workarounds, but those workarounds must not redefine the intended behavior unless the target platform makes the original behavior technically impossible.
+**NeoForge 26.2 is the authoritative behavioral reference.** Other targets are implementations of that behavior.
 
 ---
 
-# 1. Core Porting Principles
+## 2. Supported Targets
 
-## 1.1 Porting Must Be Repeatable
+| Loader   | Minecraft Version | Priority | Role              |
+|----------|-------------------|----------|-------------------|
+| NeoForge | 26.2              | **High** | **Authoritative** |
+| Fabric   | 26.2              | **High** | Supported         |
+| NeoForge | 26.1.2            | Low      | Supported         |
+| Fabric   | 26.1.2            | Low      | Supported         |
+| NeoForge | 1.21.1            | Low      | Supported         |
+| Fabric   | 1.21.1            | Low      | Supported         |
+| Forge    | 1.20.1            | **High** | Supported         |
+| Fabric   | 1.20.1            | **High** | Supported         |
+| Forge    | 1.12.2            | **High** | Supported         |
+| Forge    | 1.7.10            | **High** | Supported         |
 
-Every port must be performed using a process that can be repeated later.
-
-Do not solve a version-specific problem through undocumented changes that only make sense for the current port.
-
-If a compatibility problem is likely to appear again, document the solution and, where practical, turn it into a reusable compatibility pattern.
-
-A future developer or AI agent should be able to read this document and the repository's porting documentation and understand:
-
-- What the authoritative implementation is.
-- Where common code belongs.
-- Where version-specific code belongs.
-- How APIs are adapted.
-- Which features have known limitations.
-- How to verify that a port remains behaviorally equivalent.
+This table is the authoritative supported-target list.
 
 ---
 
-## 1.2 The 26.2 NeoForge Implementation Is the Behavioral Source of Truth
+## 3. Authority and Behavioral Parity
 
-The 26.2 NeoForge implementation defines:
+The **NeoForge 26.2 implementation is authoritative** for:
 
-- Feature behavior.
-- User-facing functionality.
-- Keybind behavior.
-- UI/UX behavior.
-- Browser behavior.
-- Configuration concepts.
-- Data and content requirements.
-- Application logic.
-- Intended interactions and workflows.
+- Feature behavior and workflows
+- Keybind semantics
+- UI/UX behavior
+- Browser behavior
+- Configuration concepts
+- Data requirements
+- Application logic
+- Intended interactions
 
-All supported targets should reproduce this behavior as closely as the target version and loader allow.
+Ports must reproduce this behavior as closely as the target technically allows.
 
-If the target version cannot support a behavior exactly, implement the closest technically appropriate equivalent and document the difference.
+**Do not mechanically copy code. Adapt the implementation to the target API.**
+
+When sources disagree, use this priority:
+
+1. NeoForge 26.2 defines intended behavior.
+2. Project documentation provides additional requirements.
+3. Target Minecraft/loader APIs determine how that behavior can be implemented.
+4. Existing target implementations are implementation references, not behavioral authorities.
+5. Compilation convenience never justifies changing intended behavior.
+
+If exact behavior is impossible, implement the closest technically appropriate equivalent and document the difference.
 
 Do not silently remove functionality.
 
 ---
 
-## 1.3 Do Not Port Blindly
+## 4. Protected Authoritative Target
 
-Do not simply copy source code into another target(s) and repeatedly patch compilation errors until the project builds.
+Before making changes, identify the files/directories belonging exclusively to NeoForge 26.2. Treat these paths as protected. Do not include them in edits, refactors, formatting changes, automated replacements, or generated changes unless the task explicitly targets 26.2.
 
-This applies equally to modern targets such as 26.1.2 and 1.21.1 and to older targets such as 1.20.1, 1.12.2, and 1.7.10.
+When working on another target:
 
-Before porting a feature:
+- Inspect 26.2 freely.
+- Compare behavior against 26.2 freely.
+- Use 26.2 as the behavioral reference.
+- Do not modify 26.2 files.
+- Do not refactor 26.2 to facilitate another target.
+- Do not extract or reorganize 26.2 code to facilitate another target.
+- Do not make unrelated 26.2 fixes as part of a port.
 
-1. Understand what the NeoForge 26.2 source code does, as it's the main building block of all ports.
-2. Identify the Minecraft APIs it depends on.
-3. Identify the loader APIs it depends on.
-4. Determine which parts are platform-independent.
-5. Determine which parts are Minecraft-version-specific.
-6. Find the appropriate target-version equivalent.
-7. Implement the equivalent behavior using the target API.
-8. Test the result.
-9. Record any unavoidable differences.
-
-Compilation is not proof of a successful port.
-
-A port is successful when its behavior is correct for the target environment. Regressions mean the port is not successful, so they must be avoided.
+The shared porting architecture must be built around the protected implementation, not by changing it.
 
 ---
 
-# 2. Architecture
+## 5. Architecture
 
-## 2.1 Separate Common and Version-Specific Code
+Other supported targets may share as much implementation as is practical.
 
-Where practical, divide implementation into three conceptual layers.
+The goal is **minimum total maintenance effort**, not minimum file count.
 
-### Common Logic
+### Common
 
-Common code should contain functionality such as:
+Contains logic independent of a specific Minecraft/loader API:
 
-- Feature behavior.
-- Application/business logic.
-- Data handling.
-- Configuration semantics.
-- Browser/wiki logic.
-- Search logic.
-- Input semantics.
-- UI state and navigation logic where the underlying concepts are portable.
-- Other logic that does not inherently depend on a specific Minecraft/loader API.
+- Feature/application logic
+- Data handling
+- Configuration semantics
+- Browser/wiki logic
+- Search logic
+- Input semantics
+- Portable UI state/navigation
 
-### Loader-Specific Code
+### Loader-Specific
 
-Loader-specific implementations contain functionality tied to:
+Contains functionality tied to NeoForge, Fabric, or Forge:
 
-- NeoForge.
-- Fabric.
-- Forge.
+- Mod initialization
+- Event registration
+- Keybind registration
+- Registry integration
+- Loader lifecycle
+- Loader networking
+- Loader-specific configuration
+- Loader-specific client integration
 
-Examples include, but not limited to:
+### Minecraft-Version-Specific
 
-- Mod initialization.
-- Event registration.
-- Keybind registration.
-- Registry registration.
-- Loader-specific lifecycle hooks.
-- Loader-specific networking.
-- Loader-specific configuration APIs.
+Contains APIs or behavior that changed between Minecraft versions:
 
-### Minecraft-Version-Specific Code
+- Rendering
+- Screens/GUIs
+- Input APIs
+- Registries
+- Items/blocks/entities/fluids
+- Networking
+- Window integration
+- Lifecycle APIs
 
-Minecraft-version-specific implementations contain APIs or behavior that changed between Minecraft versions.
+### Target-Specific
+
+Contains code that depends on a particular Minecraft + loader combination and cannot reasonably be isolated into another layer.
 
 Examples include:
 
-- Rendering.
-- GUI/screen APIs.
-- Input APIs.
-- Registries.
-- Items, blocks, entities, and fluids.
-- Networking.
-- Client/window integration.
-- Rendering pipelines.
-- Lifecycle APIs.
-- Other APIs that fundamentally changed between target versions.
+- Unique APIs
+- Target-specific lifecycle behavior
+- Target-specific window integration
+- Target-specific dependency integration
+- Target-specific workarounds
+- Target-specific MCEF integration
 
-Do not duplicate common functionality merely because an API differs.
-
-When appropriate, introduce a small compatibility interface, adapter, or implementation boundary.
+Keep target-specific code as small and isolated as practical.
 
 ---
 
-# 3. Compatibility Layer
+## 6. Version Sharing
 
-When multiple targets need to perform the same conceptual operation through different APIs, prefer a compatibility abstraction.
+Prefer a common implementation shared by closely related Minecraft versions when their APIs and behavior are sufficiently compatible.
+
+If version differences make shared code fragile, overly complex, or likely to cause regressions, use a separate common layer per Minecraft version.
 
 For example:
 
 ```text
-                Common Feature
-                      │
-                      ▼
-             Compatibility Interface
-                      │
-       ┌──────────────┼──────────────┐
-       ▼              ▼              ▼
-     26.2           26.1.2         1.21.1
-     impl             impl            impl
-                                      │
-                                   1.20.1
-                                      │
-                                   1.12.2
-                                      │
-                                   1.7.10
+Port Code
+   │
+   ├── 1.20.1 Common
+   │      ├── Forge
+   │      └── Fabric
+   │
+   ├── 1.21.1 Common
+   │      ├── NeoForge
+   │      └── Fabric
+   │
+   └── 26.1.2 Common
+          ├── NeoForge
+          └── Fabric
 ```
 
-The common layer should describe **what needs to happen**.
+Do not force versions to share code merely because they are numerically close.
 
-The version-specific implementation should describe **how that version of Minecraft/loader makes it happen**.
-
-Avoid exposing version-specific APIs throughout the common codebase unless there is no practical alternative.
-
-Compatibility layers should remain small and purposeful. Do not create abstractions solely for the sake of abstraction.
+Do not introduce abstractions that make version differences harder to understand or maintain.
 
 ---
 
-# 4. Porting Workflow
+## 7. Compatibility Boundary
 
-When porting from 26.2 NeoForge to another target, follow this workflow.
+The preferred dependency direction is:
 
-## Step 1 — Inspect Before Editing
+```text
+Feature/Application Logic
+          │
+          ▼
+     Common Layer
+          │
+          ▼
+Version Compatibility
+          │
+          ▼
+Loader / Target Integration
+          │
+          ▼
+Minecraft / Loader API
+```
 
-Before making changes:
+The exact number of layers may vary by target.
 
-- Inspect the existing project structure.
-- Identify the authoritative NeoForge 26.2 implementation.
+The important rule is that version- or loader-specific APIs should not leak unnecessarily into shared feature logic.
+
+When multiple targets perform the same conceptual operation through different APIs, use a small compatibility interface or adapter when it genuinely reduces duplication or isolates the API difference.
+
+---
+
+## 8. MCEF and Browser Runtime
+
+MCEF is **Minecraft-version-specific** and must be ported for every supported Minecraft version.
+
+The browser/wiki logic must communicate with MCEF through a browser runtime boundary rather than directly depending on a particular MCEF implementation.
+
+Conceptually:
+
+```text
+Common Browser/Wiki Logic
+          │
+          ▼
+Browser Runtime Interface
+          │
+          ▼
+Minecraft-Version MCEF
+          │
+     ┌────┴────┐
+     ▼         ▼
+Loader      Loader
+Integration Integration
+```
+
+A Minecraft-version MCEF implementation may support multiple loaders when technically appropriate.
+
+MCEF itself should therefore be shared across loaders where possible, while loader-specific integration remains in the appropriate loader/target layer.
+
+Do not assume MCEF from one Minecraft version is directly portable to another.
+
+---
+
+## 9. Target Priority
+
+High-priority targets are:
+
+- NeoForge 26.2
+- Fabric 26.2
+- Forge 1.20.1
+- Fabric 1.20.1
+- Forge 1.12.2
+- Forge 1.7.10
+
+Low-priority targets are:
+
+- NeoForge 26.1.2
+- Fabric 26.1.2
+- NeoForge 1.21.1
+- Fabric 1.21.1
+
+Low-priority support must not require disproportionate architectural, maintenance, or development cost from high-priority targets.
+
+If supporting a low-priority target would require disproportionate cost or architectural compromise that harms a high-priority target, the low-priority target may be marked `Unsupported` with the reason documented.
+
+This does not permit omitting difficult work from high-priority targets.
+
+---
+
+## 10. Porting Workflow
+
+When porting from 26.2 NeoForge to another target:
+
+### 1. Inspect
+
+Before editing:
+
+- Inspect the repository structure.
+- Identify the 26.2 implementation.
 - Identify existing compatibility layers.
-- Identify the target loader/version.
-- Identify whether the target is NeoForge, Fabric, or Forge.
-- Check whether another supported target already contains an equivalent adaptation.
-- Read relevant existing porting documentation.
-- Search for existing implementations of similar functionality.
+- Identify the target version and loader.
+- Check existing implementations of similar functionality.
+- Read relevant porting documentation and the matrix.
 
-Do not begin by modifying files simply because they fail to compile, work with the whole context.
+Do not begin by modifying files simply because they fail to compile. First understand the failure in the context of the target architecture and authoritative implementation.
 
-## Step 2 — Identify Behavioral Requirements
+### 2. Understand Behavior
 
-For the feature being ported, determine:
+Determine:
 
-- What it is supposed to do.
-- What inputs it accepts.
-- What outputs it produces.
-- What user-facing behavior is expected.
-- What state it maintains.
-- What configuration affects it.
-- What interactions with other features it has.
+- Inputs
+- Outputs
+- State
+- Configuration
+- User-facing behavior
+- UI/UX
+- Interactions with other features
 
-The 26.2 NeoForge implementation is the primary behavioral reference.
+### 3. Identify Dependencies
 
-## Step 3 — Identify API Dependencies
+Determine:
 
-For every relevant implementation component, determine:
+- Minecraft-version APIs
+- Loader APIs
+- Client/server boundaries
+- Rendering/input/networking/registry APIs
+- Third-party dependencies
+- MCEF dependencies
 
-- Minecraft-version APIs used.
-- Loader APIs used.
-- Client-only APIs.
-- Server/common APIs.
-- Rendering APIs.
-- Input APIs.
-- Networking APIs.
-- Registry APIs.
-- Third-party/library dependencies.
+### 4. Map APIs
 
-Separate these dependencies from the actual feature logic.
+Find the appropriate target equivalents.
 
-## Step 4 — Map APIs to the Target
+Do not assume similarly named APIs behave identically.
 
-Find the appropriate target-version equivalents.
+### 5. Implement
 
-Do not assume that similarly named APIs behave identically.
+- Reuse common logic.
+- Reuse existing compatibility solutions where appropriate.
+- Add version/loader/target-specific code where necessary.
+- Keep differences isolated.
+- Do not modify the protected 26.2 implementation.
+- Do not rewrite unrelated working code.
 
-Where APIs differ:
-
-- Adapt the implementation.
-- Preserve the intended behavior.
-- Keep the difference isolated.
-- Reuse an existing compatibility abstraction if one exists.
-
-## Step 5 — Implement
-
-Implement the target-specific portion without unnecessarily changing common logic.
-
-Prefer:
-
-```text
-Common behavior
-      ↓
-Target-specific adapter
-      ↓
-Target API
-```
-
-over:
-
-```text
-Entire feature duplicated for every target
-```
-
-## Step 6 — Build and Test
-
-After implementation:
+### 6. Build and Test
 
 - Build the target.
-- Launch the target where practical.
+- Launch it where practical.
 - Exercise the affected feature.
 - Test relevant edge cases.
-- Verify interactions with existing features.
-- Verify keybinds and UI behavior where applicable.
-- Verify configuration behavior where applicable.
+- Test keybinds and UI where applicable.
+- Test configuration where applicable.
+- Test interactions with related features.
 
-A successful build is necessary but not sufficient.
+Compilation is necessary but not sufficient.
 
-## Step 7 — Compare Against the Authoritative Version
+### 7. Compare
 
-Check the port against 26.2.
+Compare the target against 26.2:
+
+- Same operation?
+- Same inputs?
+- Same expected result?
+- Same user-facing behavior?
+- Any missing functionality?
+- Any unintended behavioral changes?
+- Any target workaround leaking into shared behavior?
+
+### 8. Document
+
+For unavoidable differences, record:
+
+- Feature
+- Intended 26.2 behavior
+- Target behavior
+- Technical reason
+- Whether the limitation may be solvable later
+
+### 9. Update
+
+Update the porting matrix and relevant documentation.
+
+### 10. Review
 
 Ask:
 
-- Does it perform the same operation?
-- Does it respond to the same inputs?
-- Does it produce the same expected result?
-- Does it preserve the same user-facing behavior?
-- Did any functionality accidentally disappear?
-- Did a version-specific workaround leak into common behavior?
-
-## Step 8 — Document Differences
-
-If the target cannot exactly reproduce the 26.2 behavior, record:
-
-- The feature.
-- The intended 26.2 behavior.
-- The target behavior.
-- Why the difference is necessary.
-- Whether the limitation is permanent or potentially solvable later.
-
-## Step 9 — Update the Porting Matrix
-
-Every meaningful port must update the porting matrix described below.
-
-## Step 10 — Preserve Future Portability
-
-Before finishing, review the implementation and ask:
-
 > "Will this make the next port easier or harder?"
 
-If a change makes future ports substantially harder without a compelling reason, reconsider the architecture.
+Prefer changes that reduce future porting and maintenance cost.
 
 ---
 
-# 5. Porting Matrix
+## 11. Porting Matrix
 
-The repository must maintain a **Porting Matrix** that tracks implementation status across every supported target.
-
-The matrix should live in `PORTING.md` or an equivalent dedicated section of the project's documentation.
-
-At minimum, track:
-
-| Feature   | NeoForge 26.2 (Authoritative) | Fabric 26.2 | NeoForge 26.1.2 | Fabric 26.1.2 | NeoForge 1.21.1 | Fabric 1.21.1 | Forge 1.20.1 | Fabric 1.20.1 | Forge 1.12.2 | Forge 1.7.10 | Implementation Notes             |
-|-----------|-------------------------------|-------------|-----------------|---------------|-----------------|---------------|--------------|---------------|--------------|--------------|----------------------------------|
-| Feature A | Complete                      | Reference   | Complete        | Complete      | Adapted         | Adapted       | Complete     | Complete      | Adapted      | Adapted      | Version-specific API differences |
-| Feature B | Complete                      | Reference   | Complete        | Complete      | Complete        | Complete      | Complete     | Complete      | Unsupported  | Unsupported  | Target API unavailable           |
-| Feature C | Complete                      | Reference   | In Progress     | Not Started   | Not Started     | Not Started   | Not Started  | Not Started   | Not Started  | Not Started  | Pending port                     |
-
-Use consistent status values.
+Maintain a matrix covering every supported target.
 
 Recommended statuses:
 
-- `Complete` — implemented and tested.
-- `Adapted` — implemented with documented target-specific differences.
+- `Complete` — implemented, builds, tested, and has no known unresolved behavioral differences.
+- `Adapted` — implemented and tested, with documented target-required differences.
 - `In Progress` — implementation underway.
-- `Not Started` — no target implementation yet.
-- `Blocked` — work cannot currently proceed due to a known dependency or technical issue.
-- `Unsupported` — technically unavailable or unreasonable on this target.
+- `Not Started` — not yet implemented.
+- `Blocked` — cannot currently proceed because of a known technical, dependency, or project issue.
+- `Unsupported` — cannot reasonably be implemented on the target because required functionality is technically unavailable or supporting it would impose disproportionate cost on higher-priority targets.
 - `Needs Testing` — implementation exists but has not been sufficiently verified.
 
-The matrix is not merely a progress tracker. It is a **porting reference**.
+`Unsupported` must not mean merely difficult, inconvenient, or time-consuming.
 
-When implementing a feature, use the matrix to determine:
-
-- Whether another target already solved the same compatibility problem.
-- Whether an existing adapter should be reused.
-- Whether the feature has known limitations.
-- Whether changes need to be propagated to other targets.
+The matrix is both a progress tracker and a porting reference. Use it to find existing solutions, known limitations, and changes that may need to propagate.
 
 ---
 
-# 6. Feature Classification
-
-Each feature should be classified according to how it behaves across versions.
+## 12. Feature Classification
 
 ### Fully Portable
 
-The feature can be implemented with effectively identical behavior across all targets.
+Effectively identical implementation and behavior across targets.
 
 ### Adaptable
 
-The behavior is shared, but the underlying implementation differs between versions or loaders.
+Same intended behavior, but implementation differs between targets.
 
 ### Modern-Only
 
-The feature depends on functionality unavailable in older targets.
+Depends fundamentally on functionality unavailable on one or more older targets.
+
+If an equivalent implementation is technically reasonable, it should still be ported.
 
 ### Limited
 
-The feature exists on the supported target but has unavoidable differences or reduced functionality.
+Available on the target but with unavoidable reduced or different behavior.
 
-The classification should be recorded in the porting documentation when it materially affects future work.
+Document classifications when they materially affect future porting.
 
 ---
 
-# 7. Avoiding Port Drift
+## 13. Avoid Port Drift
 
 A supported target must not become an independently developed version of the project.
 
 Avoid:
 
-- Different feature semantics without documentation.
-- Different keybind behavior without a technical reason.
+- Different feature semantics without technical justification.
+- Different keybind semantics without technical justification.
 - Different configuration meanings.
-- Different UI behavior without a target limitation.
-- Duplicated business logic that has diverged.
-- Target-specific changes being accidentally copied into common code.
-- Removing a feature merely because it is inconvenient to port.
+- Unnecessary UI/UX divergence.
+- Duplicated logic that can diverge.
+- Target-specific code leaking into shared code.
+- Removing functionality because it is inconvenient to port.
 
-When a feature changes in 26.2 NeoForge, determine whether corresponding changes are required in every supported target. All features must be in the ports.
+When 26.2 behavior changes, determine whether the change must propagate to other targets.
 
-When a supported target requires a workaround, keep that workaround isolated to the target whenever possible.
+When a target requires a workaround, isolate it to that target whenever possible.
 
----
-
-# 8. Improvements Discovered During Porting
-
-Porting may reveal problems in the architecture.
-
-If a better abstraction, compatibility mechanism, or common implementation is discovered:
-
-1. Determine whether it is genuinely applicable to the project.
-2. Determine whether it should also be applied to 26.2 NeoForge.
-3. Determine whether it improves future ports.
-4. Implement it at the appropriate architectural layer.
-5. Update the documentation and porting matrix.
-
-Do not allow a target-specific workaround to silently become the new architectural standard.
-
-Conversely, do not reject a useful architectural improvement merely because it was discovered while working on a supported target.
+Existing target code does not become authoritative merely because it is easier to reuse.
 
 ---
 
-# 9. Dependency and Library Differences
+## 14. Dependencies and Data
 
-Dependencies must be treated as version-specific when their APIs or availability differ.
+Treat dependencies as target-specific when their APIs or availability differ.
 
-For each dependency, document where relevant:
+For relevant dependencies, consider:
 
-- Required version.
-- Loader compatibility.
-- Minecraft-version compatibility.
-- Whether the dependency is optional.
-- Whether an equivalent library is required on another target.
-- Whether a compatibility adapter is necessary.
+- Required version
+- Loader compatibility
+- Minecraft-version compatibility
+- Optional/required status
+- Equivalent alternatives
+- Required compatibility adapters
 
-Do not assume that a library available on 26.2 NeoForge can simply be used on 26.1.2, 1.21.1, 1.20.1, 1.12.2, or 1.7.10.
+Do not assume a dependency available on 26.2 works on another target.
 
-When a dependency is unavailable, determine whether:
+Configuration should preserve the same conceptual settings across targets.
 
-1. A compatible version exists.
-2. The functionality can be implemented using the target's existing APIs.
-3. A small internal compatibility layer can replace the dependency.
-4. The feature must be classified as unsupported.
+If configuration formats must differ:
 
----
-
-# 10. Configuration and Data Compatibility
-
-Configuration concepts should remain consistent across versions.
-
-If configuration files or formats must differ because of loader/version limitations:
-
-- Preserve the same conceptual settings.
+- Preserve the same setting meanings.
+- Isolate serialization differences.
 - Document format differences.
-- Avoid changing the meaning of settings between targets.
-- Provide migration logic where practical.
-- Keep version-specific serialization isolated.
+- Provide migration where practical.
 
-Data should likewise be designed with future ports in mind.
-
-Do not introduce unnecessary version-specific data formats when a common representation is practical.
+Avoid unnecessary version-specific data formats when a common representation is practical.
 
 ---
 
-# 11. Input and Keybind Compatibility
+## 15. Client, Server, and Environment Boundaries
 
-Input behavior should be defined by its intended semantics rather than by a specific Minecraft API.
+Every implementation must be understood as:
 
-For example, if a feature is defined as:
+- Client-only
+- Server-only
+- Common
+- Loader-specific
+- Minecraft-version-specific
+- Target-specific
 
-```text
-H
-Ctrl+H
-Alt+H
-Ctrl+Alt+H
-F9
-```
+Do not introduce client-only classes into common/server code.
 
-the port should preserve those semantics even if keybind registration, modifier handling, or input events differ between versions.
-
-If the target cannot support an input behavior exactly:
-
-- Implement the closest equivalent.
-- Document the limitation.
-- Do not silently change the intended action.
+Do not make a client feature depend on a server implementation merely because a particular version makes it convenient.
 
 ---
 
-# 12. Client, Server, and Environment Boundaries
+## 16. AI-Assisted Porting Rules
 
-Be explicit about whether code is:
-
-- Client-only.
-- Server-only.
-- Common.
-- Loader-specific.
-- Minecraft-version-specific.
-
-Avoid accidentally introducing client-only classes into common/server code.
-
-Likewise, do not allow a client feature to become dependent on a server implementation merely because a particular version makes that implementation convenient.
-
----
-
-# 13. Testing Requirements
-
-Every supported target should have a reasonable verification procedure.
-
-At minimum, test:
-
-- Mod loading.
-- Startup without crashes.
-- Relevant feature functionality.
-- Keybinds.
-- GUI/screen behavior.
-- Configuration behavior.
-- Interaction with related features.
-- Relevant edge cases.
-
-For major features, compare the target implementation against the 26.2 reference.
-
-Testing notes should be recorded when a feature has non-obvious compatibility requirements.
-
----
-
-# 14. AI-Assisted Porting Rules
-
-When an AI agent is asked to port, modify, or synchronize a target:
-
-### The agent must:
+When asked to port, modify, or synchronize a target, the AI must:
 
 - Inspect the repository before editing.
-- Identify the authoritative NeoForge 26.2 implementation.
+- Identify the 26.2 NeoForge implementation.
+- Treat 26.2 NeoForge as authoritative.
+- Treat 26.2 NeoForge as read-only unless the task explicitly requests a 26.2 change.
 - Identify the target version and loader.
-- Treat 26.2 NeoForge as authoritative even when another target has a more convenient implementation.
-- Read the existing porting documentation.
-- Check the porting matrix.
+- Read the porting documentation and matrix.
 - Search for existing compatibility solutions.
 - Understand the feature before changing it.
 - Preserve intended behavior.
-- Reuse existing abstractions.
-- Keep version-specific code isolated.
+- Reuse existing abstractions where appropriate.
+- Share code between targets when doing so reduces total maintenance effort.
+- Keep version/loader/target-specific code isolated.
 - Build the affected target.
 - Test the affected functionality where possible.
-- Update the porting matrix.
+- Update the matrix.
 - Document significant differences.
-- Explain unavoidable deviations.
 
-### The agent must not:
+The AI must not:
 
-- Blindly copy source code into supported targets.
-- Patch compilation errors without understanding the underlying API difference.
-- Rewrite unrelated working code just to make a port easier.
+- Blindly copy source code.
+- Patch compilation errors without understanding the API difference.
+- Modify the protected 26.2 implementation during a normal port.
+- Refactor 26.2 to make another target easier to port.
+- Rewrite unrelated working code.
 - Duplicate common logic unnecessarily.
-- Introduce a new compatibility abstraction when an existing one already solves the problem.
+- Create redundant compatibility abstractions.
 - Silently remove functionality.
 - Silently change user-facing behavior.
-- Make a supported target authoritative over the 26.2 NeoForge implementation.
-- Leave undocumented version-specific workarounds.
+- Treat another target as authoritative over 26.2.
+- Leave undocumented target-specific workarounds.
 - Claim a port is complete solely because it compiles.
+
+### Conflict Rule
+
+When existing target code conflicts with 26.2 behavior, treat the existing target implementation as suspect until the difference is explained by a target limitation or documented design decision.
 
 ---
 
-# 15. Port Completion Checklist
+## 17. Port Completion Checklist
 
-A port should not be considered complete until:
+A port is complete only when:
 
-- [ ] The authoritative NeoForge 26.2 implementation was inspected.
-- [ ] The target version and loader were identified.
-- [ ] The target architecture was inspected.
+- [ ] 26.2 behavior was inspected.
+- [ ] Target version and loader were identified.
+- [ ] Target architecture was inspected.
+- [ ] Existing compatibility solutions were checked.
 - [ ] Common and target-specific responsibilities were identified.
-- [ ] Existing compatibility abstractions were checked.
 - [ ] API differences were handled deliberately.
-- [ ] The feature behavior matches 26.2 where technically possible.
-- [ ] Target-specific limitations are documented.
+- [ ] Behavior matches 26.2 where technically possible.
+- [ ] Unavoidable differences have documented technical reasons.
 - [ ] The target builds successfully.
 - [ ] The affected functionality was tested.
 - [ ] Relevant interactions were tested.
 - [ ] The porting matrix was updated.
 - [ ] New reusable compatibility patterns were documented.
 - [ ] No unnecessary duplication or port drift was introduced.
+- [ ] The protected 26.2 implementation was not modified.
 - [ ] The resulting architecture remains suitable for future ports.
 
 ---
 
-# 16. Guiding Principle
+## 18. Guiding Principle
 
 The project should be treated as a **single feature set implemented across multiple Minecraft environments**, not as several unrelated mods.
 
-The important question during a port is not:
+Do not ask:
 
 > "How do I make this code compile on this version?"
 
-The important question is:
+Ask:
 
 > "How do I reproduce the authoritative behavior of this feature on this version while keeping the implementation maintainable and making the next port easier?"
 
+**26.2 NeoForge defines what the project should do.  
+The other targets determine how that behavior is implemented.**
+
 Every port should leave the project at least as portable as it was before the port began.
 
-Adding support for a new target must also update the porting matrix and any documentation that describes the supported target set.
+Adding a supported target must update the supported-target list, porting matrix, and relevant documentation.
