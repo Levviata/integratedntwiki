@@ -1,4 +1,4 @@
-jar: forge-1.7.10/build/libs/integratedntwiki-bba9d11-ports-legacy+bba9d11e00-dirty-downgraded.jar (1.3M)
+jar: forge-1.7.10/build/libs/integratedntwiki-2409b33-ports-legacy+2409b33cde-dirty-downgraded.jar (1.3M)
 == major versions (count per version, main tree)
     380 52
 == multi-release trees
@@ -45,3 +45,52 @@ logo.png
 mcmod.info
 net
 org
+== WikiSession constant-pool http/downgrade references
+"https://nucleartech.wiki/w/api.php
+#https://nucleartech.wiki/w/api.php?
+(Lxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Redirect;)Lxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Builder;
+(Lxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$BodyPublisher;)Lxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$Builder;
+(Lxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest;Lxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandler;)Lxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse;
+/xyz/wagyourtail/jvmdg/j9/stub/java_base/J_U_Map
+/xyz/wagyourtail/jvmdg/j9/stub/java_base/J_U_Set
+7xyz/wagyourtail/jvmdg/j10/stub/java_base/J_N_URLEncoder
+=xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient
+>xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest
+?Lxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient;
+?xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse
+@Lxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest;
+A()Lxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient;
+ALxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse;
+B()Lxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest;
+Exyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Builder
+Fxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Redirect
+Fxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$Builder
+HLxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Redirect;
+HLxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$Builder;
+I()Lxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Builder;
+J()Lxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$Builder;
+Kxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandler
+Lxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$BodyPublisher
+Lxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandlers
+Mxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$BodyPublishers
+O()Lxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandler;
+ULxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse<Ljava/lang/String;>;
+Web error: HTTP 
+== any class path containing jvmdg/wagyourtail/stub
+== multi-release version 21 tree (package counts)
+     51 META-INF/versions/21/com/levviata/integratedntwiki/shell
+     28 META-INF/versions/21/com/levviata/integratedntwiki/shell/desktop
+     25 META-INF/versions/21/com/levviata/integratedntwiki/mcef
+     21 META-INF/versions/21/com/levviata/integratedntwiki/compat
+     16 META-INF/versions/21/com/levviata/integratedntwiki/browser
+     15 META-INF/versions/21/org/cef/handler
+     13 META-INF/versions/21/org/cef
+     12 META-INF/versions/21/org/cef/network
+     12 META-INF/versions/21/org/cef/callback
+      9 META-INF/versions/21/net/neoforged/neoforge/common
+      8 META-INF/versions/21/com/levviata/integratedntwiki/wiki
+      5 META-INF/versions/21/org/cef/misc
+      5 META-INF/versions/21/com/levviata/integratedntwiki/desktop
+      5 META-INF/versions/21/com/levviata/integratedntwiki/client/screen
+      4 META-INF/versions/21/org/cef/browser
+== stub-looking classes in main tree (java/ or xyz/ prefixes)
