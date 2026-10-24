@@ -1,0 +1,106 @@
+// Shared by forge-1.20.1/build.gradle and fabric-1.20.1/build.gradle (apply from: '../common-1.20.1/staging.gradle').
+//
+// The feature code lives once, in ../src/main/java (NeoForge 26.2: authoritative and protected, never edited from here).
+// A 1.20.1 build stages it into build/ without the classes that are replaced for 1.20.1 (same FQN, written in
+// common-1.20.1 or in the loader folder), then applies the exact-match "seams" below. Every seam declares how many times it
+// must match: if the NeoForge file changes so that the count differs, the build stops instead of silently skipping it.
+// See common-1.20.1/COMPAT.md for the reason of every replacement and seam.
+
+// Seams for every 1.20.1 target (Minecraft-version common layer). [from, to, expected number of matches over all staged files]
+ext.integratedntwikiCommonSeams = [
+    // 26.x input / graphics / identifier types -> 1.20.1 stand-ins in com.levviata.integratedntwiki.compat
+    [from: 'import net.minecraft.client.gui.GuiGraphicsExtractor;', to: 'import com.levviata.integratedntwiki.compat.GuiGraphicsExtractor;', count: 3],
+    [from: 'import net.minecraft.client.input.KeyEvent;',            to: 'import com.levviata.integratedntwiki.compat.KeyEvent;',            count: 3],
+    [from: 'import net.minecraft.client.input.MouseButtonEvent;',    to: 'import com.levviata.integratedntwiki.compat.MouseButtonEvent;',    count: 2],
+    [from: 'import net.minecraft.client.input.CharacterEvent;',      to: 'import com.levviata.integratedntwiki.compat.CharacterEvent;',      count: 3],
+    [from: 'import net.minecraft.resources.Identifier;',             to: 'import com.levviata.integratedntwiki.compat.Identifier;',          count: 3],
+    [from: 'import net.minecraft.client.renderer.RenderPipelines;',  to: 'import com.levviata.integratedntwiki.compat.RenderPipelines;',     count: 1],
+    // The shared screens extend the bridge that gives 1.20.1's Screen the 26.x-shaped overrides they use.
+    [from: 'extends Screen {', to: 'extends com.levviata.integratedntwiki.compat.ScreenBridge {', count: 2],
+    [from: 'parent.extractRenderState(g, -1, -1, partialTick)', to: 'com.levviata.integratedntwiki.compat.ScreenBridge.renderParent(parent, g, -1, -1, partialTick)', count: 2],
+    // 1.20.1: the current screen is Minecraft#screen / Minecraft#setScreen (26.x moved them to Minecraft#gui)
+    [from: '.gui.screen()',    to: '.screen',       count: 5],
+    [from: '.gui.setScreen(',  to: '.setScreen(',   count: 5],
+    // 1.20.1 EditBox#setFormatter (26.x: addFormatter)
+    [from: 'passBox.addFormatter(', to: 'passBox.setFormatter(', count: 1],
+    // 1.20.1 NativeImage / DynamicTexture (used by shell/Favicons; MCEFRenderer is replaced outright)
+    [from: 'image.setPixelABGR(', to: 'image.setPixelRGBA(', count: 1],
+    [from: 'new DynamicTexture(id::toString, image)', to: 'new DynamicTexture(image)', count: 1],
+    // Event types and the small bus used by WikiEvents: our own (com.levviata.integratedntwiki.compat.event), no namespace squatting
+    [from: 'import net.neoforged.neoforge.client.event.ClientTickEvent;',  to: 'import com.levviata.integratedntwiki.compat.event.ClientTickEvent;',  count: 1],
+    [from: 'import net.neoforged.neoforge.client.event.RenderFrameEvent;', to: 'import com.levviata.integratedntwiki.compat.event.RenderFrameEvent;', count: 1],
+    [from: 'import net.neoforged.neoforge.client.event.ScreenEvent;',      to: 'import com.levviata.integratedntwiki.compat.event.ScreenEvent;',      count: 1],
+    [from: 'import net.neoforged.neoforge.common.NeoForge;',               to: 'import com.levviata.integratedntwiki.compat.event.NeoForge;',         count: 1],
+]
+
+// Shared classes replaced for every 1.20.1 target (the replacements live in common-1.20.1/src/main/java).
+ext.integratedntwikiCommonReplaced = [
+    'com/levviata/integratedntwiki/mcef/MCEFRenderer.java',
+    'com/levviata/integratedntwiki/shell/desktop/GlobalHotkey.java',
+]
+
+/**
+ * Registers the stageCommonSources task and wires the shared sources, java-cef, the 1.20.1 common layer and the shared
+ * resources into the project's main source set.
+ * @param loaderReplaced shared classes this loader replaces with its own (same FQN), relative to src/main/java
+ * @param loaderSeams    extra seams for this loader (same map shape as the common ones)
+ */
+ext.integratedntwikiStaging = { Project p, List<String> loaderReplaced, List<Map> loaderSeams ->
+    def commonJava = p.layout.projectDirectory.dir('../src/main/java')
+    def stagedJava = p.layout.buildDirectory.dir('staged-common-java')
+    def replaced = integratedntwikiCommonReplaced + loaderReplaced
+    def seams = integratedntwikiCommonSeams + loaderSeams
+
+    p.tasks.register('stageCommonSources', Sync) {
+        from(commonJava) {
+            include '**/*.java'
+            exclude replaced
+        }
+        into stagedJava
+        doLast {
+            def files = destinationDir.listFiles().length == 0 ? [] : p.fileTree(dir: destinationDir, include: '**/*.java').files.toList()
+            def texts = [:]
+            files.each { texts[it] = it.getText('UTF-8') }
+            seams.each { seam ->
+                int total = 0
+                texts.each { f, t ->
+                    int from = 0, at
+                    while ((at = t.indexOf(seam.from, from)) >= 0) { total++; from = at + seam.from.length() }
+                }
+                if (total != seam.count)
+                    throw new GradleException("1.20.1 port: expected ${seam.count} match(es) of '${seam.from}' in the staged shared sources, found ${total}. " +
+                            'The NeoForge 26.2 sources changed: update the seams (see common-1.20.1/COMPAT.md).')
+                texts.keySet().toList().each { f -> texts[f] = texts[f].replace(seam.from, seam.to) }
+            }
+            texts.each { f, t -> f.setText(t, 'UTF-8') }
+        }
+    }
+
+    // java-cef (CinemaMod fork MCEF is built on) is compiled into the mod exactly as in the NeoForge project.
+    def jcefMarker = p.layout.projectDirectory.file('../java-cef/java/org/cef/CefApp.java')
+    p.tasks.register('verifyJcefSources') {
+        doLast {
+            if (!jcefMarker.asFile.exists())
+                throw new GradleException('java-cef sources are missing: expected ' + jcefMarker.asFile + ' (see ../PHASE1.md)')
+        }
+    }
+
+    p.sourceSets.main.java {
+        srcDir stagedJava
+        srcDir '../common-1.20.1/src/main/java'
+        srcDir '../java-cef/java'
+        exclude '**/tests/**'
+    }
+    p.sourceSets.main.resources.srcDir '../src/main/resources'
+
+    p.tasks.named('compileJava') { dependsOn 'stageCommonSources', 'verifyJcefSources' }
+    p.tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn 'stageCommonSources' }
+
+    // Same generated resource as the NeoForge build (its templates folder also holds neoforge.mods.toml, which is not wanted here).
+    p.tasks.named('processResources') {
+        from('../src/main/templates') {
+            include 'jcef-commit.txt'
+            expand 'jcef_commit': p.property('jcef_commit')
+        }
+    }
+}

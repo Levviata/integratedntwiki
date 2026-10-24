@@ -1,0 +1,111 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+
+apply from: '../common-1.20.1/staging.gradle'
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = "${mod_id}-forge-${minecraft_version}"
+}
+
+// Mojang ships Java 17 to end users in 1.18+, so this target is Java 17 (the NeoForge 26.2 sources are plain Java 17 level
+// apart from the two classes replaced in common-1.20.1; see COMPAT.md).
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+        client {
+        }
+    }
+}
+
+repositories {
+    maven {
+        name = 'Jared maven (JEI)'
+        url = 'https://maven.blamejared.com/'
+        content { includeGroup 'mezz.jei' }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    // JEI is optional: the common API is what the shared WikiJeiPlugin / JeiHover use, the Forge API is what its
+    // platform fluid type (net.minecraftforge.fluids.FluidStack) comes from. fg.deobf remaps them to the dev mappings.
+    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
+    compileOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge-api:${jei_version}")
+    // Uncomment to run with JEI in the dev client:
+    // runtimeOnly fg.deobf("mezz.jei:jei-${minecraft_version}-forge:${jei_version}")
+}
+
+// Shared sources + java-cef + common-1.20.1 + shared resources. Classes this loader replaces (same FQN) are listed first,
+// then the seams only Forge needs: the loader/config classes that exist under Forge names.
+integratedntwikiStaging(project, [
+        'com/levviata/integratedntwiki/IntegratedNTWiki.java',
+        'com/levviata/integratedntwiki/client/WikiKeys.java',
+], [
+        // FML paths / mod list: same member names under net.minecraftforge
+        [from: 'import net.neoforged.fml.loading.FMLPaths;', to: 'import net.minecraftforge.fml.loading.FMLPaths;', count: 2],
+        [from: 'import net.neoforged.fml.ModList;',          to: 'import net.minecraftforge.fml.ModList;',          count: 2],
+        // JEI's platform fluid type on Forge is Forge's FluidStack (the shared WikiTargets only reads isEmpty / getFluid)
+        [from: 'import net.neoforged.neoforge.fluids.FluidStack;', to: 'import net.minecraftforge.fluids.FluidStack;', count: 1],
+        // Config: ModConfigSpec (NeoForge) -> ForgeConfigSpec (same Builder / ConfigValue / BooleanValue / IntValue / DoubleValue API)
+        [from: 'import net.neoforged.neoforge.common.ModConfigSpec;', to: 'import net.minecraftforge.common.ForgeConfigSpec;', count: 1],
+        [from: 'ModConfigSpec', to: 'ForgeConfigSpec', count: 24],
+        // ForgeConfigSpec has no "new element supplier" overload of defineListAllowEmpty (NeoForge added it after 1.20.1)
+        [from: '"mappedObjects", List.of(), () -> "hbm:example=Main Page", WikiConfig::validMapping', to: '"mappedObjects", List.of(), WikiConfig::validMapping', count: 1],
+        [from: '"markers", List.of(), () -> "", o -> o instanceof String', to: '"markers", List.of(), o -> o instanceof String', count: 1],
+])
+
+tasks.named('processResources', ProcessResources).configure {
+    var replaceProperties = [
+            minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+            forge_version: forge_version, forge_version_range: forge_version_range,
+            loader_version_range: loader_version_range,
+            mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+            mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+                'Specification-Title'     : mod_id,
+                'Specification-Vendor'    : mod_authors,
+                'Specification-Version'   : '1',
+                'Implementation-Title'    : project.name,
+                'Implementation-Version'  : project.jar.archiveVersion,
+                'Implementation-Vendor'   : mod_authors,
+        ])
+    }
+
+    // This is the preferred method to reobfuscate your jar file
+    finalizedBy 'reobfJar'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

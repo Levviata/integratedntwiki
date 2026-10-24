@@ -1,0 +1,30 @@
+package com.levviata.integratedntwiki.fabric;
+
+import com.levviata.integratedntwiki.compat.KeyEvent;
+import com.levviata.integratedntwiki.compat.event.ClientTickEvent;
+import com.levviata.integratedntwiki.compat.event.NeoForge;
+import com.levviata.integratedntwiki.compat.event.ScreenEvent;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+
+/**
+ * Feeds Fabric API (0.92, 1.20.1) events into the small event bus the shared {@code WikiEvents} subscribes to.
+ * The per-frame event is posted by {@code MinecraftMixin}, because Fabric API has no render-frame event.
+ */
+public final class FabricEventBridge {
+    private FabricEventBridge() {}
+
+    public static void install() {
+        // NeoForge ClientTickEvent.Post: after Minecraft.tick()
+        ClientTickEvents.END_CLIENT_TICK.register(client -> NeoForge.EVENT_BUS.post(new ClientTickEvent.Post()));
+
+        // NeoForge ScreenEvent.KeyPressed.Pre: before the screen handles the key; cancelling swallows it.
+        ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) ->
+                ScreenKeyboardEvents.allowKeyPress(screen).register((s, key, scancode, modifiers) -> {
+                    ScreenEvent.KeyPressed.Pre event = new ScreenEvent.KeyPressed.Pre(s, new KeyEvent(key, scancode, modifiers));
+                    NeoForge.EVENT_BUS.post(event);
+                    return !event.isCanceled();
+                }));
+    }
+}

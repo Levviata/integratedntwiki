@@ -1,0 +1,87 @@
+package com.levviata.integratedntwiki.client;
+
+import com.levviata.integratedntwiki.compat.KeyEvent;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.settings.KeyConflictContext;
+import net.minecraftforge.client.settings.KeyModifier;
+import org.lwjgl.glfw.GLFW;
+
+/**
+ * Forge 1.20.1 variant of the wiki keybinds (same names, defaults and API as the NeoForge 26.2 class). Forge 1.20.1 has
+ * the same key mappings with a modifier (Ctrl+H, Alt+H, Alt+U) and rebinding with a modifier as NeoForge, so this differs
+ * only in the 1.20.1 types: the category is a translation key string, and key matching takes (key, scancode).
+ */
+public final class WikiKeys {
+    /** Same translation key (and text) as the 26.2 category identifier {@code integratedntwiki:key}. */
+    private static final String CATEGORY = "key.category.integratedntwiki.key";
+
+    public static final KeyMapping OPEN_WIKI = new KeyMapping(
+            "key.integratedntwiki.openWiki", KeyConflictContext.UNIVERSAL, KeyModifier.NONE,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
+    public static final KeyMapping OPEN_WIKI_LIQUID = new KeyMapping(
+            "key.integratedntwiki.openWikiLiquid", KeyConflictContext.UNIVERSAL, KeyModifier.CONTROL,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
+
+    /** Alt+H: long-range block/entity search. Ctrl+Alt+H is this same key with Ctrl added (long-range liquid). */
+    public static final KeyMapping OPEN_WIKI_LONG = new KeyMapping(
+            "key.integratedntwiki.openWikiLong", KeyConflictContext.UNIVERSAL, KeyModifier.ALT,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
+
+    /** Phase 1 only: opens the bare Chromium proof screen. Removed once the real browser exists. */
+    public static final KeyMapping OPEN_CHROMIUM_TEST = new KeyMapping(
+            "key.integratedntwiki.chromiumTest", KeyConflictContext.UNIVERSAL, KeyModifier.NONE,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F9, CATEGORY);
+
+    /** Inside the browser window: shows or hides the URL bar (same as its toolbar button). */
+    public static final KeyMapping TOGGLE_URL_BAR = new KeyMapping(
+            "key.integratedntwiki.toggleUrlBar", KeyConflictContext.UNIVERSAL, KeyModifier.ALT,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_U, CATEGORY);
+
+    private WikiKeys() {}
+
+    public static void register(RegisterKeyMappingsEvent event) {
+        event.register(OPEN_WIKI);
+        event.register(OPEN_WIKI_LIQUID);
+        event.register(OPEN_WIKI_LONG);
+        event.register(OPEN_CHROMIUM_TEST);
+        event.register(TOGGLE_URL_BAR);
+    }
+
+    /** Which search a raw key press inside a screen asks for, or null when it is not a wiki key. Long chords first. */
+    static SearchMode press(KeyEvent event) {
+        if (chord(OPEN_WIKI_LONG, event))
+            return SearchMode.of((event.modifiers() & GLFW.GLFW_MOD_CONTROL) != 0, true);
+        if (chord(OPEN_WIKI_LIQUID, event)) return SearchMode.LIQUID;
+        return chord(OPEN_WIKI, event) ? SearchMode.NORMAL : null;
+    }
+
+    /**
+     * In-game (no screen) the mapping that fired does not say which modifiers Forge resolved (Ctrl+Alt+H may arrive as
+     * the Ctrl+H or the Alt+H mapping), so the mode comes from the mapping plus the physical Ctrl/Alt state.
+     */
+    static SearchMode consumeInGame() {
+        boolean ctrl = KeyChords.ctrlDown(), alt = KeyChords.altDown();
+        SearchMode mode = null;
+        while (OPEN_WIKI_LONG.consumeClick()) mode = SearchMode.stronger(mode, SearchMode.of(ctrl, true));
+        while (OPEN_WIKI_LIQUID.consumeClick()) mode = SearchMode.stronger(mode, SearchMode.of(true, alt));
+        while (OPEN_WIKI.consumeClick()) mode = SearchMode.stronger(mode, SearchMode.of(ctrl, alt));
+        return mode;
+    }
+
+    /** Whether a raw key press is exactly this (rebindable) mapping, modifier included. */
+    public static boolean pressed(KeyMapping mapping, KeyEvent event) {
+        return chord(mapping, event);
+    }
+
+    private static boolean chord(KeyMapping mapping, KeyEvent event) {
+        int mask = switch (mapping.getKeyModifier()) {
+            case CONTROL -> GLFW.GLFW_MOD_CONTROL;
+            case SHIFT -> GLFW.GLFW_MOD_SHIFT;
+            case ALT -> GLFW.GLFW_MOD_ALT;
+            default -> 0;
+        };
+        return KeyChords.chord(mapping, mask, event);
+    }
+}

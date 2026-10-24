@@ -1,0 +1,60 @@
+# Minecraft 1.20.1 targets (Forge + Fabric): how they reuse the NeoForge 26.2 code
+
+NeoForge 26.2 (`../src`, `../build.gradle`, ...) is authoritative and **not modified**. `forge-1.20.1/` and `fabric-1.20.1/` are
+standalone Gradle builds (Java 17) that compile the same shared sources plus `common-1.20.1/` plus a small loader layer.
+Build: `cd forge-1.20.1 && ./gradlew build` / `cd fabric-1.20.1 && ./gradlew build`. Both need `../java-cef` like the other targets.
+
+## Layer map (PORTING_GUIDELINE §5/§6)
+
+| Layer                   | Where                                                    | What                                                                                                                                           |
+|-------------------------|----------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| Project-wide common     | `../src/main/java` (staged, unchanged except seams)      | browser shell, MCEF/JCEF, wiki logic, config definition, targets, events, screens                                                              |
+| Minecraft 1.20.1 common | `common-1.20.1/`                                         | `compat/` (26.x-shaped types over 1.20.1 APIs), `ScreenBridge`, `MCEFRenderer`, `GlobalHotkey` (JNA), `KeyChords`, event bus, `staging.gradle` |
+| Loader-specific         | `forge-1.20.1/src`, `fabric-1.20.1/src`                  | entry point, `WikiKeys`, event bridge; Fabric also `JeiHover`, `FabricCompat`, 2 mixins                                                        |
+| Build-time seams        | `staging.gradle` (common) + each `build.gradle` (loader) | exact-match rewrites of the staged copy; each declares its match count and **fails the build** if the NeoForge file changed                    |
+
+## Replaced shared classes (same FQN, excluded from staging)
+
+| Class                                 | Target      | Why                                                                                              |
+|---------------------------------------|-------------|--------------------------------------------------------------------------------------------------|
+| `mcef.MCEFRenderer`                   | both        | 1.20.1 texture API (`new DynamicTexture(NativeImage)`, `setPixelRGBA`); behaviour identical      |
+| `shell.desktop.GlobalHotkey`          | both        | uses `java.lang.foreign` (not stable on Java 17); same Win32 calls via JNA (shipped with 1.20.1) |
+| `IntegratedNTWiki`, `client.WikiKeys` | each loader | `@Mod`/`ClientModInitializer`, key mappings, config registration                                 |
+| `client.jei.JeiHover`                 | Fabric      | JEI's Fabric fluid ingredient type                                                               |
+
+## Seams (see `staging.gradle`, `*/build.gradle`)
+
+Common: import swaps to `compat.*` (`GuiGraphicsExtractor`, `KeyEvent`, `MouseButtonEvent`, `CharacterEvent`, `Identifier`, `RenderPipelines`),
+`extends Screen` -> `ScreenBridge` (2), `parent.extractRenderState(..)` -> `ScreenBridge.renderParent` (2), `.gui.screen()`/`.gui.setScreen(` -> `.screen`/`.setScreen(`,
+`addFormatter` -> `setFormatter`, `setPixelABGR` -> `setPixelRGBA`, `DynamicTexture(id::toString, image)` -> `DynamicTexture(image)`, event imports -> `compat.event`.
+Forge: `FMLPaths`/`ModList`/`FluidStack` imports -> `net.minecraftforge`, `ModConfigSpec` -> `ForgeConfigSpec`, two `defineListAllowEmpty` overload seams.
+Fabric: `getSlotUnderMouse()` and `getFluidType()...` -> `FabricCompat`; `ModList`, `FMLPaths`, `ModConfigSpec`, `FluidStack` shims are staged **unchanged from `../fabric-26.2`** (no copy).
+
+## Documented differences from NeoForge 26.2
+
+| Feature                         | NeoForge 26.2                                  | 1.20.1                                                                             | Reason                                                      | Solvable later?                        |
+|---------------------------------|------------------------------------------------|------------------------------------------------------------------------------------|-------------------------------------------------------------|----------------------------------------|
+| Horizontal wheel in the browser | tilt wheel scrolls sideways                    | not delivered (vertical only)                                                      | 1.20.1 `Screen.mouseScrolled` has no X delta                | Yes (mixin on `MouseHandler.onScroll`) |
+| Click count                     | Minecraft's double-click flag is a lower bound | flag always false; `ClickCounter` alone counts (double/triple still work)          | no flag in 1.20.1                                           | No need                                |
+| Mouse modifiers                 | from the event                                 | read from the keyboard at the event                                                | 1.20.1 mouse callbacks carry none                           | n/a                                    |
+| In-game config screen           | `ConfigurationScreen`                          | none on both; edit `config/integratedntwiki-client.toml` (same file/keys/defaults) | no config-screen API in Forge 1.20.1 / Fabric               | Yes (Mod Menu / custom screen)         |
+| Fabric key modifiers            | n/a                                            | Ctrl+H, Alt+H, Alt+U chords are defaults; a rebind drops the modifier              | vanilla key mappings have no modifier (same as Fabric 26.2) | Partly                                 |
+| Forge key modifiers             | modifier mappings                              | same as NeoForge (Forge 1.20.1 has them)                                           | -                                                           | -                                      |
+| Frame hook                      | `RenderFrameEvent.Pre`                         | Forge `RenderTickEvent` START; Fabric mixin at head of `Minecraft#runTick(Z)V`     | no frame event in Fabric API                                | verify in game                         |
+| Fluid names on Fabric           | `FluidType` description                        | `FabricCompat.fluidName` (same fallback chain as Fabric 26.2)                      | no fluid types                                              | depends on NTM lang keys               |
+| Global hotkey                   | FFM                                            | JNA, 64-bit Windows only                                                           | Java 17                                                     | no                                     |
+| Key category                    | `Identifier` category                          | string `key.category.integratedntwiki.key` (same lang entry)                       | 1.20.1 categories are strings                               | n/a                                    |
+
+## NOT verified (no network and no Minecraft/Forge/Fabric jars in the authoring environment)
+
+Nothing here has been compiled against Minecraft 1.20.1, Forge or Fabric, and nothing has been run. Verified instead:
+all staging seams match the current sources exactly (simulated for both loaders, counts as declared); all shared sources
+and `java-cef` compile at Java 17 language level apart from the two replaced classes (only missing-dependency errors remain);
+the Fabric 26.2 shims are Java 17 clean; every override in `ChromiumProofScreen`/`WikiScreen` matches a `ScreenBridge` method.
+Still to confirm by building and playing:
+- 1.20.1 API names written from knowledge, not from sources: `GuiGraphics.drawString/drawCenteredString/blit`, `NativeImage.setPixelRGBA`, `DynamicTexture(NativeImage)`, `TextureManager.register/release`, `EditBox.setFormatter`, `Minecraft.screen/setScreen`, `ResourceLocation` being non-final (`Identifier extends it`), `KeyMapping.matches(int,int)`.
+- Forge: `ForgeConfigSpec.defineListAllowEmpty(String, List, Predicate)`, `TickEvent.RenderTickEvent` firing every frame, `FMLJavaModLoadingContext` constructor injection on 47.4.28.
+- Fabric: Fabric API screen/keybinding signatures, `Minecraft#runTick(Z)V` mixin target, `IIngredientHelper#getResourceLocation` in JEI 15.20.
+- Minecraft 1.20.1 ships commons-compress, commons-io, JNA (used by `MCEFDownloader`, `GlobalHotkey`) and `java.net.http` is present in its bundled runtime.
+- JEI version `15.20.0.112` and the template/MDK Loom/Fabric API versions are copied or assumed, not resolved.
+- java-cef natives: the downloader targets the same `jcef_commit`; the 1.20.1 runs have not exercised it.

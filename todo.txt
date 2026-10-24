@@ -21,3 +21,5 @@ The browser takes a while to start, both in the desktop and minecraft shells, th
 
 # Stuffs
 Controls key map: opens with "openControlList" keybind and in the shells by pressing the [Keys] button.
+
+Since the favicon never changes use wiki_favicon.png attached as the favicon's source.
