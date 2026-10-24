@@ -1,0 +1,933 @@
+
+######## Cleanroom
+CHANGELOG.md
+HEADER
+LICENSE
+README.md
+RELICENSING.md
+build.gradle
+checkstyle.xml
+cliff.toml
+formatj.toml
+gradle
+gradle.properties
+gradlew
+gradlew.bat
+module
+settings.gradle
+=== README.md
+# Cleanroom
+
+Cleanroom is an ecosystem for Minecraft 1.12.2, built on a continuation of MinecraftForge.
+- Runs on modern Java versions (25+)
+- LWJGL 3 + SDL 3 rendering and input stack
+- Compatible with almost all Forge mods, with edge cases handled by [Fugue](https://github.com/CleanroomMC/Fugue)
+
+If you want to...
+- Play or make modpacks? Jump to [Installation](#installation).
+- Write mods? See [For Mod Developers](#for-mod-developers).
+
+## Platform Direction
+
+### Developer Experience
+
+- [CleanroomGradle](https://github.com/CleanroomMC/CleanroomGradle): Gradle plugin for Cleanroom development
+- [Conventions](https://github.com/CleanroomMC/Conventions): Cleanroom code conventions
+- Modding Templates: [CleanroomModTemplate](https://github.com/CleanroomMC/CleanroomModTemplate)
+- Modpack Resources: [Preparing Your Modpack](https://cleanroommc.com/wiki/end-user-guide/preparing-your-modpack), [PackCompanion](https://github.com/AnasDevO/PackTemplateCompanion)
+
+### User Experience
+
+- Better performance and faster instance launching
+- [CleanroomRelauncher](https://github.com/CleanroomMC/CleanroomRelauncher): Forge mod that relaunches the Forge instance with Cleanroom
+- CJK IME-Friendly Input Handling: Allow gameplay keys such as WASD to function properly with IMEs on
+- (Planned) Pre-Splash Bootstrap Screen: Show immediate launching feedback, so large modpacks don't hang before launching. Refer to [Proposal 650](https://github.com/CleanroomMC/Cleanroom/discussions/650)
+- (Planned) Vanilla UI/UX Overhaul: Modern UI/UX design that preserves the vanilla pixel art style
+
+### Platform APIs
+
+- Caching API: A common caching framework for storing expensive data persistently
+- (WIP) Compute API: A managed computing API that abstracts OpenCL
+
+### Architecture Overhaul
+
+- (WIP) [Kirino Engine](https://github.com/CleanroomMC/Kirino-Engine): It's a work-in-progress explicit rendering runtime for Minecraft
+- (Planned) Strata: A unified asset loading pipeline for Cleanroom. Refer to [Proposal 584](https://github.com/CleanroomMC/Cleanroom/discussions/584)
+
+### Content Mods / Remakes
+
+[Refitbench](https://github.com/Refitbench): Suborganization of CleanroomMC that concentrates on refitting, maintaining and developing old open-source mods on 1.12.2
+
+- [HadEnoughItems](https://github.com/CleanroomMC/HadEnoughItems)
+- [AgriCraft](https://github.com/Refitbench/AgriCraft)
+- [BetterPortalsRefitted](https://github.com/Refitbench/BetterPortalsRefitted)
+- [CodeChickenLib](https://github.com/Refitbench/CodeChickenLib)
+- [SpongeForge](https://github.com/Refitbench/SpongeForge)
+- [MatterOverdrive](https://github.com/Refitbench/MatterOverdrive)
+- [Dyson-Cube-Project](https://github.com/Refitbench/Dyson-Cube-Project)
+- (WIP) Backportium: A proper and modular port of modern Minecraft contents
+
+## Kirino Engine
+
+[Kirino Engine](https://github.com/CleanroomMC/Kirino-Engine) ships as a module of this repository and is wired into the loader lifecycle.
+
+It is a work-in-progress rendering engine that replaces Minecraft's implicit render state with an explicit structure, and gives mod authors a real rendering API instead of another layer of mixins.
+
+## FAQs
+
+> Is Cleanroom a fork of MinecraftForge?
+
+At the beginning it was, though Cleanroom slowly developed independence, and most of the work no longer resides in Forge's code.
+It now includes Forge, and we are still optimizing and fixing Forge's performance and other issues.
+Cleanroom itself grew to its own ecosystem, and beyond being a simple mod loader, with plans to include major APIs and frameworks.
+
+> Are there plans to migrate to Vulkan?
+
+No, and
+- OpenGL is capable of almost all rendering scenarios, and we are utilizing modern OpenGL features heavily. Modern OpenGL itself is not technically obsolete
+- OpenGL-to-Vulkan one-to-one mapping type of migration is considered as the worst practice possible. Heavy architectural redesign is required
+- Lack of manpower to maintain multi-backend
+- We would rather prefer BGFX when we finally come to multi-backend
+
+> How is the (OpenGL related implementations) compatibility with macOS?
+
+Expect everything to run properly as how 1.12 Forge did.
+Advanced OpenGL implementations that macOS does not support have fallbacks and would not crash.
+However, we have no guarantee that mods provide fallbacks as well.
+
+> How is the mod compatibility in Cleanroom?
+ 
+We retain compatibility with old Forge mods as much as possible, if not, Fugue can be installed to retain compatibility.
+As for Cleanroom mods, before Cleanroom 1.0.0, no binary compatibility is guaranteed due to lots of internal reworks and rewrites that may happen.
+
+## Version History
+
+<details>
+<summary>Click to Expand</summary>
+
+### 0.7
+
+- CleanroomGradle adoption
+- LWJGLY & SDL 3 migration
+- Caching API
+- Kirino Engine font rendering + vector graphics APIs
+- EventBus optimization
+
+### 0.6
+
+- Migration to our Mixin fork (CleanMix), reach parity with MixinBooter 11+
+- Modern mod list screen
+
+### 0.5
+
+- Windows Mica support
+- Modern GUI scaling
+- Taskbar integration
+
+### 0.4
+
+- Birth of the Kirino Engine
+
+### 0.3
+
+- Patches and mappings rework
+- Compatibility fixes (+ help divided into Fugue)
+
+### 0.2
+
+- Classloading via Foundation
+- Push for Java 25+ compatibility
+
+### 0.1
+
+- The Beginning
+- LWJGL 3 Adoption
+- Java 21 requirement
+
+</details>
+
+## Runtime
+
+- Java 25
+- LWJGL 3, with LWJGLY shim for LWJGL 2 APIs
+- Foundation, powerful LaunchWrapper replacement
+- CleanMix, Mixin fork with proper bootstrapping and more features
+- ImagineBreaker
+- Netty 4.2, Guava 33, Apache HttpClient 5, Jakarta APIs and more
+
+## Installation
+
+> [!IMPORTANT]
+> Follow [our guide over at our website](https://cleanroommc.com/wiki/end-user-guide/preparing-your-modpack)!
+> It explains steps needed to take to port existing modpacks, and also informs you of the latest and greatest mods to use and to update to.
+
+### Client
+
+- **MultiMC-based Launchers (PrismLauncher, PolyMC etc)**: download the .zip (MMC instance) and import it.
+  - Alternatively, unzip and move the patches directory into your existing 1.12 instance (same level as the `.minecraft` directory).
+- **Minecraft Official Launcher**: follow instructions when launching the installer jar. Or launch it with cli.
+- **Other Launchers (ATLauncher, HMCL etc):** install the [relauncher](https://www.curseforge.com/minecraft/mc-mods/cleanroom-relauncher), and follow instructions in the pop-up GUI.
+
+> [!NOTE]
+> Direct downloads can be found in GitHub Actions, Releases & the [CleanroomMC Download Page](https://download.cleanroommc.com/).
+> Action builds require logging into GitHub before downloading.
+
+### Server
+
+- Follow instructions when launching the installer jar. Or launch it with cli.
+
+## For Mod Developers
+
+- The official template is [CleanroomModTemplate](https://github.com/CleanroomMC/CleanroomModTemplate). A porting guide is in the [Cleanroom wiki](https://cleanroommc.com/wiki/cleanroom-mod-development/introduction) (WIP).
+
+- Scala 3 and Kotlin 2=== gradle.properties
+# Project
+versioning.releaseBranch = main
+versioning.stageInVersion = true
+
+# Conventions
+# Cleanroom is a loader, not a mod, so the auto-detected mod publishing is turned off
+conventions.modPublishing = false
+conventions.benchmarking = true
+
+# Libraries
+asm_version = 9.10.1
+cleanmix_version = 0.7.4
+mixinextras_version = 0.5.5
+
+# Gradle
+org.gradle.jvmargs = -Xmx3G
+org.gradle.parallel = true
+org.gradle.caching = true
+org.gradle.configuration-cache = true
+org.gradle.configuration-cache.problems = warn
+=== build.gradle
+plugins {
+    id 'java-library'
+    id 'com.cleanroommc.cleanroomgradle'
+    id 'com.cleanroommc.conventions' version '1.4.3'
+}
+
+base.archivesName = 'cleanroom'
+
+cleanroom {
+    mode = 'loader'
+    loader {
+        accessTransformers.from file('module/forge/src/main/resources/forge_at.cfg')
+        sideAnnotationStrippers.from file('module/cleanroom/minecraft.sas')
+    }
+    runs {
+        kirinoClient {
+            inherit = 'cleanroomClient'
+            configure {
+                group 'cleanroom runs'
+                description = 'Runs the client with Kirino enabled'
+                workingDir = file('run/kirino')
+                systemProperty 'crl.dev.kirino', true
+            }
+        }
+    }
+}
+
+tokenEnvoy {
+    set 'VERSION', project.version
+    set 'ID', 'cleanroom'
+    set 'BUILD', project.version
+    set 'CLEANMIX_VERSION', providers.gradleProperty('cleanmix_version')
+}
+
+def modules = [
+        'minecraft',
+        'forge',
+        'cleanroom',
+        'kirino',
+        'builtin/mixinbooter',
+        'builtin/configanytime',
+        'builtin/mica'
+]
+
+sourceSets {
+    main {
+        java.srcDirs modules.collect { "module/${it}/src/main/java" }
+        // Fixme: Temp
+        java.exclude 'com/cleanroommc/kirino/utils/KsmlcUtils.java'
+        resources.srcDirs = modules.collect { "module/${it}/src/main/resources" }
+    }
+    test {
+        java.srcDirs = modules.collect { "module/${it}/src/test/java" }
+        // Fixme: Temp
+        java.exclude 'com/cleanroommc/test/kirino/gl/ksml/**'
+        resources.srcDirs = modules.collect { "module/${it}/src/test/resources" }
+    }
+    benchmark {
+        java.srcDirs = modules.collect { "module/${it}/src/benchmark/java" }
+    }
+}
+
+// Only the builtin and cleanroom modules are formatted for now, patterns are relative to the source directories
+def unformatted = [
+        'net/minecraft/**',
+        'net/minecraftforge/**',
+        'ibxm/**',
+        'paulscode/**',
+        'com/cleanroommc/kirino/**',
+        'com/cleanroommc/test/kirino/**'
+]
+
+// The builtin modules keep their own licensing and public API
+def builtin = [
+        'zone/rong/mixinbooter/**',
+        'com/cleanroommc/configanytime/**',
+        'com/cleanroommc/client/windows/**'
+]
+
+clearSkies {
+    exclude(*unformatted, *builtin)
+}
+
+formatJ {
+    exclude(*unformatted, *builtin)
+}
+
+tasks.withType(Checkstyle).configureEach {
+    exclude(*unformatted, *builtin)
+}
+
+conventions {
+    header {
+        exclude(*unformatted, *builtin)
+    }
+}
+
+var open_arguments = [
+        '--add-opens=java.base/jdk.internal.loader=ALL-UNNAMED',
+        '--add-opens=java.base/jdk.internal.reflect=ALL-UNNAMED',
+        '--add-opens=java.base/java.lang=ALL-UNNAMED',
+        '--add-opens=java.base/java.lang.reflect=ALL-UNNAMED'
+]
+
+var export_arguments = [
+        '--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED',
+        '--add-exports=java.base/jdk.internal.reflect=ALL-UNNAMED'
+]
+
+var library_upgrades = [
+        'com.google.guava:guava'              : '33.6.0-jre',
+        'com.google.code.gson:gson'           : '2.14.0',
+        'it.unimi.dsi:fastutil'               : '8.5.18',
+        'org.apache.commons:commons-lang3'    : '3.20.0',
+        'commons-io:commons-io'               : '2.22.0',
+        'commons-codec:commons-codec'         : '1.22.0',
+        'org.apache.commons:commons-compress' : '1.28.0',
+        'commons-logging:commons-logging'     : '1.4.0',
+        'org.apache.httpcomponents:httpclient': '4.5.14',
+        'org.apache.httpcomponents:httpcore'  : '4.4.16',
+        'org.apache.logging.log4j:log4j-api'  : '2.26.0',
+        'org.apache.logging.log4j:log4j-core' : '2.26.0',
+        'net.sf.jopt-simple:jopt-simple'      : '5.0.4',
+        'net.java.dev.jna:jna'                : '5.19.1',
+        'net.java.jinput:jinput'              : '2.0.10',
+        'ca.weblite:java-objc-bridge'         : '1.2',
+        'io.netty:netty-all'                  : '4.2.16.Final'
+]
+
+configurations.configureEach { configuration ->
+    exclude group: 'com.ibm.icu', module: 'icu4j-core-mojang'
+    // patchy ships its own copy of io.netty.bootstrap.Bootstrap
+    // Against 4.2 netty it shadows the real class and dies on a superclass method that no longer exists
+    exclude group: 'com.mojang', module: 'patchy'
+    // Vanilla's oshi 1.1 sits under a different group to com.github.oshi, so conflict resolution never drops it
+    exclude group: 'oshi-project', module: 'oshi-core'
+    // Same with vanilla's JNA platform 3.4.0, renamed to jna-platform since
+    exclude group: 'net.java.dev.jna', module: 'platform'
+    // jinput 2.0.10 bundles jutils' classes
+    exclude group: 'net.java.jutils', module: 'jutils'
+
+    resolutionStrategy.eachDependency { details ->
+        var version = library_upgrades["${details.requested.group}:${details.requested.name}"]
+        if (version != null) {
+            details.useVersion version
+        }
+        if (details.requested.version != details.target.version) {
+            details.because 'Cleanroom Libraries Update'
+        }
+    }
+}
+
+configurations.named('vanillaNatives') {
+    // LWJGL 2's natives are never loaded: LWJGLY reaches LWJGL 3's instead.
+    exclude group: 'org.lwjgl.lwjgl'
+}
+
+['compileClasspath', 'runtimeClasspath', 'testCompileClasspath', 'testRuntimeClasspath'].each { name ->
+    configurations.named(name) {
+        exclude group: 'org.lwjgl.lwjgl'
+    }
+}
+
+dependencies {
+    constraints {
+        library_upgrades.each { coordinate, version -> api "${coordinate}:${version}" }
+    }
+
+    // ASM
+    def asm_version = providers.gradleProperty('asm_version').get()
+    api "org.ow2.asm:asm:${asm_version}"
+    api "org.ow2.asm:asm-commons:${asm_version}"
+    api "org.ow2.asm:asm-tree:${asm_version}"
+    api "org.ow2.asm:asm-util:${asm_version}"
+    api "org.ow2.asm:asm-analysis:${asm_version}"
+    api "org.ow2.asm:asm-deprecated:7.1"
+
+    // Mixin
+    api "com.cleanroommc:cleanmix:${providers.gradleProperty('cleanmix_version').get()}"
+    api "com.cleanroommc:mixinextras-common:${providers.gradleProperty('mixinextras_version').get()}"
+
+    api 'org.jspecify:jspecify:1.0.0'
+    api 'top.outlands:foundation:0.22.2'
+    api 'zone.rong:imaginebreaker:3.2'
+    api 'org.javassist:javassist:3.30.2-GA' // FIXME
+    api 'lzma:lzma:0.0.1'
+    api 'java3d:vecmath:1.5.2' // TODO: joml
+    api 'net.sf.trove4j:core:3.1.0'
+    api 'net.sf.trove4j:experimental:3.1.0'
+    api 'org.apache.maven:maven-artifact:3.9.16'
+    api 'org.apache.commons:commons-text:1.15.0'
+    api 'org.tukaani:xz:1.12'
+    api 'com.ibm.icu:icu4j:78.3'
+    api 'org.slf4j:slf4j-api:2.0.18'
+    runtimeOnly 'org.apache.logging.log4j:log4j-slf4j2-impl:2.26.0'
+
+    // TODO reconsider
+    // Apache HTTP 5
+    api 'org.apache.httpcomponents.core5:httpcore5:5.4.3'
+    api 'org.apache.httpcomponents.core5:httpcore5-h2:5.4.3'
+    api 'org.apache.httpcomponents.client5:httpclient5:5.6.1'
+
+    // Jakarta replacements for APIs that were bundled with Java 8 SE, except javax.inject.
+    // Java 8 SE packages: javax.xml.ws and javax.jws
+    api 'jakarta.xml.ws:jakarta.xml.ws-api:4.0.3'
+    // Java 8 SE package: javax.activation
+    api 'jakarta.activation:jakarta.activation-api:2.1.4'
+    // Java 8 SE package: javax.annotation
+    api 'jakarta.annotation:jakarta.annotation-api:3.0.0'
+    // Java 8 SE packages: javax.xml.bind and its subpackages
+    api 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.5'
+    // TODO: javax.inject was the external JSR-330 API, *NOT* part of Java 8 SE
+    api 'jakarta.inject:jakarta.inject-api:2.0.1'
+
+    // TODO reconsider
+    // Script engines / XML binding
+    api 'org.glassfish.corba:glassfish-corba-omgapi:5.0.2'
+    api 'org.openjdk.nashorn:nashorn-core:15.7'
+    runtimeOnly 'org.glassfish.jaxb:jaxb-runtime:4.0.9'
+    runtimeOnly 'org.glassfish.jaxb:jaxb-core:4.0.9'
+    runtimeOnly 'com.sun.istack:istack-commons-runtime:4.2.0'
+
+    // Others
+    api 'org.jline:jline:4.1.3'
+    api 'com.github.oshi:oshi-core-ffm:7.7.1'
+    api 'com.github.oshi:oshi-=== settings.gradle
+pluginManagement {
+    repositories {
+        maven {
+            name = 'CleanroomMC'
+            url = 'https://maven.cleanroommc.com'
+        }
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    id 'com.cleanroommc.cleanroomgradle.settings' version '0.22.0'
+}
+
+rootProject.name = 'Cleanroom'
+=== gradle/wrapper/gradle-wrapper.properties
+distributionBase=GRADLE_USER_HOME
+distributionPath=wrapper/dists
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.7.0-bin.zip
+networkTimeout=10000
+validateDistributionUrl=true
+zipStoreBase=GRADLE_USER_HOME
+zipStorePath=wrapper/dists
+
+######## Cleanroom template
+.
+..
+.git
+.github
+.gitignore
+CHANGELOG.md
+LICENSE
+README.md
+build.gradle
+gradle
+gradle.properties
+gradlew
+gradlew.bat
+settings.gradle
+src
+tags.properties
+./build.gradle
+./tags.properties
+./CHANGELOG.md
+./gradlew
+./.github/workflows/deploy.yml
+./LICENSE
+./.gitignore
+./src/main/resources/mcmod.info
+./src/main/resources/pack.mcmeta
+./src/main/java/com/example/modid/ExampleMod.java
+./settings.gradle
+./README.md
+./gradlew.bat
+./gradle/wrapper/gradle-wrapper.jar
+./gradle/wrapper/gradle-wrapper.properties
+./gradle/scripts/dependencies.gradle
+./gradle/scripts/publishing.gradle
+./gradle/scripts/extra.gradle
+./gradle/scripts/helpers.gradle
+./gradle.properties
+=== README.md
+## TemplateDevEnv
+_For Kotlin see [TemplateDevEnvKt](https://github.com/CleanroomMC/TemplateDevEnvKt)_
+
+Template workspace for modding Minecraft 1.12.2. Licensed under MIT, it is made for public use.
+
+This template runs on **Java 25**, **Gradle 9.7.0** + **[RetroFuturaGradle](https://github.com/GTNewHorizons/RetroFuturaGradle) 2.0.3** + **Forge 14.23.5.2847**.
+
+With **coremod and mixin support** that is easy to configure.
+
+### Instructions:
+
+1. Click `use this template` at the top.
+2. Clone the repository that you have created with this template to your local machine.
+3. Make sure IDEA is using Java 25 for Gradle before you sync the project. Verify this by going to IDEA's `Settings > Build, Execution, Deployment > Build Tools > Gradle > Gradle JVM`.
+4. Open the project folder in IDEA. When prompted, click "Load Gradle Project" as it detects the `build.gradle`, if you weren't prompted, right-click the project's `build.gradle` in IDEA, select `Link Gradle Project`, after completion, hit `Refresh All` in the gradle tab on the right.
+5. Run gradle tasks such as `runClient` and `runServer` in the IDEA gradle tab, or use the auto-imported run configurations like `1. Run Client`.
+
+### Notes:
+- Dependencies script in [gradle/scripts/dependencies.gradle](gradle/scripts/dependencies.gradle), explanations are commented in the file.
+- Publishing script in [gradle/scripts/publishing.gradle](gradle/scripts/publishing.gradle).
+- When writing Mixins on IntelliJ, it is advisable to use latest [MinecraftDev Fork for RetroFuturaGradle](https://github.com/eigenraven/MinecraftDev/releases).
+=== settings.gradle
+pluginManagement {
+    repositories {
+        maven {
+            // RetroFuturaGradle
+            name 'GTNH Maven'
+            url 'https://nexus.gtnewhorizons.com/repository/public/'
+            mavenContent {
+                includeGroup 'com.gtnewhorizons'
+                includeGroup 'com.gtnewhorizons.retrofuturagradle'
+            }
+        }
+        gradlePluginPortal()
+        mavenCentral()
+        mavenLocal()
+    }
+}
+
+plugins {
+    // Automatic toolchain provisioning
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+// Due to an IntelliJ bug, this has to be done
+// rootProject.name = archives_base_name
+rootProject.name = rootProject.projectDir.getName()
+=== build.gradle
+/**
+ * It is advised that you do not edit anything in the build.gradle; unless you are sure of what you are doing
+ */
+import com.gtnewhorizons.retrofuturagradle.mcp.InjectTagsTask
+import net.darkhax.curseforgegradle.TaskPublishCurseForge
+import org.jetbrains.changelog.Changelog
+import org.jetbrains.gradle.ext.Gradle
+
+plugins {
+    id 'java'
+    id 'java-library'
+    id 'maven-publish'
+    id 'org.jetbrains.gradle.plugin.idea-ext' version '1.4.1'
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.3'
+    id 'net.darkhax.curseforgegradle' version '1.+' apply false
+    id 'com.modrinth.minotaur' version '2.+' apply false
+    id 'org.jetbrains.changelog' version '2.5.0'
+    id 'com.gradleup.shadow' version '9.6.+'
+}
+
+apply from: 'gradle/scripts/helpers.gradle'
+
+// Early Assertions
+assertProperty 'mod_version'
+assertProperty 'root_package'
+assertProperty 'mod_id'
+assertProperty 'mod_name'
+
+assertSubProperties 'use_tags', 'tag_class_name'
+assertSubProperties 'use_access_transformer', 'access_transformer_locations'
+assertSubProperties 'use_mixins', 'mixin_booter_version', 'mixin_refmap'
+assertSubProperties 'is_coremod', 'coremod_includes_mod', 'coremod_plugin_class_name'
+assertSubProperties 'use_asset_mover', 'asset_mover_version'
+
+setDefaultProperty 'use_modern_java_syntax', false, false
+setDefaultProperty 'use_jetbrains_annotations', false, false
+setDefaultProperty 'generate_sources_jar', true, false
+setDefaultProperty 'generate_javadocs_jar', true, false
+setDefaultProperty 'mapping_channel', true, 'stable'
+setDefaultProperty 'mapping_version', true, '39'
+setDefaultProperty 'use_dependency_at_files', true, true
+setDefaultProperty 'minecraft_username', true, 'Developer'
+setDefaultProperty 'extra_jvm_args', false, ''
+setDefaultProperty 'extra_tweak_classes', false, ''
+setDefaultProperty 'change_minecraft_sources', false, false
+setDefaultProperty 'publish_to_curseforge', true, false
+setDefaultProperty 'mixin_connector_class', false, ''
+
+version = propertyString('mod_version')
+group = propertyString('root_package')
+
+base {
+    archivesName.set(propertyString('mod_id'))
+}
+
+tasks.decompressDecompiledSources.enabled !propertyBool('change_minecraft_sources') || !layout.buildDirectory.dir('rfg/minecraft-src').get().asFile.exists()
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(propertyBool('use_modern_java_syntax') ? 16 : 8))
+        // Azul covers the most platforms for Java 8 toolchains, crucially including MacOS arm64
+        vendor.set(JvmVendorSpec.AZUL)
+    }
+    if (propertyBool('generate_sources_jar')) {
+        withSourcesJar()
+    }
+    if (propertyBool('generate_javadocs_jar')) {
+        withJavadocJar()
+    }
+}
+
+configurations {
+    mixinAgent {
+        canBeConsumed = false
+        canBeResolved = true
+        visible = false
+    }
+}
+
+minecraft {
+    mcVersion.set('1.12.2')
+
+    mcpMappingChannel.set(propertyString('mapping_channel'))
+    mcpMappingVersion.set(propertyString('mapping_version'))
+
+    useDependencyAccessTransformers.set(propertyBool('use_dependency_at_files'))
+
+    username.set(propertyString('minecraft_username'))
+    
+    // Add any additional tweaker classes here
+    extraTweakClasses.addAll(propertyStringList('extra_tweak_classes'))
+
+    // Add various JVM arguments here for runtime
+    def args = ['-ea:' + group]
+    if (propertyBool('use_mixins')) {
+        args << '-Dmixin.checks.interfaces=true'
+        args << '-Dmixin.debug.export=true'
+    }
+    extraRunJvmArguments.addAll(args)
+    extraRunJvmArguments.addAll(propertyStringList('extra_jvm_args'))
+
+    if (propertyBool('use_tags')) {
+        if (file('tags.properties').exists()) {
+            Properties props = new Properties().tap { it.load(file('tags.properties').newInputStream()); it }
+            if (!props.isEmpty()) {
+                injectedTags.set(props.collectEntries { k, v ->
+                        def interpolated = interpolate(v)
+                        if (interpolated == null || interpolated.isEmpty()) throw new GradleException("Empty tag value found for key: $k")
+                        [(k): interpolated]
+                })
+            }
+        }
+    }
+}
+
+repositories {
+    maven {
+        name 'CleanroomMC Maven'
+        url 'https://maven.cleanroommc.com'
+    }
+}
+
+dependencies {
+    if (propertyBool('use_modern_java_syntax')) {
+        annotationProcessor 'com.github.bsideup.jabel:jabel-javac-plugin:1.0.0'
+        // Workaround for https://github.com/bsideup/jabel/issues/174
+        annotationProcessor 'net.java.dev.jna:jna-platform:5.13.0'
+        compileOnly ('com.github.bsideup.jabel:jabel-javac-plugin:1.0.0') {
+            transitive = false
+        }
+        // Allow jdk.unsupported classes like sun.misc.Unsafe, workaround for JDK-8206937 and fixes crashes in tests
+        patchedMinecraft 'me.eigenraven.java8unsupported:java-8-unsupported-shim:1.0.0'
+        // Include for tests
+        testAnnotationProcessor 'com.github.bsideup.jabel:jabel-javac-plugin:1.0.0'
+        testCompileOnly('com.github.bsideup.jabel:jabel-javac-plugin:1.0.0') {
+            transitive = false // We only care about the 1 annotation class
+        }
+    }
+    if (propertyBool('use_jetbrains_annotations')) {
+        compileOnly 'org.jetbrains:annotations:26.1.0'
+    }
+    if (propertyBool('use_asset_mover')) {
+        implementation "com.cleanroommc:assetmover:${propertyString('asset_mover_version')}"
+    }
+    if (propertyBool('use_mixins')) {
+        String mixin = modUtils.enableMixins("zone.rong:mixinbooter:${propertyString('mixin_booter_version')}", propertyString('mixin_refmap'))
+        implementation (mixin) {
+            transitive = false
+        }
+        annotationProcessor mixin
+        add ('mixinAgent', mixin) {
+            transitive = false
+        }
+    }
+    if (propertyBool('enable_junit_testing')) {
+        testImplementation 'org.junit.jupiter:junit-jupiter:5.7.1'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+}
+
+apply from: 'gradle/scripts/dependencies.gradle'
+
+if (propertyBool('use_mixins')) {
+    ['runClient', 'runServer', 'runObfClient', 'runObfServer'].each { taskName ->
+        tasks.named(taskName, JavaExec).configure { JavaExec task ->
+            task.doFirst {
+                if (task.debug) {
+                    task.jvmArgs("-javaagent:${configurations.mixinAgent.singleFile.absolutePath}")
+                }
+            }
+        }
+    }
+}
+
+// Adds Access Transformer files to tasks
+if (propertyBool('use_access_transformer')) {
+    def atFiles = propertyStringList('access_transformer_locations').collect { location ->
+        def fileLocation = file("src/main/resources/${location}")
+        if (!fileLocation.exists()) {
+            throw new GradleException("Access Transformer file [$fileLocation] does not exist!")
+        }
+        return fileLocation
+    }
+
+    // Apply ATs to both Minecraft and Forge sources/runtime patched jar
+    tasks.named('applyJST').configure {
+        accessTransformerFiles.fr=== gradle.properties
+# Gradle Properties
+org.gradle.jvmargs = -Xmx3G
+
+# Source Options
+# Use Modern Java(9+) Syntax (Courtesy of Jabel)
+use_modern_java_syntax = false
+# Convenient annotations for JVM-based languages
+# Documentation: https://github.com/JetBrains/java-annotations
+use_jetbrains_annotations = false
+
+# Compilation Options
+generate_sources_jar = true
+generate_javadocs_jar = false
+
+# Testing
+enable_junit_testing = true
+show_testing_output = false
+
+# Mod Information
+# HIGHLY RECOMMEND complying with SemVer for mod_version: https://semver.org/
+mod_version = 1.0.0
+root_package = com.example
+mod_id = modid
+mod_name = Mod Name
+
+# Mod Metadata (Optional)
+# Use tags.properties to bring these values into your Tags class (see below: use_tags)
+mod_description =
+mod_url =
+# A url where the mod's update json can be fetched
+# Wiki: https://docs.minecraftforge.net/en/1.12.x/gettingstarted/autoupdate/#forge-update-checker
+# Also see: https://forge.curseupdate.com + https://docs.modrinth.com/api/operations/forgeupdates
+mod_update_json =
+# Delimit authors with commas
+mod_authors =
+mod_credits =
+mod_logo_path =
+
+# Mapping Properties
+mapping_channel = stable
+mapping_version = 39
+use_dependency_at_files = true
+
+# Run Configurations
+# If multiple arguments/tweak classes are stated, use spaces as the delimiter
+minecraft_username = Developer
+extra_jvm_args =
+extra_tweak_classes =
+
+# Maven Publishing (Provide secret: MAVEN_USER, MAVEN_PASS)
+publish_to_maven = false
+# Good for debugging artifacts before uploading to remote maven
+# GitHub actions won't run if this is true, test this by running the task `publishToMavenLocal`
+publish_to_local_maven = false
+maven_name = ${mod_name}
+maven_url =
+
+# Publishing
+# release_type can only be: release, beta or alpha (applies to CurseForge / Modrinth)
+release_type = release
+publish_with_changelog = ${{ it.file('CHANGELOG.md').exists() }}
+# Which sides the mod supports, at least one of them must be true
+# CurseForge requires this, Modrinth only stores it project-wide and thus cannot be set while publishing
+client_side = true
+server_side = true
+
+# Publishing to CurseForge (Provide secret: CURSEFORGE_TOKEN)
+# To configure dependencies, head to publishing.gradle's curseforge block
+publish_to_curseforge = false
+# CurseForge project ID must be the numerical ID and not the slug
+curseforge_project_id =
+curseforge_debug = false
+
+# Publishing to Modrinth (Provide secret: MODRINTH_TOKEN), the token must have the `CREATE_VERSION` and `PROJECT_WRITE` permissions
+# To configure dependencies, head to publishing.gradle's modrinth block
+publish_to_modrinth = false
+modrinth_project_id =
+# Allows gradle to publish updated READMEs to the project body (via the modrinthSyncBody task)
+modrinth_sync_readme = false
+modrinth_debug = false
+
+# If any properties changes below this line, refresh gradle again to ensure everything is working correctly.
+
+# Modify Minecraft Sources
+# RetroFuturaGradle allows Minecraft sources to be edited, and have the changes reflected upon running it
+# Good for previews when coremodding, or generally seeing how behaviours can change with certain code applied/unapplied
+# Turning this on allows Minecraft sources to persist and not regenerate
+change_minecraft_sources = false
+
+# Tags
+# A RetroFuturaGradle concept akin to Ant ReplaceTokens
+# A class is generated at build-time for compilation, to describe properties that have values that could change at build time such as versioning
+# Class name is configurable with the `tag_class_name` property
+# Tag properties can be stated in the `tags.properties` file, references are allowed
+use_tags = true
+tag_class_name = ${root_package}.${mod_id}.Tags
+
+# Access Transformers
+# A way to change visibility of Minecraft's classes, methods and fields
+# An example access transformer file is given in the path: `src/main/resources/example_at.cfg`
+# AT files should be in the root of src/main/resources with the filename formatted as: `mod_id_at.cfg`
+# Use the property `access_transformer_locations` to state custom AT files if you aren't using the default `mod_id_at.cfg` location
+# If multiple locations are stated, use spaces as the delimiter
+use_access_transformer = false
+access_transformer_locations = ${mod_id}_at.cfg
+
+# Mixins
+# Powerful tool to do runtime description changes of classes
+# Wiki: https://github.com/SpongePowered/Mixin/wiki + https://github.com/CleanroomMC/MixinBooter/ + https://cleanroommc.com/wiki/forge-mod-development/mixin/preface
+# Only use mixins once you understand the underlying structure
+use_mixins = false
+mixin_booter_version = 11.18
+# A configuration defines a mixin set, and you may have as many mixin sets as you require for your application.
+# Each config can only have one and only one package root.
+# Generate missing configs from mixin_configs (full resource filenames, e.g. mixins.modid.json)
+# You should change package root once they are generated
+generate_mixins_json = false
+# Delimit configs with spaces. Full filenames only (e.g. mixins.modid.json)
+# Non-empty configs are written to the jar manifest as MixinConfigs (comma-delimited)
+mixin_configs = mixins.${mod_id}.json
+# Optional fully-qualified class implementing org.spongepowered.asm.mixin.connect.IMixinConnector
+# When non-empty, written to the jar manifest as MixinConnector
+mixin_connector_class =
+# A refmap is a json that denotes mapping conversions, this json is generated automatically, with the name `mixins.mod_id.refmap.json`
+# Use the property `mixin_refmap` if you want it to use a different name, only one name is accepted
+mixin_refmap = mixins.${mod_id}.refmap.json
+
+# Coremods
+# The most powerful way to change java classes at runtime, it is however very primitive with little documentation.
+# Only make a coremod if you are absolutely sure of what you are doing
+# Change the property `coremod_includes_mod` to false if your coremod doesn't have a @Mod annotation
+# You MUST state a class name for `coremod_plugin_class_name` if you are making a coremod, the class should implement `IFMLLoadingPlugin`
+is_coremod = false
+coremod_includes_mod = true
+coremod_plugin_class_name =
+
+# AssetMover
+# Convenient way to allow downloading of assets from official vanilla Minecraft servers, CurseForge, or any direct links
+# Documentation: https://github.com/CleanroomMC/AssetMover
+use_asset_mover = false
+asset_mover_version = 2.5
+=== gradle/wrapper/gradle-wrapper.properties
+distributionBase=GRADLE_USER_HOME
+distributionPath=wrapper/dists
+distributionUrl=https\://services.gradle.org/distributions/gradle-9.7.0-bin.zip
+networkTimeout=10000
+zipStoreBase=GRADLE_USER_HOME
+zipStorePath=wrapper/dists
+=== .github/workflows/deploy.yml
+# A deployment template that works out of the box
+# It supports these objectives:
+# - Deploy to Maven (Build Job) [Secrets: MAVEN_USER, MAVEN_PASS]
+# - Deploy to CurseForge (Upload Job) [Secrets: CURSEFORGE_TOKEN]
+# - Deploy to Modrinth (Upload Job) [Secrets: MODRINTH_TOKEN]
+
+name: Deploy
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Grant Execute Permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Read gradle.properties
+        uses: BrycensRanch/read-properties-action@v1
+        id: properties
+        with:
+          file: gradle.properties
+          all: true
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'zulu'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@6
+
+      - name: Publish to Maven
+        if: steps.properties.outputs.publish_to_maven == 'true' && steps.properties.outputs.publish_to_local_maven == 'true'
+        run: |
+          ./gradlew publish \
+            -P${{ steps.properties.outputs.maven_name }}Username=${{ secrets.MAVEN_USER }} \
+            -P${{ steps.properties.outputs.maven_name }}Password=${{ secrets.MAVEN_PASS }}
+
+      - name: Publish to CurseForge
+        if: steps.properties.outputs.publish_to_curseforge == 'true'
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: ./gradlew curseforge
+
+      - name: Publish to Modrinth
+        if: steps.properties.outputs.publish_to_modrinth == 'true'
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: ./gradlew modrinth
