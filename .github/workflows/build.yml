@@ -285,8 +285,12 @@ jobs:
       - name: Bytecode audit (Java 8 target)
         if: always()
         run: |
-          jar=$(ls forge-1.7.10/build/libs/*.jar 2>/dev/null | grep -v -- '-sources\|-dev\|-javadoc' | head -1)
-          bash tools/audit-jar.sh "$jar" audit.out || true
+          ls -la forge-1.7.10/build/libs/ > audit.out 2>&1 || true
+          for jar in $(ls forge-1.7.10/build/libs/*.jar 2>/dev/null | grep -v -- '-sources\|-javadoc'); do
+            echo "" >> audit.out; echo "######## $jar" >> audit.out
+            bash tools/audit-jar.sh "$jar" audit.one || true
+            cat audit.one >> audit.out
+          done
       - if: always()
         run: |
           bash tools/push-ci-log.sh forge-1.7.10 build.log
