@@ -48,15 +48,15 @@ Cleaning up generated debuginfo
 > Task :decompileSrgJar
 Didn't find cached decompiled jar, decompiling and saving to /home/runner/.gradle/caches/retro_futura_gradle/fernflower-cache/f857d0a5dc440e9576a099ffe2dcf0f57f62ec6a9a90cdd7e8a27d4573e0504b-d253f2106b6c42cd09e68e3eb271a05bffc1063ab065ac1a7425f1586d3b5891.jar
 Decompiling the srg jar with fernflower
-  Decompiling took 49832 ms
+  Decompiling took 49563 ms
 
 > Task :cleanupDecompSrgJar
 Fixup stage 1 - applying FF patches
-  Stage 1 took 5912 ms
+  Stage 1 took 5541 ms
 Fixup stage 2 - applying MCP patches
-  Stage 2 took 86 ms
+  Stage 2 took 101 ms
 Fixup stage 3 - applying MCP cleanup
-  Stage 3 took 8373 ms
+  Stage 3 took 9928 ms
 Saving the fixed-up jar
 
 > Task :patchDecompiledJar
@@ -240,83 +240,55 @@ Note: Recompile with -Xlint:unchecked for details.
 > Task :compileIdeVirtualMainJava SKIPPED
 > Task :processIdeVirtualMainResources SKIPPED
 > Task :spotlessJava
-> Task :spotlessJavaCheck FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1792880402269.json
+> Task :spotlessJavaCheck SKIPPED
+> Task :spotlessKotlin
+> Task :spotlessKotlinCheck SKIPPED
+> Task :spotlessMisc
+> Task :spotlessMiscCheck SKIPPED
+> Task :spotlessScala
+> Task :spotlessScalaCheck SKIPPED
+> Task :spotlessCheck SKIPPED
+> Task :ideVirtualMainClasses SKIPPED
+> Task :checkstyleIdeVirtualMain SKIPPED
+> Task :checkstyleInjectedInterfaces NO-SOURCE
+> Task :checkstyleInjectedTags SKIPPED
+> Task :checkstyleMcLauncher SKIPPED
+> Task :checkstylePatchedMc SKIPPED
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :checkstyleTest NO-SOURCE
+> Task :downgradeMainClasses
+> Task :downgradeTestClasses
+> Task :test NO-SOURCE
+
+> Task :checkstyleMain
+[ant:checkstyle] [ERROR] /home/runner/work/integratedntwiki/integratedntwiki/forge-1.7.10/build/staged-common-java/com/levviata/integratedntwiki/mcef/MCEFDownloader.java:30:15: Using the '.*' form of import should be avoided - java.io.*. [AvoidStarImport]
+[ant:checkstyle] [ERROR] /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/browser/CefBrowserOsr.java:12:16: Using the '.*' form of import should be avoided - java.awt.*. [AvoidStarImport]
+[ant:checkstyle] [ERROR] /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/browser/mac/CefBrowserWindowMac.java:9:16: Using the '.*' form of import should be avoided - java.awt.*. [AvoidStarImport]
+[ant:checkstyle] [ERROR] /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/CefClient.java:24:23: Using the '.*' form of import should be avoided - org.cef.handler.*. [AvoidStarImport]
+[ant:checkstyle] [ERROR] /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/CefClient.java:25:20: Using the '.*' form of import should be avoided - org.cef.misc.*. [AvoidStarImport]
+
+> Task :checkstyleMain FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1792880726642.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/integratedntwiki/integratedntwiki/forge-1.7.10/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-Execution failed for task ':spotlessJavaCheck' (registered in script '/tmp/blowdryer-cache/https-raw.githubusercontent.com-GTNewHor--MjUCKA--d1.7.10-0.2.2-gtnhShared-spotless.gradle').
-> The following files had format violations:
-      src/main/java/com/levviata/integratedntwiki/IntegratedNTWiki.java
-          @@ -1,32 +1,40 @@
-           package·com.levviata.integratedntwiki;
-           
-          +import·net.neoforged.fml.loading.FMLPaths;
-          +
-          +import·org.apache.logging.log4j.LogManager;
-          +import·org.apache.logging.log4j.Logger;
-          +
-           import·com.levviata.integratedntwiki.client.WikiEvents;
-           import·com.levviata.integratedntwiki.client.WikiKeys;
-           import·com.levviata.integratedntwiki.config.WikiConfig;
-          +
-           import·cpw.mods.fml.common.Mod;
-           import·cpw.mods.fml.common.event.FMLInitializationEvent;
-           import·cpw.mods.fml.common.event.FMLPreInitializationEvent;
-          -import·net.neoforged.fml.loading.FMLPaths;
-          -import·org.apache.logging.log4j.LogManager;
-          -import·org.apache.logging.log4j.Logger;
-           
-           /**
-          -·*·Forge·1.7.10·entry·point·(client·only:·{@code·acceptableRemoteVersions·=·"*"}·lets·servers·without·the·mod·accept·the·client).
-          +·*·Forge·1.7.10·entry·point·(client·only:·{@code·acceptableRemoteVersions·=·"*"}·lets·servers·without·the·mod·accept·the
-          +·*·client).
-           ·*·Replaces·the·NeoForge·{@code·@Mod}·class·of·the·same·name;·everything·it·wires·up·is·the·shared·code.
-           ·*/
-           @Mod(modid·=·IntegratedNTWiki.MODID,·name·=·"IntegratedNTWiki",·version·=·Tags.VERSION,·acceptableRemoteVersions·=·"*")
-           public·class·IntegratedNTWiki·{
-          +
-           ····public·static·final·String·MODID·=·"integratedntwiki";
-           ····public·static·final·Logger·LOGGER·=·LogManager.getLogger("IntegratedNTWiki");
-           
-           ····public·IntegratedNTWiki()·{
-          -········com.levviata.integratedntwiki.shell.desktop.AwtMonitors.allowDesktop();·//·before·any·AWT·class·is·touched·(pop-out·window·needs·it)
-          +········com.levviata.integratedntwiki.shell.desktop.AwtMonitors.allowDesktop();·//·before·any·AWT·class·is·touched
-          +················································································//·(pop-out·window·needs·it)
-           ····}
-           
-           ····@Mod.EventHandler
-           ····public·void·preInit(FMLPreInitializationEvent·event)·{
-           ········//·NeoForge:·container.registerConfig(ModConfig.Type.CLIENT,·SPEC)·->·config/integratedntwiki-client.toml
-          -········WikiConfig.SPEC.bindAndLoad(FMLPaths.CONFIGDIR.get().resolve(MODID·+·"-client.toml"));
-          +········WikiConfig.SPEC.bindAndLoad(
-          +············FMLPaths.CONFIGDIR.get()
-          +················.resolve(MODID·+·"-client.toml"));
-           ········WikiKeys.register();
-           ····}
-           
-      src/main/java/com/levviata/integratedntwiki/client/WikiEvents.java
-          @@ -1,5 +1,22 @@
-           package·com.levviata.integratedntwiki.client;
-           
-      ... (174 more lines that didn't fit)
-  Violations also present in:
-      src/main/java/com/levviata/integratedntwiki/client/WikiKeys.java
-      src/main/java/com/levviata/integratedntwiki/client/WikiTargets.java
-      src/main/java/net/neoforged/fml/ModList.java
-      src/main/java/net/neoforged/fml/loading/FMLPaths.java
-  Run './gradlew spotlessApply' to fix all violations.
+Execution failed for task ':checkstyleMain' (registered by plugin class 'org.gradle.api.plugins.quality.CheckstylePlugin').
+> A failure occurred while executing org.gradle.api.plugins.quality.internal.CheckstyleInvoker
+   > Checkstyle rule violations were found. See the report at: file:///home/runner/work/integratedntwiki/integratedntwiki/forge-1.7.10/build/reports/checkstyle/main.html
+     Checkstyle files with violations: 4
+     Checkstyle violations by severity: [error:5]
+
 
 * Try:
-> Run with --info or --debug option to get more log output.
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
-> Get more help at https://help.gradle.org.
 
 * Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':spotlessJavaCheck' (registered in script '/tmp/blowdryer-cache/https-raw.githubusercontent.com-GTNewHor--MjUCKA--d1.7.10-0.2.2-gtnhShared-spotless.gradle').
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':checkstyleMain' (registered by plugin class 'org.gradle.api.plugins.quality.CheckstylePlugin').
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
 	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
@@ -381,73 +353,24 @@ org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':spotles
 	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:199)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
-Caused by: org.gradle.api.GradleException: The following files had format violations:
-    src/main/java/com/levviata/integratedntwiki/IntegratedNTWiki.java
-        @@ -1,32 +1,40 @@
-         package·com.levviata.integratedntwiki;
-         
-        +import·net.neoforged.fml.loading.FMLPaths;
-        +
-        +import·org.apache.logging.log4j.LogManager;
-        +import·org.apache.logging.log4j.Logger;
-        +
-         import·com.levviata.integratedntwiki.client.WikiEvents;
-         import·com.levviata.integratedntwiki.client.WikiKeys;
-         import·com.levviata.integratedntwiki.config.WikiConfig;
-        +
-         import·cpw.mods.fml.common.Mod;
-         import·cpw.mods.fml.common.event.FMLInitializationEvent;
-         import·cpw.mods.fml.common.event.FMLPreInitializationEvent;
-        -import·net.neoforged.fml.loading.FMLPaths;
-        -import·org.apache.logging.log4j.LogManager;
-        -import·org.apache.logging.log4j.Logger;
-         
-         /**
-        -·*·Forge·1.7.10·entry·point·(client·only:·{@code·acceptableRemoteVersions·=·"*"}·lets·servers·without·the·mod·accept·the·client).
-        +·*·Forge·1.7.10·entry·point·(client·only:·{@code·acceptableRemoteVersions·=·"*"}·lets·servers·without·the·mod·accept·the
-        +·*·client).
-         ·*·Replaces·the·NeoForge·{@code·@Mod}·class·of·the·same·name;·everything·it·wires·up·is·the·shared·code.
-         ·*/
-         @Mod(modid·=·IntegratedNTWiki.MODID,·name·=·"IntegratedNTWiki",·version·=·Tags.VERSION,·acceptableRemoteVersions·=·"*")
-         public·class·IntegratedNTWiki·{
-        +
-         ····public·static·final·String·MODID·=·"integratedntwiki";
-         ····public·static·final·Logger·LOGGER·=·LogManager.getLogger("IntegratedNTWiki");
-         
-         ····public·IntegratedNTWiki()·{
-        -········com.levviata.integratedntwiki.shell.desktop.AwtMonitors.allowDesktop();·//·before·any·AWT·class·is·touched·(pop-out·window·needs·it)
-        +········com.levviata.integratedntwiki.shell.desktop.AwtMonitors.allowDesktop();·//·before·any·AWT·class·is·touched
-        +················································································//·(pop-out·window·needs·it)
-         ····}
-         
-         ····@Mod.EventHandler
-         ····public·void·preInit(FMLPreInitializationEvent·event)·{
-         ········//·NeoForge:·container.registerConfig(ModConfig.Type.CLIENT,·SPEC)·->·config/integratedntwiki-client.toml
-        -········WikiConfig.SPEC.bindAndLoad(FMLPaths.CONFIGDIR.get().resolve(MODID·+·"-client.toml"));
-        +········WikiConfig.SPEC.bindAndLoad(
-        +············FMLPaths.CONFIGDIR.get()
-        +················.resolve(MODID·+·"-client.toml"));
-         ········WikiKeys.register();
-         ····}
-         
-    src/main/java/com/levviata/integratedntwiki/client/WikiEvents.java
-        @@ -1,5 +1,22 @@
-         package·com.levviata.integratedntwiki.client;
-         
-    ... (174 more lines that didn't fit)
-Violations also present in:
-    src/main/java/com/levviata/integratedntwiki/client/WikiKeys.java
-    src/main/java/com/levviata/integratedntwiki/client/WikiTargets.java
-    src/main/java/net/neoforged/fml/ModList.java
-    src/main/java/net/neoforged/fml/loading/FMLPaths.java
-Run './gradlew spotlessApply' to fix all violations.
-	at com.diffplug.gradle.spotless.SpotlessCheck.performAction(SpotlessCheck.java:82)
-	at com.diffplug.gradle.spotless.SpotlessCheck.performAction(SpotlessCheck.java:60)
-	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
-	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
-	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:259)
+Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.gradle.api.plugins.quality.internal.CheckstyleInvoker
+	at org.gradle.workers.internal.DefaultWorkerExecutor$WorkItemExecution.waitForCompletion(DefaultWorkerExecutor.java:273)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$2(DefaultAsyncWorkTracker.java:132)
+	at org.gradle.internal.Factories$1.create(Factories.java:30)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$withoutLocksBlocking$0(DefaultWorkerLeaseService.java:412)
+	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocksBlocking(DefaultWorkerLeaseService.java:407)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.blocking(DefaultWorkerLeaseService.java:257)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.blocking(DefaultWorkerLeaseService.java:239)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$1(DefaultAsyncWorkTracker.java:128)
+	at org.gradle.internal.Factories$1.create(Factories.java:30)
+	at org.gradle.internal.resources.AbstractResourceLockRegistry.whileDisallowingLockChanges(AbstractResourceLockRegistry.java:51)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.whileDisallowingProjectLockChanges(DefaultWorkerLeaseService.java:262)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:127)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:93)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForAll(DefaultAsyncWorkTracker.java:79)
+	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForCompletion(DefaultAsyncWorkTracker.java:67)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:267)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:30)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:27)
 	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
@@ -517,7 +440,7 @@ Run './gradlew spotlessApply' to fix all violations.
 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:65)
 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:45)
 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeWithNonEmptySources(SkipEmptyMutableWorkStep.java:210)
-	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:85)
+	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:90)
 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:53)
 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
@@ -544,6 +467,37 @@ Run './gradlew spotlessApply' to fix all violations.
 	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:68)
 	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
 	... 61 more
+Caused by: org.gradle.api.internal.exceptions.MarkedVerificationException: Checkstyle rule violations were found. See the report at: file:///home/runner/work/integratedntwiki/integratedntwiki/forge-1.7.10/build/reports/checkstyle/main.html
+Checkstyle files with violations: 4
+Checkstyle violations by severity: [error:5]
+
+	at org.gradle.api.plugins.quality.internal.CheckstyleInvoker.execute(CheckstyleInvoker.java:176)
+	at org.gradle.api.internal.project.antbuilder.DefaultIsolatedAntBuilder.lambda$execute$1(DefaultIsolatedAntBuilder.java:155)
+	at org.gradle.api.internal.project.antbuilder.ClassPathToClassLoaderCache.withCachedClassLoader(ClassPathToClassLoaderCache.java:135)
+	at org.gradle.api.internal.project.antbuilder.DefaultIsolatedAntBuilder.execute(DefaultIsolatedAntBuilder.java:138)
+	at org.gradle.api.plugins.internal.ant.AntWorkAction.execute(AntWorkAction.java:37)
+	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:68)
+	at org.gradle.workers.internal.AbstractClassLoaderWorker$1.create(AbstractClassLoaderWorker.java:54)
+	at org.gradle.workers.internal.AbstractClassLoaderWorker$1.create(AbstractClassLoaderWorker.java:48)
+	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:103)
+	at org.gradle.workers.internal.AbstractClassLoaderWorker.executeInClassLoader(AbstractClassLoaderWorker.java:48)
+	at org.gradle.workers.internal.IsolatedClassloaderWorker.run(IsolatedClassloaderWorker.java:49)
+	at org.gradle.workers.internal.IsolatedClassloaderWorker.run(IsolatedClassloaderWorker.java:30)
+	at org.gradle.workers.internal.WorkerDaemonServer.run(WorkerDaemonServer.java:109)
+	at org.gradle.workers.internal.WorkerDaemonServer.run(WorkerDaemonServer.java:78)
+	at org.gradle.process.internal.worker.request.WorkerAction.lambda$run$1(WorkerAction.java:150)
+	at org.gradle.process.internal.worker.child.WorkerLogEventListener.withWorkerLoggingProtocol(WorkerLogEventListener.java:41)
+	at org.gradle.process.internal.worker.request.WorkerAction.lambda$run$0(WorkerAction.java:150)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+	at org.gradle.process.internal.worker.request.WorkerAction.run(WorkerAction.java:142)
+	at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+	at org.gradle.internal.remote.internal.hub.MessageHubBackedObjectConnection$DispatchWrapper.dispatch(MessageHubBackedObjectConnection.java:183)
+	at org.gradle.internal.remote.internal.hub.MessageHubBackedObjectConnection$DispatchWrapper.dispatch(MessageHubBackedObjectConnection.java:165)
+	at org.gradle.internal.remote.internal.hub.MessageHub$Handler.run(MessageHub.java:414)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
@@ -552,5 +506,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 3m 29s
-34 actionable tasks: 34 executed
+BUILD FAILED in 3m 50s
+39 actionable tasks: 39 executed
