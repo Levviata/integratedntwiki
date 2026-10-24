@@ -1,12 +1,17 @@
 package com.levviata.integratedntwiki.shell.desktop;
 
+import com.levviata.integratedntwiki.shell.ContextMenu;
 import com.levviata.integratedntwiki.shell.ControlList;
+import com.levviata.integratedntwiki.shell.IconGlyphs;
 import com.levviata.integratedntwiki.shell.PageKeys;
 import com.levviata.integratedntwiki.shell.ShellLayout;
 import com.levviata.integratedntwiki.shell.ShellLayout.Hit;
 import com.levviata.integratedntwiki.shell.ShellLayout.Part;
 import com.levviata.integratedntwiki.shell.ShellLayout.Rect;
 import com.levviata.integratedntwiki.shell.Shortcuts;
+import com.levviata.integratedntwiki.shell.TabOrder;
+import com.levviata.integratedntwiki.shell.UrlBarState;
+import com.levviata.integratedntwiki.shell.Zoom;
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -59,8 +64,10 @@ import javax.swing.Timer;
  * <p>
  * Here too: the controls key map ([Keys] button / the openControlList key), drawn from the same {@code ControlList} lines.
  * Also here: the zoom menu (- / + / Reset; the percentage is shown, not typed into) and per-tab icon, loading and pin marks.
- * Not in this window (they live in the Minecraft-drawn shell; "Dock into Minecraft" brings the window back to it): the marker panel,
- * find-in-page and the page and tab context menus. Zoom also works with Ctrl+wheel and Ctrl+plus/minus/0.
+ * Also here, as in the Minecraft-drawn shell: find-in-page (Ctrl+F / Ctrl+G / Ctrl+Shift+G), the marker panel (Ctrl+D, Ctrl+Shift+O,
+ * right-click menu on a row), the page, tab and marker context menus, the hover-to-reveal / pinned URL bar, tab drag-reorder, the
+ * load-error page, F6 pane cycling and a typed zoom percentage. Zoom also works with Ctrl+wheel and Ctrl+plus/minus/0.
+ * Not in this window: the autoscroll (middle-click) cursor.
  */
 public final class DesktopShellWindow {
     /** What the window draws of the browser's state; published by the game each frame (immutable, so safe to hand across threads). */
@@ -68,11 +75,20 @@ public final class DesktopShellWindow {
         public TabInfo(String title, boolean pinned) { this(title, pinned, false, null); }
     }
 
+    /** Why the page could not load, already in words (the game translates it): drawn over the page area like the Minecraft-drawn shell does. */
+    public record ErrorInfo(String title, String why, String url, String code, String retry) {}
+
     public record Snapshot(List<TabInfo> tabs, int active, boolean canBack, boolean canForward, boolean loading,
-                           String url, String title, String message, String dockLabel, int zoomPercent) {
-        public static final Snapshot EMPTY = new Snapshot(List.of(), 0, false, false, false, "", "", "", "Dock", 100);
+                           String url, String title, String message, String dockLabel, int zoomPercent, ErrorInfo error, boolean pageHasMarkers) {
+        public static final Snapshot EMPTY = new Snapshot(List.of(), 0, false, false, false, "", "", "", "Dock", 100, null, false);
     }
 
+    public record MarkerRow(String id, String name, boolean here) {}
+
+    /** What the marker panel shows. {@code open}: show the panel if it is closed; {@code rename}: the id of a marker whose name is to be edited now. */
+    public record MarkerPanel(List<MarkerRow> rows, String title, String empty, String highlight, String rename, boolean open) {}
+
+    private static final Color ERROR = new Color(0xFF5555);
     private static final Color BG = new Color(0x202020), EDGE = new Color(0x5A5A5A), TAB_BAR_BG = new Color(0x171717),
             TAB_ACTIVE = new Color(0x3A3A3A), TAB_IDLE = new Color(0x262626), TAB_HOVER = new Color(0x303030), PIN = new Color(0xD8A83A), TOOLBAR_BG = new Color(0x3A3A3A),
             BUTTON_HOVER = new Color(0x555555), CLOSE_HOVER = new Color(0xB02020), PAGE_BASE = new Color(0x101010),
@@ -83,6 +99,9 @@ public final class DesktopShellWindow {
     private final JFrame frame = new JFrame();
     private final Chrome chrome = new Chrome();
     private final JTextField addressField = new JTextField();
+    private final HintField findField = new HintField();
+    private final JTextField zoomField = new JTextField(), markerField = new JTextField();
+    private final UrlBarState urlBar = new UrlBarState();
     private final JWindow preview = new JWindow();
     private final SnapDrag drag = new SnapDrag();
     private final ShellState state = new ShellState();
@@ -102,18 +121,24 @@ public final class DesktopShellWindow {
     private volatile List<ControlList.Line> keysLines = List.of();
     private boolean keysOpen, zoomOpen;
     private int keysScroll;
-    /** The magnifier of the Minecraft-drawn shell's zoom button (same pixels as {@code Icons.ZOOM}). */
-    private static final String[] ZOOM_GLYPH = {
-            "..111....", ".1...1...", "1.....1..", "1.....1..", "1.....1..", ".1...1...", "..111.1..", ".......1.", "........1"};
-    /** The keyboard icon of the Minecraft-drawn shell's [Keys] button (same pixels as {@code Icons.KEYS}, which needs Minecraft classes). */
-    private static final String[] KEYS_GLYPH = {
-            ".........", "111111111", "1.1.1.1.1", "111111111", "1.1.1.1.1", "111111111", "1.11111.1", "111111111", "........."};
-
     private final AtomicBoolean repaintQueued = new AtomicBoolean();
     /** Runs only while a snap zone is waiting for its activation delay with the pointer held still (AWT sends no events then). */
     private final Timer snapTimer = new Timer(15, e -> snapTick());
     private Box snapArea;
-    private boolean urlBarShown, maximized, windowDragging, moved, pageDragging, previewShown;
+    private boolean maximized, windowDragging, moved, pageDragging, previewShown;
+    // find bar, marker panel, context menu, zoom field (AWT thread only)
+    private boolean findOpen, zoomEditing, markerOpen, menuOpen;
+    private String searchedText = "", markerTitle = "", markerEmpty = "", markerHighlight, markerRenameId;
+    private List<MarkerRow> markerRows = List.of();
+    private int markerScroll, menuHover = -1, dragTab = -1, shownActive = -1;
+    private List<ContextMenu.Item> menuItems = List.of();
+    private Rect menuBox = new Rect(0, 0, 0, 0);
+    /** Where the last right-click went down (window units): menus opened by it appear there. */
+    private Point lastRight = new Point(0, 0);
+    /** The pointer inside the window (null: outside), for the URL bar's hover reveal. */
+    private Point pointer;
+    private int lastClickMods;
+    private final Timer barTimer = new Timer(50, e -> barTick());
     private int pageButton = -1, pageClicks = 1, resizeMask;
     private Hit pressedHit = Hit.NONE;
     private boolean pressedDock;
@@ -144,17 +169,29 @@ public final class DesktopShellWindow {
         addressField.setCaretColor(TEXT);
         addressField.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 4, 0, 4));
         addressField.addActionListener(e -> {
+            consumedKeys.add(AwtKeys.GLFW_ENTER); // the key's release arrives after the focus moved: it is not the page's
             host.navigate(addressField.getText());
             hideAddressBar();
         });
-        addressField.addKeyListener(new KeyAdapter() {
-            @Override public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_ESCAPE) { hideAddressBar(); e.consume(); }
-            }
-        });
-        addressField.addFocusListener(new FocusAdapter() {
-            @Override public void focusGained(FocusEvent e) { setPageKeyboard(false); }
-        });
+        addressField.addKeyListener(new FieldKeys(() -> hideAddressBar(), null));
+        for (JTextField f : new JTextField[]{findField, zoomField, markerField}) {
+            chrome.add(f);
+            f.setVisible(false);
+            f.setBackground(FIELD_BG);
+            f.setForeground(TEXT);
+            f.setCaretColor(TEXT);
+            f.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 4, 0, 4));
+        }
+        for (JTextField f : new JTextField[]{addressField, findField, zoomField, markerField}) {
+            f.setFocusTraversalKeysEnabled(false);
+            f.addFocusListener(new FocusAdapter() {
+                @Override public void focusGained(FocusEvent e) { setPageKeyboard(false); }
+            });
+        }
+        findField.getDocument().addDocumentListener(new SimpleDocListener(this::liveFind));
+        findField.addKeyListener(new FieldKeys(this::closeFind, shift -> findStep(!shift)));
+        zoomField.addKeyListener(new FieldKeys(this::endZoomEdit, shift -> applyZoomText()));
+        markerField.addKeyListener(new FieldKeys(this::cancelMarkerRename, shift -> commitMarkerRename()));
 
         Mouse mouse = new Mouse();
         chrome.addMouseListener(mouse);
@@ -163,12 +200,12 @@ public final class DesktopShellWindow {
         chrome.addKeyListener(new Keys());
         chrome.addFocusListener(new FocusAdapter() {
             @Override public void focusGained(FocusEvent e) { setPageKeyboard(true); }
-            @Override public void focusLost(FocusEvent e) { if (!addressField.isFocusOwner()) setPageKeyboard(false); }
+            @Override public void focusLost(FocusEvent e) { if (!fieldFocused()) setPageKeyboard(false); }
         });
         frame.addWindowListener(new WindowAdapter() {
             @Override public void windowClosing(WindowEvent e) { host.hide(); }
-            @Override public void windowDeactivated(WindowEvent e) { setPageKeyboard(false); abandonDrag(); }
-            @Override public void windowActivated(WindowEvent e) { if (!addressField.isFocusOwner()) setPageKeyboard(true); }
+            @Override public void windowDeactivated(WindowEvent e) { setPageKeyboard(false); abandonDrag(); closeMenu(true); }
+            @Override public void windowActivated(WindowEvent e) { if (!fieldFocused()) setPageKeyboard(true); }
         });
         frame.addComponentListener(new ComponentAdapter() {
             @Override public void componentResized(ComponentEvent e) { geometryChanged(); }
@@ -210,9 +247,20 @@ public final class DesktopShellWindow {
         SwingUtilities.invokeLater(() -> {
             String t = next.title() == null || next.title().isBlank() ? "" : next.title() + " - ";
             frame.setTitle(t + "Integrated NT Wiki");
-            if (urlBarShown && !addressField.isFocusOwner() && !addressField.getText().equals(next.url())) addressField.setText(next.url());
+            if (urlBar.visible() && !addressField.isFocusOwner() && !addressField.getText().equals(next.url())) addressField.setText(next.url());
+            if (shownActive != next.active()) { // another tab: the find bar, marker panel and menus belong to the tab they were opened on
+                if (shownActive >= 0) tabChanged();
+                shownActive = next.active();
+            }
             chrome.repaint();
         });
+    }
+
+    private void tabChanged() {
+        if (findOpen) closeFind(true);
+        closeMarkerPanel(false);
+        closeMenu(true);
+        endZoomEdit();
     }
 
     public void setSettings(SnapSettings s) { settings = s; }
@@ -226,15 +274,21 @@ public final class DesktopShellWindow {
     public void setToggleKey(int glfwKey) { toggleKey = glfwKey; }
     public void setControlsKey(int glfwKey, int glfwMods) { controlsKey = glfwKey; controlsMods = glfwMods; }
     private volatile String controlsTitle = "Controls";
+    private volatile String zoomResetLabel = "Reset";
+    public void setZoomResetLabel(String label) { zoomResetLabel = label; }
     public void setControlsTitle(String title) { controlsTitle = title; }
+    public void setFindHint(String hint) { SwingUtilities.invokeLater(() -> findField.setHint(hint)); }
 
     /** Opens the controls key map with these lines (read by the game just now). */
     public void showControls(List<ControlList.Line> lines) {
         SwingUtilities.invokeLater(() -> {
             keysLines = lines;
             zoomOpen = false;
+            endZoomEdit();
+            closeMarkerPanel(true);
             keysOpen = true;
             keysScroll = 0;
+            layoutFields();
             chrome.repaint();
         });
     }
@@ -242,6 +296,7 @@ public final class DesktopShellWindow {
     private void closeKeys() {
         if (!keysOpen) return;
         keysOpen = false;
+        layoutFields();
         chrome.repaint();
     }
 
@@ -299,6 +354,7 @@ public final class DesktopShellWindow {
         frame.setAutoRequestFocus(focus);
         if (!frame.isVisible()) frame.setVisible(true);
         frame.setAutoRequestFocus(true);
+        if (!barTimer.isRunning()) barTimer.start();
         if ((frame.getExtendedState() & JFrame.ICONIFIED) != 0) frame.setExtendedState(JFrame.NORMAL);
         geometryChanged();
         if (!focus) { frame.toFront(); return; }
@@ -321,6 +377,8 @@ public final class DesktopShellWindow {
 
     public void hide() {
         snapTimer.stop();
+        barTimer.stop();
+        closeMenu(true);
         hidePreview();
         drag.cancel();
         state.cancelDrag();
@@ -329,6 +387,7 @@ public final class DesktopShellWindow {
 
     public void dispose() {
         snapTimer.stop();
+        barTimer.stop();
         hidePreview();
         preview.dispose();
         frame.dispose();
@@ -483,6 +542,7 @@ public final class DesktopShellWindow {
         contentPixelsW = Math.max(1, (int) Math.round(c.w() * scale));
         contentPixelsH = Math.max(1, (int) Math.round(c.h() * scale));
         layoutAddressField();
+        layoutFields();
         if (frame.isVisible()) host.boundsChanged(bounds());
     }
 
@@ -496,21 +556,349 @@ public final class DesktopShellWindow {
         addressField.setBounds(f.x(), f.y(), Math.max(0, f.w() - DOCK_W - 2), f.h());
     }
 
+    /** Ctrl+L / F6 / the pane cycle: shows the URL bar (temporarily, unless pinned) with the caret in it. */
     private void showAddressBar() {
-        urlBarShown = true;
+        urlBar.reveal();
+        focusAddress();
+    }
+
+    /** The globe button: pins the bar (or unpins and hides it). */
+    private void toggleAddressBar() {
+        if (urlBar.toggle()) focusAddress();
+        else { applyUrlBar(); if (addressField.isFocusOwner()) chrome.requestFocusInWindow(); }
+    }
+
+    private void focusAddress() {
+        closeMarkerPanel(true);
+        zoomOpen = false;
+        endZoomEdit();
         addressField.setText(snapshot.url());
-        addressField.setVisible(true);
-        layoutAddressField();
+        applyUrlBar();
         addressField.requestFocusInWindow();
         addressField.selectAll();
         chrome.repaint();
     }
 
     private void hideAddressBar() {
-        urlBarShown = false;
-        addressField.setVisible(false);
+        urlBar.dismissTemporary(); // a temporary reveal ends; a pinned bar stays
+        applyUrlBar();
         chrome.requestFocusInWindow();
         chrome.repaint();
+    }
+
+    /** Shows or hides the address field to match the URL bar's state. */
+    private void applyUrlBar() {
+        boolean visible = urlBar.visible();
+        if (addressField.isVisible() == visible) return;
+        addressField.setVisible(visible);
+        layoutAddressField();
+        chrome.repaint();
+    }
+
+    /** Hover reveal / auto-hide, every 50 ms while the window is up (the rules are {@link UrlBarState}'s, as in the Minecraft-drawn shell). */
+    private void barTick() {
+        Point p = pointer;
+        ShellLayout lay = layout();
+        boolean inStrip = p != null && !menuOpen && !windowDragging && !pageDragging && resizeMask == 0 && lay.hoverZone().contains(p.x, p.y);
+        boolean overBar = p != null && (lay.title().contains(p.x, p.y) || lay.urlButton().contains(p.x, p.y)
+                || lay.zoomButton().contains(p.x, p.y) || lay.markerButton().contains(p.x, p.y));
+        urlBar.update(inStrip, overBar, addressField.isFocusOwner(), System.currentTimeMillis());
+        if (!urlBar.visible() && addressField.isFocusOwner()) chrome.requestFocusInWindow();
+        applyUrlBar();
+        if (urlBar.visible() && !addressField.isFocusOwner() && !addressField.getText().equals(snapshot.url())) addressField.setText(snapshot.url());
+        if (snapshot.loading()) chrome.repaint(lay.toolbar().x(), lay.toolbar().y(), lay.toolbar().w(), lay.toolbar().h()); // the loading bar moves
+    }
+
+    /** Any of the window's own text fields has the keyboard (so the page does not). */
+    private boolean fieldFocused() {
+        return addressField.isFocusOwner() || findField.isFocusOwner() || zoomField.isFocusOwner() || markerField.isFocusOwner();
+    }
+
+    // ---- find in page
+
+    private void openFind(boolean searchNow) {
+        if (snapshot.tabs().isEmpty()) return;
+        zoomOpen = false;
+        endZoomEdit();
+        closeMenu(true);
+        findOpen = true;
+        layoutFields();
+        findField.requestFocusInWindow();
+        findField.selectAll(); // like Chrome: the previous search text is selected, typing replaces it
+        if (searchNow && !findField.getText().isEmpty()) runFind(true, false);
+        chrome.repaint();
+    }
+
+    private void closeFind() { closeFind(false); }
+
+    /** @param clear drop the highlight too (the tab changed under it); otherwise the current match stays selected, as in Chrome */
+    private void closeFind(boolean clear) {
+        if (!findOpen) return;
+        findOpen = false;
+        searchedText = "";
+        layoutFields();
+        host.stopFind(clear);
+        if (findField.isFocusOwner()) chrome.requestFocusInWindow();
+        chrome.repaint();
+    }
+
+    private void runFind(boolean forward, boolean next) {
+        String text = findField.getText();
+        if (text.isEmpty()) {
+            host.stopFind(true);
+            searchedText = "";
+            return;
+        }
+        host.find(text, forward, next && text.equals(searchedText)); // "find next" only continues a search for this very text
+        searchedText = text;
+    }
+
+    private void liveFind() {
+        if (findOpen && !findField.getText().equals(searchedText)) runFind(true, false);
+    }
+
+    /** Ctrl+G / Ctrl+Shift+G / Enter in the bar: open it if it is closed, then go to the next / previous match. */
+    private void findStep(boolean forward) {
+        if (!findOpen) openFind(false);
+        runFind(forward, true);
+    }
+
+    // ---- zoom value typed into the zoom menu
+
+    private void beginZoomEdit() {
+        if (zoomEditing) return;
+        zoomEditing = true;
+        zoomField.setText(String.valueOf(snapshot.zoomPercent()));
+        zoomField.setForeground(TEXT);
+        layoutFields();
+        zoomField.requestFocusInWindow();
+        zoomField.selectAll();
+    }
+
+    private void applyZoomText() {
+        java.util.OptionalInt percent = Zoom.parsePercent(zoomField.getText());
+        if (percent.isEmpty()) { zoomField.setForeground(WARN); return; } // not a zoom: stays open, in the warning colour
+        host.zoomPercent(percent.getAsInt());
+        endZoomEdit();
+    }
+
+    private void endZoomEdit() {
+        if (!zoomEditing) return;
+        zoomEditing = false;
+        layoutFields();
+        if (zoomField.isFocusOwner()) chrome.requestFocusInWindow();
+        chrome.repaint();
+    }
+
+    // ---- marker panel
+
+    /** The game's answer to {@link DesktopHost#markers}, {@link DesktopHost#markerAdd} and every change of the markers. */
+    public void showMarkers(MarkerPanel data) {
+        SwingUtilities.invokeLater(() -> {
+            if (!markerOpen && !data.open()) return; // a change made while the panel is closed
+            if (!markerOpen) { zoomOpen = false; endZoomEdit(); keysOpen = false; if (findOpen && findField.isFocusOwner()) chrome.requestFocusInWindow(); }
+            markerOpen = true;
+            markerRows = data.rows();
+            markerTitle = data.title();
+            markerEmpty = data.empty();
+            markerHighlight = data.highlight();
+            clampMarkerScroll();
+            if (data.rename() != null) beginMarkerRename(data.rename());
+            layoutFields();
+            chrome.repaint();
+        });
+    }
+
+    private void openMarkerPanel() {
+        if (markerOpen) return;
+        host.markers();
+    }
+
+    private void closeMarkerPanel(boolean commit) {
+        if (markerRenameId != null) { if (commit) commitMarkerRename(); else cancelMarkerRename(); }
+        if (!markerOpen) return;
+        markerOpen = false;
+        markerHighlight = null;
+        layoutFields();
+        chrome.repaint();
+    }
+
+    private int markerRowCount() { return markerOpen ? layout().markerRows(markerRows.size()) : 0; }
+
+    private void clampMarkerScroll() {
+        int size = markerRows.size();
+        markerScroll = Math.max(0, Math.min(markerScroll, Math.max(0, size - layout().markerRows(size))));
+    }
+
+    private void beginMarkerRename(String id) {
+        for (int i = 0; i < markerRows.size(); i++) {
+            if (!markerRows.get(i).id().equals(id)) continue;
+            int rows = layout().markerRows(markerRows.size());
+            if (i < markerScroll) markerScroll = i; else if (i >= markerScroll + rows) markerScroll = i - rows + 1;
+            clampMarkerScroll();
+            markerRenameId = id;
+            markerField.setText(markerRows.get(i).name());
+            layoutFields();
+            markerField.requestFocusInWindow();
+            markerField.selectAll();
+            return;
+        }
+    }
+
+    private void commitMarkerRename() {
+        String id = markerRenameId;
+        if (id == null) return;
+        markerRenameId = null;
+        String name = markerField.getText();
+        layoutFields();
+        if (markerField.isFocusOwner()) chrome.requestFocusInWindow();
+        if (!name.isBlank()) host.markerRename(id, name);
+        chrome.repaint();
+    }
+
+    private void cancelMarkerRename() {
+        if (markerRenameId == null) return;
+        markerRenameId = null;
+        layoutFields();
+        if (markerField.isFocusOwner()) chrome.requestFocusInWindow();
+        chrome.repaint();
+    }
+
+    private MarkerRow markerAt(int visibleIndex) {
+        int i = markerScroll + visibleIndex;
+        return i >= 0 && i < markerRows.size() ? markerRows.get(i) : null;
+    }
+
+    // ---- context menu (page, tab and marker menus; the game builds the rows and runs the chosen one)
+
+    /** Shows a menu at the last right-click (the game builds the rows from what was clicked). */
+    public void showMenu(List<ContextMenu.Item> items) {
+        SwingUtilities.invokeLater(() -> {
+            if (items.isEmpty()) return;
+            FontMetrics fm = chrome.getFontMetrics(chrome.getFont().deriveFont(Font.PLAIN, 12f));
+            int w = 0;
+            for (ContextMenu.Item it : items) {
+                if (it.isSeparator()) continue;
+                w = Math.max(w, fm.stringWidth(it.label()) + (it.shortcut().isEmpty() ? 0 : 14 + fm.stringWidth(it.shortcut())));
+            }
+            menuItems = items;
+            menuBox = ContextMenu.place(items.size(), w, lastRight.x, lastRight.y, chrome.getWidth(), chrome.getHeight());
+            menuOpen = true;
+            menuHover = -1;
+            zoomOpen = false;
+            endZoomEdit();
+            layoutFields();
+            chrome.repaint();
+        });
+    }
+
+    /** @param tell the menu was dismissed without a choice (the game drops what it kept for it) */
+    private void closeMenu(boolean tell) {
+        if (!menuOpen) return;
+        menuOpen = false;
+        menuItems = List.of();
+        layoutFields();
+        chrome.repaint();
+        if (tell) host.menuClosed();
+    }
+
+    // ---- fields' places
+
+    /** Places the find, zoom and rename fields over their cells, and hides the ones whose cell is covered or not in use. */
+    private void layoutFields() {
+        ShellLayout lay = layout();
+        boolean covered = keysOpen || markerOpen || menuOpen;
+        place(findField, findOpen && !covered, lay.findField());
+        place(zoomField, zoomOpen && zoomEditing && !keysOpen && !markerOpen, lay.zoomValue());
+        Rect rename = markerRenameRect(lay);
+        place(markerField, markerRenameId != null && markerOpen && rename != null, rename);
+    }
+
+    private static void place(JTextField f, boolean visible, Rect r) {
+        if (visible && r != null) f.setBounds(r.x(), r.y(), r.w(), r.h());
+        if (f.isVisible() != visible) f.setVisible(visible);
+    }
+
+    private Rect markerRenameRect(ShellLayout lay) {
+        if (markerRenameId == null) return null;
+        int rows = lay.markerRows(markerRows.size());
+        for (int i = 0; i < rows && markerScroll + i < markerRows.size(); i++) {
+            if (!markerRows.get(markerScroll + i).id().equals(markerRenameId)) continue;
+            Rect r = lay.markerRow(rows, i);
+            return new Rect(r.x() + 2, r.y() + 1, r.w() - 4, r.h() - 2);
+        }
+        return null;
+    }
+
+    /** Pane order for F6 / Shift+F6: the page, the address bar and (while open) the find bar. */
+    private void cyclePanes(int direction) {
+        int panes = findOpen ? 3 : 2;
+        int current = addressField.isFocusOwner() ? 1 : findField.isFocusOwner() ? 2 : 0;
+        switch (((current + direction) % panes + panes) % panes) {
+            case 0 -> {
+                if (addressField.isFocusOwner()) hideAddressBar();
+                zoomOpen = false;
+                endZoomEdit();
+                chrome.requestFocusInWindow();
+            }
+            case 1 -> showAddressBar();
+            default -> { findField.requestFocusInWindow(); findField.selectAll(); }
+        }
+    }
+
+    // ---- small helpers for the fields
+
+    /** A text field that shows a dim hint while empty. */
+    private static final class HintField extends JTextField {
+        private String hint = "";
+        void setHint(String text) { hint = text == null ? "" : text; repaint(); }
+        @Override protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            if (getText().isEmpty() && !hint.isEmpty()) {
+                g.setColor(TEXT_DIM);
+                FontMetrics fm = g.getFontMetrics();
+                g.drawString(hint, getInsets().left, (getHeight() + fm.getAscent() - fm.getDescent()) / 2);
+            }
+        }
+    }
+
+    private static final class SimpleDocListener implements javax.swing.event.DocumentListener {
+        private final Runnable changed;
+        SimpleDocListener(Runnable changed) { this.changed = changed; }
+        @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { changed.run(); }
+        @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { changed.run(); }
+        @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { changed.run(); }
+    }
+
+    /** Esc and Enter for one of the window's fields, plus the shortcuts that also work while a field has the keyboard (find, panes). */
+    private final class FieldKeys extends KeyAdapter {
+        private final Runnable escape;
+        private final java.util.function.Consumer<Boolean> enter;
+        FieldKeys(Runnable escape, java.util.function.Consumer<Boolean> enter) { this.escape = escape; this.enter = enter; }
+
+        @Override public void keyPressed(KeyEvent e) {
+            int key = AwtKeys.toGlfw(e.getKeyCode(), e.getKeyLocation());
+            if (key < 0) return;
+            int mods = AwtKeys.glfwMods(e.getModifiersEx());
+            if (key == AwtKeys.GLFW_ESCAPE && mods == 0) { consumedKeys.add(key); escape.run(); e.consume(); return; }
+            if (enter != null && (key == AwtKeys.GLFW_ENTER || key == AwtKeys.GLFW_KP_ENTER) && (mods & ~AwtKeys.GLFW_MOD_SHIFT) == 0) {
+                consumedKeys.add(key);
+                enter.accept((mods & AwtKeys.GLFW_MOD_SHIFT) != 0);
+                e.consume();
+                return;
+            }
+            if (key == controlsKey && mods == controlsMods) { consumedKeys.add(key); toggleKeys(); e.consume(); return; }
+            Shortcuts.Match match = Shortcuts.match(key, mods, 24);
+            if (match == null) return;
+            switch (match.action()) { // only the ones that make sense with a field focused; text editing keys stay the field's own
+                case FIND, FIND_NEXT, FIND_PREVIOUS, CYCLE_PANES, CYCLE_PANES_REVERSE, FOCUS_ADDRESS_BAR, TOGGLE_MARKERS, ADD_MARKER -> {
+                    consumedKeys.add(key);
+                    runAction(match);
+                    e.consume();
+                }
+                default -> { }
+            }
+        }
     }
 
     private void setPageKeyboard(boolean has) {
@@ -570,35 +958,41 @@ public final class DesktopShellWindow {
             int right = t.right() - 3;
             if (lay.tabCloseVisible(i, s.active()) && !info.pinned()) {
                 Rect c = lay.tabClose(i);
-                drawGlyph(g, c, "x", hover.part() == Part.TAB_CLOSE && hover.index() == i, false);
+                drawIcon(g, IconGlyphs.CLOSE, c, hover.part() == Part.TAB_CLOSE && hover.index() == i, false, true);
                 right = c.x() - 2;
             }
             drawText(g, fm, info.title(), textX, t.y(), Math.max(0, right - textX), t.h(), TEXT);
         }
-        drawGlyph(g, lay.newTabButton(), "+", hover.part() == Part.NEW_TAB, false);
-        drawGlyph(g, lay.minimizeButton(), "_", hover.part() == Part.MINIMIZE, false);
-        drawGlyph(g, lay.maximizeButton(), maximized ? "\u2750" : "\u25A1", hover.part() == Part.MAXIMIZE, false);
-        drawGlyph(g, lay.closeButton(), "x", hover.part() == Part.CLOSE, true);
+        drawIcon(g, IconGlyphs.PLUS, lay.newTabButton(), hover.part() == Part.NEW_TAB, false, true);
+        drawIcon(g, IconGlyphs.MINIMIZE, lay.minimizeButton(), hover.part() == Part.MINIMIZE, false, true);
+        drawIcon(g, maximized ? IconGlyphs.RESTORE : IconGlyphs.MAXIMIZE, lay.maximizeButton(), hover.part() == Part.MAXIMIZE, false, true);
+        drawIcon(g, IconGlyphs.CLOSE, lay.closeButton(), hover.part() == Part.CLOSE, true, true);
 
         Rect tool = lay.toolbar();
         g.setColor(TOOLBAR_BG);
         g.fillRect(tool.x(), tool.y(), tool.w(), tool.h());
-        drawGlyph(g, lay.back(), "\u2190", hover.part() == Part.BACK, false, s.canBack());
-        drawGlyph(g, lay.forward(), "\u2192", hover.part() == Part.FORWARD, false, s.canForward());
-        drawGlyph(g, lay.reload(), s.loading() ? "x" : "\u21BB", hover.part() == Part.RELOAD, false);
+        drawIcon(g, IconGlyphs.BACK, lay.back(), hover.part() == Part.BACK, false, s.canBack());
+        drawIcon(g, IconGlyphs.FORWARD, lay.forward(), hover.part() == Part.FORWARD, false, s.canForward());
+        drawIcon(g, s.loading() ? IconGlyphs.CLOSE : IconGlyphs.RELOAD, lay.reload(), hover.part() == Part.RELOAD, false, true);
         Rect title = lay.title();
-        if (!urlBarShown) drawText(g, fm, s.title(), title.x(), title.y(), Math.max(0, title.w() - DOCK_W - 4), title.h(), TEXT);
+        if (!urlBar.visible()) drawText(g, fm, s.title(), title.x(), title.y(), Math.max(0, title.w() - DOCK_W - 4), title.h(), TEXT);
         drawGlyph(g, dockRect(), "\u21F1", hoverDock, false);
-        drawGlyph(g, lay.urlButton(), "\u2315", hover.part() == Part.URL_BUTTON, false);
+        Rect urlButton = lay.urlButton();
+        drawIcon(g, IconGlyphs.GLOBE, urlButton, hover.part() == Part.URL_BUTTON, false, true);
+        if (urlBar.pinned()) { g.setColor(ACCENT); g.fillRect(urlButton.x() + 2, urlButton.bottom() - 2, urlButton.w() - 4, 2); } // pinned open
         Rect keysButton = lay.keysButton();
         if (hover.part() == Part.KEYS_BUTTON) { g.setColor(BUTTON_HOVER); g.fillRect(keysButton.x(), keysButton.y(), keysButton.w(), keysButton.h()); }
-        drawPixels(g, KEYS_GLYPH, keysButton, TEXT);
+        drawPixels(g, IconGlyphs.KEYS, keysButton, TEXT);
         if (keysOpen) { g.setColor(ACCENT); g.fillRect(keysButton.x() + 2, keysButton.bottom() - 2, keysButton.w() - 4, 2); }
         Rect zoomButton = lay.zoomButton();
         if (hover.part() == Part.ZOOM_BUTTON) { g.setColor(BUTTON_HOVER); g.fillRect(zoomButton.x(), zoomButton.y(), zoomButton.w(), zoomButton.h()); }
-        drawPixels(g, ZOOM_GLYPH, zoomButton, TEXT);
+        drawPixels(g, IconGlyphs.ZOOM, zoomButton, TEXT);
         // like the Minecraft-drawn shell: marked while this page is not at 100%, and while the menu is open
         if (zoomOpen || s.zoomPercent() != 100) { g.setColor(ACCENT); g.fillRect(zoomButton.x() + 2, zoomButton.bottom() - 2, zoomButton.w() - 4, 2); }
+        Rect markerButton = lay.markerButton();
+        drawIcon(g, IconGlyphs.MARKER, markerButton, hover.part() == Part.MARKER_BUTTON, false, true);
+        // like Chrome's star: marked while this page has markers (and while the panel is open)
+        if (markerOpen || s.pageHasMarkers()) { g.setColor(PIN); g.fillRect(markerButton.x() + 2, markerButton.bottom() - 2, markerButton.w() - 4, 2); }
         if (s.loading()) { // indeterminate bar along the bottom of the toolbar, like the Minecraft-drawn shell
             int seg = Math.max(40, tool.w() / 4);
             int pos = (int) ((System.currentTimeMillis() % 1400) / 1400.0 * (tool.w() + seg)) - seg;
@@ -612,31 +1006,163 @@ public final class DesktopShellWindow {
         g.fillRect(c.x(), c.y(), c.w(), c.h());
         BufferedImage img = image;
         if (img != null) g.drawImage(img, c.x(), c.y(), c.w(), c.h(), null);
+        if (s.error() != null) paintError(g, c, fm, s.error());
         if (s.message() != null && !s.message().isBlank()) {
             int mw = Math.min(c.w() - 8, fm.stringWidth(s.message()) + 12);
             g.setColor(new Color(0, 0, 0, 190));
             g.fillRect(c.x() + 4, c.bottom() - fm.getHeight() - 10, mw, fm.getHeight() + 6);
             drawText(g, fm, s.message(), c.x() + 10, c.bottom() - fm.getHeight() - 10, mw - 12, fm.getHeight() + 6, TEXT);
         }
+        if (findOpen) paintFind(g, lay);
         if (zoomOpen) paintZoomMenu(g, lay, s);
+        if (markerOpen) paintMarkers(g, lay, fm);
         if (keysOpen) paintKeys(g, lay, fm);
+        if (menuOpen) paintMenu(g, fm);
     }
 
-    /** "[-  100%  +  [Reset]]": the same cells as the Minecraft-drawn zoom menu (the percentage is shown, not typed into). */
+    /** The page could not load: the error replaces the page area (same wording and layout as the Minecraft-drawn shell). */
+    private void paintError(Graphics2D g, Rect c, FontMetrics fm, ErrorInfo e) {
+        g.setColor(PAGE_BASE);
+        g.fillRect(c.x(), c.y(), c.w(), c.h());
+        int cx = c.x() + c.w() / 2, y = c.y() + Math.max(10, c.h() / 4), maxW = Math.max(40, c.w() - 24), line = 11;
+        drawCentered(g, fm, e.title(), cx, y, ERROR);
+        y += 16;
+        StringBuilder row = new StringBuilder();
+        for (String word : e.why().split(" ")) {
+            if (row.length() > 0 && fm.stringWidth(row + " " + word) > maxW) {
+                drawCentered(g, fm, row.toString(), cx, y, TEXT);
+                y += line;
+                row.setLength(0);
+            }
+            if (row.length() > 0) row.append(' ');
+            row.append(word);
+        }
+        if (row.length() > 0) { drawCentered(g, fm, row.toString(), cx, y, TEXT); y += line; }
+        y += 6;
+        if (e.url() != null && !e.url().isEmpty()) drawCentered(g, fm, fit(fm, e.url(), maxW), cx, y, TEXT_DIM);
+        y += 12;
+        drawCentered(g, fm, fit(fm, e.code(), maxW), cx, y, TEXT_DIM); // the technical code, for reports
+        y += 16;
+        drawCentered(g, fm, e.retry(), cx, y, TEXT_DIM);
+    }
+
+    private static String fit(FontMetrics fm, String text, int maxWidth) {
+        if (text == null || maxWidth <= 0) return "";
+        String shown = text;
+        if (fm.stringWidth(shown) > maxWidth) {
+            while (!shown.isEmpty() && fm.stringWidth(shown + "...") > maxWidth) shown = shown.substring(0, shown.length() - 1);
+            shown = shown.stripTrailing() + "...";
+        }
+        return shown;
+    }
+
+    private static void drawCentered(Graphics2D g, FontMetrics fm, String text, int cx, int y, Color color) {
+        g.setColor(color);
+        g.drawString(text, cx - fm.stringWidth(text) / 2, y + fm.getAscent());
+    }
+
+    private void paintFrame(Graphics2D g, Rect r, boolean focused) {
+        g.setColor(focused ? ACCENT : EDGE);
+        g.fillRect(r.x(), r.y(), r.w(), r.h());
+        g.setColor(FIELD_BG);
+        g.fillRect(r.x() + 1, r.y() + 1, r.w() - 2, r.h() - 2);
+    }
+
+    private void paintFind(Graphics2D g, ShellLayout lay) {
+        Rect f = lay.findBar();
+        g.setColor(EDGE);
+        g.fillRect(f.x(), f.y(), f.w(), f.h());
+        g.setColor(TAB_ACTIVE);
+        g.fillRect(f.x() + 1, f.y() + 1, f.w() - 2, f.h() - 2);
+        paintFrame(g, lay.findField(), findField.isFocusOwner());
+        drawIcon(g, IconGlyphs.CHEVRON_UP, lay.findPrevious(), hover.part() == Part.FIND_PREVIOUS, false, true);
+        drawIcon(g, IconGlyphs.CHEVRON_DOWN, lay.findNext(), hover.part() == Part.FIND_NEXT, false, true);
+        drawIcon(g, IconGlyphs.CLOSE, lay.findClose(), hover.part() == Part.FIND_CLOSE, false, true);
+    }
+
+    /** "Markers (n)  [+]" and one row per marker; a gold tick marks those of the page being viewed. */
+    private void paintMarkers(Graphics2D g, ShellLayout lay, FontMetrics fm) {
+        clampMarkerScroll();
+        int rows = lay.markerRows(markerRows.size());
+        Rect p = lay.markerPanel(rows);
+        g.setColor(EDGE);
+        g.fillRect(p.x(), p.y(), p.w(), p.h());
+        g.setColor(TAB_ACTIVE);
+        g.fillRect(p.x() + 1, p.y() + 1, p.w() - 2, p.h() - 2);
+        drawText(g, fm, markerTitle, p.x() + 6, p.y(), p.w() - ShellLayout.MARKER_CELL - 14, ShellLayout.MARKER_HEADER, TEXT);
+        drawIcon(g, IconGlyphs.PLUS, lay.markerAdd(rows), hover.part() == Part.MARKER_ADD, false, true);
+        if (markerRows.isEmpty()) {
+            Rect r = lay.markerRow(rows, 0);
+            drawText(g, fm, markerEmpty, r.x() + 6, r.y(), r.w() - 8, r.h(), TEXT_DIM);
+            return;
+        }
+        for (int i = 0; i < rows && markerScroll + i < markerRows.size(); i++) {
+            MarkerRow m = markerRows.get(markerScroll + i);
+            Rect r = lay.markerRow(rows, i);
+            boolean over = (hover.part() == Part.MARKER_ROW || hover.part() == Part.MARKER_DELETE) && hover.index() == i;
+            boolean renaming = m.id().equals(markerRenameId);
+            if (m.id().equals(markerHighlight)) { g.setColor(new Color(0x3A6EA5)); g.fillRect(r.x(), r.y(), r.w(), r.h()); }
+            else if (over && !renaming) { g.setColor(BUTTON_HOVER); g.fillRect(r.x(), r.y(), r.w(), r.h()); }
+            if (m.here()) { g.setColor(PIN); g.fillRect(r.x(), r.y() + 2, 2, r.h() - 4); }
+            if (renaming) { paintFrame(g, new Rect(r.x() + 2, r.y() + 1, r.w() - 4, r.h() - 2), true); continue; }
+            drawText(g, fm, m.name(), r.x() + 6, r.y(), r.w() - ShellLayout.MARKER_CELL - 10, r.h(), TEXT);
+            Rect del = lay.markerDelete(rows, i);
+            if (hover.part() == Part.MARKER_DELETE && hover.index() == i) { g.setColor(CLOSE_HOVER); g.fillRect(del.x(), del.y(), del.w(), del.h()); }
+            drawPixels(g, IconGlyphs.CLOSE, del, over ? TEXT : TEXT_DIM);
+        }
+        if (markerRows.size() > rows) {
+            int track = rows * ShellLayout.MARKER_ROW, thumb = Math.max(8, track * rows / markerRows.size());
+            int y = p.y() + ShellLayout.MARKER_HEADER + (track - thumb) * markerScroll / Math.max(1, markerRows.size() - rows);
+            g.setColor(TEXT_DIM);
+            g.fillRect(p.right() - 3, y, 2, thumb);
+        }
+    }
+
+    private void paintMenu(Graphics2D g, FontMetrics fm) {
+        Rect b = menuBox;
+        g.setColor(EDGE);
+        g.fillRect(b.x(), b.y(), b.w(), b.h());
+        g.setColor(TAB_ACTIVE);
+        g.fillRect(b.x() + 1, b.y() + 1, b.w() - 2, b.h() - 2);
+        for (int i = 0; i < menuItems.size(); i++) {
+            ContextMenu.Item it = menuItems.get(i);
+            Rect row = ContextMenu.row(b, i);
+            if (it.isSeparator()) {
+                g.setColor(EDGE);
+                g.fillRect(b.x() + 4, row.y() + row.h() / 2, b.w() - 8, 1);
+                continue;
+            }
+            if (i == menuHover && it.enabled()) { g.setColor(BUTTON_HOVER); g.fillRect(row.x(), row.y(), row.w(), row.h()); }
+            Color color = it.enabled() ? TEXT : TEXT_DIM;
+            drawText(g, fm, it.label(), b.x() + ContextMenu.SIDE, row.y(), b.w(), row.h(), color);
+            if (!it.shortcut().isEmpty()) drawText(g, fm, it.shortcut(), b.right() - ContextMenu.SIDE - fm.stringWidth(it.shortcut()), row.y(), b.w(), row.h(), TEXT_DIM);
+        }
+    }
+
+    private void drawIcon(Graphics2D g, String[] glyph, Rect r, boolean hovered, boolean danger, boolean enabled) {
+        if (hovered && enabled) {
+            g.setColor(danger ? CLOSE_HOVER : BUTTON_HOVER);
+            g.fillRect(r.x(), r.y(), r.w(), r.h());
+        }
+        drawPixels(g, glyph, r, enabled ? TEXT : new Color(0x555555));
+    }
+
+    /** "[-  100%  +  [Reset]]": the same cells as the Minecraft-drawn zoom menu (click the percentage to type one). */
     private void paintZoomMenu(Graphics2D g, ShellLayout lay, Snapshot s) {
         Rect m = lay.zoomMenu();
         g.setColor(EDGE);
         g.fillRect(m.x(), m.y(), m.w(), m.h());
         g.setColor(TAB_ACTIVE);
         g.fillRect(m.x() + 1, m.y() + 1, m.w() - 2, m.h() - 2);
-        drawGlyph(g, lay.zoomOut(), "-", hover.part() == Part.ZOOM_OUT, false);
-        drawGlyph(g, lay.zoomIn(), "+", hover.part() == Part.ZOOM_IN, false);
+        drawIcon(g, IconGlyphs.MINUS, lay.zoomOut(), hover.part() == Part.ZOOM_OUT, false, true);
+        drawIcon(g, IconGlyphs.PLUS, lay.zoomIn(), hover.part() == Part.ZOOM_IN, false, true);
         Rect v = lay.zoomValue();
-        drawGlyph(g, v, s.zoomPercent() + "%", false, false);
+        if (zoomEditing) paintFrame(g, v, true);
+        else drawGlyph(g, v, s.zoomPercent() + "%", hover.part() == Part.ZOOM_VALUE, false); // click: type a percentage
         Rect r = lay.zoomReset();
         g.setColor(hover.part() == Part.ZOOM_RESET ? BUTTON_HOVER : TAB_IDLE);
         g.fillRect(r.x(), r.y(), r.w(), r.h());
-        drawGlyph(g, r, "Reset", false, false);
+        drawGlyph(g, r, zoomResetLabel, false, false);
     }
 
     /** A 9x9 pixel glyph ("1" = on) centred in {@code r}, like the Minecraft-drawn shell's icons. */
@@ -663,7 +1189,7 @@ public final class DesktopShellWindow {
         g.fillRect(p.x() + 1, p.y() + 1, p.w() - 2, p.h() - 2);
         drawText(g, fm, controlsTitle, p.x() + 6, p.y(), p.w() - ShellLayout.KEYS_CELL - 14, ShellLayout.KEYS_HEADER, TEXT);
         Rect close = lay.keysClose();
-        drawGlyph(g, close, "x", hover.part() == Part.KEYS_CLOSE, false);
+        drawIcon(g, IconGlyphs.CLOSE, close, hover.part() == Part.KEYS_CLOSE, false, true);
         List<ControlList.Line> lines = keysLines;
         int rowH = keysRowH(fm), rows = keysVisibleRows(lay, fm);
         keysScroll = ControlList.clampScroll(keysScroll, lines.size(), rows);
@@ -745,12 +1271,18 @@ public final class DesktopShellWindow {
 
     private final class Mouse extends MouseAdapter {
         private Hit hitAt(MouseEvent e) {
-            return layout().hit(e.getX(), e.getY(), snapshot.active(), urlBarShown, zoomOpen, false, 0, keysOpen);
+            if (menuOpen && menuBox.contains(e.getX(), e.getY())) return Hit.NONE; // the menu is over everything; it handles itself
+            return layout().hit(e.getX(), e.getY(), snapshot.active(), urlBar.visible(), zoomOpen, findOpen, markerRowCount(), keysOpen);
         }
 
         private int mods(MouseEvent e) { return AwtKeys.glfwMods(e.getModifiersEx()); }
 
         @Override public void mouseMoved(MouseEvent e) {
+            pointer = e.getPoint();
+            if (menuOpen) {
+                int item = ContextMenu.itemAt(menuBox, menuItems.size(), e.getX(), e.getY());
+                if (item != menuHover) { menuHover = item; chrome.repaint(); }
+            }
             Hit h = hitAt(e);
             boolean dock = dockRect().contains(e.getX(), e.getY());
             if (!h.equals(hover) || dock != hoverDock) {
@@ -759,17 +1291,32 @@ public final class DesktopShellWindow {
                 chrome.repaint();
             }
             chrome.setCursor(Cursor.getPredefinedCursor(cursorFor(edgeAt(e.getX(), e.getY()))));
-            if (h.part() == Part.CONTENT) host.mouseMove(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()), mods(e));
+            if (h.part() == Part.CONTENT && !menuOpen) host.mouseMove(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()), mods(e));
         }
 
         @Override public void mouseExited(MouseEvent e) {
+            if (!chrome.contains(e.getPoint())) pointer = null; // moving onto a field (a child) is not leaving the window
             if (hover.part() != Part.NONE || hoverDock) { hover = Hit.NONE; hoverDock = false; chrome.repaint(); }
             if (!pageDragging) host.mouseExit(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()));
         }
 
         @Override public void mousePressed(MouseEvent e) {
+            pointer = e.getPoint();
+            lastClickMods = e.getModifiersEx();
             chrome.requestFocusInWindow();
-            if (addressField.isVisible() && !addressField.getBounds().contains(e.getPoint())) { /* clicking elsewhere keeps the bar open, like the shell */ }
+            if (menuOpen) { // the menu takes the click: a row runs on left click, anything else only closes it
+                boolean inside = menuBox.contains(e.getX(), e.getY());
+                int item = ContextMenu.itemAt(menuBox, menuItems.size(), e.getX(), e.getY());
+                if (inside && item < 0) return;
+                if (inside && menuItems.get(item).isSeparator()) return; // a separator line is not a choice: the menu stays
+                boolean choose = e.getButton() == MouseEvent.BUTTON1 && ContextMenu.choosable(menuItems, item);
+                menuOpen = false;
+                menuItems = List.of();
+                layoutFields();
+                chrome.repaint();
+                if (choose) host.menuChoose(item); else host.menuClosed();
+                if (e.getButton() != MouseEvent.BUTTON3 || inside) return; // a right-click elsewhere goes on: it opens the new menu
+            }
             if (e.getButton() == MouseEvent.BUTTON1) {
                 int edge = edgeAt(e.getX(), e.getY());
                 if (edge != 0) {
@@ -782,10 +1329,13 @@ public final class DesktopShellWindow {
             Hit h = hitAt(e);
             // the controls panel closes on a click anywhere else (its button toggles it itself)
             if (keysOpen && h.part() != Part.KEYS_PANEL && h.part() != Part.KEYS_CLOSE && h.part() != Part.KEYS_BUTTON) closeKeys();
-            if (zoomOpen && !isZoomPart(h.part())) { zoomOpen = false; chrome.repaint(); } // the zoom button toggles it itself
+            if (zoomOpen && !isZoomPart(h.part())) { zoomOpen = false; endZoomEdit(); chrome.repaint(); } // the zoom button toggles it itself
+            if (markerRenameId != null) commitMarkerRename(); // a click elsewhere ends the edit (the typed name is kept)
+            if (markerOpen && !isMarkerPart(h.part()) && h.part() != Part.MARKER_BUTTON) closeMarkerPanel(true);
             if (h.part() == Part.CONTENT) {
                 int button = AwtKeys.mouseButton(e.getButton());
                 if (button < 0 || pageButton >= 0) return;
+                if (e.getButton() == MouseEvent.BUTTON3) lastRight = e.getPoint(); // the page menu Chromium asks for opens here
                 pageButton = button;
                 pageClicks = Math.max(1, Math.min(3, e.getClickCount()));
                 pageDragging = true;
@@ -793,11 +1343,20 @@ public final class DesktopShellWindow {
                 return;
             }
             if (e.getButton() == MouseEvent.BUTTON2 && h.part() == Part.TAB) { host.closeTab(h.index()); return; }
+            if (e.getButton() == MouseEvent.BUTTON3) { // the shell's own menus: a tab's, a marker row's
+                lastRight = e.getPoint();
+                if (h.part() == Part.TAB || h.part() == Part.TAB_CLOSE) host.tabMenu(h.index());
+                else if (h.part() == Part.MARKER_ROW || h.part() == Part.MARKER_DELETE) {
+                    MarkerRow m = markerAt(h.index());
+                    if (m != null) host.markerMenu(m.id());
+                }
+                return;
+            }
             if (e.getButton() != MouseEvent.BUTTON1) return;
             pressedDock = dockRect().contains(e.getX(), e.getY());
             pressedHit = h;
             if (pressedDock) return;
-            if (h.part() == Part.TAB) { host.selectTab(h.index()); pressedHit = Hit.NONE; return; }
+            if (h.part() == Part.TAB) { host.selectTab(h.index()); pressedHit = Hit.NONE; dragTab = h.index(); return; } // like Chrome: selected on press, draggable
             if (h.part() == Part.DRAG || h.part() == Part.EDGE_RIGHT || h.part() == Part.EDGE_BOTTOM || h.part() == Part.CORNER) {
                 if (e.getClickCount() == 2 && layout().tabBar().contains(e.getX(), e.getY())) { toggleMaximize(); pressedHit = Hit.NONE; return; }
                 beginWindowDrag(e.getLocationOnScreen());
@@ -805,6 +1364,8 @@ public final class DesktopShellWindow {
         }
 
         @Override public void mouseDragged(MouseEvent e) {
+            pointer = e.getPoint();
+            if (dragTab >= 0) { dragTabTo(e.getX()); return; }
             if (resizeMask != 0) { resize(e.getLocationOnScreen()); return; }
             if (pageDragging) { host.mouseMove(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()), mods(e)); return; }
             if (windowDragging) {
@@ -814,6 +1375,7 @@ public final class DesktopShellWindow {
         }
 
         @Override public void mouseReleased(MouseEvent e) {
+            if (e.getButton() == MouseEvent.BUTTON1 && dragTab >= 0) { dragTab = -1; return; }
             if (resizeMask != 0 && e.getButton() == MouseEvent.BUTTON1) { resizeMask = 0; state.freeform(); return; }
             if (pageDragging && AwtKeys.mouseButton(e.getButton()) == pageButton) {
                 host.mouseRelease(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()), pageButton, pageClicks, mods(e));
@@ -832,7 +1394,15 @@ public final class DesktopShellWindow {
         }
 
         @Override public void mouseWheelMoved(MouseWheelEvent e) {
+            if (menuOpen) { closeMenu(true); return; } // the wheel closes an open menu, like the Minecraft-drawn shell
             Part over = hitAt(e).part();
+            if (isMarkerPart(over)) { // the marker panel scrolls its list
+                markerScroll += (int) Math.signum(e.getPreciseWheelRotation());
+                clampMarkerScroll();
+                layoutFields();
+                chrome.repaint();
+                return;
+            }
             if (over == Part.KEYS_PANEL || over == Part.KEYS_CLOSE) { // the controls panel scrolls its lines
                 FontMetrics fm = chrome.getFontMetrics(chrome.getFont().deriveFont(Font.PLAIN, 12f));
                 keysScroll = ControlList.clampScroll(keysScroll + (int) Math.signum(e.getPreciseWheelRotation()) * 3,
@@ -840,7 +1410,7 @@ public final class DesktopShellWindow {
                 chrome.repaint();
                 return;
             }
-            if (over != Part.CONTENT) return; // the zoom menu swallows the wheel like the Minecraft-drawn shell
+            if (over != Part.CONTENT) return; // the zoom menu and find bar swallow the wheel like the Minecraft-drawn shell
             int px = pagePx(e.getX(), lastContent.x()), py = pagePx(e.getY(), lastContent.y());
             if (e.isControlDown()) { // Ctrl+wheel zooms the page, like the shell
                 host.shortcut(new Shortcuts.Match(e.getPreciseWheelRotation() < 0 ? Shortcuts.Action.ZOOM_IN : Shortcuts.Action.ZOOM_OUT, 0));
@@ -848,6 +1418,24 @@ public final class DesktopShellWindow {
             }
             host.wheel(px, py, -e.getPreciseWheelRotation(), mods(e)); // AWT: negative = wheel turned up; the game's wheel: positive = up
         }
+    }
+
+    private static boolean isMarkerPart(Part p) {
+        return p == Part.MARKER_PANEL || p == Part.MARKER_ADD || p == Part.MARKER_ROW || p == Part.MARKER_DELETE;
+    }
+
+    /** The dragged tab follows the pointer: to the slot under it (pinned and unpinned tabs keep to their own group). */
+    private void dragTabTo(int x) {
+        Snapshot s = snapshot;
+        ShellLayout lay = layout();
+        int count = s.tabs().size();
+        if (dragTab < 0 || dragTab >= count) { dragTab = -1; return; }
+        int pinned = 0;
+        for (TabInfo t : s.tabs()) if (t.pinned()) pinned++;
+        int target = TabOrder.clamp(s.tabs().get(dragTab).pinned(), TabOrder.slotAt(x, lay.tab(0).x(), lay.tabWidth(), count), pinned, count);
+        if (target == dragTab) return;
+        host.moveTab(dragTab, target);
+        dragTab = target; // the game applies the moves in order, so this is where the tab is by the time the next one runs
     }
 
     private static boolean isZoomPart(Part p) {
@@ -875,12 +1463,28 @@ public final class DesktopShellWindow {
             case BACK -> host.back();
             case FORWARD -> host.forward();
             case RELOAD -> host.reloadOrStop();
-            case URL_BUTTON -> { if (urlBarShown) hideAddressBar(); else showAddressBar(); }
-            case ZOOM_BUTTON -> { zoomOpen = !zoomOpen; if (zoomOpen) closeKeys(); chrome.repaint(); }
+            case URL_BUTTON -> toggleAddressBar();
+            case ZOOM_BUTTON -> {
+                zoomOpen = !zoomOpen;
+                if (zoomOpen) { closeKeys(); closeMarkerPanel(true); } else endZoomEdit();
+                layoutFields();
+                chrome.repaint();
+            }
+            case ZOOM_VALUE -> beginZoomEdit();
+            case MARKER_BUTTON -> {
+                if (markerOpen) closeMarkerPanel(true);
+                else { closeKeys(); openMarkerPanel(); }
+            }
+            case MARKER_ADD -> host.markerAdd(false);
+            case MARKER_ROW -> { MarkerRow m = markerAt(hit.index()); if (m != null) { closeMarkerPanel(true); host.markerOpen(m.id(), (AwtKeys.glfwMods(lastClickMods) & AwtKeys.GLFW_MOD_CONTROL) != 0); } }
+            case MARKER_DELETE -> { MarkerRow m = markerAt(hit.index()); if (m != null) host.markerDelete(m.id()); }
+            case FIND_PREVIOUS -> runFind(false, true);
+            case FIND_NEXT -> runFind(true, true);
+            case FIND_CLOSE -> closeFind();
             case ZOOM_OUT -> host.shortcut(new Shortcuts.Match(Shortcuts.Action.ZOOM_OUT, 0));
             case ZOOM_IN -> host.shortcut(new Shortcuts.Match(Shortcuts.Action.ZOOM_IN, 0));
             case ZOOM_RESET -> host.shortcut(new Shortcuts.Match(Shortcuts.Action.ZOOM_RESET, 0));
-            case KEYS_BUTTON -> toggleKeys();
+            case KEYS_BUTTON -> { toggleKeys(); }
             case KEYS_CLOSE -> closeKeys();
             case MINIMIZE -> frame.setExtendedState(JFrame.ICONIFIED);
             case MAXIMIZE -> toggleMaximize();
@@ -906,17 +1510,19 @@ public final class DesktopShellWindow {
                 toggleKeys();
                 return;
             }
-            if (key == AwtKeys.GLFW_ESCAPE && mods == 0 && (keysOpen || zoomOpen)) { // Esc closes the open panel / menu first
+            if (key == AwtKeys.GLFW_ESCAPE && mods == 0 && (menuOpen || keysOpen || markerOpen || zoomOpen || findOpen)) { // Esc closes what is open, the newest first
                 consumedKeys.add(key);
-                if (keysOpen) closeKeys();
-                else { zoomOpen = false; chrome.repaint(); }
+                if (menuOpen) closeMenu(true);
+                else if (keysOpen) closeKeys();
+                else if (markerOpen) closeMarkerPanel(true);
+                else if (zoomOpen) { zoomOpen = false; endZoomEdit(); chrome.repaint(); }
+                else closeFind();
                 return;
             }
             Shortcuts.Match match = Shortcuts.match(key, mods, 24);
             if (match != null) {
                 consumedKeys.add(key);
-                if (match.action() == Shortcuts.Action.FOCUS_ADDRESS_BAR) showAddressBar();
-                else host.shortcut(match);
+                runAction(match);
                 return;
             }
             PageKeys.Clip clip = PageKeys.clip(key, mods);
@@ -940,6 +1546,21 @@ public final class DesktopShellWindow {
             if (c == KeyEvent.CHAR_UNDEFINED || c < 32 || c == 127) return; // control chars are keys, not text (Enter is sent by the key press)
             if (e.isControlDown() && !e.isAltDown()) return; // Ctrl+letter is a shortcut, not text (AltGr reports Ctrl+Alt and does type)
             host.keyTyped(c, c == ' ' && e.isShiftDown() ? AwtKeys.GLFW_MOD_SHIFT : 0);
+        }
+    }
+
+    /** A browser shortcut: the ones about this window's own find bar, marker panel, address bar and panes are run here, the rest by the game. */
+    private void runAction(Shortcuts.Match match) {
+        switch (match.action()) {
+            case FOCUS_ADDRESS_BAR -> showAddressBar();
+            case FIND -> openFind(true);
+            case FIND_NEXT -> findStep(true);
+            case FIND_PREVIOUS -> findStep(false);
+            case ADD_MARKER -> { closeMenu(true); host.markerAdd(false); }
+            case TOGGLE_MARKERS -> { if (markerOpen) closeMarkerPanel(true); else { closeKeys(); openMarkerPanel(); } }
+            case CYCLE_PANES -> cyclePanes(1);
+            case CYCLE_PANES_REVERSE -> cyclePanes(-1);
+            default -> host.shortcut(match);
         }
     }
 

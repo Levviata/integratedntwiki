@@ -37,6 +37,29 @@ public interface DesktopHost {
     void hide();
     /** The [Keys] button or the controls key: asks the game for the current controls, which it hands back through {@code showControls}. */
     void controls();
+    /** Find in page (Chromium does the searching): {@code next} continues the search for the same text. */
+    void find(String text, boolean forward, boolean next);
+    /** The find bar closed ({@code clear}: drop the highlight and selection; otherwise the current match stays selected). */
+    void stopFind(boolean clear);
+    /** The marker panel opened: the game answers through {@code showMarkers}. */
+    void markers();
+    /** Ctrl+D / the panel's + button; the game answers (and offers the new marker's name for editing) through {@code showMarkers}. */
+    void markerAdd(boolean atRightClick);
+    void markerOpen(String id, boolean newTab);
+    void markerDelete(String id);
+    void markerRename(String id, String name);
+    /** Right-click on a tab: the game answers with that tab's menu through {@code showMenu}. */
+    void tabMenu(int index);
+    /** Right-click on a marker row. */
+    void markerMenu(String id);
+    /** The row of the open context menu that was chosen (an index into the items last handed to {@code showMenu}). */
+    void menuChoose(int item);
+    /** The context menu closed without a choice. */
+    void menuClosed();
+    /** A tab was dragged to a new position. */
+    void moveTab(int from, int to);
+    /** A zoom typed into the zoom menu's percentage. */
+    void zoomPercent(int percent);
     /** The window moved or was resized (desktop space), so it can be restored there later. */
     void boundsChanged(Box bounds);
 }

@@ -40,34 +40,34 @@ targets receive it through staging (see "Other targets").
 
 ## Desktop vs Minecraft shell parity (2.1)
 
-Shared code: `ShellLayout` (geometry, hit-testing), `Shortcuts`/`PageKeys` (key rules), `ControlList` (controls panel), `WikiUrls`/`UrlInput`/`ExternalBrowser` (address and external-link policy), `Favicons`.
+Shared code: `ShellLayout` (geometry, hit-testing), `Shortcuts`/`PageKeys` (key rules), `ControlList` (controls panel), `IconGlyphs` (the pixel icons), `ContextMenu` (menu geometry, desktop window),
+`TabOrder` (drag-reorder rule, desktop window), `UrlBarState` (hover reveal / pin), `WikiUrls`/`UrlInput`/`ExternalBrowser` (address and external-link policy), `Favicons`, `Zoom`, `LoadErrors`.
 
 | Part | Minecraft shell | Desktop window | Status |
 |------|-----------------|----------------|--------|
 | Tab strip, close/new/min/max/close | yes | yes | same layout |
-| Tab icon, loading bar, pinned line, hover colour | yes | yes (added) | same |
-| Back / forward / reload, address bar toggle | yes | yes | same (field is a native Swing text field: platform difference) |
-| Zoom button + menu (- % + Reset) | yes, percentage editable | yes (added), percentage shown only | partial |
-| Controls key map | yes | yes (added) | same lines |
-| Browser shortcuts | all | all except find (Ctrl+F/G), markers (Ctrl+D / Ctrl+Shift+O), pane cycling (F6) | **gap** |
-| Marker panel + button | yes | no | **gap** |
-| Find bar | yes | no | **gap** |
-| Page / tab / marker context menus | yes | no | **gap** |
-| Hover-to-reveal URL bar, pin state | yes | no (button toggles) | **gap** |
-| Tab drag-reorder, load-error page overlay, autoscroll cursor | yes | no | **gap** |
-| Icons | pixel glyphs | text glyphs for most buttons | cosmetic |
+| Tab icon, loading bar, pinned line, hover colour | yes | yes | same |
+| Tab drag-reorder (pinned group kept) | yes | yes (`TabOrder`) | same |
+| Back / forward / reload | yes | yes | same |
+| URL bar: hover reveal, grace period, pin (globe), Ctrl+L / F6 | yes | yes (`UrlBarState`) | same rules; the field is a native Swing text field (platform difference) |
+| Zoom button + menu, percentage typed in | yes | yes | same |
+| Find bar (Ctrl+F, Ctrl+G, Ctrl+Shift+G, Enter/Shift+Enter, live search) | yes | yes | same |
+| Marker button, panel, add / rename / delete / open (Ctrl+click: new tab), Ctrl+D, Ctrl+Shift+O | yes | yes | same (the game keeps the store; the window shows what it is sent) |
+| Page / tab / marker context menus | yes | yes | same rows; "Move to desktop" and full screen are replaced by "Dock" |
+| Load-error page | yes | yes | same text |
+| F6 / Shift+F6 pane cycling (page, address bar, find bar) | yes | yes | same |
+| Controls key map | yes | yes | same lines |
+| Icons | pixel glyphs | the same pixel glyphs (`IconGlyphs`) | same (the dock button keeps its own text arrow) |
 | Window frame, snapping, tear-off | MC-drawn | AWT, same snap engine | platform |
+| Autoscroll (middle-click) cursor | yes | **no** | **gap**: it lives in `BrowserInput`, which needs Minecraft's cursor and tick; not ported |
 
-"1:1" is therefore **not** reached: the five gaps above are open (docking to the Minecraft shell gives them all).
+The one open gap is the autoscroll cursor. Text fields behave like the platform's own (caret, selection, clipboard) in the desktop window and like the mod's `TextField` in Minecraft.
 
 ## Other targets
 
 - Fabric 26.2: `fabric-26.2/src/.../client/WikiKeys.java` gets the two mappings and `modifierMask / keyText / consume` (same API as NeoForge). Everything else is the shared code.
-- 1.20.1 (Forge, Fabric): `staging.gradle` counts updated (`.gui.screen()` 7, `.gui.setScreen(` 6). **Their loader `WikiKeys` could not be read or changed**
-  (path deeper than the bridge can stage). They must gain exactly: `OPEN_CONTROL_LIST` (Alt+K), `OPEN_DESKTOP_SHELL` (F10), registration, and
-  `public static int modifierMask(KeyMapping)`, `public static String keyText(KeyMapping)`, `public static boolean consume(KeyMapping)`
-  (copy the Forge/NeoForge or Fabric 26.2 variants). Until then those two targets do not compile.
+- 1.20.1 (Forge, Fabric): `staging.gradle` counts updated (`.gui.screen()` 7, `.gui.setScreen(` 6); their loader `WikiKeys` have the same additions (CI builds both).
 
 ## Verification
 
-See the final report; summary: `tools/Phase11SelfTest.java` (92 checks) and the nine existing self-tests pass under `javac` + `java` on the pure classes; the Swing window was rendered under Xvfb with a stub host. Nothing was compiled against Minecraft/NeoForge/Fabric/CEF and nothing was run in game.
+See the final report; summary: `tools/Phase11SelfTest.java` (92 checks), `tools/Phase12SelfTest.java` (43 checks: menu geometry, tab order, icon data, URL bar rules, layout hits) and the nine existing self-tests pass under `javac` + `java` on the pure classes; the Swing window was rendered under Xvfb with a stub host. Nothing was compiled against Minecraft/NeoForge/Fabric/CEF and nothing was run in game.

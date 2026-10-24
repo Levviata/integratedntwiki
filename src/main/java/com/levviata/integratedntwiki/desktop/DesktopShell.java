@@ -5,6 +5,7 @@ import com.levviata.integratedntwiki.browser.ExternalBrowser;
 import com.levviata.integratedntwiki.browser.UrlInput;
 import com.levviata.integratedntwiki.browser.WikiUrls;
 import com.levviata.integratedntwiki.client.WikiKeys;
+import com.levviata.integratedntwiki.config.MarkerStorage;
 import com.levviata.integratedntwiki.config.WikiConfig;
 import com.levviata.integratedntwiki.mcef.ChromiumProofScreen;
 import com.levviata.integratedntwiki.mcef.ClipboardBridge;
@@ -12,9 +13,16 @@ import com.levviata.integratedntwiki.mcef.DesktopPump;
 import com.levviata.integratedntwiki.mcef.MCEF;
 import com.levviata.integratedntwiki.mcef.MCEFBrowser;
 import com.levviata.integratedntwiki.mcef.MCEFDownloadListener;
+import com.levviata.integratedntwiki.mcef.PageQuery;
 import com.levviata.integratedntwiki.shell.BrowserSession;
 import com.levviata.integratedntwiki.shell.BrowserTab;
+import com.levviata.integratedntwiki.shell.ContextMenu;
 import com.levviata.integratedntwiki.shell.ControlSource;
+import com.levviata.integratedntwiki.shell.LoadErrors;
+import com.levviata.integratedntwiki.shell.Marker;
+import com.levviata.integratedntwiki.shell.MarkerCodec;
+import com.levviata.integratedntwiki.shell.MarkerScripts;
+import com.levviata.integratedntwiki.shell.MarkerStore;
 import com.levviata.integratedntwiki.shell.ShellLayout;
 import com.levviata.integratedntwiki.shell.Shortcuts;
 import com.levviata.integratedntwiki.shell.Zoom;
@@ -52,6 +60,10 @@ public final class DesktopShell {
     private static String status = "";
     private static long statusUntil;
     private static MCEFBrowser sinkOn;
+    /** The open context menu's rows (parallel to what the window shows) and whose it is; a tab or marker menu is not replaced by a page-menu request. */
+    private enum MenuKind { NONE, PAGE, TAB, MARKER }
+    private static List<Runnable> menuActions = List.of();
+    private static MenuKind menuKind = MenuKind.NONE;
 
     private DesktopShell() {}
 
@@ -241,6 +253,10 @@ public final class DesktopShell {
             return false;
         }
         window = made[0];
+        if (window != null) {
+            window.setFindHint(Component.translatable("integratedntwiki.find.hint").getString());
+            window.setZoomResetLabel(Component.translatable("integratedntwiki.zoom.reset").getString());
+        }
         return window != null;
     }
 
@@ -252,6 +268,9 @@ public final class DesktopShell {
         saveSession();
         shown = false;
         handoff = false;
+        menuActions = List.of();
+        menuKind = MenuKind.NONE;
+        DesktopPump.takePageMenu(); // a request still waiting must not pop up the next time the window opens
         detachSink();
         DesktopShellWindow w = window;
         if (w != null) SwingUtilities.invokeLater(w::hide);
@@ -358,7 +377,10 @@ public final class DesktopShell {
                 b.setFocus(w.pageKeyboard());
             }
             DesktopPump.frame();
+            pollPageMenu(session, w);
         }
+        String notice = BrowserSession.get().takeNotice(); // the outcome of a marker navigation (restored approximately, page failed ...)
+        if (notice != null) say(notice);
         String failure = ExternalBrowser.takeFailure();
         if (failure != null) say(Component.translatable("integratedntwiki.external." + failure + "Failed").getString());
         if (System.currentTimeMillis() < statusUntil) message = status;
@@ -397,7 +419,18 @@ public final class DesktopShell {
         BrowserTab a = s.active();
         return new DesktopShellWindow.Snapshot(tabs, s.activeIndex(), a != null && a.canGoBack(), a != null && a.canGoForward(), a != null && a.loading(),
                 a == null || a.url() == null ? "" : a.url(), a == null ? "" : a.displayTitle(), message,
-                Component.translatable("integratedntwiki.desktop.dock").getString(), a == null ? Zoom.DEFAULT_PERCENT : Zoom.percent(a.zoomLevel()));
+                Component.translatable("integratedntwiki.desktop.dock").getString(), a == null ? Zoom.DEFAULT_PERCENT : Zoom.percent(a.actualZoomLevel()),
+                a == null || a.errorText() == null ? null : errorInfo(a),
+                a != null && store().isLoaded() && store().countFor(a.url()) > 0);
+    }
+
+    private static DesktopShellWindow.ErrorInfo errorInfo(BrowserTab tab) {
+        return new DesktopShellWindow.ErrorInfo(tr("error.title"), tr("error.why." + LoadErrors.reason(tab.errorText())),
+                tab.errorUrl() == null ? "" : tab.errorUrl(), tab.errorText(), tr("error.retry"));
+    }
+
+    private static String tr(String key, Object... args) {
+        return Component.translatable("integratedntwiki." + key, args).getString();
     }
 
     private static void say(String message) {
@@ -466,6 +499,36 @@ public final class DesktopShell {
             });
         }
 
+        @Override public void find(String text, boolean forward, boolean next) { run(b -> b.find(text, forward, false, next)); }
+        @Override public void stopFind(boolean clear) { run(b -> b.stopFinding(clear)); }
+        @Override public void markers() { inbox.add(() -> { store().refresh(); pushMarkers(null, null, true); }); }
+        @Override public void markerAdd(boolean atRightClick) { inbox.add(() -> addMarker(atRightClick)); }
+        @Override public void markerOpen(String id, boolean newTab) { inbox.add(() -> openMarker(id, newTab)); }
+        @Override public void markerDelete(String id) { inbox.add(() -> deleteMarker(id)); }
+        @Override public void markerRename(String id, String name) { inbox.add(() -> renameMarker(id, name)); }
+        @Override public void tabMenu(int index) { inbox.add(() -> openTabMenu(index)); }
+        @Override public void markerMenu(String id) { inbox.add(() -> openMarkerMenu(id)); }
+
+        @Override public void menuChoose(int item) {
+            inbox.add(() -> {
+                Runnable action = item >= 0 && item < menuActions.size() ? menuActions.get(item) : null;
+                menuActions = List.of();
+                menuKind = MenuKind.NONE;
+                if (action != null) action.run();
+            });
+        }
+
+        @Override public void menuClosed() { inbox.add(() -> { menuActions = List.of(); menuKind = MenuKind.NONE; }); }
+
+        @Override public void moveTab(int from, int to) { inbox.add(() -> BrowserSession.get().moveTab(from, to)); }
+
+        @Override public void zoomPercent(int percent) {
+            inbox.add(() -> {
+                BrowserTab t = BrowserSession.get().active();
+                if (t != null) t.setZoomLevel(Zoom.levelForPercent(percent));
+            });
+        }
+
         @Override public void controls() { inbox.add(DesktopShell::showControlsNow); }
         @Override public void closeSession() { inbox.add(DesktopShell::closeSessionNow); }
         @Override public void dock() { inbox.add(DesktopShell::dockNow); }
@@ -492,6 +555,228 @@ public final class DesktopShell {
         else raise(true);
         showControlsNow();
         return true;
+    }
+
+    // ---- context menus (the game builds the rows, the window draws them, the chosen row's action runs here)
+
+    private static final class MenuBuilder {
+        final List<ContextMenu.Item> items = new ArrayList<>();
+        final List<Runnable> actions = new ArrayList<>();
+
+        void add(String key, String shortcut, boolean enabled, Runnable action) {
+            addRaw(tr("menu." + key), shortcut, enabled, action);
+        }
+
+        void addRaw(String label, String shortcut, boolean enabled, Runnable action) {
+            items.add(new ContextMenu.Item(label, shortcut, enabled));
+            actions.add(action);
+        }
+
+        void separator() {
+            items.add(ContextMenu.Item.separator());
+            actions.add(null);
+        }
+    }
+
+    private static void present(MenuBuilder menu, MenuKind kind) {
+        DesktopShellWindow w = window;
+        if (w == null || menu.items.isEmpty()) return;
+        menuActions = menu.actions;
+        menuKind = kind;
+        w.showMenu(menu.items);
+    }
+
+    private static void openInNewTab(String url) {
+        DesktopShellWindow w = window;
+        if (w != null && BrowserSession.get().openTab(url, false, w.contentPixelsW(), w.contentPixelsH()) == null) tabLimit();
+    }
+
+    private static void tabLimit() {
+        say(tr("tabs.limit", String.valueOf(BrowserSession.maxTabs())));
+    }
+
+    /** Builds the menu Chromium asked for (about a link, an image, a selection, an editable field or the page): same rows as the Minecraft-drawn shell. */
+    private static void pollPageMenu(BrowserSession session, DesktopShellWindow w) {
+        DesktopPump.PageMenu r = DesktopPump.takePageMenu();
+        BrowserTab tab = session.active();
+        if (r == null || tab == null || r.browser() != tab.browser()) return;
+        if (menuKind == MenuKind.TAB || menuKind == MenuKind.MARKER) return; // a shell menu is open: a page-menu request must not replace it
+        org.cef.browser.CefFrame frame = r.frame() != null ? r.frame() : tab.browser().getFocusedFrame();
+        MenuBuilder m = new MenuBuilder();
+        boolean hasSelection = !r.selection().isBlank();
+        int flags = r.editFlags();
+        if (r.linkUrl() != null) {
+            String link = r.linkUrl();
+            m.add("openLinkTab", "", WikiUrls.isTopLevelAllowed(link), () -> openInNewTab(link));
+            m.add("copyLink", "", true, () -> ClipboardBridge.write(link));
+        }
+        if (r.imageUrl() != null) {
+            String image = r.imageUrl();
+            m.add("openImageTab", "", WikiUrls.isTopLevelAllowed(image), () -> openInNewTab(image));
+            m.add("copyImageUrl", "", true, () -> ClipboardBridge.write(image));
+        }
+        if (r.editable()) {
+            m.add("cut", "Ctrl+X", (flags & org.cef.callback.CefContextMenuParams.EditStateFlags.CM_EDITFLAG_CAN_CUT) != 0, () -> ClipboardBridge.copy(tab.browser(), true));
+        }
+        if (r.editable() || hasSelection) {
+            boolean canCopy = !r.editable() || (flags & org.cef.callback.CefContextMenuParams.EditStateFlags.CM_EDITFLAG_CAN_COPY) != 0;
+            String selected = r.selection();
+            m.add("copy", "Ctrl+C", canCopy, () -> {
+                if (!selected.isBlank()) ClipboardBridge.write(selected); // Chromium told us the selection when the menu opened
+                else ClipboardBridge.copy(tab.browser(), false);
+            });
+        }
+        if (r.editable()) {
+            m.add("paste", "Ctrl+V", (flags & org.cef.callback.CefContextMenuParams.EditStateFlags.CM_EDITFLAG_CAN_PASTE) != 0, frame::paste);
+        }
+        boolean plainPage = r.linkUrl() == null && r.imageUrl() == null && !r.editable() && !hasSelection;
+        if (plainPage) { // Back, Forward, Reload, Dock (where the Minecraft-drawn shell has full screen and "move to desktop"), Copy address
+            m.add("back", "Alt+Left", tab.canGoBack(), () -> tab.browser().goBack());
+            m.add("forward", "Shift+Backspace", tab.canGoForward(), () -> tab.browser().goForward());
+            m.add("reload", "F5", true, () -> tab.browser().reload());
+            m.separator();
+            m.addRaw(tr("desktop.dock"), "", true, DesktopShell::dockNow);
+            m.add("copyAddress", "", tab.url() != null && !tab.url().isBlank(), () -> ClipboardBridge.write(tab.url()));
+            m.separator();
+        }
+        if (!r.editable()) { // a marker at the block that was right-clicked (the page recorded it; see MarkerScripts.CONTEXT_HOOK)
+            m.add("addMarker", "", WikiUrls.isTopLevelAllowed(tab.url()) && tab.errorText() == null, () -> addMarker(true));
+        }
+        if (r.editable() || r.linkUrl() == null && r.imageUrl() == null) {
+            m.add("selectAll", "Ctrl+A", true, () -> frame.executeJavaScript("document.execCommand('selectAll')", frame.getURL(), 0));
+        }
+        present(m, MenuKind.PAGE);
+    }
+
+    /** The menu of a tab (right-click on it): the shell's own, never Chromium's. Acts on the right-clicked tab. */
+    private static void openTabMenu(int index) {
+        BrowserSession s = BrowserSession.get();
+        DesktopShellWindow w = window;
+        if (w == null || index < 0 || index >= s.tabCount()) return;
+        BrowserTab target = s.tab(index);
+        DesktopPump.takePageMenu(); // a page-menu request still waiting must not pop up over this menu
+        int pw = w.contentPixelsW(), ph = w.contentPixelsH();
+        boolean limit = s.tabLimitReached();
+        String url = target.url();
+        boolean hasUrl = url != null && !url.isBlank();
+        MenuBuilder m = new MenuBuilder();
+        m.add("tabNew", "Ctrl+T", !limit, DesktopShell::newTabNow);
+        m.addRaw(tr("desktop.dock"), "", true, DesktopShell::dockNow);
+        m.add("reload", "Ctrl+R", true, () -> target.browser().reload());
+        m.add("reloadAll", "", true, () -> { for (int i = 0; i < s.tabCount(); i++) s.tab(i).browser().reload(); });
+        m.add("copyPageUrl", "", hasUrl, () -> ClipboardBridge.write(target.url()));
+        m.separator();
+        m.add("duplicateTab", "", !limit && hasUrl && WikiUrls.isTopLevelAllowed(url), () -> { if (s.duplicateTab(target, pw, ph) == null) tabLimit(); });
+        m.add(target.pinned() ? "unpinTab" : "pinTab", "", true, () -> s.setPinned(target, !target.pinned()));
+        m.separator();
+        m.add("closeTab", "Ctrl+W", true, () -> { if (s.closeTab(s.indexOf(target))) closeSessionNow(); });
+        m.add("closeOtherTabs", "", s.countOthers(target) > 0, () -> s.closeOtherTabs(target));
+        m.add("closeTabsRight", "", s.countToRight(target) > 0, () -> s.closeTabsToRight(target));
+        m.add("closeDuplicateTabs", "", s.countDuplicates(target) > 0, () -> s.closeDuplicateTabs(target));
+        m.separator();
+        m.add("reopenClosedTab", "Ctrl+Shift+T", s.hasClosedTabs(), () -> {
+            if (s.reopenClosedTab(pw, ph) == null) {
+                if (s.tabLimitReached()) tabLimit(); else say(tr("tabs.noneClosed"));
+            }
+        });
+        present(m, MenuKind.TAB);
+    }
+
+    private static void openMarkerMenu(String id) {
+        Marker marker = store().find(id);
+        if (marker == null) return;
+        DesktopPump.takePageMenu();
+        MenuBuilder m = new MenuBuilder();
+        m.add("markerOpen", "", true, () -> openMarker(id, false));
+        m.add("markerOpenTab", "", !BrowserSession.get().tabLimitReached(), () -> openMarker(id, true));
+        m.add("markerRename", "", true, () -> pushMarkers(null, id, true));
+        m.separator();
+        m.add("markerDelete", "", true, () -> deleteMarker(id));
+        present(m, MenuKind.MARKER);
+    }
+
+    // ---- markers (the store is the config; the window only shows what is pushed to it)
+
+    private static MarkerStore store() {
+        return MarkerStorage.get();
+    }
+
+    private static String marker(String key, Object... args) {
+        return tr("marker." + key, args);
+    }
+
+    /** Hands the window the markers to show: those of the page being viewed first, then the rest in the order they were made. */
+    private static void pushMarkers(String highlight, String rename, boolean open) {
+        DesktopShellWindow w = window;
+        if (w == null) return;
+        BrowserTab tab = BrowserSession.get().active();
+        List<Marker> list = store().ordered(tab == null ? null : tab.url());
+        String here = tab == null ? "" : MarkerCodec.canonicalUrl(tab.url());
+        List<DesktopShellWindow.MarkerRow> rows = new ArrayList<>();
+        for (Marker mk : list) rows.add(new DesktopShellWindow.MarkerRow(mk.id(), mk.name(), mk.url().equals(here)));
+        w.showMarkers(new DesktopShellWindow.MarkerPanel(rows, tr("markers.title", list.size()), tr("markers.empty"), highlight, rename, open));
+    }
+
+    /** Adds a marker at the top of the view (Ctrl+D, the panel's + button) or at the block that was right-clicked. */
+    private static void addMarker(boolean atRightClick) {
+        BrowserTab tab = BrowserSession.get().active();
+        if (tab == null) return;
+        if (tab.errorText() != null || !WikiUrls.isTopLevelAllowed(tab.url())) {
+            say(marker("noPosition"));
+            return;
+        }
+        var browser = tab.browser();
+        PageQuery.ask(browser, browser.getMainFrame(), MarkerScripts.captureBody(atRightClick),
+                answer -> finishAddMarker(tab, answer), () -> say(marker("noPosition")), PageQuery.SLOW_TIMEOUT_MILLIS);
+    }
+
+    private static void finishAddMarker(BrowserTab tab, String answer) {
+        BrowserSession session = BrowserSession.get();
+        if (session.indexOf(tab) < 0) return; // the tab was closed while the page was answering
+        java.util.Map<String, String> fields = MarkerCodec.parseFields(answer);
+        MarkerStore.AddResult result = store().add(fields.get("u"), MarkerCodec.position(fields), fields.getOrDefault("ti", ""), System.currentTimeMillis());
+        boolean here = session.active() == tab; // the panel is for the tab being looked at
+        switch (result.status()) {
+            case ADDED -> {
+                say(result.saved() ? marker("added", result.marker().name()) : marker("saveFailed"));
+                if (here) pushMarkers(null, result.marker().id(), true); // like Chrome's "bookmark added": the name can be changed right away
+            }
+            case DUPLICATE -> {
+                say(marker("duplicate", result.marker().name()));
+                if (here) pushMarkers(result.marker().id(), null, true);
+            }
+            case FULL -> say(marker("full", MarkerStore.MAX_MARKERS));
+            case UNAVAILABLE -> say(marker("unavailable"));
+            case NO_ADDRESS -> say(marker("noPosition"));
+        }
+    }
+
+    private static void openMarker(String id, boolean inNewTab) {
+        Marker mk = store().find(id);
+        DesktopShellWindow w = window;
+        if (mk == null || w == null) return;
+        switch (BrowserSession.get().openMarker(mk, inNewTab, w.contentPixelsW(), w.contentPixelsH())) {
+            case BLOCKED -> say(marker("blocked"));
+            case TAB_LIMIT -> tabLimit();
+            default -> { }
+        }
+    }
+
+    private static void deleteMarker(String id) {
+        Marker mk = store().find(id);
+        if (mk == null) return;
+        store().delete(id);
+        say(store().lastSaveFailed() ? marker("saveFailed") : marker("deleted", mk.name()));
+        pushMarkers(null, null, false);
+    }
+
+    private static void renameMarker(String id, String name) {
+        Marker mk = store().find(id);
+        if (mk != null && !name.isBlank() && !name.strip().equals(mk.name())) {
+            store().rename(id, name);
+            if (store().lastSaveFailed()) say(marker("saveFailed"));
+        }
+        pushMarkers(null, null, false);
     }
 
     private static void newTabNow() {
@@ -523,7 +808,7 @@ public final class DesktopShell {
             case ZOOM_IN -> tab.setZoomLevel(Zoom.step(tab.zoomLevel(), 1));
             case ZOOM_OUT -> tab.setZoomLevel(Zoom.step(tab.zoomLevel(), -1));
             case ZOOM_RESET -> tab.setZoomLevel(0);
-            default -> { } // find, markers, pane cycling: Minecraft-drawn shell only (dock the window to use them)
+            default -> { } // find, markers, pane cycling and the address bar are the window's own (DesktopShellWindow.runAction)
         }
     }
 }
