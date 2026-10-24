@@ -18,3 +18,6 @@ Make the desktop shell/window 1:1 to the in-bound minecraft browser.
 When using the button to get the desktop window into minecraft, minecraft window is also resized, which is not intended
 
 The browser takes a while to start, both in the desktop and minecraft shells, this is not a critical problem, but I'm sure there lean way to make it faster.
+
+# Stuffs
+Controls key map: opens with "openControlList" keybind and in the shells by pressing the [Keys] button.
