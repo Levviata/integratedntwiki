@@ -41,6 +41,20 @@ public final class WikiUrls {
     private static final Pattern MAILTO_LOCAL = Pattern.compile("[A-Za-z0-9._%+'!#$&*/=^`{|}~-]{1,64}");
     private static final int MAILTO_MAX_RECIPIENTS = 50;
 
+    /**
+     * The query types (XEP-0147) an {@code xmpp:} link may ask for. Each only opens a conversation, a room, a subscription or a
+     * registration form in the user's own XMPP client, which shows it to the person first. Everything else (command, pubsub,
+     * disco, vcard, login, ...) is refused: those make a client act, so a web page must not be able to trigger them.
+     */
+    private static final Set<String> XMPP_ACTIONS = Set.of("message", "join", "roster", "subscribe", "unsubscribe", "register", "remove", "invite");
+    /** The parameters an {@code xmpp:} query may carry. Anything else (from, password, ...) is refused. */
+    private static final Set<String> XMPP_PARAMS = Set.of("body", "subject", "thread", "type", "id", "name", "group", "jid");
+    private static final Set<String> XMPP_MESSAGE_TYPES = Set.of("chat", "normal", "headline", "groupchat");
+    /** The local part as it may appear raw in the URI (percent-escapes are decoded and checked separately; none of {@code " & ' / : < > @} may survive decoding). */
+    private static final Pattern XMPP_LOCAL = Pattern.compile("[A-Za-z0-9._%+!#$*=^`{|}~-]{1,3069}");
+    private static final String XMPP_FORBIDDEN_LOCAL = "\"&'/:<>@";
+    private static final int XMPP_PART_MAX_BYTES = 1023;
+
     private WikiUrls() {}
 
     /** Whether the integrated browser may load {@code url} as the given kind of resource. */
@@ -66,10 +80,12 @@ public final class WikiUrls {
     /**
      * Whether a blocked link may be handed to a program outside the integrated browser: plain http(s) to a public domain
      * name (IP literals in any notation, single-label hosts and local/reserved suffixes are refused), or a well-formed
-     * {@code mailto:} link ({@link #normalizeMailto}), which goes to the user's mail program and never to a browser.
+     * {@code mailto:} link ({@link #normalizeMailto}) or {@code xmpp:} link ({@link #normalizeXmpp}). Which program receives it
+     * (the configured external browser, the mail program or the XMPP client) is decided by {@code ExternalLaunch}.
      */
     public static boolean isExternalOpenAllowed(String url) {
         if (isMailto(url)) return normalizeMailto(url).isPresent();
+        if (isXmpp(url)) return normalizeXmpp(url).isPresent();
         if (!wellFormed(url)) return false;
         Optional<URI> uri = parse(url);
         if (uri.isEmpty()) return false;
@@ -83,6 +99,100 @@ public final class WikiUrls {
     /** Whether the text starts with the {@code mailto:} scheme (says nothing about whether the rest is acceptable). */
     public static boolean isMailto(String url) {
         return url != null && url.regionMatches(true, 0, "mailto:", 0, 7);
+    }
+
+    /** Whether the text starts with the {@code xmpp:} scheme (says nothing about whether the rest is acceptable). */
+    public static boolean isXmpp(String url) {
+        return url != null && url.regionMatches(true, 0, "xmpp:", 0, 5);
+    }
+
+    /** {@code mailto:} or {@code xmpp:}: a link for a program outside the browser that never loads in a tab. */
+    public static boolean isExternalProtocol(String url) {
+        return isMailto(url) || isXmpp(url);
+    }
+
+    /**
+     * Validates an {@code xmpp:} link (RFC 5122 / XEP-0147) and returns it complete, in a form {@link URI} and the OS accept,
+     * or empty if it must not be handed over. The whole link is kept: the address, an optional {@code /resource} and the
+     * {@code ?action;key=value} query. Accepted: {@code xmpp:local@public.domain[/resource][?action[;key=value]...]} with an action
+     * from {@code message, join, roster, subscribe, unsubscribe, register, remove, invite} and keys from
+     * {@code body, subject, thread, type, id, name, group, jid}. Refused (fail closed): the {@code xmpp://authority/} form,
+     * a missing local part, IP literals and reserved domains, forbidden characters in the local part, invalid percent-encoding or
+     * UTF-8, control characters (a body may hold line breaks), unknown actions or keys, fragments, whitespace and non-ASCII.
+     */
+    public static Optional<String> normalizeXmpp(String url) {
+        if (!isXmpp(url) || !wellFormed(url) || url.indexOf('#') >= 0) return Optional.empty();
+        String rest = url.substring(5);
+        if (rest.startsWith("/")) return Optional.empty(); // xmpp://authority/jid: sending as another account is not supported
+        int q = rest.indexOf('?');
+        if (!validXmppTarget(q < 0 ? rest : rest.substring(0, q))) return Optional.empty();
+        if (q >= 0) {
+            String[] parts = rest.substring(q + 1).split(";", -1);
+            if (!XMPP_ACTIONS.contains(parts[0].toLowerCase(Locale.ROOT))) return Optional.empty();
+            for (int i = 1; i < parts.length; i++) {
+                int eq = parts[i].indexOf('=');
+                if (eq <= 0) return Optional.empty();
+                String name = percentDecode(parts[i].substring(0, eq));
+                String value = percentDecode(parts[i].substring(eq + 1));
+                if (name == null || value == null || !XMPP_PARAMS.contains(name.toLowerCase(Locale.ROOT))) return Optional.empty();
+                switch (name.toLowerCase(Locale.ROOT)) {
+                    case "body" -> { if (hasControl(value, true)) return Optional.empty(); }
+                    case "type" -> { if (!XMPP_MESSAGE_TYPES.contains(value)) return Optional.empty(); }
+                    case "jid" -> { if (!validXmppDecodedJid(value)) return Optional.empty(); }
+                    default -> { if (hasControl(value, false)) return Optional.empty(); }
+                }
+            }
+        }
+        return asciiUri(url);
+    }
+
+    /** {@code local@domain[/resource]} as written in the URI (the local part and the resource may be percent-encoded). */
+    private static boolean validXmppTarget(String target) {
+        int slash = target.indexOf('/');
+        String bare = slash < 0 ? target : target.substring(0, slash);
+        int at = bare.indexOf('@');
+        if (at < 1 || at != bare.lastIndexOf('@')) return false;
+        String local = bare.substring(0, at);
+        if (!XMPP_LOCAL.matcher(local).matches()) return false;
+        String resource = slash < 0 ? null : percentDecode(target.substring(slash + 1));
+        if (slash >= 0 && (resource == null || resource.isEmpty())) return false;
+        return validXmppJidParts(percentDecode(local), bare.substring(at + 1), resource);
+    }
+
+    /** A JID given as a (decoded) parameter value: {@code local@domain[/resource]}. */
+    private static boolean validXmppDecodedJid(String jid) {
+        int slash = jid.indexOf('/');
+        String bare = slash < 0 ? jid : jid.substring(0, slash);
+        int at = bare.indexOf('@');
+        if (at < 1 || at != bare.lastIndexOf('@')) return false;
+        String resource = slash < 0 ? null : jid.substring(slash + 1);
+        if (slash >= 0 && resource.isEmpty()) return false;
+        return validXmppJidParts(bare.substring(0, at), bare.substring(at + 1), resource);
+    }
+
+    private static boolean validXmppJidParts(String local, String domain, String resource) {
+        if (local == null || local.isEmpty() || hasControl(local, false) || local.getBytes(StandardCharsets.UTF_8).length > XMPP_PART_MAX_BYTES) return false;
+        for (int i = 0; i < local.length(); i++) {
+            char c = local.charAt(i);
+            if (XMPP_FORBIDDEN_LOCAL.indexOf(c) >= 0 || Character.isWhitespace(c)) return false;
+        }
+        if (!isPublicDomain(domain.toLowerCase(Locale.ROOT))) return false;
+        return resource == null || (!hasControl(resource, false) && resource.getBytes(StandardCharsets.UTF_8).length <= XMPP_PART_MAX_BYTES);
+    }
+
+    /** The URI with the characters Chromium may leave raw but {@link URI} refuses percent-encoded, or empty if it still does not parse. */
+    private static Optional<String> asciiUri(String url) {
+        StringBuilder out = new StringBuilder(url.length() + 8);
+        for (int i = 0; i < url.length(); i++) {
+            char c = url.charAt(i);
+            if (c == '"' || c == '<' || c == '>' || c == '^' || c == '`' || c == '{' || c == '|' || c == '}') out.append('%').append(String.format("%02X", (int) c));
+            else out.append(c);
+        }
+        try {
+            return Optional.of(new URI(out.toString()).toASCIIString());
+        } catch (URISyntaxException e) {
+            return Optional.empty();
+        }
     }
 
     /**
@@ -113,17 +223,7 @@ public final class WikiUrls {
                 }
             }
         }
-        StringBuilder out = new StringBuilder(url.length() + 8);
-        for (int i = 0; i < url.length(); i++) {
-            char c = url.charAt(i);
-            if (c == '"' || c == '<' || c == '>' || c == '^' || c == '`' || c == '{' || c == '|' || c == '}') out.append('%').append(String.format("%02X", (int) c));
-            else out.append(c);
-        }
-        try {
-            return Optional.of(new URI(out.toString()).toASCIIString());
-        } catch (URISyntaxException e) {
-            return Optional.empty();
-        }
+        return asciiUri(url);
     }
 
     /** Comma-separated {@code local@public.domain} addresses (empty list is fine); null input (bad encoding) is refused. */

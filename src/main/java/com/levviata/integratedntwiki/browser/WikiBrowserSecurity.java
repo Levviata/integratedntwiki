@@ -114,13 +114,13 @@ public final class WikiBrowserSecurity {
 
         @Override
         public void onProtocolExecution(CefBrowser browser, CefFrame frame, CefRequest request, BoolRef allowOsExecution) {
-            // Chromium never starts an OS handler itself. A mail link the user clicked normally arrives in onBeforeBrowse (above) and is
-            // handed over there; this is the fallback for a click that reaches here instead (link / explicit transitions only, never scripts).
+            // Chromium never starts an OS handler itself. A mail or XMPP link the user clicked normally arrives in onBeforeBrowse (above) and
+            // is handed over there; this is the fallback for a click that reaches here instead (link / explicit transitions only, never scripts).
             String url = request.getURL();
             CefRequest.TransitionType t = request.getTransitionType();
             boolean userAction = t == null || t.getSource() == CefRequest.TransitionType.TT_LINK.getSource()
                     || t.getSource() == CefRequest.TransitionType.TT_EXPLICIT.getSource();
-            if (WikiUrls.isMailto(url) && userAction && ExternalBrowser.open(url)) return;
+            if (WikiUrls.isExternalProtocol(url) && userAction && ExternalBrowser.open(url)) return;
             blocked("external protocol", url);
             allowOsExecution.set(false);
         }

@@ -1,5 +1,11 @@
 package com.levviata.integratedntwiki.shell;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
 /**
  * The Chromium keyboard shortcuts of the browser window (the "Chromium PC Controls" reference), as one table:
  * a GLFW key plus the Ctrl/Shift/Alt chord gives an {@link Action}, or nothing. Pure (no Minecraft or GLFW classes;
@@ -34,6 +40,109 @@ public final class Shortcuts {
 
     private static Match of(Action a) {
         return new Match(a, 0);
+    }
+
+    // ---- the table as a list (for the controls key map): asked of match() itself, so the list can never disagree with the table
+
+    /** One chord of the table: pressing {@code key} with {@code modifiers} ({@code MOD_*} bits) does {@code action} (for SELECT_TAB: tab number {@code tab}). */
+    public record Binding(Action action, int tab, int key, int modifiers) {}
+
+    /** What an action is bound to, as text: {@code keys} lists its chords, e.g. "Ctrl+Tab / Ctrl+Page Down". */
+    public record Described(Action action, String keys) {}
+
+    /** Every chord {@link #match} accepts, found by asking it about every key and every Ctrl/Shift/Alt combination. Ordered by action. */
+    public static List<Binding> bindings(int maxTabs) {
+        List<Binding> out = new ArrayList<>();
+        for (int key = 0; key <= 348; key++) {
+            for (int mods = 0; mods <= CHORD; mods++) {
+                Match m = match(key, mods, maxTabs);
+                if (m != null) out.add(new Binding(m.action(), m.tab(), key, mods));
+            }
+        }
+        out.sort(Comparator.comparingInt((Binding b) -> b.action().ordinal()).thenComparingInt(Binding::tab)
+                .thenComparingInt(Binding::modifiers).thenComparingInt(Binding::key));
+        return out;
+    }
+
+    /** The table grouped by action (in the order of {@link Action}), each with its chords written out. The tab keys collapse to a range. */
+    public static List<Described> describe(int maxTabs) {
+        Map<Action, List<Binding>> byAction = new EnumMap<>(Action.class);
+        for (Binding b : bindings(maxTabs)) byAction.computeIfAbsent(b.action(), a -> new ArrayList<>()).add(b);
+        List<Described> out = new ArrayList<>();
+        for (Map.Entry<Action, List<Binding>> e : byAction.entrySet()) {
+            List<String> chords = new ArrayList<>();
+            if (e.getKey() == Action.SELECT_TAB) {
+                chords.addAll(tabRanges(e.getValue()));
+            } else {
+                for (Binding b : e.getValue()) {
+                    // Ctrl+Shift+= is the same press as Ctrl++ on most layouts: one entry is enough in the list
+                    boolean zoom = e.getKey() == Action.ZOOM_IN || e.getKey() == Action.ZOOM_OUT;
+                    if (zoom && (b.modifiers() & MOD_SHIFT) != 0 && e.getValue().stream().anyMatch(o -> o.key() == b.key() && o.modifiers() == (b.modifiers() & ~MOD_SHIFT))) continue;
+                    chords.add(chordName(b.modifiers(), b.key()));
+                }
+            }
+            out.add(new Described(e.getKey(), String.join(" / ", chords)));
+        }
+        return out;
+    }
+
+    /** Ctrl+1 to 8 and Ctrl+Num 1 to 8: one entry per key family, from the lowest to the highest tab number that exists. */
+    private static List<String> tabRanges(List<Binding> bindings) {
+        List<String> out = new ArrayList<>();
+        for (boolean keypad : new boolean[]{false, true}) {
+            Binding first = null, last = null;
+            for (Binding b : bindings) {
+                if ((b.key() >= K_KP_1) != keypad) continue;
+                if (first == null) first = b;
+                last = b;
+            }
+            if (first == null) continue;
+            String from = chordName(first.modifiers(), first.key());
+            out.add(first == last ? from : from + " to " + keyName(last.key()).replace("Num ", ""));
+        }
+        return out;
+    }
+
+    /** "Ctrl+Shift+T": modifiers in the order Ctrl, Shift, Alt, then the key. */
+    public static String chordName(int modifiers, int key) {
+        StringBuilder sb = new StringBuilder();
+        if ((modifiers & MOD_CONTROL) != 0) sb.append("Ctrl+");
+        if ((modifiers & MOD_SHIFT) != 0) sb.append("Shift+");
+        if ((modifiers & MOD_ALT) != 0) sb.append("Alt+");
+        return sb.append(keyName(key)).toString();
+    }
+
+    /** A GLFW key code as the text on the key. Layout-independent (these are the physical keys the table is written for). */
+    public static String keyName(int key) {
+        if ((key >= 'A' && key <= 'Z') || (key >= '0' && key <= '9')) return String.valueOf((char) key);
+        if (key >= 290 && key <= 314) return "F" + (key - 289); // GLFW_KEY_F1 = 290
+        if (key >= K_KP_0 && key <= K_KP_0 + 9) return "Num " + (key - K_KP_0);
+        return switch (key) {
+            case 32 -> "Space";
+            case K_EQUAL -> "=";
+            case K_MINUS -> "-";
+            case 256 -> "Esc";
+            case 257 -> "Enter";
+            case K_TAB -> "Tab";
+            case 259 -> "Backspace";
+            case 260 -> "Insert";
+            case 261 -> "Delete";
+            case K_RIGHT -> "Right";
+            case K_LEFT -> "Left";
+            case 264 -> "Down";
+            case 265 -> "Up";
+            case K_PAGE_UP -> "Page Up";
+            case K_PAGE_DOWN -> "Page Down";
+            case K_HOME -> "Home";
+            case 269 -> "End";
+            case 330 -> "Num .";
+            case 331 -> "Num /";
+            case 332 -> "Num *";
+            case K_KP_SUBTRACT -> "Num -";
+            case K_KP_ADD -> "Num +";
+            case 335 -> "Num Enter";
+            default -> "Key " + key;
+        };
     }
 
     /** @return the matching shortcut, or null when the key is not a browser shortcut (no tab limit: every Ctrl+digit exists) */

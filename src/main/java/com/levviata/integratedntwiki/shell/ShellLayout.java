@@ -5,7 +5,7 @@ package com.levviata.integratedntwiki.shell;
  * <pre>
  * +-----------------------------------------------------------+  window
  * | [tab][tab][tab] [+]                          [ _ ] [ X ]  |  tab bar     (drag to move the window)
- * | [<] [>] [R]  page title ...               [mark][zoom][globe]|  toolbar     (title, or the URL field when the URL bar is shown; [zoom] opens the zoom menu, [globe] toggles the URL bar)
+ * | [<] [>] [R]  page title ...         [keys][mark][zoom][globe]|  toolbar     (title, or the URL field when the URL bar is shown; [zoom] opens the zoom menu, [globe] toggles the URL bar)
  * | +-------------------------------------------------------+ |
  * | |                  Chromium view                        | |  content
  * | +-------------------------------------------------------+ |
@@ -25,6 +25,9 @@ public final class ShellLayout {
     /** The marker panel (Phase 8.5): header with the add button, then one row per marker (a delete cell at its right end). */
     public static final int MARKER_W = 230, MARKER_HEADER = 20, MARKER_ROW = 16, MARKER_MAX_ROWS = 8, MARKER_CELL = 16;
 
+    /** The controls key map (the [Keys] button's panel): a header with a close cell, then one row per control line. */
+    public static final int KEYS_HEADER = 20, KEYS_ROW = 12, KEYS_CELL = 16, KEYS_MARGIN = 8, KEYS_MAX_W = 460;
+
     public record Rect(int x, int y, int w, int h) {
         public int right() { return x + w; }
         public int bottom() { return y + h; }
@@ -39,6 +42,8 @@ public final class ShellLayout {
         ZOOM_BUTTON, ZOOM_MENU, ZOOM_OUT, ZOOM_VALUE, ZOOM_IN, ZOOM_RESET,
         /** The marker button in the toolbar and the parts of the marker panel it opens (row and delete carry the visible row index). */
         MARKER_BUTTON, MARKER_PANEL, MARKER_ADD, MARKER_ROW, MARKER_DELETE,
+        /** The [Keys] button in the toolbar, the controls key map it opens, and that panel's close cell. */
+        KEYS_BUTTON, KEYS_PANEL, KEYS_CLOSE,
         /** The find-in-page bar over the top-right of the page. */
         FIND_BAR, FIND_FIELD, FIND_PREVIOUS, FIND_NEXT, FIND_CLOSE,
         /** Empty tab-bar / toolbar / frame area: dragging it moves the window. */
@@ -75,12 +80,31 @@ public final class ShellLayout {
 
     public Rect markerButton() { Rect z = zoomButton(); return new Rect(z.x() - 2 - TOOL_BUTTON, z.y(), TOOL_BUTTON, TOOLBAR - 2); }
 
-    /** Space for the page title, or the URL field while the URL bar is visible, between the navigation buttons and the marker button. */
+    public Rect keysButton() { Rect m = markerButton(); return new Rect(m.x() - 2 - TOOL_BUTTON, m.y(), TOOL_BUTTON, TOOLBAR - 2); }
+
+    /** Space for the page title, or the URL field while the URL bar is visible, between the navigation buttons and the keys button. */
     public Rect title() {
         Rect t = toolbar();
         int left = reload().right() + 8;
-        return new Rect(left, t.y(), Math.max(0, markerButton().x() - 4 - left), TOOLBAR);
+        return new Rect(left, t.y(), Math.max(0, keysButton().x() - 4 - left), TOOLBAR);
     }
+
+    // ---- controls key map: a panel over the page, centred, as wide as fits
+
+    public Rect keysPanel() {
+        Rect c = content();
+        int w = Math.min(KEYS_MAX_W, Math.max(0, c.w() - 2 * KEYS_MARGIN));
+        int h = Math.max(0, c.h() - 2 * KEYS_MARGIN);
+        return new Rect(c.x() + (c.w() - w) / 2, c.y() + KEYS_MARGIN, w, h);
+    }
+
+    public Rect keysClose() { Rect p = keysPanel(); return new Rect(p.right() - 3 - KEYS_CELL, p.y() + 2, KEYS_CELL, KEYS_CELL); }
+
+    /** Where the rows start (below the header). */
+    public Rect keysBody() { Rect p = keysPanel(); return new Rect(p.x() + 4, p.y() + KEYS_HEADER, Math.max(0, p.w() - 8), Math.max(0, p.h() - KEYS_HEADER - 4)); }
+
+    /** How many control lines the panel shows at once. */
+    public int keysRows() { return Math.max(1, keysBody().h() / KEYS_ROW); }
 
     public Rect urlField() { Rect t = title(); return new Rect(t.x(), t.y() + 2, t.w(), TOOLBAR - 4); }
 
@@ -185,6 +209,11 @@ public final class ShellLayout {
 
     /** @param markerRows rows of the open marker panel (see {@link #markerRows}); 0 = the panel is closed. It is drawn over the zoom menu and find bar and takes the clicks over its area. */
     public Hit hit(double px, double py, int activeTab, boolean urlBarVisible, boolean zoomMenuOpen, boolean findOpen, int markerRows) {
+        return hit(px, py, activeTab, urlBarVisible, zoomMenuOpen, findOpen, markerRows, false);
+    }
+
+    /** @param keysOpen the controls key map is drawn over the page: it takes the clicks over its area (the toolbar and tab bar stay live) */
+    public Hit hit(double px, double py, int activeTab, boolean urlBarVisible, boolean zoomMenuOpen, boolean findOpen, int markerRows, boolean keysOpen) {
         if (!window().contains(px, py)) return Hit.NONE;
         if (closeButton().contains(px, py)) return new Hit(Part.CLOSE, -1);
         if (maximizeButton().contains(px, py)) return new Hit(Part.MAXIMIZE, -1);
@@ -200,7 +229,11 @@ public final class ShellLayout {
         if (urlButton().contains(px, py)) return new Hit(Part.URL_BUTTON, -1);
         if (zoomButton().contains(px, py)) return new Hit(Part.ZOOM_BUTTON, -1);
         if (markerButton().contains(px, py)) return new Hit(Part.MARKER_BUTTON, -1);
+        if (keysButton().contains(px, py)) return new Hit(Part.KEYS_BUTTON, -1);
         if (urlBarVisible && urlField().contains(px, py)) return new Hit(Part.URL_FIELD, -1);
+        if (keysOpen && keysPanel().contains(px, py)) {
+            return new Hit(keysClose().contains(px, py) ? Part.KEYS_CLOSE : Part.KEYS_PANEL, -1);
+        }
         if (markerRows > 0 && markerPanel(markerRows).contains(px, py)) {
             if (markerAdd(markerRows).contains(px, py)) return new Hit(Part.MARKER_ADD, -1);
             for (int i = 0; i < markerRows; i++) {

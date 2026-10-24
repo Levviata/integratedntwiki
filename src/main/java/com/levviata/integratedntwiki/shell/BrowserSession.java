@@ -522,15 +522,7 @@ public final class BrowserSession {
                 // Phase 8.5: remember what is right-clicked (for "Add marker here"), and go to the saved place if a marker sent us here
                 frame.executeJavaScript(MarkerScripts.CONTEXT_HOOK, frame.getURL(), 0);
                 markerLoadFinished(tab, httpStatusCode);
-                // The page names its own icon; find it in the HTML (this java-cef has no favicon callback).
-                // A page that names none gets the wiki's shared icon rather than a guessed /favicon.ico request.
-                browser.getSource(html -> {
-                    if (!tabs.contains(tab)) return;
-                    String page = browser.getURL();
-                    String declared = FaviconSupport.declaredIconUrl(html, page);
-                    String icon = declared != null ? declared : FaviconSupport.fallbackIconUrl(page);
-                    if (icon != null) tab.setIconUrl(icon, declared != null);
-                });
+                // No icon lookup here: the tab icon is the wiki's bundled one (see Favicons), so the page's HTML is not read per load.
             }
         });
         client.addDisplayHandler(new CefDisplayHandlerAdapter() {
@@ -668,6 +660,15 @@ public final class BrowserSession {
 
     /** Opens the first tab if the session has none. */
     public void ensureFirstTab(int pixelW, int pixelH) {
-        if (tabs.isEmpty() && pending.isEmpty()) openTab(WikiUrls.HOME_URL, true, pixelW, pixelH);
+        if (tabs.isEmpty() && pending.isEmpty()) {
+            String first = startUrl != null && WikiUrls.isTopLevelAllowed(startUrl) ? startUrl : WikiUrls.HOME_URL;
+            startUrl = null;
+            openTab(first, true, pixelW, pixelH);
+        }
     }
+
+    private String startUrl;
+
+    /** The page the first tab opens on instead of the home page (the desktop window's remembered page); used once. */
+    public void setStartUrl(String url) { startUrl = url == null || url.isEmpty() ? null : url; }
 }

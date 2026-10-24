@@ -138,6 +138,17 @@ public final class Icons {
             "1........",
             "1........",
             "1........"};
+    /** A keyboard: the controls key map button. */
+    public static final String[] KEYS = {
+            ".........",
+            "111111111",
+            "1.1.1.1.1",
+            "111111111",
+            "1.1.1.1.1",
+            "111111111",
+            "1.11111.1",
+            "111111111",
+            "........."};
     public static final int SIZE = 9;
 
     private Icons() {}

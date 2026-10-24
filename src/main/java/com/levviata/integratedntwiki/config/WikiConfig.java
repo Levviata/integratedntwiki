@@ -35,7 +35,9 @@ public final class WikiConfig {
     public static final ModConfigSpec.ConfigValue<String> EXTERNAL_BROWSER_PATH =
             BUILDER.comment(
                             "Program used to open links that leave nucleartech.wiki (they never open inside the integrated browser).",
-                            "Empty or missing file: the system default browser. Default: Microsoft Edge when installed (Windows).")
+                            "Web links and mailto: links both go to this program (a mailto: link is handed to it, and it opens its own mail handler).",
+                            "xmpp: links always go to the system's XMPP client, never to a browser.",
+                            "Empty or missing file: the system default browser / mail program. Default: Microsoft Edge when installed (Windows).")
                     .define("externalBrowserPath", ExternalBrowser.defaultBrowserPath());
 
     public static final ModConfigSpec.IntValue SHELL_SCALE =
@@ -87,6 +89,12 @@ public final class WikiConfig {
 
     // ---- desktop shell and snapping (Phase 10)
 
+    public static final ModConfigSpec.BooleanValue PREWARM =
+            BUILDER.comment(
+                            "Check and prepare the installed Chromium runtime in the background when the game starts, so the first browser window",
+                            "opens sooner. Does nothing until Chromium has been downloaded once. Turn off to make no request until you open the browser.")
+                    .define("prewarmBrowser", true);
+
     public static final ModConfigSpec.BooleanValue DESKTOP_WINDOW =
             BUILDER.comment(
                             "Allow the browser window to leave the Minecraft window and become a native desktop window",
@@ -105,6 +113,13 @@ public final class WikiConfig {
                             "The key is claimed system-wide ONLY while Minecraft is in the background, and released as soon as Minecraft is active again;",
                             "another program that already owns the key keeps it (this then simply does nothing). Turn off to never register it.")
                     .define("globalHotkey", true);
+
+    public static final ModConfigSpec.ConfigValue<String> DESKTOP_SESSION =
+            BUILDER.comment(
+                            "Written by the mod: where the desktop browser window was and the page it showed, as \"x,y,w,h|url\".",
+                            "The 'Open desktop browser window' key reopens it there. Cookies and logins are not stored here (they are Chromium's own).",
+                            "Empty it to forget the place and page.")
+                    .define("desktopLastSession", "");
 
     public static final ModConfigSpec.BooleanValue SNAP_ENABLED =
             BUILDER.comment("Snap the browser window to the left / top / right / bottom of the screen when dragged against an edge.")

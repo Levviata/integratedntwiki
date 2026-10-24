@@ -44,6 +44,12 @@ public final class WikiKeys {
     /** Inside the browser window: shows or hides the URL bar (same as its toolbar button). */
     public static final KeyMapping TOGGLE_URL_BAR = mapping("key.integratedntwiki.toggleUrlBar", Modifier.ALT, GLFW.GLFW_KEY_U);
 
+    /** Shows the controls key map (also the [Keys] button of either shell). */
+    public static final KeyMapping OPEN_CONTROL_LIST = mapping("key.integratedntwiki.openControlList", Modifier.ALT, GLFW.GLFW_KEY_K);
+
+    /** Starts the desktop browser window directly (or brings it forward), continuing where the last desktop session left off. */
+    public static final KeyMapping OPEN_DESKTOP_SHELL = mapping("key.integratedntwiki.openDesktopShell", Modifier.NONE, GLFW.GLFW_KEY_F10);
+
     private WikiKeys() {}
 
     private static KeyMapping mapping(String name, Modifier modifier, int key) {
@@ -63,6 +69,31 @@ public final class WikiKeys {
         KeyMappingHelper.registerKeyMapping(OPEN_WIKI_LONG);
         KeyMappingHelper.registerKeyMapping(OPEN_CHROMIUM_TEST);
         KeyMappingHelper.registerKeyMapping(TOGGLE_URL_BAR);
+        KeyMappingHelper.registerKeyMapping(OPEN_CONTROL_LIST);
+        KeyMappingHelper.registerKeyMapping(OPEN_DESKTOP_SHELL);
+    }
+
+    /** The GLFW modifier bits a mapping needs right now (its default modifier while it is on its default key); 0 when none. */
+    public static int modifierMask(KeyMapping mapping) {
+        return modifier(mapping).mask;
+    }
+
+    /**
+     * The key as the player sees it. Vanilla's text has no modifier, so the one this class requires is written in front
+     * ("Alt + K"), matching what NeoForge's own text shows.
+     */
+    public static String keyText(KeyMapping mapping) {
+        String key = mapping.getTranslatedKeyMessage().getString();
+        return switch (modifier(mapping)) {
+            case NONE -> key;
+            case CONTROL -> "Ctrl + " + key;
+            case ALT -> "Alt + " + key;
+        };
+    }
+
+    /** True when the mapping was pressed since the last call and its modifier (if it needs one) was held. */
+    public static boolean consume(KeyMapping mapping) {
+        return fired(mapping, ctrlDown(), altDown());
     }
 
     /** Which search a raw key press inside a screen asks for, or null when it is not a wiki key. Long chords first. */

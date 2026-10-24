@@ -3,6 +3,7 @@ package com.levviata.integratedntwiki.client;
 import com.levviata.integratedntwiki.browser.UrlInput;
 import com.levviata.integratedntwiki.browser.WikiUrls;
 import com.levviata.integratedntwiki.client.jei.JeiHover;
+import com.levviata.integratedntwiki.config.WikiConfig;
 import com.levviata.integratedntwiki.mcef.MCEF;
 import com.levviata.integratedntwiki.wiki.WikiSession;
 import java.net.URLEncoder;
@@ -37,11 +38,19 @@ public final class WikiEvents {
         DesktopShell.tick();
     }
 
+    private static boolean prewarmed;
+
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
+        if (!prewarmed) { // once, on the first tick after the game is up
+            prewarmed = true;
+            if (WikiConfig.PREWARM.get()) MCEF.prewarm();
+        }
         DesktopShell.tick(); // also from the tick, so the desktop window keeps running if the game stops rendering (minimized)
         if (mc.player == null || mc.gui.screen() != null) return;
         while (WikiKeys.OPEN_CHROMIUM_TEST.consumeClick()) ChromiumProofScreen.open(mc);
+        if (WikiKeys.consume(WikiKeys.OPEN_CONTROL_LIST)) ChromiumProofScreen.openControls(mc, null);
+        if (WikiKeys.consume(WikiKeys.OPEN_DESKTOP_SHELL)) DesktopShell.launch();
         SearchMode mode = WikiKeys.consumeInGame();
         if (mode != null) open(null, mode);
     }
@@ -49,6 +58,16 @@ public final class WikiEvents {
     private static void onScreenKey(ScreenEvent.KeyPressed.Pre event) {
         Screen screen = event.getScreen();
         if (screen instanceof WikiScreen || screen instanceof ChromiumProofScreen || typing(screen)) return;
+        if (WikiKeys.pressed(WikiKeys.OPEN_CONTROL_LIST, event.getKeyEvent())) { // the controls key map over any other screen
+            event.setCanceled(true);
+            ChromiumProofScreen.openControls(Minecraft.getInstance(), screen);
+            return;
+        }
+        if (WikiKeys.pressed(WikiKeys.OPEN_DESKTOP_SHELL, event.getKeyEvent())) { // the desktop window, from any screen
+            event.setCanceled(true);
+            DesktopShell.launch();
+            return;
+        }
         if (WikiKeys.pressed(WikiKeys.OPEN_CHROMIUM_TEST, event.getKeyEvent())) { // F9 over any other screen: the window floats over it
             event.setCanceled(true);
             ChromiumProofScreen.openOverlay(Minecraft.getInstance(), screen);

@@ -4,7 +4,7 @@ _What?_
 
 A real browser inside Minecraft (locked to nucleartech.wiki domain) with keybinds to directly search HBM's objects, for example: hovered inventory slots; JEI ingredients (Items and Fluids); Blocks; Entities; Liquids. all may be searched.
 
-F9 opens the browser at Nuclear Tech wiki's main page where you can browse normally.
+F9 opens the browser at Nuclear Tech wiki's main page where you can browse normally. F10 opens it as a desktop window straight away, where you left it. Alt+K (or the [Keys] button) lists every control.
 
 _How?_
 
@@ -32,6 +32,9 @@ Point at an NTM block, machine, fluid, entity, or hover an item in your inventor
 | Minecraft                       | In-game                                      | Alt+H                                                              | Long-range block or entity search; longRangeSearch (64)                                                                                               |
 | Minecraft                       | In-game                                      | Ctrl+Alt+H                                                         | Long-range fluid search; liquidLongRangeSearch (32). Depends on how NeoForge exposes the keybind                                                      |
 | Minecraft                       | In-game                                      | F9                                                                 | Opens an empty browser window                                                                                                                         |
+| Minecraft                       | In-game, or over any screen except a text field| Alt+K                                                              | Opens the controls key map: every mod key as currently bound (with its context, unbound entries and conflicts with other keys), the browser shortcuts and mouse controls. Same as the [Keys] toolbar button; in the browser window the key shows / hides the panel|
+| Minecraft                       | In-game, or over any screen except a text field| F10                                                                | Opens the desktop browser window directly (or brings it forward). It comes back where the last desktop window was and on the page it showed; cookies and logins are Chromium's own and are not part of that|
+| Browser: toolbar                | Browser window (Minecraft shell and desktop window)| [Keys] button                                                      | Shows / hides the controls key map (Esc, a click elsewhere or the key closes it; the wheel scrolls it)                                                |
 | Minecraft                       | Typing in a text field or the JEI search box | H / Ctrl+H / Alt+H                                                 | Ignored: the letter is typed normally                                                                                                                 |
 | Minecraft                       | Inside wiki windows                          | H / Ctrl+H / Alt+H                                                 | Not handled; window controls take precedence                                                                                                          |
 | Browser: keyboard               | Browser window                               | Alt+U                                                              | Show or hide the URL bar                                                                                                                              |
@@ -120,7 +123,9 @@ Point at an NTM block, machine, fluid, entity, or hover an item in your inventor
 | maxTabs               | 8 (range 1–24)                         | Tab limit; also limits Ctrl+1…N (proportional to the amount of max tabs)                   |
 | shellScale            | 0 (0 = follows current GUI scale; 1–8) | Tab and toolbar size; Ctrl+wheel on the browser shell changes it live                      |
 | mappedObjects         | (empty)                                | Entries «registry_id=Item» or «Name=Item»; without mapping, only hbm: objects are searched |
-| externalBrowserPath   | Edge Browser or empty                  | Program used to open links leaving the wiki (empty = system browser)                       |
+| externalBrowserPath   | Edge Browser or empty                  | Program that opens web links AND mailto: links leaving the wiki (empty / missing file = system defaults). xmpp: links always go to the system's XMPP client |
+| prewarmBrowser        | true                                   | Prepares the installed Chromium runtime in the background at game start so the first window opens sooner; does nothing before Chromium is first downloaded |
+| desktopLastSession    | (empty, written by the mod)            | "x,y,w,h|url": the desktop window's last place and page, restored by the first desktop opening of a run (F10 / F9). Empty it to forget |
 
 # Disclaimer
 
