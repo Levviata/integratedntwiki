@@ -1,18 +1,9 @@
 #!/usr/bin/env bash
 exec >probe.out 2>&1
 sec() { echo; echo "######## $*"; }
+show() { for f in "$@"; do echo "=== $f"; head -c ${MAXB:-8000} "$f" 2>/dev/null || echo "(missing)"; done; }
 clone() { git clone --quiet --depth 1 "$1" "$2" 2>&1 | tail -2; }
-sec "GTNHGradle JVMDowngraderModule (full)"; clone https://github.com/GTNewHorizons/GTNHGradle gg
-cat gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/JVMDowngraderModule.java | sed -n 200,520p
-sec "GTNHGradle ModernJavaSyntaxMode + toolchain"
-cat gg/src/main/java/com/gtnewhorizons/gtnhgradle/ModernJavaSyntaxMode.java | head -80
-grep -rn "toolchain\|Toolchain" gg/src/main/java/com/gtnewhorizons/gtnhgradle/modules/*.java | head -40
-sec "RFG docs/minecraft.md"; clone https://github.com/GTNewHorizons/RetroFuturaGradle rfg
-head -c 9000 rfg/docs/minecraft.md
-sec "RFG reobf task"
-grep -rn "reobfJar\|ReobfuscatedJar" rfg/plugin/src/main/java --include=*.java | head -20
-sed -n 1,80p rfg/plugin/src/main/java/com/gtnewhorizons/retrofuturagradle/mcp/ReobfuscatedJar.java
-sec "JvmDowngrader coverage: net.http"
-clone https://github.com/unimined/JvmDowngrader jd
-grep -n -i "net/http\|java.net.http\|HttpClient" -r jd/docs jd/java-api/src 2>/dev/null | head -20
-ls jd/java-api/src/main 2>/dev/null; find jd/java-api -maxdepth 6 -type d | head -40
+sec "Cleanroom"; clone https://github.com/CleanroomMC/Cleanroom.git cr
+( cd cr && ls; MAXB=7000 show README.md; show gradle.properties build.gradle settings.gradle gradle/wrapper/gradle-wrapper.properties )
+sec "Cleanroom template"; clone https://github.com/CleanroomMC/TemplateDevEnv.git tpl
+( cd tpl && ls -a; find . -path ./.git -prune -o -type f -print | head -50; MAXB=7000 show README.md settings.gradle build.gradle gradle.properties gradle/wrapper/gradle-wrapper.properties .github/workflows/*.yml )
