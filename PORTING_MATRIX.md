@@ -26,6 +26,6 @@ Targets and priorities are those of `PORTING_GUIDELINE.md` §2. Statuses: §11.
 - Future cleanup that would help every port but needs a NeoForge 26.2 change (so not done here): move the loader touch points
   (`IntegratedNTWiki`, `WikiKeys`, the two `WikiTargets` seams) behind a small interface.
 
-- **Phase 11 (controls key map, `openDesktopShell`, xmpp/mail dispatch, bundled favicon):** shared code, so Fabric 26.2 only needs its own `WikiKeys` (updated). The 1.20.1 loader `WikiKeys` files still need the two new mappings and three helper methods (see `common-1.20.1/COMPAT.md`, "Phase 11 follow-up"); until then those two targets will not compile.
+- **Phase 11 (controls key map, `openDesktopShell`, xmpp/mail dispatch, bundled favicon):** shared code, so every target only needs its own `WikiKeys`. Fabric 26.2 and Forge/Fabric 1.20.1 have the updated `WikiKeys`; the 1.20.1 staging seam counts were re-simulated against the current sources and all match. Still never compiled against Minecraft/Forge/Fabric.
 
 - **Version-common layer (1.20.1):** `common-1.20.1/` holds 26.x-shaped stand-in types (`compat/`), a `ScreenBridge` and count-checked staging seams so Forge and Fabric 1.20.1 compile the shared screens unchanged; reuse this pattern for 1.21.1.

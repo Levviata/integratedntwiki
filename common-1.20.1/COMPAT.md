@@ -45,13 +45,15 @@ Fabric: `getSlotUnderMouse()` and `getFluidType()...` -> `FabricCompat`; `ModLis
 | Global hotkey                   | FFM                                            | JNA, 64-bit Windows only                                                           | Java 17                                                     | no                                     |
 | Key category                    | `Identifier` category                          | string `key.category.integratedntwiki.key` (same lang entry)                       | 1.20.1 categories are strings                               | n/a                                    |
 
-## Phase 11 follow-up needed (blocks compiling these two targets until done)
+## Phase 11 sync (done)
 
-The shared code now uses `WikiKeys.OPEN_CONTROL_LIST`, `WikiKeys.OPEN_DESKTOP_SHELL`, `WikiKeys.modifierMask(KeyMapping)`, `WikiKeys.keyText(KeyMapping)` and
-`WikiKeys.consume(KeyMapping)` (see `PHASE11.md`). `forge-1.20.1/.../client/WikiKeys.java` and `fabric-1.20.1/.../client/WikiKeys.java` have not been updated: they were not readable
-in the session that made phase 11 (too deep for the file bridge). Copy the NeoForge 26.2 variant to Forge (mappings with `KeyModifier`, string category) and the Fabric 26.2 variant to
-Fabric 1.20.1 (default-modifier map). `ControlSource` reads `Options.keyMappings`, `KeyMapping.same`, `getTranslatedKeyMessage` (all exist in 1.20.1). The desktop session
-config value is a plain string (`ConfigValue<String>.set/save`, available in `ForgeConfigSpec`).
+The shared code uses `WikiKeys.OPEN_CONTROL_LIST`, `WikiKeys.OPEN_DESKTOP_SHELL`, `WikiKeys.modifierMask(KeyMapping)`, `WikiKeys.keyText(KeyMapping)` and
+`WikiKeys.consume(KeyMapping)` (see `PHASE11.md`). Both loader `WikiKeys` now provide them: Forge 1.20.1 mirrors the NeoForge 26.2 class (modifier mappings,
+string category, `KeyModifier.CONTROL` only: 1.20.1 has no `CONTROL_OR_COMMAND`), Fabric 1.20.1 mirrors the Fabric 26.2 class (default-modifier map; the key map
+text writes the modifier in front, "Alt + K"). `ControlSource` reads `Options.keyMappings`, `KeyMapping.same`, `getTranslatedKeyMessage` (all exist in 1.20.1).
+The desktop session config value is a plain string (`ConfigValue<String>.set/save`, available in `ForgeConfigSpec`).
+Seam counts were re-simulated against the current shared sources (shared tree + the `mcef` submodule at its pinned commit): all 24 Forge and 19 Fabric seams match
+their declared counts.
 
 ## NOT verified (no network and no Minecraft/Forge/Fabric jars in the authoring environment)
 
