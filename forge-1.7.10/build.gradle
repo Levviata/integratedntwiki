@@ -1,0 +1,26 @@
+plugins {
+    id 'com.gtnewhorizons.gtnhconvention'
+}
+
+apply from: '../common-1.7.10/staging.gradle'
+
+// Used by CI (tools/dump-api.sh) to read the real 1.7.10 / Forge signatures instead of guessing them.
+tasks.register('printCompileClasspath') {
+    doLast { println 'CP=' + sourceSets.main.compileClasspath.asPath }
+}
+
+// Shared sources + java-cef + common-1.7.10 + shared resources. Classes this loader replaces (same FQN) are listed first.
+integratedntwikiStaging(project, [
+        'com/levviata/integratedntwiki/IntegratedNTWiki.java',
+], [
+])
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '100000']
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.addStringOption('Xdoclint:none', '-quiet')
+    failOnError = false
+}
