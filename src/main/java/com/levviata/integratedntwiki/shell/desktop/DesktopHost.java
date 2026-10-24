@@ -35,6 +35,8 @@ public interface DesktopHost {
     void dock();
     /** Put the window away (F9, minimize to the session); the tabs stay. */
     void hide();
+    /** The [Keys] button or the controls key: asks the game for the current controls, which it hands back through {@code showControls}. */
+    void controls();
     /** The window moved or was resized (desktop space), so it can be restored there later. */
     void boundsChanged(Box bounds);
 }

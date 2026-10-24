@@ -17,10 +17,10 @@ ext.integratedntwikiCommonSeams = [
     [from: 'import net.minecraft.client.renderer.RenderPipelines;',  to: 'import com.levviata.integratedntwiki.compat.RenderPipelines;',     count: 1],
     // The shared screens extend the bridge that gives 1.20.1's Screen the 26.x-shaped overrides they use.
     [from: 'extends Screen {', to: 'extends com.levviata.integratedntwiki.compat.ScreenBridge {', count: 2],
-    [from: 'parent.extractRenderState(g, -1, -1, partialTick)', to: 'com.levviata.integratedntwiki.compat.ScreenBridge.renderParent(parent, g, -1, -1, partialTick)', count: 2],
+    [from: 'parent.extractRenderState(g, -1, -1, partialTick)', to: 'com.levviata.integratedntwiki.compat.ScreenBridge.renderParent(parent, g, -1, -1, partialTick)', count: 1],
     // 1.20.1: the current screen is Minecraft#screen / Minecraft#setScreen (26.x moved them to Minecraft#gui)
-    [from: '.gui.screen()',    to: '.screen',       count: 5],
-    [from: '.gui.setScreen(',  to: '.setScreen(',   count: 5],
+    [from: '.gui.screen()',    to: '.screen',       count: 7],
+    [from: '.gui.setScreen(',  to: '.setScreen(',   count: 6],
     // 1.20.1 EditBox#setFormatter (26.x: addFormatter)
     [from: 'passBox.addFormatter(', to: 'passBox.setFormatter(', count: 1],
     // 1.20.1 NativeImage / DynamicTexture (used by shell/Favicons; MCEFRenderer is replaced outright)

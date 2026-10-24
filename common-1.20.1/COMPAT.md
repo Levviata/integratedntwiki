@@ -25,7 +25,7 @@ Build: `cd forge-1.20.1 && ./gradlew build` / `cd fabric-1.20.1 && ./gradlew bui
 ## Seams (see `staging.gradle`, `*/build.gradle`)
 
 Common: import swaps to `compat.*` (`GuiGraphicsExtractor`, `KeyEvent`, `MouseButtonEvent`, `CharacterEvent`, `Identifier`, `RenderPipelines`),
-`extends Screen` -> `ScreenBridge` (2), `parent.extractRenderState(..)` -> `ScreenBridge.renderParent` (2), `.gui.screen()`/`.gui.setScreen(` -> `.screen`/`.setScreen(`,
+`extends Screen` -> `ScreenBridge` (2), `parent.extractRenderState(..)` -> `ScreenBridge.renderParent` (1; phase 11 removed the browser screen's parent redraw), `.gui.screen()` (7) / `.gui.setScreen(` (6) -> `.screen`/`.setScreen(`,
 `addFormatter` -> `setFormatter`, `setPixelABGR` -> `setPixelRGBA`, `DynamicTexture(id::toString, image)` -> `DynamicTexture(image)`, event imports -> `compat.event`.
 Forge: `FMLPaths`/`ModList`/`FluidStack` imports -> `net.minecraftforge`, `ModConfigSpec` -> `ForgeConfigSpec`, two `defineListAllowEmpty` overload seams.
 Fabric: `getSlotUnderMouse()` and `getFluidType()...` -> `FabricCompat`; `ModList`, `FMLPaths`, `ModConfigSpec`, `FluidStack` shims are staged **unchanged from `../fabric-26.2`** (no copy).
@@ -44,6 +44,14 @@ Fabric: `getSlotUnderMouse()` and `getFluidType()...` -> `FabricCompat`; `ModLis
 | Fluid names on Fabric           | `FluidType` description                        | `FabricCompat.fluidName` (same fallback chain as Fabric 26.2)                      | no fluid types                                              | depends on NTM lang keys               |
 | Global hotkey                   | FFM                                            | JNA, 64-bit Windows only                                                           | Java 17                                                     | no                                     |
 | Key category                    | `Identifier` category                          | string `key.category.integratedntwiki.key` (same lang entry)                       | 1.20.1 categories are strings                               | n/a                                    |
+
+## Phase 11 follow-up needed (blocks compiling these two targets until done)
+
+The shared code now uses `WikiKeys.OPEN_CONTROL_LIST`, `WikiKeys.OPEN_DESKTOP_SHELL`, `WikiKeys.modifierMask(KeyMapping)`, `WikiKeys.keyText(KeyMapping)` and
+`WikiKeys.consume(KeyMapping)` (see `PHASE11.md`). `forge-1.20.1/.../client/WikiKeys.java` and `fabric-1.20.1/.../client/WikiKeys.java` have not been updated: they were not readable
+in the session that made phase 11 (too deep for the file bridge). Copy the NeoForge 26.2 variant to Forge (mappings with `KeyModifier`, string category) and the Fabric 26.2 variant to
+Fabric 1.20.1 (default-modifier map). `ControlSource` reads `Options.keyMappings`, `KeyMapping.same`, `getTranslatedKeyMessage` (all exist in 1.20.1). The desktop session
+config value is a plain string (`ConfigValue<String>.set/save`, available in `ForgeConfigSpec`).
 
 ## NOT verified (no network and no Minecraft/Forge/Fabric jars in the authoring environment)
 

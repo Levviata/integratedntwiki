@@ -15,9 +15,12 @@ public final class UrlInput {
 
     private static final Pattern WIKI_HOST = Pattern.compile("(?i)nucleartech\\.wiki(?=[/:?#]|$).*", Pattern.DOTALL);
     private static final Pattern LOOKS_LIKE_HOST = Pattern.compile("(?i)[a-z0-9-]+(\\.[a-z0-9-]+)*\\.[a-z]{2,}(:\\d+)?([/?#]\\S*)?");
-    private static final Pattern OPAQUE_SCHEME = Pattern.compile("(?i)(javascript|data|file|mailto|about|blob|view-source|chrome|ftp):.*", Pattern.DOTALL);
+    private static final Pattern OPAQUE_SCHEME = Pattern.compile("(?i)(javascript|data|file|mailto|xmpp|about|blob|view-source|chrome|ftp):.*", Pattern.DOTALL);
 
-    /** A bare address such as {@code someone@example.com}: no scheme, no spaces; it opens the mail program rather than a wiki search. */
+    /**
+     * A bare address such as {@code someone@example.com}: no scheme, no spaces; it opens the mail program rather than a wiki search.
+     * A bare address is always an e-mail address: an XMPP address needs its {@code xmpp:} prefix (the two look the same).
+     */
     private static final Pattern EMAIL = Pattern.compile("[A-Za-z0-9._%+'!#$&*/=^`{|}~-]{1,64}@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}");
 
     private UrlInput() {}

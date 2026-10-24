@@ -14,6 +14,7 @@ import com.levviata.integratedntwiki.mcef.MCEFBrowser;
 import com.levviata.integratedntwiki.mcef.MCEFDownloadListener;
 import com.levviata.integratedntwiki.shell.BrowserSession;
 import com.levviata.integratedntwiki.shell.BrowserTab;
+import com.levviata.integratedntwiki.shell.ControlSource;
 import com.levviata.integratedntwiki.shell.ShellLayout;
 import com.levviata.integratedntwiki.shell.Shortcuts;
 import com.levviata.integratedntwiki.shell.Zoom;
@@ -21,6 +22,7 @@ import com.levviata.integratedntwiki.shell.desktop.AwtMonitors;
 import com.levviata.integratedntwiki.shell.desktop.Box;
 import com.levviata.integratedntwiki.shell.desktop.Desktop;
 import com.levviata.integratedntwiki.shell.desktop.DesktopHost;
+import com.levviata.integratedntwiki.shell.desktop.DesktopSessionState;
 import com.levviata.integratedntwiki.shell.desktop.DesktopShellWindow;
 import com.levviata.integratedntwiki.shell.desktop.GlobalHotkey;
 import com.levviata.integratedntwiki.shell.desktop.HotkeyKeys;
@@ -89,6 +91,7 @@ public final class DesktopShell {
     public static boolean openCentered(boolean focus) {
         String why = blocker();
         if (why != null) return fail(why);
+        restoreSession();
         MCEF.prepare();
         List<Monitor> monitors = AwtMonitors.read();
         if (monitors.isEmpty()) return fail("AWT reported no monitors " + AwtMonitors.lastProblem());
@@ -108,6 +111,49 @@ public final class DesktopShell {
             try { w.setSettings(s); w.show(bounds, focus, focus); } catch (Throwable t) { showFailed(t); }
         });
         return true;
+    }
+
+    private static boolean sessionRestored;
+
+    /**
+     * The first time the desktop window opens in a run, the place and page of the last run's window are loaded (only where this run
+     * has none yet: a window already moved, or tabs already open, win). Cookies and logins are Chromium's, not part of this.
+     */
+    private static void restoreSession() {
+        if (sessionRestored) return;
+        sessionRestored = true;
+        BrowserSession session = BrowserSession.get();
+        DesktopSessionState.decode(WikiConfig.DESKTOP_SESSION.get(), WikiUrls::isTopLevelAllowed).ifPresent(state -> {
+            if (session.desktopBounds() == null) session.setDesktopBounds(state.bounds());
+            if (session.tabCount() == 0) session.setStartUrl(state.url());
+        });
+    }
+
+    /** Writes where the window is and which page it shows, so the next run (or the next opening) continues there. Only when it changed. */
+    private static void saveSession() {
+        BrowserSession session = BrowserSession.get();
+        BrowserTab tab = session.active();
+        DesktopSessionState.of(session.desktopBounds(), tab == null ? null : tab.url()).ifPresent(state -> {
+            String text = state.encode();
+            if (text.equals(WikiConfig.DESKTOP_SESSION.get())) return;
+            WikiConfig.DESKTOP_SESSION.set(text);
+            WikiConfig.DESKTOP_SESSION.save();
+        });
+    }
+
+    /**
+     * The "open desktop browser window" key: starts the desktop window through the normal path ({@link #openCentered}: same checks,
+     * same session, same remembered place), or brings it to the front when it is already up. If the desktop window cannot be used
+     * the Minecraft-drawn shell opens instead, and the reason is in the log and {@link #failureReason()}.
+     */
+    public static void launch() {
+        Minecraft mc = Minecraft.getInstance();
+        if (shown) {
+            raise(true);
+            return;
+        }
+        if (mc.gui.screen() instanceof ChromiumProofScreen s) s.onClose(); // the shell is open in Minecraft: it moves, no second window
+        if (!openCentered()) ChromiumProofScreen.open(mc);
     }
 
     /** The pointer pulled the shell out of the Minecraft window; the window appears under the pointer and follows it until release. */
@@ -203,6 +249,7 @@ public final class DesktopShell {
     /** Puts the window away; the session and its tabs stay, and so does the window's place. */
     public static void hide() {
         if (!shown) return;
+        saveSession();
         shown = false;
         handoff = false;
         detachSink();
@@ -220,13 +267,21 @@ public final class DesktopShell {
 
     /** Back into Minecraft: the window closes, the game window is brought forward and the Minecraft-drawn shell opens. */
     private static void dockNow() {
-        hide();
+        hide(); // also remembers where the desktop window was, for the next time it is opened
         BrowserSession.get().shell().dock(false);
-        Minecraft mc = Minecraft.getInstance();
+        bringGameForward();
+        ChromiumProofScreen.open(Minecraft.getInstance()); // the same session: its tabs and pages are what is shown, no new browser
+    }
+
+    /**
+     * Brings the game window to the front (an explicit user action: the dock button) without changing its size or state.
+     * {@code glfwRestoreWindow} is only for a minimized (iconified) window: called on a maximized one it UN-maximizes it, which is
+     * what resized Minecraft's window every time the shell was docked.
+     */
+    private static void bringGameForward() {
         long handle = GLFW.glfwGetCurrentContext();
-        GLFW.glfwRestoreWindow(handle);
-        GLFW.glfwFocusWindow(handle); // an explicit user action (the dock button): bringing the game forward is intended
-        ChromiumProofScreen.open(mc);
+        if (GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_ICONIFIED) == GLFW.GLFW_TRUE) GLFW.glfwRestoreWindow(handle);
+        GLFW.glfwFocusWindow(handle);
     }
 
     /** The browser session ended (close button, last tab closed). */
@@ -237,6 +292,7 @@ public final class DesktopShell {
 
     public static void shutdown() {
         GlobalHotkey.shutdown();
+        if (shown) saveSession();
         DesktopShellWindow w = window;
         window = null;
         shown = false;
@@ -308,6 +364,9 @@ public final class DesktopShell {
         if (System.currentTimeMillis() < statusUntil) message = status;
         w.setOnTop(WikiConfig.DESKTOP_ON_TOP.get());
         w.setToggleKey(toggleKeyCode());
+        var controls = WikiKeys.OPEN_CONTROL_LIST;
+        if (controls.isUnbound()) w.setControlsKey(-1, 0);
+        else w.setControlsKey(keyCode(controls), WikiKeys.modifierMask(controls));
         w.publish(snapshot(session, message));
     }
 
@@ -316,13 +375,29 @@ public final class DesktopShell {
         return key.isUnbound() ? -1 : keyCode(key);
     }
 
+    private static java.awt.image.BufferedImage tabIconImage;
+
+    /** The wiki icon as the Minecraft-drawn tabs show it (the bundled favicon), built once from the same pixels. */
+    private static java.awt.image.BufferedImage tabIcon() {
+        if (tabIconImage == null) {
+            int[] pixels = com.levviata.integratedntwiki.shell.Favicons.pixels();
+            int size = com.levviata.integratedntwiki.shell.FaviconSupport.SIZE;
+            if (pixels == null || pixels.length != size * size) return null;
+            java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+            image.setRGB(0, 0, size, size, pixels, 0, size);
+            tabIconImage = image;
+        }
+        return tabIconImage;
+    }
+
     private static DesktopShellWindow.Snapshot snapshot(BrowserSession s, String message) {
         List<DesktopShellWindow.TabInfo> tabs = new ArrayList<>();
-        for (int i = 0; i < s.tabCount(); i++) tabs.add(new DesktopShellWindow.TabInfo(s.tab(i).displayTitle(), s.tab(i).pinned()));
+        java.awt.image.BufferedImage icon = tabIcon();
+        for (int i = 0; i < s.tabCount(); i++) tabs.add(new DesktopShellWindow.TabInfo(s.tab(i).displayTitle(), s.tab(i).pinned(), s.tab(i).loading(), icon));
         BrowserTab a = s.active();
         return new DesktopShellWindow.Snapshot(tabs, s.activeIndex(), a != null && a.canGoBack(), a != null && a.canGoForward(), a != null && a.loading(),
                 a == null || a.url() == null ? "" : a.url(), a == null ? "" : a.displayTitle(), message,
-                Component.translatable("integratedntwiki.desktop.dock").getString());
+                Component.translatable("integratedntwiki.desktop.dock").getString(), a == null ? Zoom.DEFAULT_PERCENT : Zoom.percent(a.zoomLevel()));
     }
 
     private static void say(String message) {
@@ -382,7 +457,7 @@ public final class DesktopShell {
                 var url = UrlInput.toUrl(typed);
                 BrowserTab t = BrowserSession.get().active();
                 if (url.isEmpty() || t == null) return;
-                if (WikiUrls.isMailto(url.get())) {
+                if (WikiUrls.isExternalProtocol(url.get())) { // mailto: / xmpp: go to the user's own programs, never to a tab
                     if (!ExternalBrowser.open(url.get())) say(Component.translatable("integratedntwiki.urlbar.blocked").getString());
                     return;
                 }
@@ -391,10 +466,32 @@ public final class DesktopShell {
             });
         }
 
+        @Override public void controls() { inbox.add(DesktopShell::showControlsNow); }
         @Override public void closeSession() { inbox.add(DesktopShell::closeSessionNow); }
         @Override public void dock() { inbox.add(DesktopShell::dockNow); }
         @Override public void hide() { inbox.add(DesktopShell::hide); }
         @Override public void boundsChanged(Box b) { inbox.add(() -> BrowserSession.get().setDesktopBounds(b)); }
+    }
+
+    /** Reads the controls from the game now and shows them in the window (the lines are built on the render thread, where the options live). */
+    public static void showControlsNow() {
+        DesktopShellWindow w = window;
+        if (w == null) return;
+        w.setControlsTitle(ControlSource.labels().title());
+        w.showControls(ControlSource.lines(Minecraft.getInstance()));
+    }
+
+    /**
+     * The openControlList key while the shell lives on the desktop: the key map opens in that window (shown first if it was put away).
+     * @return true when handled here
+     */
+    public static boolean interceptControls() {
+        BrowserSession session = BrowserSession.get();
+        if (window == null || !session.shell().onDesktop()) return false;
+        if (!shown) openCentered();
+        else raise(true);
+        showControlsNow();
+        return true;
     }
 
     private static void newTabNow() {

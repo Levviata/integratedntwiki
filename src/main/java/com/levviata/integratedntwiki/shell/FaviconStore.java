@@ -82,6 +82,18 @@ public final class FaviconStore {
         return shared != null && shared.pixels != null ? shared : null;
     }
 
+    /**
+     * Installs an icon that is known up front (the one bundled with the mod) as the shared icon; every lookup then falls back to it.
+     * It replaces nothing that was fetched: a store that is seeded is never asked to fetch.
+     */
+    public synchronized Slot seedShared(String name, int[] pixels) {
+        Slot slot = new Slot(name, generation);
+        slot.pixels = pixels;
+        cache.put(name, slot);
+        shared = slot;
+        return slot;
+    }
+
     public synchronized boolean hasShared() {
         return shared != null;
     }

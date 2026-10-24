@@ -13,8 +13,6 @@ public final class BrowserTab {
     private volatile boolean loading = true, canGoBack, canGoForward;
     /** Set when the main frame failed to load (Chromium's error text + the address); cleared when the next load starts. */
     private volatile String errorText, errorUrl;
-    private Favicons.Entry icon;
-    private String iconUrl = "";
     private int pixelWidth, pixelHeight;
     private double zoomLevel;
     /** Pinned tabs sit at the left, show no close button and are kept by "Close other tabs". */
@@ -36,7 +34,8 @@ public final class BrowserTab {
     public boolean loading() { return loading; }
     public boolean canGoBack() { return canGoBack; }
     public boolean canGoForward() { return canGoForward; }
-    public Favicons.Entry icon() { return icon; }
+    /** The tab icon: the wiki's own, bundled with the mod (the same for every page, so nothing is fetched or tracked per tab). */
+    public Favicons.Entry icon() { return Favicons.wiki(); }
     public String errorText() { return errorText; }
     public String errorUrl() { return errorUrl; }
     public boolean pinned() { return pinned; }
@@ -60,17 +59,6 @@ public final class BrowserTab {
         this.loading = loading;
         this.canGoBack = canGoBack;
         this.canGoForward = canGoForward;
-    }
-
-    /**
-     * @param declared whether the page names this icon itself (false: {@code url} is only the {@code /favicon.ico} guess)
-     * @return true if the icon URL changed and a new icon was requested
-     */
-    boolean setIconUrl(String url, boolean declared) {
-        if (url == null || url.equals(iconUrl)) return false;
-        iconUrl = url;
-        icon = Favicons.request(url, declared);
-        return true;
     }
 
     // ---- zoom: Chromium's own page zoom (CEF zoom level, 0.0 = 100%), remembered per tab

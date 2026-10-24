@@ -1,5 +1,6 @@
 package com.levviata.integratedntwiki.shell.desktop;
 
+import com.levviata.integratedntwiki.shell.ControlList;
 import com.levviata.integratedntwiki.shell.PageKeys;
 import com.levviata.integratedntwiki.shell.ShellLayout;
 import com.levviata.integratedntwiki.shell.ShellLayout.Hit;
@@ -56,22 +57,26 @@ import javax.swing.Timer;
  * Focus: nothing here polls or forces focus. The window takes focus when the user clicks it (or once, when it is opened by the
  * hotkey) and loses it when the user clicks anything else, exactly like any other window.
  * <p>
+ * Here too: the controls key map ([Keys] button / the openControlList key), drawn from the same {@code ControlList} lines.
+ * Also here: the zoom menu (- / + / Reset; the percentage is shown, not typed into) and per-tab icon, loading and pin marks.
  * Not in this window (they live in the Minecraft-drawn shell; "Dock into Minecraft" brings the window back to it): the marker panel,
- * find-in-page, the zoom menu and the page context menu. Zoom works with Ctrl+wheel and Ctrl+plus/minus/0.
+ * find-in-page and the page and tab context menus. Zoom also works with Ctrl+wheel and Ctrl+plus/minus/0.
  */
 public final class DesktopShellWindow {
     /** What the window draws of the browser's state; published by the game each frame (immutable, so safe to hand across threads). */
-    public record TabInfo(String title, boolean pinned) {}
+    public record TabInfo(String title, boolean pinned, boolean loading, BufferedImage icon) {
+        public TabInfo(String title, boolean pinned) { this(title, pinned, false, null); }
+    }
 
     public record Snapshot(List<TabInfo> tabs, int active, boolean canBack, boolean canForward, boolean loading,
-                           String url, String title, String message, String dockLabel) {
-        public static final Snapshot EMPTY = new Snapshot(List.of(), 0, false, false, false, "", "", "", "Dock");
+                           String url, String title, String message, String dockLabel, int zoomPercent) {
+        public static final Snapshot EMPTY = new Snapshot(List.of(), 0, false, false, false, "", "", "", "Dock", 100);
     }
 
     private static final Color BG = new Color(0x202020), EDGE = new Color(0x5A5A5A), TAB_BAR_BG = new Color(0x171717),
-            TAB_ACTIVE = new Color(0x3A3A3A), TAB_IDLE = new Color(0x262626), TOOLBAR_BG = new Color(0x3A3A3A),
+            TAB_ACTIVE = new Color(0x3A3A3A), TAB_IDLE = new Color(0x262626), TAB_HOVER = new Color(0x303030), PIN = new Color(0xD8A83A), TOOLBAR_BG = new Color(0x3A3A3A),
             BUTTON_HOVER = new Color(0x555555), CLOSE_HOVER = new Color(0xB02020), PAGE_BASE = new Color(0x101010),
-            TEXT = new Color(0xE6E6E6), TEXT_DIM = new Color(0x808080), ACCENT = new Color(0x4FA0FF), FIELD_BG = new Color(0x161616);
+            WARN = new Color(0xFF8A5C), TEXT = new Color(0xE6E6E6), TEXT_DIM = new Color(0x808080), ACCENT = new Color(0x4FA0FF), FIELD_BG = new Color(0x161616);
     private static final int RESIZE_MARGIN = 5, DRAG_THRESHOLD = 4, DOCK_W = 22;
 
     private final DesktopHost host;
@@ -92,6 +97,17 @@ public final class DesktopShellWindow {
     private volatile boolean onTop;
     /** The key (GLFW code) of the open/close hotkey, so it also hides the window when the global hotkey is not in use. */
     private volatile int toggleKey = -1;
+    /** The controls key map's key (GLFW code and modifier mask), and the panel's state (AWT thread only, except where volatile). */
+    private volatile int controlsKey = -1, controlsMods;
+    private volatile List<ControlList.Line> keysLines = List.of();
+    private boolean keysOpen, zoomOpen;
+    private int keysScroll;
+    /** The magnifier of the Minecraft-drawn shell's zoom button (same pixels as {@code Icons.ZOOM}). */
+    private static final String[] ZOOM_GLYPH = {
+            "..111....", ".1...1...", "1.....1..", "1.....1..", "1.....1..", ".1...1...", "..111.1..", ".......1.", "........1"};
+    /** The keyboard icon of the Minecraft-drawn shell's [Keys] button (same pixels as {@code Icons.KEYS}, which needs Minecraft classes). */
+    private static final String[] KEYS_GLYPH = {
+            ".........", "111111111", "1.1.1.1.1", "111111111", "1.1.1.1.1", "111111111", "1.11111.1", "111111111", "........."};
 
     private final AtomicBoolean repaintQueued = new AtomicBoolean();
     /** Runs only while a snap zone is waiting for its activation delay with the pointer held still (AWT sends no events then). */
@@ -208,6 +224,31 @@ public final class DesktopShellWindow {
         SwingUtilities.invokeLater(() -> { if (frame.isAlwaysOnTopSupported()) frame.setAlwaysOnTop(on); });
     }
     public void setToggleKey(int glfwKey) { toggleKey = glfwKey; }
+    public void setControlsKey(int glfwKey, int glfwMods) { controlsKey = glfwKey; controlsMods = glfwMods; }
+    private volatile String controlsTitle = "Controls";
+    public void setControlsTitle(String title) { controlsTitle = title; }
+
+    /** Opens the controls key map with these lines (read by the game just now). */
+    public void showControls(List<ControlList.Line> lines) {
+        SwingUtilities.invokeLater(() -> {
+            keysLines = lines;
+            zoomOpen = false;
+            keysOpen = true;
+            keysScroll = 0;
+            chrome.repaint();
+        });
+    }
+
+    private void closeKeys() {
+        if (!keysOpen) return;
+        keysOpen = false;
+        chrome.repaint();
+    }
+
+    private void toggleKeys() {
+        if (keysOpen) closeKeys();
+        else host.controls();
+    }
 
     public int contentPixelsW() { return contentPixelsW; }
     public int contentPixelsH() { return contentPixelsH; }
@@ -515,16 +556,24 @@ public final class DesktopShellWindow {
         for (int i = 0; i < s.tabs().size(); i++) {
             Rect t = lay.tab(i);
             boolean active = i == s.active();
-            g.setColor(active ? TAB_ACTIVE : TAB_IDLE);
-            g.fillRect(t.x(), t.y(), t.w(), t.h());
             TabInfo info = s.tabs().get(i);
+            boolean tabHover = hover.index() == i && (hover.part() == Part.TAB || hover.part() == Part.TAB_CLOSE);
+            g.setColor(active ? TAB_ACTIVE : tabHover ? TAB_HOVER : TAB_IDLE);
+            g.fillRect(t.x(), t.y(), t.w(), t.h());
+            if (info.loading()) { g.setColor(ACCENT); g.fillRect(t.x(), t.bottom() - 2, t.w(), 2); }
+            if (info.pinned()) { g.setColor(PIN); g.fillRect(t.x(), t.y(), t.w(), 2); } // pinned: a gold line along the top
+            int textX = t.x() + 5;
+            if (info.icon() != null && t.w() >= 28) { // a very narrow tab has no room for its icon
+                g.drawImage(info.icon(), t.x() + 4, t.y() + 1, 16, 16, null);
+                textX = t.x() + 4 + 16 + 4;
+            }
             int right = t.right() - 3;
             if (lay.tabCloseVisible(i, s.active()) && !info.pinned()) {
                 Rect c = lay.tabClose(i);
                 drawGlyph(g, c, "x", hover.part() == Part.TAB_CLOSE && hover.index() == i, false);
                 right = c.x() - 2;
             }
-            drawText(g, fm, info.title(), t.x() + 4, t.y(), Math.max(0, right - (t.x() + 4)), t.h(), TEXT);
+            drawText(g, fm, info.title(), textX, t.y(), Math.max(0, right - textX), t.h(), TEXT);
         }
         drawGlyph(g, lay.newTabButton(), "+", hover.part() == Part.NEW_TAB, false);
         drawGlyph(g, lay.minimizeButton(), "_", hover.part() == Part.MINIMIZE, false);
@@ -541,6 +590,15 @@ public final class DesktopShellWindow {
         if (!urlBarShown) drawText(g, fm, s.title(), title.x(), title.y(), Math.max(0, title.w() - DOCK_W - 4), title.h(), TEXT);
         drawGlyph(g, dockRect(), "\u21F1", hoverDock, false);
         drawGlyph(g, lay.urlButton(), "\u2315", hover.part() == Part.URL_BUTTON, false);
+        Rect keysButton = lay.keysButton();
+        if (hover.part() == Part.KEYS_BUTTON) { g.setColor(BUTTON_HOVER); g.fillRect(keysButton.x(), keysButton.y(), keysButton.w(), keysButton.h()); }
+        drawPixels(g, KEYS_GLYPH, keysButton, TEXT);
+        if (keysOpen) { g.setColor(ACCENT); g.fillRect(keysButton.x() + 2, keysButton.bottom() - 2, keysButton.w() - 4, 2); }
+        Rect zoomButton = lay.zoomButton();
+        if (hover.part() == Part.ZOOM_BUTTON) { g.setColor(BUTTON_HOVER); g.fillRect(zoomButton.x(), zoomButton.y(), zoomButton.w(), zoomButton.h()); }
+        drawPixels(g, ZOOM_GLYPH, zoomButton, TEXT);
+        // like the Minecraft-drawn shell: marked while this page is not at 100%, and while the menu is open
+        if (zoomOpen || s.zoomPercent() != 100) { g.setColor(ACCENT); g.fillRect(zoomButton.x() + 2, zoomButton.bottom() - 2, zoomButton.w() - 4, 2); }
         if (s.loading()) { // indeterminate bar along the bottom of the toolbar, like the Minecraft-drawn shell
             int seg = Math.max(40, tool.w() / 4);
             int pos = (int) ((System.currentTimeMillis() % 1400) / 1400.0 * (tool.w() + seg)) - seg;
@@ -559,6 +617,77 @@ public final class DesktopShellWindow {
             g.setColor(new Color(0, 0, 0, 190));
             g.fillRect(c.x() + 4, c.bottom() - fm.getHeight() - 10, mw, fm.getHeight() + 6);
             drawText(g, fm, s.message(), c.x() + 10, c.bottom() - fm.getHeight() - 10, mw - 12, fm.getHeight() + 6, TEXT);
+        }
+        if (zoomOpen) paintZoomMenu(g, lay, s);
+        if (keysOpen) paintKeys(g, lay, fm);
+    }
+
+    /** "[-  100%  +  [Reset]]": the same cells as the Minecraft-drawn zoom menu (the percentage is shown, not typed into). */
+    private void paintZoomMenu(Graphics2D g, ShellLayout lay, Snapshot s) {
+        Rect m = lay.zoomMenu();
+        g.setColor(EDGE);
+        g.fillRect(m.x(), m.y(), m.w(), m.h());
+        g.setColor(TAB_ACTIVE);
+        g.fillRect(m.x() + 1, m.y() + 1, m.w() - 2, m.h() - 2);
+        drawGlyph(g, lay.zoomOut(), "-", hover.part() == Part.ZOOM_OUT, false);
+        drawGlyph(g, lay.zoomIn(), "+", hover.part() == Part.ZOOM_IN, false);
+        Rect v = lay.zoomValue();
+        drawGlyph(g, v, s.zoomPercent() + "%", false, false);
+        Rect r = lay.zoomReset();
+        g.setColor(hover.part() == Part.ZOOM_RESET ? BUTTON_HOVER : TAB_IDLE);
+        g.fillRect(r.x(), r.y(), r.w(), r.h());
+        drawGlyph(g, r, "Reset", false, false);
+    }
+
+    /** A 9x9 pixel glyph ("1" = on) centred in {@code r}, like the Minecraft-drawn shell's icons. */
+    private static void drawPixels(Graphics2D g, String[] glyph, Rect r, Color color) {
+        g.setColor(color);
+        int ox = r.x() + (r.w() - 9) / 2, oy = r.y() + (r.h() - 9) / 2;
+        for (int row = 0; row < glyph.length; row++)
+            for (int col = 0; col < glyph[row].length(); col++)
+                if (glyph[row].charAt(col) == '1') g.fillRect(ox + col, oy + row, 1, 1);
+    }
+
+    private static final int KEYS_NAME_PCT = 30, KEYS_NOTE_PCT = 55;
+
+    private int keysRowH(FontMetrics fm) { return Math.max(ShellLayout.KEYS_ROW, fm.getHeight() + 2); }
+
+    private int keysVisibleRows(ShellLayout lay, FontMetrics fm) { return Math.max(1, lay.keysBody().h() / keysRowH(fm)); }
+
+    /** The controls key map: same lines, columns and colours as the Minecraft-drawn panel. */
+    private void paintKeys(Graphics2D g, ShellLayout lay, FontMetrics fm) {
+        Rect p = lay.keysPanel();
+        g.setColor(EDGE);
+        g.fillRect(p.x(), p.y(), p.w(), p.h());
+        g.setColor(TAB_ACTIVE);
+        g.fillRect(p.x() + 1, p.y() + 1, p.w() - 2, p.h() - 2);
+        drawText(g, fm, controlsTitle, p.x() + 6, p.y(), p.w() - ShellLayout.KEYS_CELL - 14, ShellLayout.KEYS_HEADER, TEXT);
+        Rect close = lay.keysClose();
+        drawGlyph(g, close, "x", hover.part() == Part.KEYS_CLOSE, false);
+        List<ControlList.Line> lines = keysLines;
+        int rowH = keysRowH(fm), rows = keysVisibleRows(lay, fm);
+        keysScroll = ControlList.clampScroll(keysScroll, lines.size(), rows);
+        Rect body = lay.keysBody();
+        int nameX = body.x() + 2, keysX = body.x() + body.w() * KEYS_NAME_PCT / 100, noteX = body.x() + body.w() * KEYS_NOTE_PCT / 100;
+        for (int i = 0; i < rows && keysScroll + i < lines.size(); i++) {
+            ControlList.Line line = lines.get(keysScroll + i);
+            int y = body.y() + i * rowH;
+            switch (line.type()) {
+                case HEADING -> drawText(g, fm, line.left(), nameX, y, body.w(), rowH, ACCENT);
+                case EMPTY -> drawText(g, fm, line.left(), nameX, y, body.w(), rowH, TEXT_DIM);
+                case ROW -> {
+                    boolean note = !line.note().isEmpty();
+                    drawText(g, fm, line.left(), nameX, y, keysX - nameX - 4, rowH, TEXT);
+                    drawText(g, fm, line.right(), keysX, y, (note ? noteX : body.right()) - keysX - 4, rowH, line.warn() ? WARN : TEXT_DIM);
+                    if (note) drawText(g, fm, line.note(), noteX, y, body.right() - noteX - 4, rowH, line.warn() ? WARN : TEXT_DIM);
+                }
+            }
+        }
+        if (lines.size() > rows) { // thin scroll thumb at the panel's right edge
+            int track = rows * rowH, thumb = Math.max(8, track * rows / lines.size());
+            int ty = body.y() + (track - thumb) * keysScroll / Math.max(1, lines.size() - rows);
+            g.setColor(TEXT_DIM);
+            g.fillRect(p.right() - 3, ty, 2, thumb);
         }
     }
 
@@ -616,7 +745,7 @@ public final class DesktopShellWindow {
 
     private final class Mouse extends MouseAdapter {
         private Hit hitAt(MouseEvent e) {
-            return layout().hit(e.getX(), e.getY(), snapshot.active(), urlBarShown, false, false, 0);
+            return layout().hit(e.getX(), e.getY(), snapshot.active(), urlBarShown, zoomOpen, false, 0, keysOpen);
         }
 
         private int mods(MouseEvent e) { return AwtKeys.glfwMods(e.getModifiersEx()); }
@@ -651,6 +780,9 @@ public final class DesktopShellWindow {
                 }
             }
             Hit h = hitAt(e);
+            // the controls panel closes on a click anywhere else (its button toggles it itself)
+            if (keysOpen && h.part() != Part.KEYS_PANEL && h.part() != Part.KEYS_CLOSE && h.part() != Part.KEYS_BUTTON) closeKeys();
+            if (zoomOpen && !isZoomPart(h.part())) { zoomOpen = false; chrome.repaint(); } // the zoom button toggles it itself
             if (h.part() == Part.CONTENT) {
                 int button = AwtKeys.mouseButton(e.getButton());
                 if (button < 0 || pageButton >= 0) return;
@@ -700,7 +832,15 @@ public final class DesktopShellWindow {
         }
 
         @Override public void mouseWheelMoved(MouseWheelEvent e) {
-            if (hitAt(e).part() != Part.CONTENT) return;
+            Part over = hitAt(e).part();
+            if (over == Part.KEYS_PANEL || over == Part.KEYS_CLOSE) { // the controls panel scrolls its lines
+                FontMetrics fm = chrome.getFontMetrics(chrome.getFont().deriveFont(Font.PLAIN, 12f));
+                keysScroll = ControlList.clampScroll(keysScroll + (int) Math.signum(e.getPreciseWheelRotation()) * 3,
+                        keysLines.size(), keysVisibleRows(layout(), fm));
+                chrome.repaint();
+                return;
+            }
+            if (over != Part.CONTENT) return; // the zoom menu swallows the wheel like the Minecraft-drawn shell
             int px = pagePx(e.getX(), lastContent.x()), py = pagePx(e.getY(), lastContent.y());
             if (e.isControlDown()) { // Ctrl+wheel zooms the page, like the shell
                 host.shortcut(new Shortcuts.Match(e.getPreciseWheelRotation() < 0 ? Shortcuts.Action.ZOOM_IN : Shortcuts.Action.ZOOM_OUT, 0));
@@ -708,6 +848,10 @@ public final class DesktopShellWindow {
             }
             host.wheel(px, py, -e.getPreciseWheelRotation(), mods(e)); // AWT: negative = wheel turned up; the game's wheel: positive = up
         }
+    }
+
+    private static boolean isZoomPart(Part p) {
+        return p == Part.ZOOM_BUTTON || p == Part.ZOOM_MENU || p == Part.ZOOM_OUT || p == Part.ZOOM_VALUE || p == Part.ZOOM_IN || p == Part.ZOOM_RESET;
     }
 
     private void resize(Point screen) {
@@ -732,6 +876,12 @@ public final class DesktopShellWindow {
             case FORWARD -> host.forward();
             case RELOAD -> host.reloadOrStop();
             case URL_BUTTON -> { if (urlBarShown) hideAddressBar(); else showAddressBar(); }
+            case ZOOM_BUTTON -> { zoomOpen = !zoomOpen; if (zoomOpen) closeKeys(); chrome.repaint(); }
+            case ZOOM_OUT -> host.shortcut(new Shortcuts.Match(Shortcuts.Action.ZOOM_OUT, 0));
+            case ZOOM_IN -> host.shortcut(new Shortcuts.Match(Shortcuts.Action.ZOOM_IN, 0));
+            case ZOOM_RESET -> host.shortcut(new Shortcuts.Match(Shortcuts.Action.ZOOM_RESET, 0));
+            case KEYS_BUTTON -> toggleKeys();
+            case KEYS_CLOSE -> closeKeys();
             case MINIMIZE -> frame.setExtendedState(JFrame.ICONIFIED);
             case MAXIMIZE -> toggleMaximize();
             case CLOSE -> host.closeSession();
@@ -749,6 +899,17 @@ public final class DesktopShellWindow {
             if (key == toggleKey && mods == 0) { // the open/close key (F9): put the window away
                 consumedKeys.add(key);
                 host.hide();
+                return;
+            }
+            if (key == controlsKey && mods == controlsMods) { // the controls key map's own key: shows or hides it
+                consumedKeys.add(key);
+                toggleKeys();
+                return;
+            }
+            if (key == AwtKeys.GLFW_ESCAPE && mods == 0 && (keysOpen || zoomOpen)) { // Esc closes the open panel / menu first
+                consumedKeys.add(key);
+                if (keysOpen) closeKeys();
+                else { zoomOpen = false; chrome.repaint(); }
                 return;
             }
             Shortcuts.Match match = Shortcuts.match(key, mods, 24);
