@@ -2,6 +2,7 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :stageCommonSources
 > Task :stageConfigShims
 > Task :verifyJcefSources
+
 > Task :compileJava
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefRequest.java:327: warning: [removal] finalize() in Object has been deprecated and marked for removal
     protected void finalize() throws Throwable {
@@ -219,7 +220,7 @@ Note: Recompile with -Xlint:unchecked for details.
 > Task :test NO-SOURCE
 > Task :check UP-TO-DATE
 > Task :build
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1792882461122.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1792882942542.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/integratedntwiki/integratedntwiki/cleanroom-1.12.2/build/reports/problems/problems-report.html
 
@@ -229,5 +230,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 11s
+BUILD SUCCESSFUL in 1m 8s
 13 actionable tasks: 13 executed
