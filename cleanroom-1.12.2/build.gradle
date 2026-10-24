@@ -135,3 +135,10 @@ tasks.withType(JavaExec).configureEach {
 tasks.register('printCompileClasspath') {
     doLast { println 'CP=' + sourceSets.main.compileClasspath.asPath }
 }
+
+// The javadoc task (run by `build`) applies strict doclint to the shared NeoForge sources and java-cef, whose comments are not written
+// for it (bare '<', '&', unresolved @see). The comments are not changed from here, so the lint is off for this target.
+tasks.withType(Javadoc).configureEach {
+    options.addStringOption('Xdoclint:none', '-quiet')
+    failOnError = false
+}
