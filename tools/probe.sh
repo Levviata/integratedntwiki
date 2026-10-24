@@ -1,21 +1,17 @@
 #!/usr/bin/env bash
-# Research probe for the 1.12.2 / 1.7.10 ports. Output goes to probe.out, published by push-ci-log.sh.
 exec >probe.out 2>&1
 sec() { echo; echo "######## $*"; }
-show() { for f in "$@"; do echo "=== $f"; head -c 9000 "$f" 2>/dev/null || echo "(missing)"; done; }
+show() { for f in "$@"; do echo "=== $f"; head -c ${MAXB:-9000} "$f" 2>/dev/null || echo "(missing)"; done; }
 clone() { git clone --quiet --depth 1 "$1" "$2" 2>&1 | tail -2; }
-sec "GTNH ExampleMod1.7.10"; clone https://github.com/GTNewHorizons/ExampleMod1.7.10 ex17
-( cd ex17 && show .java-version settings.gradle.kts build.gradle.kts gradle.properties dependencies.gradle repositories.gradle gradle/wrapper/gradle-wrapper.properties; echo "=== tree"; find . -path ./.git -prune -o -type f -print | head -60; for w in .github/workflows/*.yml; do echo "=== $w"; head -c 3500 "$w"; done )
-sec "GregTechCEu Buildscripts"; clone https://github.com/GregTechCEu/Buildscripts bs
-( cd bs && show settings.gradle gradle.properties buildscript.properties gradle/wrapper/gradle-wrapper.properties; echo "=== build.gradle head"; head -c 5000 build.gradle; echo "=== tree"; find . -path ./.git -prune -o -type f -print | head -40 )
 sec "RetroFuturaGradle"; clone https://github.com/GTNewHorizons/RetroFuturaGradle rfg
-( cd rfg && head -c 9000 README.md; echo "=== ls"; ls; echo "=== 1.12.2 mentions"; grep -rIn "1\.12\.2" --include=*.java --include=*.md --include=*.gradle . 2>/dev/null | head -30 )
-sec "JvmDowngrader"; clone https://github.com/unimined/JvmDowngrader jd
-( cd jd && head -c 6000 README.md; ls )
-sec "Maven metadata"
-meta() { echo "--- $1"; curl -sS -m 40 "$1" | tr -d '\n' | grep -o '<version>[^<]*' | sed 's/<version>//' | tail -${2:-25} | tr '\n' ' '; echo; }
-meta https://nexus.gtnewhorizons.com/repository/public/com/gtnewhorizons/retrofuturagradle/com.gtnewhorizons.retrofuturagradle.gradle.plugin/maven-metadata.xml 15
-meta https://nexus.gtnewhorizons.com/repository/public/com/gtnewhorizons/retrofuturagradle/maven-metadata.xml 15
-meta https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml 400 | tr ' ' '\n' | grep -E '^1\.(12\.2|7\.10)' | tail -8 | tr '\n' ' '
-meta https://maven.blamejared.com/mezz/jei/jei_1.12.2/maven-metadata.xml 10
-meta https://plugins.gradle.org/m2/xyz/wagyourtail/jvmdowngrader/xyz.wagyourtail.jvmdowngrader.gradle.plugin/maven-metadata.xml 10
+( cd rfg && MAXB=14000 show README.MD; show settings.gradle.kts gradle/wrapper/gradle-wrapper.properties gradle.properties; echo "=== example tree"; find example testmod1.12 docs -type f | head -60 )
+( cd rfg && for f in $(find example -maxdepth 2 -name 'build.gradle*' -o -maxdepth 2 -name 'settings.gradle*' | head -4) testmod1.12/build.gradle* testmod1.12/settings.gradle* ; do MAXB=7000 show $f; done )
+( cd rfg && for f in $(ls docs | head -20); do echo "doc: $f"; done )
+sec "GTNHGradle jvmDowngrader wiring"; clone https://github.com/GTNewHorizons/GTNHGradle gg
+( cd gg && grep -rIln "jvmdg\|jvmDowngrader\|JvmDowngrader" . 2>/dev/null | head -20; for f in $(grep -rIl "jvmdg" --include=*.kt --include=*.java --include=*.gradle --include=*.kts --include=*.toml . 2>/dev/null | head -4); do echo "=== $f"; grep -n -B3 -A12 "jvmdg\|jvmDowngrader" "$f" | head -150; done )
+sec "GT CEu Buildscripts jabel doc"; clone https://github.com/GregTechCEu/Buildscripts bs
+( cd bs && MAXB=5000 show docs/jabel.md; grep -n "jabel\|Jabel\|enableModernJavaSyntax\|toolchain\|languageVersion\|targetCompat\|sourceCompat\|release" build.gradle | head -50 )
+sec "JvmDowngrader docs"; clone https://github.com/unimined/JvmDowngrader jd
+( cd jd && ls docs gradle-plugin javac-plugin; grep -n "version" gradle.properties | head; MAXB=6000 show docs/gradle-plugin.md docs/javac-plugin.md; find docs -type f | head -30 )
+sec "MCEF 1.12.2 reference (read-only structure)"; clone https://github.com/montoyo/mcef mcefref
+( cd mcefref && git log -1 --format='%H %cd' ; find . -path ./.git -prune -o -name '*.java' -print | head -60; head -c 2500 README.md; cat LICENSE* 2>/dev/null | head -5 )
