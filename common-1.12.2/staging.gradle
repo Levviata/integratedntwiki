@@ -117,6 +117,7 @@ ext.integratedntwikiStaging = { Project p, List<String> loaderReplaced, List<Map
     p.sourceSets.main.resources.exclude 'assets/*/lang/*.json'
     p.sourceSets.main.resources.srcDir langDir
     p.tasks.named('processResources') { dependsOn 'generateLangFiles' }
+    p.tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn 'generateLangFiles' }
 
     p.tasks.named('compileJava') { dependsOn 'stageCommonSources', 'verifyJcefSources' }
     p.tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn 'stageCommonSources' }
