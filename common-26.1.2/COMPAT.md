@@ -1,0 +1,42 @@
+# Minecraft 26.1.2 targets (NeoForge + Fabric): how they reuse the NeoForge 26.2 code
+
+NeoForge 26.2 (`../src`, `../build.gradle`, ...) is authoritative and **not modified**. `neoforge-26.1.2/` and `fabric-26.1.2/` are
+standalone Gradle builds (Java 25, like 26.2) that compile the same shared sources through `staging.gradle` with count-checked seams.
+Build: `cd neoforge-26.1.2 && ./gradlew build` / `cd fabric-26.1.2 && ./gradlew build`. Both need `../java-cef` like the other targets.
+
+## Layer map (PORTING_GUIDELINE §5/§6)
+
+| Layer                   | Where                                           | What                                                                                                                           |
+|-------------------------|-------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| Project-wide common     | `../src/main/java` (staged)                     | browser shell, MCEF/JCEF, wiki logic, config definition, targets, events, screens                                              |
+| Minecraft 26.1.2 common | `common-26.1.2/staging.gradle`                  | the 2 seams below; nothing else differs from 26.2                                                                              |
+| Loader-specific         | NeoForge: none. Fabric: `../fabric-26.2/src`    | the NeoForge 26.2 loader classes compile unchanged; the Fabric 26.2 loader layer (entry, `WikiKeys`, `JeiHover`, bridge, mixins, `net.neoforged.*` shims) is staged unchanged |
+| Target-specific         | `*/build.gradle`, `*/gradle.properties`, `fabric.mod.json` | versions, plugin setup, metadata                                                                                    |
+
+## Seams (see `staging.gradle`)
+
+| From                | To              | Count | Why                                                                                                                    |
+|---------------------|-----------------|-------|------------------------------------------------------------------------------------------------------------------------|
+| `.gui.screen()`     | `.screen`       | 7     | 26.2 moved the current screen from `Minecraft` to `Gui` (neoforged primers/26.2, "Gui Reorganization"); 26.1.x has `Minecraft#screen` |
+| `.gui.setScreen(`   | `.setScreen(`   | 6     | same change: `Minecraft#setScreen` -> `Gui#setScreen`                                                                  |
+
+Fabric adds the two `WikiTargets` seams of `fabric-26.2` (`getSlotUnderMouse()`, `getFluidType()...`), count 1 each.
+
+## What was checked against the primers (and what was not)
+
+Read in neoforged/.github `primers/26.1` and `primers/26.2`: everything the shared code imports from Minecraft (`GuiGraphicsExtractor`, `KeyEvent`,
+`Identifier`, `RenderPipelines`, `KeyMapping`, `NativeImage`/`DynamicTexture`, `EditBox`, `Font` use) is either unchanged between 26.1 and 26.2 or only changed in a
+way the mod does not call (Font draw methods, GPU formats, bind group layouts). `Minecraft#renderFrame` (Fabric mixin target) exists in 26.1 as a private method
+(26.2 only made it public). The seam counts were simulated against the current sources (all match).
+
+## Documented differences from NeoForge 26.2
+
+None known. The Fabric differences of `fabric-26.2/COMPAT.md` (no config screen, key modifiers dropped after rebinding, frame hook, fluid names) apply unchanged.
+
+## NOT verified (no network to Mojang/Maven hosts and no Minecraft/NeoForge/Fabric jars in the authoring environment)
+
+Nothing has been compiled or run. Version numbers come from the NeoForgeMDKs MDK for 26.1.2 (`neo_version=26.1.2.107`), maven.fabricmc.net (Fabric API `0.155.3+26.1.2`),
+the Fabric example mod "26.1" branch (`loom 1.17-SNAPSHOT`) and maven.blamejared.com (`jei-26.1.2-common-api:29.47.0.111`). To confirm by building:
+- the primers are non-exhaustive: a 26.1.2-only API difference in a class the mod uses would show up as a compile error in the staged shared code;
+- Loom `1.17-SNAPSHOT` vs the `1.18-SNAPSHOT` the 26.2 target uses, and `net.neoforged.moddev` `2.0.148` with NeoForge `26.1.2.107`;
+- `jei-26.1.2-fabric-api` exists with the same version as the common API (the Fabric JEI hover variant needs it).

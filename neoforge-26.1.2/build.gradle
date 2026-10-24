@@ -1,0 +1,82 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+    id 'idea'
+}
+
+apply from: '../common-26.1.2/staging.gradle'
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = "${mod_id}-neoforge-${minecraft_version}"
+}
+
+// Minecraft 26.1 requires Java 25 (neoforged primers/26.1, "Java 25 and Deobfuscation"), like 26.2.
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+repositories {
+    maven {
+        url = uri("https://maven.blamejared.com/")
+        content { includeGroup("mezz.jei") }
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client {
+            client()
+        }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    // JEI is optional: compile against the common API only (the shared WikiJeiPlugin / JeiHover use it; NeoForge's own FluidStack is the platform fluid type).
+    // NTM Next is not a compile dependency of the shared code (the Fabric builds compile without it), so it is not declared here.
+    compileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
+}
+
+// Shared sources + java-cef + shared resources. Nothing is replaced: the NeoForge 26.2 loader classes (IntegratedNTWiki, WikiKeys,
+// JeiHover) compile unchanged on 26.1.2.
+integratedntwikiStaging(project, [], [])
+
+// Same generated metadata as the NeoForge 26.2 build (neoforge.mods.toml + jcef-commit.txt), with this target's versions.
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            jcef_commit            : jcef_commit,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "../src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
