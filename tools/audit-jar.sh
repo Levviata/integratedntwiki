@@ -17,6 +17,8 @@ for api in 'java/net/http' 'java/lang/foreign' 'java/lang/invoke/VarHandle' 'jav
 done
 echo "== downgraded API stub packages shaded into the jar" >> "$out"
 find "$tmp" -maxdepth 4 -type d \( -name 'jvmdg' -o -name 'downgraded' \) 2>/dev/null | sed "s|$tmp/||" | head >> "$out"
+echo "== classes per package (top 40)" >> "$out"
+find "$tmp" -name '*.class' -not -path '*/META-INF/versions/*' | sed "s|$tmp/||; s|/[^/]*$||" | sort | uniq -c | sort -rn | head -40 >> "$out"
 echo "== top-level entries" >> "$out"
 ls "$tmp" >> "$out"
 rm -rf "$tmp"

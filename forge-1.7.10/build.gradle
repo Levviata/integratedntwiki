@@ -71,3 +71,6 @@ tasks.withType(Javadoc).configureEach {
 // The GTNH conventions enforce spotless formatting on src/main/java; the shared sources and the loader layer follow the NeoForge
 // project's style, not GTNH's, and the shared files are not edited from here, so the format check is off for this target.
 tasks.matching { it.name.startsWith('spotless') && it.name.endsWith('Check') }.configureEach { enabled = false }
+
+// Checkstyle (GTNH conventions) is likewise for GTNH's own style; the shared sources are not edited from here.
+tasks.withType(Checkstyle).configureEach { enabled = false }
