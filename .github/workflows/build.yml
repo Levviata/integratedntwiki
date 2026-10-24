@@ -282,10 +282,16 @@ jobs:
       - name: API dump (1.7.10 / Forge signatures)
         if: always()
         run: bash tools/dump-api.sh forge-1.7.10 tools/api-classes-1.7.10.txt api-dump.out || true
+      - name: Bytecode audit (Java 8 target)
+        if: always()
+        run: |
+          jar=$(ls forge-1.7.10/build/libs/*.jar 2>/dev/null | grep -v -- '-sources\|-dev\|-javadoc' | head -1)
+          bash tools/audit-jar.sh "$jar" audit.out || true
       - if: always()
         run: |
           bash tools/push-ci-log.sh forge-1.7.10 build.log
           bash tools/push-ci-log.sh api-forge-1.7.10 api-dump.out
+          bash tools/push-ci-log.sh audit-forge-1.7.10 audit.out
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - if: failure()
