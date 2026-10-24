@@ -206,29 +206,65 @@ Note: Recompile with -Xlint:unchecked for details.
 > Task :javadocJar
 > Task :extractUserdevMcpToSrg
 > Task :reobfJar
-> Task :sourcesJar FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1792878978712.json
+> Task :sourcesJar
+> Task :assemble
+> Task :clearSkiesCheck SKIPPED
+> Task :formatJavaCheck SKIPPED
+> Task :generateConventionsCheckstyleConfig FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1792879252371.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/integratedntwiki/integratedntwiki/cleanroom-1.12.2/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 
 * What went wrong:
-A problem was found with the configuration of task ':sourcesJar' (type 'Jar').
+Some problems were found with the configuration of task ':generateConventionsCheckstyleConfig' (type 'GenerateCheckstyleConfigTask').
 Property has implicit dependency
-  Gradle detected a problem with the following location: '/home/runner/work/integratedntwiki/integratedntwiki/cleanroom-1.12.2/build/generated-lang'
-    Task ':sourcesJar' uses this output of task ':generateLangFiles' without declaring an explicit or implicit dependency. This can lead to incorrect results being produced, depending on what order the tasks are executed
+  Gradle detected a problem with the following location: '/home/runner/work/integratedntwiki/integratedntwiki/cleanroom-1.12.2/build/staged-common-java/com/levviata/integratedntwiki/shell/FaviconSupport.java'
+    Task ':generateConventionsCheckstyleConfig' uses this output of task ':stageCommonSources' without declaring an explicit or implicit dependency. This can lead to incorrect results being produced, depending on what order the tasks are executed
     For more information, please refer to https://docs.gradle.org/9.8.1/userguide/validation_problems.html#implicit_dependency in the Gradle documentation.
     Possible solutions:
-      1. Declare task ':generateLangFiles' as an input of ':sourcesJar'.
-      2. Declare an explicit dependency on ':generateLangFiles' from ':sourcesJar' using Task#dependsOn.
-      3. Declare an explicit dependency on ':generateLangFiles' from ':sourcesJar' using Task#mustRunAfter.
+      1. Declare task ':stageCommonSources' as an input of ':generateConventionsCheckstyleConfig'.
+      2. Declare an explicit dependency on ':stageCommonSources' from ':generateConventionsCheckstyleConfig' using Task#dependsOn.
+      3. Declare an explicit dependency on ':stageCommonSources' from ':generateConventionsCheckstyleConfig' using Task#mustRunAfter.
+Property has implicit dependency
+  Gradle detected a problem with the following location: '/home/runner/work/integratedntwiki/integratedntwiki/cleanroom-1.12.2/build/staged-common-java/com/levviata/integratedntwiki/shell/ShellScale.java'
+    Task ':generateConventionsCheckstyleConfig' uses this output of task ':stageCommonSources' without declaring an explicit or implicit dependency. This can lead to incorrect results being produced, depending on what order the tasks are executed
+    For more information, please refer to https://docs.gradle.org/9.8.1/userguide/validation_problems.html#implicit_dependency in the Gradle documentation.
+    Possible solutions:
+      1. Declare task ':stageCommonSources' as an input of ':generateConventionsCheckstyleConfig'.
+      2. Declare an explicit dependency on ':stageCommonSources' from ':generateConventionsCheckstyleConfig' using Task#dependsOn.
+      3. Declare an explicit dependency on ':stageCommonSources' from ':generateConventionsCheckstyleConfig' using Task#mustRunAfter.
+Property has implicit dependency
+  Gradle detected a problem with the following location: '/home/runner/work/integratedntwiki/integratedntwiki/cleanroom-1.12.2/build/staged-common-java/com/levviata/integratedntwiki/shell/Shortcuts.java'
+    Task ':generateConventionsCheckstyleConfig' uses this output of task ':stageCommonSources' without declaring an explicit or implicit dependency. This can lead to incorrect results being produced, depending on what order the tasks are executed
+    For more information, please refer to https://docs.gradle.org/9.8.1/userguide/validation_problems.html#implicit_dependency in the Gradle documentation.
+    Possible solutions:
+      1. Declare task ':stageCommonSources' as an input of ':generateConventionsCheckstyleConfig'.
+      2. Declare an explicit dependency on ':stageCommonSources' from ':generateConventionsCheckstyleConfig' using Task#dependsOn.
+      3. Declare an explicit dependency on ':stageCommonSources' from ':generateConventionsCheckstyleConfig' using Task#mustRunAfter.
+Property has implicit dependency
+  Gradle detected a problem with the following location: '/home/runner/work/integratedntwiki/integratedntwiki/cleanroom-1.12.2/build/staged-common-java/com/levviata/integratedntwiki/shell/LoadErrors.java'
+    Task ':generateConventionsCheckstyleConfig' uses this output of task ':stageCommonSources' without declaring an explicit or implicit dependency. This can lead to incorrect results being produced, depending on what order the tasks are executed
+    For more information, please refer to https://docs.gradle.org/9.8.1/userguide/validation_problems.html#implicit_dependency in the Gradle documentation.
+    Possible solutions:
+      1. Declare task ':stageCommonSources' as an input of ':generateConventionsCheckstyleConfig'.
+      2. Declare an explicit dependency on ':stageCommonSources' from ':generateConventionsCheckstyleConfig' using Task#dependsOn.
+      3. Declare an explicit dependency on ':stageCommonSources' from ':generateConventionsCheckstyleConfig' using Task#mustRunAfter.
+Property has implicit dependency
+  Gradle detected a problem with the following location: '/home/runner/work/integratedntwiki/integratedntwiki/cleanroom-1.12.2/build/staged-common-java/com/levviata/integratedntwiki/shell/UrlBarState.java'
+    Task ':generateConventionsCheckstyleConfig' uses this output of task ':stageCommonSources' without declaring an explicit or implicit dependency. This can lead to incorrect results being produced, depending on what order the tasks are executed
+    For more information, please refer to https://docs.gradle.org/9.8.1/userguide/validation_problems.html#implicit_dependency in the Gradle documentation.
+    Possible solutions:
+      1. Declare task ':stageCommonSources' as an input of ':generateConventionsCheckstyleConfig'.
+      2. Declare an explicit dependency on ':stageCommonSources' from ':generateConventionsCheckstyleConfig' using Task#dependsOn.
+      3. Declare an explicit dependency on ':stageCommonSources' from ':generateConventionsCheckstyleConfig' using Task#mustRunAfter.
 
 * Try:
 > Run with --scan to get full insights from a Build Scan (powered by Develocity).
 
 * Exception is:
-org.gradle.internal.execution.WorkValidationException: A problem was found with the configuration of task ':sourcesJar' (type 'Jar').
+org.gradle.internal.execution.WorkValidationException: Some problems were found with the configuration of task ':generateConventionsCheckstyleConfig' (type 'GenerateCheckstyleConfigTask').
 	at org.gradle.internal.execution.WorkValidationException.withSummaryForContext(WorkValidationException.java:55)
 	at org.gradle.internal.execution.impl.DefaultExecutionProblemHandler.throwValidationException(DefaultExecutionProblemHandler.java:70)
 	at org.gradle.internal.execution.impl.DefaultExecutionProblemHandler.handleReportedProblems(DefaultExecutionProblemHandler.java:60)
@@ -238,7 +274,7 @@ org.gradle.internal.execution.WorkValidationException: A problem was found with 
 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:65)
 	at org.gradle.internal.execution.steps.CaptureMutableStateBeforeExecutionStep.execute(CaptureMutableStateBeforeExecutionStep.java:45)
 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeWithNonEmptySources(SkipEmptyMutableWorkStep.java:210)
-	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:90)
+	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:85)
 	at org.gradle.internal.execution.steps.SkipEmptyMutableWorkStep.executeMutable(SkipEmptyMutableWorkStep.java:53)
 	at org.gradle.internal.execution.steps.MutableStep.execute(MutableStep.java:26)
 	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
@@ -287,6 +323,36 @@ org.gradle.internal.execution.WorkValidationException: A problem was found with 
 	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:475)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:392)
+	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:118)
+	at org.gradle.execution.DefaultBuildWorkExecutor.executePlan(DefaultBuildWorkExecutor.java:143)
+	at org.gradle.execution.DefaultBuildWorkExecutor.displayOrExecutePlan(DefaultBuildWorkExecutor.java:128)
+	at org.gradle.execution.DefaultBuildWorkExecutor$1.call(DefaultBuildWorkExecutor.java:79)
+	at org.gradle.execution.DefaultBuildWorkExecutor$1.call(DefaultBuildWorkExecutor.java:75)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:210)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:205)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:67)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:167)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:60)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:54)
+	at org.gradle.execution.DefaultBuildWorkExecutor.execute(DefaultBuildWorkExecutor.java:75)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$0(DefaultBuildLifecycleController.java:323)
+	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:324)
+	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$0(StateTransitionController.java:235)
+	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:45)
+	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:235)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:314)
+	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:207)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.lambda$runAndReleaseLocks$0(DefaultWorkerLeaseService.java:296)
+	at org.gradle.internal.work.ResourceLockStatistics$1.measure(ResourceLockStatistics.java:43)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAndReleaseLocks(DefaultWorkerLeaseService.java:294)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocksAcquired(DefaultWorkerLeaseService.java:290)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:282)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:132)
+	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:182)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:199)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:199)
 	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:65)
 	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
 
@@ -297,5 +363,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 2m 49s
-12 actionable tasks: 12 executed
+BUILD FAILED in 3m 19s
+13 actionable tasks: 13 executed
