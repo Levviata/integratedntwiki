@@ -100,8 +100,54 @@ public final class BrowserSession {
 
     public boolean maximized() { return maximized; }
 
+    // ---- snapping (Phase 10). Same unit as x/y/w/h. A snapped window remembers its free size, like a desktop's.
+
+    private final com.levviata.integratedntwiki.shell.desktop.ShellState shellState = new com.levviata.integratedntwiki.shell.desktop.ShellState();
+    private com.levviata.integratedntwiki.shell.desktop.Box snapRestore;
+    private com.levviata.integratedntwiki.shell.desktop.Box desktopBounds;
+
+    /** Mode, drag and snap state of the shell (Minecraft-drawn or desktop). Survives the screen, like the tabs. */
+    public com.levviata.integratedntwiki.shell.desktop.ShellState shell() { return shellState; }
+
+    /** The window's rectangle on the desktop (desktop space), remembered while it is docked in Minecraft; null before it first left. */
+    public com.levviata.integratedntwiki.shell.desktop.Box desktopBounds() { return desktopBounds; }
+    public void setDesktopBounds(com.levviata.integratedntwiki.shell.desktop.Box bounds) { desktopBounds = bounds; }
+
+    /** Applies a committed snap: the window takes {@code target} (shell units), remembering its free size for later. */
+    public void snapTo(com.levviata.integratedntwiki.shell.desktop.Box target, int screenW, int screenH) {
+        if (snapRestore == null) snapRestore = new com.levviata.integratedntwiki.shell.desktop.Box(x, y, w, h);
+        maximized = false;
+        x = target.x();
+        y = target.y();
+        w = target.w();
+        h = target.h();
+        clamp(screenW, screenH);
+    }
+
+    /** Whether the window is sitting in a snapped rectangle (picking it up returns it to its free size). */
+    public boolean snappedRect() { return snapRestore != null; }
+
+    /** A snapped window is picked up by its tab strip: its free size back, under the pointer (shell units). */
+    public void restoreFromSnap(int pointerX, int pointerY, int screenW, int screenH) {
+        if (snapRestore == null) return;
+        w = snapRestore.w();
+        h = snapRestore.h();
+        snapRestore = null;
+        x = WindowRestore.x(pointerX, screenW, w);
+        y = WindowRestore.y(pointerY);
+        clamp(screenW, screenH);
+    }
+
+    /** Any resize or maximize ends the snapped state and forgets the remembered size. */
+    private void forgetSnap() {
+        snapRestore = null;
+        shellState.freeform();
+    }
+
     /** Double-click on the empty tab strip: fill the screen, or go back to the previous size and place. */
     public void toggleMaximize(int screenW, int screenH) {
+        snapRestore = null;
+        shellState.freeform();
         if (maximized) {
             maximized = false;
             x = restoreX;
@@ -141,6 +187,7 @@ public final class BrowserSession {
     }
 
     public void resizeTo(int nw, int nh, int screenW, int screenH) {
+        forgetSnap();
         maximized = false;
         w = nw;
         h = nh;

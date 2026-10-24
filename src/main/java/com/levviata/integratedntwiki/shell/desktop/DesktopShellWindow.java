@@ -1,0 +1,734 @@
+package com.levviata.integratedntwiki.shell.desktop;
+
+import com.levviata.integratedntwiki.shell.PageKeys;
+import com.levviata.integratedntwiki.shell.ShellLayout;
+import com.levviata.integratedntwiki.shell.ShellLayout.Hit;
+import com.levviata.integratedntwiki.shell.ShellLayout.Part;
+import com.levviata.integratedntwiki.shell.ShellLayout.Rect;
+import com.levviata.integratedntwiki.shell.Shortcuts;
+import java.awt.AlphaComposite;
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.Point;
+import java.awt.RenderingHints;
+import java.awt.Window;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseWheelEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.IntBuffer;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
+import javax.swing.JComponent;
+import javax.swing.JFrame;
+import javax.swing.JTextField;
+import javax.swing.JWindow;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+
+/**
+ * The browser shell as a native desktop window (Swing, undecorated), for when it has left the Minecraft window.
+ * <p>
+ * It uses the same geometry as the Minecraft-drawn shell ({@link ShellLayout}, one unit = one pixel here) and the same key rules
+ * ({@code Shortcuts}, {@code PageKeys}), and it shows the page frames Chromium renders ({@link FrameSink}). It owns only what is
+ * a window's business: moving, resizing, snapping and its preview, minimize / maximize, focus. Everything about the browser is
+ * asked of the {@link DesktopHost}, which runs it on Minecraft's render thread.
+ * <p>
+ * Focus: nothing here polls or forces focus. The window takes focus when the user clicks it (or once, when it is opened by the
+ * hotkey) and loses it when the user clicks anything else, exactly like any other window.
+ * <p>
+ * Not in this window (they live in the Minecraft-drawn shell; "Dock into Minecraft" brings the window back to it): the marker panel,
+ * find-in-page, the zoom menu and the page context menu. Zoom works with Ctrl+wheel and Ctrl+plus/minus/0.
+ */
+public final class DesktopShellWindow {
+    /** What the window draws of the browser's state; published by the game each frame (immutable, so safe to hand across threads). */
+    public record TabInfo(String title, boolean pinned) {}
+
+    public record Snapshot(List<TabInfo> tabs, int active, boolean canBack, boolean canForward, boolean loading,
+                           String url, String title, String message, String dockLabel) {
+        public static final Snapshot EMPTY = new Snapshot(List.of(), 0, false, false, false, "", "", "", "Dock");
+    }
+
+    private static final Color BG = new Color(0x202020), EDGE = new Color(0x5A5A5A), TAB_BAR_BG = new Color(0x171717),
+            TAB_ACTIVE = new Color(0x3A3A3A), TAB_IDLE = new Color(0x262626), TOOLBAR_BG = new Color(0x3A3A3A),
+            BUTTON_HOVER = new Color(0x555555), CLOSE_HOVER = new Color(0xB02020), PAGE_BASE = new Color(0x101010),
+            TEXT = new Color(0xE6E6E6), TEXT_DIM = new Color(0x808080), ACCENT = new Color(0x4FA0FF), FIELD_BG = new Color(0x161616);
+    private static final int RESIZE_MARGIN = 5, DRAG_THRESHOLD = 4, DOCK_W = 22;
+
+    private final DesktopHost host;
+    private final JFrame frame = new JFrame();
+    private final Chrome chrome = new Chrome();
+    private final JTextField addressField = new JTextField();
+    private final JWindow preview = new JWindow();
+    private final SnapDrag drag = new SnapDrag();
+    private final ShellState state = new ShellState();
+    private final Set<Integer> consumedKeys = new HashSet<>();
+
+    private volatile Snapshot snapshot = Snapshot.EMPTY;
+    private volatile BufferedImage image;
+    private volatile boolean pageHasKeyboard;
+    private volatile int contentPixelsW = 1, contentPixelsH = 1;
+    private volatile double scale = 1.0;
+    private volatile SnapSettings settings = SnapSettings.DEFAULTS;
+    /** The key (GLFW code) of the open/close hotkey, so it also hides the window when the global hotkey is not in use. */
+    private volatile int toggleKey = -1;
+
+    private final AtomicBoolean repaintQueued = new AtomicBoolean();
+    private boolean urlBarShown, maximized, windowDragging, moved, pageDragging, previewShown;
+    private int pageButton = -1, pageClicks = 1, resizeMask;
+    private Hit pressedHit = Hit.NONE;
+    private boolean pressedDock;
+    private Hit hover = Hit.NONE;
+    private boolean hoverDock;
+    private Box restoreBox, resizeStart;
+    private Point pressScreen;
+    private List<Monitor> monitors = List.of();
+    private Rect lastContent = new Rect(0, 0, 1, 1);
+
+    /** Must be called on the AWT thread. */
+    public DesktopShellWindow(DesktopHost host, String title) {
+        this.host = host;
+        frame.setTitle(title);
+        frame.setUndecorated(true);
+        frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        frame.setMinimumSize(new Dimension(ShellLayout.MIN_W, ShellLayout.MIN_H));
+        frame.setBackground(BG);
+        frame.setContentPane(chrome);
+        chrome.setLayout(null);
+        chrome.setFocusable(true);
+        chrome.setFocusTraversalKeysEnabled(false); // Tab belongs to the page
+        chrome.setOpaque(true);
+        chrome.add(addressField);
+        addressField.setVisible(false);
+        addressField.setBackground(FIELD_BG);
+        addressField.setForeground(TEXT);
+        addressField.setCaretColor(TEXT);
+        addressField.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 4, 0, 4));
+        addressField.addActionListener(e -> {
+            host.navigate(addressField.getText());
+            hideAddressBar();
+        });
+        addressField.addKeyListener(new KeyAdapter() {
+            @Override public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ESCAPE) { hideAddressBar(); e.consume(); }
+            }
+        });
+        addressField.addFocusListener(new FocusAdapter() {
+            @Override public void focusGained(FocusEvent e) { setPageKeyboard(false); }
+        });
+
+        Mouse mouse = new Mouse();
+        chrome.addMouseListener(mouse);
+        chrome.addMouseMotionListener(mouse);
+        chrome.addMouseWheelListener(mouse);
+        chrome.addKeyListener(new Keys());
+        chrome.addFocusListener(new FocusAdapter() {
+            @Override public void focusGained(FocusEvent e) { setPageKeyboard(true); }
+            @Override public void focusLost(FocusEvent e) { if (!addressField.isFocusOwner()) setPageKeyboard(false); }
+        });
+        frame.addWindowListener(new WindowAdapter() {
+            @Override public void windowClosing(WindowEvent e) { host.hide(); }
+            @Override public void windowDeactivated(WindowEvent e) { setPageKeyboard(false); }
+            @Override public void windowActivated(WindowEvent e) { if (!addressField.isFocusOwner()) setPageKeyboard(true); }
+        });
+        frame.addComponentListener(new ComponentAdapter() {
+            @Override public void componentResized(ComponentEvent e) { geometryChanged(); }
+            @Override public void componentMoved(ComponentEvent e) { geometryChanged(); }
+        });
+
+        preview.setFocusableWindowState(false);
+        preview.setAutoRequestFocus(false);
+        preview.setAlwaysOnTop(true);
+        try {
+            preview.setBackground(new Color(0, 0, 0, 0));
+        } catch (UnsupportedOperationException e) { // no per-pixel translucency: a plain tinted box instead
+            preview.setBackground(new Color(0x2A4A70));
+            try { preview.setOpacity(0.45f); } catch (UnsupportedOperationException ignored) { }
+        }
+        preview.setContentPane(new JComponent() {
+            @Override protected void paintComponent(Graphics g0) {
+                Graphics2D g = (Graphics2D) g0;
+                g.setColor(new Color(0x4F, 0xA0, 0xFF, 70));
+                g.fillRect(0, 0, getWidth(), getHeight());
+                g.setColor(new Color(0x4F, 0xA0, 0xFF, 230));
+                g.setStroke(new BasicStroke(3f));
+                g.drawRect(1, 1, getWidth() - 3, getHeight() - 3);
+            }
+        });
+
+        Timer cursorFix = new Timer(0, null); // placeholder so the class owns no stray timers; see repaintSoon
+        cursorFix.stop();
+    }
+
+    // ---- what the game feeds the window
+
+    /** The frame sink the active page's browser should render into. */
+    public FrameSink sink() { return this::onFrame; }
+
+    public void publish(Snapshot next) {
+        if (next.equals(snapshot)) return;
+        snapshot = next;
+        SwingUtilities.invokeLater(() -> {
+            String t = next.title() == null || next.title().isBlank() ? "" : next.title() + " - ";
+            frame.setTitle(t + "Integrated NT Wiki");
+            if (urlBarShown && !addressField.isFocusOwner() && !addressField.getText().equals(next.url())) addressField.setText(next.url());
+            chrome.repaint();
+        });
+    }
+
+    public void setSettings(SnapSettings s) { settings = s; }
+    public void setToggleKey(int glfwKey) { toggleKey = glfwKey; }
+
+    public int contentPixelsW() { return contentPixelsW; }
+    public int contentPixelsH() { return contentPixelsH; }
+    /** Whether the page owns the keyboard (the window is active and the address field is not focused). */
+    public boolean pageKeyboard() { return pageHasKeyboard && frame.isActive(); }
+    public boolean isShown() { return frame.isVisible(); }
+
+    private void onFrame(ByteBuffer buffer, int w, int h, java.awt.Rectangle[] rects) {
+        BufferedImage img = image;
+        if (img == null || img.getWidth() != w || img.getHeight() != h) {
+            img = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+            image = img;
+            rects = new java.awt.Rectangle[]{new java.awt.Rectangle(0, 0, w, h)};
+        }
+        int[] pixels = ((DataBufferInt) img.getRaster().getDataBuffer()).getData();
+        IntBuffer in = buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN).asIntBuffer(); // BGRA bytes read as ints are 0xAARRGGBB
+        for (java.awt.Rectangle r : rects) {
+            int x0 = Math.max(0, r.x), x1 = Math.min(w, r.x + r.width), y1 = Math.min(h, r.y + r.height);
+            if (x1 <= x0) continue;
+            for (int y = Math.max(0, r.y); y < y1; y++) {
+                in.position(y * w + x0);
+                in.get(pixels, y * w + x0, x1 - x0);
+            }
+        }
+        repaintSoon();
+    }
+
+    private void repaintSoon() {
+        if (repaintQueued.getAndSet(true)) return;
+        SwingUtilities.invokeLater(() -> {
+            repaintQueued.set(false);
+            chrome.repaint(lastContent.x(), lastContent.y(), lastContent.w(), lastContent.h());
+        });
+    }
+
+    // ---- showing, placing
+
+    /** Shows the window at {@code bounds} (desktop space). {@code raise}: bring it in front once (the hotkey case) without making it stay on top. */
+    public void show(Box bounds, boolean raise) {
+        frame.setBounds(bounds.x(), bounds.y(), bounds.w(), bounds.h());
+        maximized = false;
+        state.toDesktop();
+        if (!frame.isVisible()) frame.setVisible(true);
+        if ((frame.getExtendedState() & JFrame.ICONIFIED) != 0) frame.setExtendedState(JFrame.NORMAL);
+        geometryChanged();
+        if (raise) raise();
+        chrome.requestFocusInWindow();
+    }
+
+    private void raise() {
+        if (frame.isAlwaysOnTopSupported()) {
+            frame.setAlwaysOnTop(true);
+            frame.toFront();
+            Timer t = new Timer(500, e -> frame.setAlwaysOnTop(false)); // it came to the front; it does not stay there
+            t.setRepeats(false);
+            t.start();
+        } else {
+            frame.toFront();
+        }
+        frame.requestFocus();
+    }
+
+    public void hide() {
+        hidePreview();
+        drag.cancel();
+        state.cancelDrag();
+        frame.setVisible(false);
+    }
+
+    public void dispose() {
+        hidePreview();
+        preview.dispose();
+        frame.dispose();
+    }
+
+    public Box bounds() {
+        java.awt.Rectangle r = frame.getBounds();
+        return new Box(r.x, r.y, r.width, r.height);
+    }
+
+    // ---- a drag that began in Minecraft (the pointer is held by the game window until release)
+
+    /** A shell pulled out of the Minecraft window: the window appears at {@code at}, held by the pointer at (grabX, grabY). */
+    public void beginHandoff(Box at, int grabX, int grabY) {
+        monitors = AwtMonitors.read();
+        show(at, false);
+        drag.beginAt(at, grabX, grabY);
+        state.beginDrag();
+        windowDragging = true;
+        moved = true;
+    }
+
+    public void handoffTo(int pointerX, int pointerY) {
+        if (windowDragging) dragWindow(pointerX, pointerY);
+    }
+
+    public void handoffRelease() {
+        if (windowDragging) endWindowDrag();
+        raise();
+        chrome.requestFocusInWindow();
+    }
+
+    // ---- window dragging, snapping
+
+    private void beginWindowDrag(Point screen) {
+        monitors = AwtMonitors.read();
+        Box restore = maximized || state.snapped().snapped() ? restoreBox : null;
+        drag.begin(bounds(), screen.x, screen.y, restore);
+        state.beginDrag();
+        windowDragging = true;
+        moved = false;
+        pressScreen = screen;
+    }
+
+    private void dragWindow(int px, int py) {
+        if (!moved) {
+            if (pressScreen != null && Math.abs(px - pressScreen.x) < DRAG_THRESHOLD && Math.abs(py - pressScreen.y) < DRAG_THRESHOLD) return;
+            moved = true;
+        }
+        if (monitors.isEmpty()) monitors = AwtMonitors.read();
+        if (monitors.isEmpty()) return;
+        Monitor m = Desktop.monitorAt(monitors, px, py);
+        SnapDrag.Frame f = drag.update(px, py, m.work(), settings);
+        maximized = false;
+        frame.setBounds(f.window().x(), f.window().y(), f.window().w(), f.window().h()); // free: the window never jumps to the zone while previewing
+        state.preview(f.zone());
+        showPreview(f.preview());
+    }
+
+    private void endWindowDrag() {
+        windowDragging = false;
+        hidePreview();
+        if (!moved) { // a click, not a drag
+            drag.cancel();
+            state.cancelDrag();
+            return;
+        }
+        Box free = drag.window();
+        SnapDrag.Result r = drag.end();
+        state.commit();
+        if (r.zone().snapped()) {
+            restoreBox = free;
+            frame.setBounds(r.window().x(), r.window().y(), r.window().w(), r.window().h());
+        } else if (!monitors.isEmpty()) {
+            Box ok = Desktop.ensureReachable(r.window(), monitors, ShellLayout.TAB_BAR + ShellLayout.FRAME_TOP, 100);
+            if (!ok.equals(r.window())) frame.setBounds(ok.x(), ok.y(), ok.w(), ok.h());
+        }
+    }
+
+    private void showPreview(Box box) {
+        if (box == null) { hidePreview(); return; }
+        preview.setBounds(box.x(), box.y(), box.w(), box.h());
+        if (!previewShown) {
+            previewShown = true;
+            preview.setVisible(true);
+        }
+        frame.toFront(); // the shell stays above its own preview
+    }
+
+    private void hidePreview() {
+        if (!previewShown) return;
+        previewShown = false;
+        preview.setVisible(false);
+    }
+
+    private void toggleMaximize() {
+        monitors = AwtMonitors.read();
+        if (maximized) {
+            maximized = false;
+            if (restoreBox != null) frame.setBounds(restoreBox.x(), restoreBox.y(), restoreBox.w(), restoreBox.h());
+        } else if (!monitors.isEmpty()) {
+            restoreBox = bounds();
+            Box work = Desktop.monitorFor(monitors, restoreBox).work();
+            frame.setBounds(work.x(), work.y(), work.w(), work.h());
+            maximized = true;
+        }
+        state.freeform();
+    }
+
+    // ---- geometry
+
+    private ShellLayout layout() {
+        return new ShellLayout(0, 0, chrome.getWidth(), chrome.getHeight(), snapshot.tabs().size());
+    }
+
+    private void geometryChanged() {
+        java.awt.geom.AffineTransform t = frame.getGraphicsConfiguration() == null ? null : frame.getGraphicsConfiguration().getDefaultTransform();
+        scale = t == null ? 1.0 : t.getScaleX();
+        Rect c = layout().content();
+        contentPixelsW = Math.max(1, (int) Math.round(c.w() * scale));
+        contentPixelsH = Math.max(1, (int) Math.round(c.h() * scale));
+        layoutAddressField();
+        if (frame.isVisible()) host.boundsChanged(bounds());
+    }
+
+    private Rect dockRect() {
+        Rect t = layout().title();
+        return new Rect(t.right() - DOCK_W, t.y() + 1, DOCK_W, t.h() - 2);
+    }
+
+    private void layoutAddressField() {
+        Rect f = layout().urlField();
+        addressField.setBounds(f.x(), f.y(), Math.max(0, f.w() - DOCK_W - 2), f.h());
+    }
+
+    private void showAddressBar() {
+        urlBarShown = true;
+        addressField.setText(snapshot.url());
+        addressField.setVisible(true);
+        layoutAddressField();
+        addressField.requestFocusInWindow();
+        addressField.selectAll();
+        chrome.repaint();
+    }
+
+    private void hideAddressBar() {
+        urlBarShown = false;
+        addressField.setVisible(false);
+        chrome.requestFocusInWindow();
+        chrome.repaint();
+    }
+
+    private void setPageKeyboard(boolean has) {
+        if (pageHasKeyboard == has) return;
+        pageHasKeyboard = has;
+        host.pageFocus(has && frame.isActive());
+    }
+
+    private int pagePx(double v, int origin) {
+        return (int) Math.round((v - origin) * scale);
+    }
+
+    // ---- painting
+
+    private final class Chrome extends JComponent {
+        @Override
+        protected void paintComponent(Graphics g0) {
+            Graphics2D g = (Graphics2D) g0.create();
+            try {
+                g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                g.setFont(getFont().deriveFont(Font.PLAIN, 12f));
+                scale = g.getTransform().getScaleX();
+                paintShell(g);
+            } finally {
+                g.dispose();
+            }
+        }
+    }
+
+    private void paintShell(Graphics2D g) {
+        Snapshot s = snapshot;
+        ShellLayout lay = layout();
+        Rect win = lay.window();
+        g.setColor(EDGE);
+        g.fillRect(win.x(), win.y(), win.w(), win.h());
+        g.setColor(BG);
+        g.fillRect(win.x() + 1, win.y() + 1, win.w() - 2, win.h() - 2);
+        FontMetrics fm = g.getFontMetrics();
+
+        Rect bar = lay.tabBar();
+        g.setColor(TAB_BAR_BG);
+        g.fillRect(bar.x(), bar.y(), bar.w(), bar.h());
+        for (int i = 0; i < s.tabs().size(); i++) {
+            Rect t = lay.tab(i);
+            boolean active = i == s.active();
+            g.setColor(active ? TAB_ACTIVE : TAB_IDLE);
+            g.fillRect(t.x(), t.y(), t.w(), t.h());
+            TabInfo info = s.tabs().get(i);
+            int right = t.right() - 3;
+            if (lay.tabCloseVisible(i, s.active()) && !info.pinned()) {
+                Rect c = lay.tabClose(i);
+                drawGlyph(g, c, "x", hover.part() == Part.TAB_CLOSE && hover.index() == i, false);
+                right = c.x() - 2;
+            }
+            drawText(g, fm, info.title(), t.x() + 4, t.y(), Math.max(0, right - (t.x() + 4)), t.h(), TEXT);
+        }
+        drawGlyph(g, lay.newTabButton(), "+", hover.part() == Part.NEW_TAB, false);
+        drawGlyph(g, lay.minimizeButton(), "_", hover.part() == Part.MINIMIZE, false);
+        drawGlyph(g, lay.maximizeButton(), maximized ? "\u2750" : "\u25A1", hover.part() == Part.MAXIMIZE, false);
+        drawGlyph(g, lay.closeButton(), "x", hover.part() == Part.CLOSE, true);
+
+        Rect tool = lay.toolbar();
+        g.setColor(TOOLBAR_BG);
+        g.fillRect(tool.x(), tool.y(), tool.w(), tool.h());
+        drawGlyph(g, lay.back(), "\u2190", hover.part() == Part.BACK, false, s.canBack());
+        drawGlyph(g, lay.forward(), "\u2192", hover.part() == Part.FORWARD, false, s.canForward());
+        drawGlyph(g, lay.reload(), s.loading() ? "x" : "\u21BB", hover.part() == Part.RELOAD, false);
+        Rect title = lay.title();
+        if (!urlBarShown) drawText(g, fm, s.title(), title.x(), title.y(), Math.max(0, title.w() - DOCK_W - 4), title.h(), TEXT);
+        drawGlyph(g, dockRect(), "\u21F1", hoverDock, false);
+        drawGlyph(g, lay.urlButton(), "\u2315", hover.part() == Part.URL_BUTTON, false);
+        if (s.loading()) { // indeterminate bar along the bottom of the toolbar, like the Minecraft-drawn shell
+            int seg = Math.max(40, tool.w() / 4);
+            int pos = (int) ((System.currentTimeMillis() % 1400) / 1400.0 * (tool.w() + seg)) - seg;
+            int x0 = Math.max(tool.x(), tool.x() + pos), x1 = Math.min(tool.right(), tool.x() + pos + seg);
+            if (x1 > x0) { g.setColor(ACCENT); g.fillRect(x0, tool.bottom() - 2, x1 - x0, 2); }
+        }
+
+        Rect c = lay.content();
+        lastContent = c;
+        g.setColor(PAGE_BASE);
+        g.fillRect(c.x(), c.y(), c.w(), c.h());
+        BufferedImage img = image;
+        if (img != null) g.drawImage(img, c.x(), c.y(), c.w(), c.h(), null);
+        if (s.message() != null && !s.message().isBlank()) {
+            int mw = Math.min(c.w() - 8, fm.stringWidth(s.message()) + 12);
+            g.setColor(new Color(0, 0, 0, 190));
+            g.fillRect(c.x() + 4, c.bottom() - fm.getHeight() - 10, mw, fm.getHeight() + 6);
+            drawText(g, fm, s.message(), c.x() + 10, c.bottom() - fm.getHeight() - 10, mw - 12, fm.getHeight() + 6, TEXT);
+        }
+    }
+
+    private void drawGlyph(Graphics2D g, Rect r, String glyph, boolean hovered, boolean danger) {
+        drawGlyph(g, r, glyph, hovered, danger, true);
+    }
+
+    private void drawGlyph(Graphics2D g, Rect r, String glyph, boolean hovered, boolean danger, boolean enabled) {
+        if (hovered && enabled) {
+            g.setColor(danger ? CLOSE_HOVER : BUTTON_HOVER);
+            g.fillRect(r.x(), r.y(), r.w(), r.h());
+        }
+        g.setColor(enabled ? TEXT : TEXT_DIM);
+        FontMetrics fm = g.getFontMetrics();
+        g.drawString(glyph, r.x() + (r.w() - fm.stringWidth(glyph)) / 2, r.y() + (r.h() + fm.getAscent() - fm.getDescent()) / 2);
+    }
+
+    private static void drawText(Graphics2D g, FontMetrics fm, String text, int x, int y, int w, int h, Color color) {
+        if (text == null || text.isEmpty() || w <= 0) return;
+        String shown = text;
+        if (fm.stringWidth(shown) > w) {
+            while (!shown.isEmpty() && fm.stringWidth(shown + "\u2026") > w) shown = shown.substring(0, shown.length() - 1);
+            shown += "\u2026";
+        }
+        g.setColor(color);
+        g.drawString(shown, x, y + (h + fm.getAscent() - fm.getDescent()) / 2);
+    }
+
+    // ---- mouse
+
+    /** Which window edges (bit 1 left, 2 top, 4 right, 8 bottom) the point is on, for resizing; 0 when none or maximized. */
+    private int edgeAt(int x, int y) {
+        if (maximized) return 0;
+        int m = 0;
+        if (x < RESIZE_MARGIN) m |= 1;
+        if (y < RESIZE_MARGIN) m |= 2;
+        if (x >= chrome.getWidth() - RESIZE_MARGIN) m |= 4;
+        if (y >= chrome.getHeight() - RESIZE_MARGIN) m |= 8;
+        return m;
+    }
+
+    private static int cursorFor(int mask) {
+        return switch (mask) {
+            case 1 -> Cursor.W_RESIZE_CURSOR;
+            case 2 -> Cursor.N_RESIZE_CURSOR;
+            case 4 -> Cursor.E_RESIZE_CURSOR;
+            case 8 -> Cursor.S_RESIZE_CURSOR;
+            case 3 -> Cursor.NW_RESIZE_CURSOR;
+            case 6 -> Cursor.NE_RESIZE_CURSOR;
+            case 9 -> Cursor.SW_RESIZE_CURSOR;
+            case 12 -> Cursor.SE_RESIZE_CURSOR;
+            default -> Cursor.DEFAULT_CURSOR;
+        };
+    }
+
+    private final class Mouse extends MouseAdapter {
+        private Hit hitAt(MouseEvent e) {
+            return layout().hit(e.getX(), e.getY(), snapshot.active(), urlBarShown, false, false, 0);
+        }
+
+        private int mods(MouseEvent e) { return AwtKeys.glfwMods(e.getModifiersEx()); }
+
+        @Override public void mouseMoved(MouseEvent e) {
+            Hit h = hitAt(e);
+            boolean dock = dockRect().contains(e.getX(), e.getY());
+            if (!h.equals(hover) || dock != hoverDock) {
+                hover = h;
+                hoverDock = dock;
+                chrome.repaint();
+            }
+            chrome.setCursor(Cursor.getPredefinedCursor(cursorFor(edgeAt(e.getX(), e.getY()))));
+            if (h.part() == Part.CONTENT) host.mouseMove(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()), mods(e));
+        }
+
+        @Override public void mouseExited(MouseEvent e) {
+            if (hover.part() != Part.NONE || hoverDock) { hover = Hit.NONE; hoverDock = false; chrome.repaint(); }
+            if (!pageDragging) host.mouseExit(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()));
+        }
+
+        @Override public void mousePressed(MouseEvent e) {
+            chrome.requestFocusInWindow();
+            if (addressField.isVisible() && !addressField.getBounds().contains(e.getPoint())) { /* clicking elsewhere keeps the bar open, like the shell */ }
+            if (e.getButton() == MouseEvent.BUTTON1) {
+                int edge = edgeAt(e.getX(), e.getY());
+                if (edge != 0) {
+                    resizeMask = edge;
+                    resizeStart = bounds();
+                    pressScreen = e.getLocationOnScreen();
+                    return;
+                }
+            }
+            Hit h = hitAt(e);
+            if (h.part() == Part.CONTENT) {
+                int button = AwtKeys.mouseButton(e.getButton());
+                if (button < 0 || pageButton >= 0) return;
+                pageButton = button;
+                pageClicks = Math.max(1, Math.min(3, e.getClickCount()));
+                pageDragging = true;
+                host.mousePress(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()), button, pageClicks, mods(e));
+                return;
+            }
+            if (e.getButton() == MouseEvent.BUTTON2 && h.part() == Part.TAB) { host.closeTab(h.index()); return; }
+            if (e.getButton() != MouseEvent.BUTTON1) return;
+            pressedDock = dockRect().contains(e.getX(), e.getY());
+            pressedHit = h;
+            if (pressedDock) return;
+            if (h.part() == Part.TAB) { host.selectTab(h.index()); pressedHit = Hit.NONE; return; }
+            if (h.part() == Part.DRAG || h.part() == Part.EDGE_RIGHT || h.part() == Part.EDGE_BOTTOM || h.part() == Part.CORNER) {
+                if (e.getClickCount() == 2 && layout().tabBar().contains(e.getX(), e.getY())) { toggleMaximize(); pressedHit = Hit.NONE; return; }
+                beginWindowDrag(e.getLocationOnScreen());
+            }
+        }
+
+        @Override public void mouseDragged(MouseEvent e) {
+            if (resizeMask != 0) { resize(e.getLocationOnScreen()); return; }
+            if (pageDragging) { host.mouseMove(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()), mods(e)); return; }
+            if (windowDragging) {
+                Point p = e.getLocationOnScreen();
+                dragWindow(p.x, p.y);
+            }
+        }
+
+        @Override public void mouseReleased(MouseEvent e) {
+            if (resizeMask != 0 && e.getButton() == MouseEvent.BUTTON1) { resizeMask = 0; state.freeform(); return; }
+            if (pageDragging && AwtKeys.mouseButton(e.getButton()) == pageButton) {
+                host.mouseRelease(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()), pageButton, pageClicks, mods(e));
+                pageButton = -1;
+                pageDragging = false;
+                return;
+            }
+            if (e.getButton() != MouseEvent.BUTTON1) return;
+            if (windowDragging) endWindowDrag();
+            Hit down = pressedHit;
+            boolean dock = pressedDock;
+            pressedHit = Hit.NONE;
+            pressedDock = false;
+            if (dock && dockRect().contains(e.getX(), e.getY())) { host.dock(); return; }
+            if (down.part() != Part.NONE && down.equals(hitAt(e)) && !(moved && down.part() == Part.DRAG)) activate(down);
+        }
+
+        @Override public void mouseWheelMoved(MouseWheelEvent e) {
+            if (hitAt(e).part() != Part.CONTENT) return;
+            int px = pagePx(e.getX(), lastContent.x()), py = pagePx(e.getY(), lastContent.y());
+            if (e.isControlDown()) { // Ctrl+wheel zooms the page, like the shell
+                host.shortcut(new Shortcuts.Match(e.getPreciseWheelRotation() < 0 ? Shortcuts.Action.ZOOM_IN : Shortcuts.Action.ZOOM_OUT, 0));
+                return;
+            }
+            host.wheel(px, py, -e.getPreciseWheelRotation(), mods(e)); // AWT: negative = wheel turned up; the game's wheel: positive = up
+        }
+    }
+
+    private void resize(Point screen) {
+        if (resizeStart == null || pressScreen == null) return;
+        int dx = screen.x - pressScreen.x, dy = screen.y - pressScreen.y;
+        int x = resizeStart.x(), y = resizeStart.y(), w = resizeStart.w(), h = resizeStart.h();
+        if ((resizeMask & 4) != 0) w = resizeStart.w() + dx;
+        if ((resizeMask & 8) != 0) h = resizeStart.h() + dy;
+        if ((resizeMask & 1) != 0) { w = resizeStart.w() - dx; x = resizeStart.x() + dx; }
+        if ((resizeMask & 2) != 0) { h = resizeStart.h() - dy; y = resizeStart.y() + dy; }
+        if (w < ShellLayout.MIN_W) { if ((resizeMask & 1) != 0) x -= ShellLayout.MIN_W - w; w = ShellLayout.MIN_W; }
+        if (h < ShellLayout.MIN_H) { if ((resizeMask & 2) != 0) y -= ShellLayout.MIN_H - h; h = ShellLayout.MIN_H; }
+        frame.setBounds(x, y, w, h);
+        maximized = false;
+    }
+
+    private void activate(Hit hit) {
+        switch (hit.part()) {
+            case TAB_CLOSE -> host.closeTab(hit.index());
+            case NEW_TAB -> host.newTab();
+            case BACK -> host.back();
+            case FORWARD -> host.forward();
+            case RELOAD -> host.reloadOrStop();
+            case URL_BUTTON -> { if (urlBarShown) hideAddressBar(); else showAddressBar(); }
+            case MINIMIZE -> frame.setExtendedState(JFrame.ICONIFIED);
+            case MAXIMIZE -> toggleMaximize();
+            case CLOSE -> host.closeSession();
+            default -> { }
+        }
+    }
+
+    // ---- keyboard
+
+    private final class Keys extends KeyAdapter {
+        @Override public void keyPressed(KeyEvent e) {
+            int key = AwtKeys.toGlfw(e.getKeyCode(), e.getKeyLocation());
+            if (key < 0) return;
+            int mods = AwtKeys.glfwMods(e.getModifiersEx());
+            if (key == toggleKey && mods == 0) { // the open/close key (F9): put the window away
+                consumedKeys.add(key);
+                host.hide();
+                return;
+            }
+            Shortcuts.Match match = Shortcuts.match(key, mods, 24);
+            if (match != null) {
+                consumedKeys.add(key);
+                if (match.action() == Shortcuts.Action.FOCUS_ADDRESS_BAR) showAddressBar();
+                else host.shortcut(match);
+                return;
+            }
+            PageKeys.Clip clip = PageKeys.clip(key, mods);
+            if (clip != null) {
+                consumedKeys.add(key);
+                host.clip(clip == PageKeys.Clip.CUT);
+                return;
+            }
+            host.keyPress(key, mods);
+        }
+
+        @Override public void keyReleased(KeyEvent e) {
+            int key = AwtKeys.toGlfw(e.getKeyCode(), e.getKeyLocation());
+            if (key < 0) return;
+            if (consumedKeys.remove(key)) return; // a key this window handled is never half-delivered to the page
+            host.keyRelease(key, AwtKeys.glfwMods(e.getModifiersEx()));
+        }
+
+        @Override public void keyTyped(KeyEvent e) {
+            char c = e.getKeyChar();
+            if (c == KeyEvent.CHAR_UNDEFINED || c < 32 || c == 127) return; // control chars are keys, not text (Enter is sent by the key press)
+            if (e.isControlDown() && !e.isAltDown()) return; // Ctrl+letter is a shortcut, not text (AltGr reports Ctrl+Alt and does type)
+            host.keyTyped(c, c == ' ' && e.isShiftDown() ? AwtKeys.GLFW_MOD_SHIFT : 0);
+        }
+    }
+
+    /** For tests and diagnostics. */
+    public ShellState state() { return state; }
+}

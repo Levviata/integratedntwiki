@@ -17,6 +17,8 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import com.levviata.integratedntwiki.desktop.DesktopShell;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -27,10 +29,17 @@ public final class WikiEvents {
     public static void register() {
         NeoForge.EVENT_BUS.addListener(WikiEvents::onScreenKey);
         NeoForge.EVENT_BUS.addListener(WikiEvents::onTick);
+        NeoForge.EVENT_BUS.addListener(WikiEvents::onFrame);
+    }
+
+    /** Keeps the desktop window's browser running every frame (and the F9 hotkey served) while no Minecraft screen does. */
+    private static void onFrame(RenderFrameEvent.Pre event) {
+        DesktopShell.tick();
     }
 
     private static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
+        DesktopShell.tick(); // also from the tick, so the desktop window keeps running if the game stops rendering (minimized)
         if (mc.player == null || mc.gui.screen() != null) return;
         while (WikiKeys.OPEN_CHROMIUM_TEST.consumeClick()) ChromiumProofScreen.open(mc);
         SearchMode mode = WikiKeys.consumeInGame();
@@ -40,6 +49,11 @@ public final class WikiEvents {
     private static void onScreenKey(ScreenEvent.KeyPressed.Pre event) {
         Screen screen = event.getScreen();
         if (screen instanceof WikiScreen || screen instanceof ChromiumProofScreen || typing(screen)) return;
+        if (WikiKeys.pressed(WikiKeys.OPEN_CHROMIUM_TEST, event.getKeyEvent())) { // F9 over any other screen: the window floats over it
+            event.setCanceled(true);
+            ChromiumProofScreen.openOverlay(Minecraft.getInstance(), screen);
+            return;
+        }
         SearchMode mode = WikiKeys.press(event.getKeyEvent());
         if (mode == null) return;
         event.setCanceled(true);

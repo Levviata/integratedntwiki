@@ -1,0 +1,379 @@
+package com.levviata.integratedntwiki.desktop;
+
+import com.levviata.integratedntwiki.IntegratedNTWiki;
+import com.levviata.integratedntwiki.browser.UrlInput;
+import com.levviata.integratedntwiki.browser.WikiUrls;
+import com.levviata.integratedntwiki.client.WikiKeys;
+import com.levviata.integratedntwiki.config.WikiConfig;
+import com.levviata.integratedntwiki.mcef.ChromiumProofScreen;
+import com.levviata.integratedntwiki.mcef.ClipboardBridge;
+import com.levviata.integratedntwiki.mcef.DesktopPump;
+import com.levviata.integratedntwiki.mcef.MCEF;
+import com.levviata.integratedntwiki.mcef.MCEFBrowser;
+import com.levviata.integratedntwiki.mcef.MCEFDownloadListener;
+import com.levviata.integratedntwiki.shell.BrowserSession;
+import com.levviata.integratedntwiki.shell.BrowserTab;
+import com.levviata.integratedntwiki.shell.ShellLayout;
+import com.levviata.integratedntwiki.shell.Shortcuts;
+import com.levviata.integratedntwiki.shell.Zoom;
+import com.levviata.integratedntwiki.shell.desktop.AwtMonitors;
+import com.levviata.integratedntwiki.shell.desktop.Box;
+import com.levviata.integratedntwiki.shell.desktop.Desktop;
+import com.levviata.integratedntwiki.shell.desktop.DesktopHost;
+import com.levviata.integratedntwiki.shell.desktop.DesktopShellWindow;
+import com.levviata.integratedntwiki.shell.desktop.GlobalHotkey;
+import com.levviata.integratedntwiki.shell.desktop.HotkeyKeys;
+import com.levviata.integratedntwiki.shell.desktop.Monitor;
+import com.levviata.integratedntwiki.shell.desktop.SnapSettings;
+import java.awt.Point;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import javax.swing.SwingUtilities;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
+
+/**
+ * Render-thread side of the desktop shell: owns the {@link DesktopShellWindow} (which lives on the AWT thread), moves the shell
+ * between Minecraft and the desktop, pumps Chromium while the window is up, forwards its input, and runs the F9 hotkey.
+ * Threads: the window calls {@link DesktopHost} methods from AWT; every one of them is queued here and run by {@link #tick} on
+ * Minecraft's render thread, the only thread allowed to touch Chromium and the config.
+ */
+public final class DesktopShell {
+    private static final Queue<Runnable> inbox = new ConcurrentLinkedQueue<>();
+    private static DesktopShellWindow window;
+    private static volatile boolean shown;
+    private static boolean handoff;
+    private static String status = "";
+    private static long statusUntil;
+    private static MCEFBrowser sinkOn;
+
+    private DesktopShell() {}
+
+    public static boolean available() {
+        return WikiConfig.DESKTOP_WINDOW.get() && AwtMonitors.available() && MCEF.state() != MCEF.State.FAILED;
+    }
+
+    public static boolean visible() { return shown; }
+
+    // ---- entering the desktop
+
+    /** The window opens at its remembered place, or centred on the monitor the pointer is on (F9 outside Minecraft, "move to desktop"). */
+    public static boolean openCentered() {
+        if (!available()) return false;
+        MCEF.prepare();
+        List<Monitor> monitors = AwtMonitors.read();
+        if (monitors.isEmpty()) return false;
+        ensureWindow();
+        SnapSettings s = WikiConfig.snapSettings();
+        Point p = AwtMonitors.pointer();
+        Monitor here = p == null ? monitors.get(0) : Desktop.monitorAt(monitors, p.x, p.y);
+        BrowserSession session = BrowserSession.get();
+        Box saved = session.desktopBounds();
+        Box bounds = saved != null && Desktop.monitorFor(monitors, saved) == here
+                ? Desktop.ensureReachable(saved, monitors, ShellLayout.TAB_BAR + ShellLayout.FRAME_TOP, 100)
+                : Desktop.centered(here.work(), s.desktopWidth(), s.desktopHeight(), ShellLayout.MIN_W, ShellLayout.MIN_H);
+        session.shell().toDesktop();
+        shown = true;
+        DesktopShellWindow w = window;
+        SwingUtilities.invokeLater(() -> { w.setSettings(s); w.show(bounds, true); });
+        return true;
+    }
+
+    /** The pointer pulled the shell out of the Minecraft window; the window appears under the pointer and follows it until release. */
+    public static boolean tearOff(int grabShellX, int grabShellY, int shellW, int shellH, int unit) {
+        if (!available()) return false;
+        Point p = AwtMonitors.pointer();
+        List<Monitor> monitors = AwtMonitors.read();
+        if (p == null || monitors.isEmpty()) return false;
+        MCEF.prepare();
+        ensureWindow();
+        Monitor m = Desktop.monitorAt(monitors, p.x, p.y);
+        Box at = Desktop.tearOff(p.x, p.y, grabShellX, grabShellY, shellW, shellH, unit, m.scale());
+        int gx = Desktop.shellToDesktop(grabShellX, unit, m.scale()), gy = Desktop.shellToDesktop(grabShellY, unit, m.scale());
+        BrowserSession.get().shell().toDesktop();
+        shown = true;
+        handoff = true;
+        DesktopShellWindow w = window;
+        SnapSettings s = WikiConfig.snapSettings();
+        SwingUtilities.invokeLater(() -> { w.setSettings(s); w.beginHandoff(at, gx, gy); });
+        return true;
+    }
+
+    public static void handoffMove() {
+        Point p = AwtMonitors.pointer();
+        DesktopShellWindow w = window;
+        if (!handoff || p == null || w == null) return;
+        SwingUtilities.invokeLater(() -> w.handoffTo(p.x, p.y));
+    }
+
+    public static void handoffRelease() {
+        DesktopShellWindow w = window;
+        if (!handoff || w == null) return;
+        handoff = false;
+        SwingUtilities.invokeLater(w::handoffRelease);
+    }
+
+    /**
+     * Called when something wants to open the wiki in Minecraft while the shell lives on the desktop: it is shown there instead.
+     * @param url an address to show, or null for the F9 toggle (shows the window, or puts it away when it is up)
+     * @return true when handled here (the caller must not open a Minecraft screen)
+     */
+    public static boolean interceptOpen(String url) {
+        BrowserSession session = BrowserSession.get();
+        if (window == null || !session.shell().onDesktop()) return false;
+        if (url != null) {
+            session.showAddress(url);
+            if (!shown) openCentered();
+            else raise();
+        } else if (shown) hide();
+        else openCentered();
+        return true;
+    }
+
+    private static void raise() {
+        DesktopShellWindow w = window;
+        if (w != null) SwingUtilities.invokeLater(() -> w.show(w.bounds(), true));
+    }
+
+    private static void ensureWindow() {
+        if (window != null) return;
+        DesktopShellWindow[] made = new DesktopShellWindow[1];
+        Runnable create = () -> made[0] = new DesktopShellWindow(new Host(), Component.translatable("integratedntwiki.desktop.title").getString());
+        try {
+            if (SwingUtilities.isEventDispatchThread()) create.run();
+            else SwingUtilities.invokeAndWait(create);
+        } catch (Exception e) {
+            IntegratedNTWiki.LOGGER.warn("Could not create the desktop window", e);
+            return;
+        }
+        window = made[0];
+    }
+
+    // ---- leaving the desktop
+
+    /** Puts the window away; the session and its tabs stay, and so does the window's place. */
+    public static void hide() {
+        if (!shown) return;
+        shown = false;
+        handoff = false;
+        detachSink();
+        DesktopShellWindow w = window;
+        if (w != null) SwingUtilities.invokeLater(w::hide);
+        BrowserSession session = BrowserSession.get();
+        BrowserTab tab = session.active();
+        if (tab != null) tab.browser().setFocus(false);
+    }
+
+    private static void detachSink() {
+        if (sinkOn != null && !sinkOn.isClosed()) sinkOn.setFrameSink(null);
+        sinkOn = null;
+    }
+
+    /** Back into Minecraft: the window closes, the game window is brought forward and the Minecraft-drawn shell opens. */
+    private static void dockNow() {
+        hide();
+        BrowserSession.get().shell().dock(false);
+        Minecraft mc = Minecraft.getInstance();
+        long handle = GLFW.glfwGetCurrentContext();
+        GLFW.glfwRestoreWindow(handle);
+        GLFW.glfwFocusWindow(handle); // an explicit user action (the dock button): bringing the game forward is intended
+        ChromiumProofScreen.open(mc);
+    }
+
+    /** The browser session ended (close button, last tab closed). */
+    private static void closeSessionNow() {
+        hide();
+        BrowserSession.get().dispose();
+    }
+
+    public static void shutdown() {
+        GlobalHotkey.shutdown();
+        DesktopShellWindow w = window;
+        window = null;
+        shown = false;
+        if (w != null) SwingUtilities.invokeLater(w::dispose);
+    }
+
+    // ---- per tick / frame (render thread)
+
+    /** F9 outside Minecraft: claim the key only while the game is in the background, and act on a press. */
+    private static void hotkey(Minecraft mc) {
+        if (!GlobalHotkey.supported()) return;
+        boolean focused = GLFW.glfwGetWindowAttrib(GLFW.glfwGetCurrentContext(), GLFW.GLFW_FOCUSED) == GLFW.GLFW_TRUE;
+        boolean wanted = WikiConfig.GLOBAL_HOTKEY.get() && available() && !focused;
+        int spec = 0;
+        if (wanted) {
+            var key = WikiKeys.OPEN_CHROMIUM_TEST;
+            if (!key.isUnbound()) spec = HotkeyKeys.spec(keyCode(key), 0);
+        }
+        GlobalHotkey.setDesired(spec);
+        if (!GlobalHotkey.consumePress()) return;
+        if (shown) { hide(); return; }
+        if (mc.gui.screen() instanceof ChromiumProofScreen s) s.onClose(); // the shell was open inside the background game: it moves to the desktop
+        openCentered();
+    }
+
+    private static int keyCode(net.minecraft.client.KeyMapping key) {
+        return com.mojang.blaze3d.platform.InputConstants.getKey(key.saveString()).getValue();
+    }
+
+    /** Called from the client tick and every frame. */
+    public static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null) return;
+        GlobalHotkey.setLogger(m -> IntegratedNTWiki.LOGGER.warn(m));
+        hotkey(mc);
+        Runnable task;
+        while ((task = inbox.poll()) != null) {
+            try { task.run(); } catch (RuntimeException e) { IntegratedNTWiki.LOGGER.warn("Desktop shell task failed", e); }
+        }
+        DesktopShellWindow w = window;
+        if (!shown || w == null) return;
+        if (mc.gui.screen() instanceof ChromiumProofScreen) return; // that screen pumps and draws for itself
+        BrowserSession session = BrowserSession.get();
+        String message = "";
+        if (MCEF.state() == MCEF.State.FAILED) message = Component.translatable("integratedntwiki.chromium.failed").getString();
+        else if (MCEF.state() == MCEF.State.DOWNLOADING) {
+            MCEFDownloadListener d = MCEFDownloadListener.INSTANCE;
+            message = Component.translatable("integratedntwiki.chromium.downloading", String.valueOf(d.getTask()), Math.round(d.getProgress() * 100)).getString();
+        } else if (MCEF.initialize()) {
+            session.ensureHandlers();
+            int pw = w.contentPixelsW(), ph = w.contentPixelsH();
+            session.ensureFirstTab(pw, ph);
+            session.openPending(pw, ph);
+            BrowserTab tab = session.active();
+            if (tab != null) {
+                tab.resizeIfNeeded(pw, ph);
+                MCEFBrowser b = tab.browser();
+                if (sinkOn != b) {
+                    detachSink();
+                    b.setFrameSink(w.sink()); // invalidates: the new page is painted in full
+                    sinkOn = b;
+                }
+                b.setFocus(w.pageKeyboard());
+            }
+            DesktopPump.frame();
+        }
+        if (System.currentTimeMillis() < statusUntil) message = status;
+        w.setToggleKey(toggleKeyCode());
+        w.publish(snapshot(session, message));
+    }
+
+    private static int toggleKeyCode() {
+        var key = WikiKeys.OPEN_CHROMIUM_TEST;
+        return key.isUnbound() ? -1 : keyCode(key);
+    }
+
+    private static DesktopShellWindow.Snapshot snapshot(BrowserSession s, String message) {
+        List<DesktopShellWindow.TabInfo> tabs = new ArrayList<>();
+        for (int i = 0; i < s.tabCount(); i++) tabs.add(new DesktopShellWindow.TabInfo(s.tab(i).displayTitle(), s.tab(i).pinned()));
+        BrowserTab a = s.active();
+        return new DesktopShellWindow.Snapshot(tabs, s.activeIndex(), a != null && a.canGoBack(), a != null && a.canGoForward(), a != null && a.loading(),
+                a == null || a.url() == null ? "" : a.url(), a == null ? "" : a.displayTitle(), message,
+                Component.translatable("integratedntwiki.desktop.dock").getString());
+    }
+
+    private static void say(String message) {
+        status = message;
+        statusUntil = System.currentTimeMillis() + 4000;
+    }
+
+    // ---- input from the window (queued; runs on the render thread)
+
+    private static void run(java.util.function.Consumer<MCEFBrowser> action) {
+        inbox.add(() -> {
+            BrowserTab tab = BrowserSession.get().active();
+            if (tab != null && !tab.browser().isClosed()) action.accept(tab.browser());
+        });
+    }
+
+    private static final class Host implements DesktopHost {
+        @Override public void mouseMove(int px, int py, int mods) { run(b -> b.sendMouseMove(px, py, mods)); }
+        @Override public void mouseExit(int px, int py) { run(b -> b.sendMouseExit(px, py)); }
+        @Override public void mousePress(int px, int py, int button, int clicks, int mods) { run(b -> b.sendMousePress(px, py, button, clicks, mods)); }
+        @Override public void mouseRelease(int px, int py, int button, int clicks, int mods) { run(b -> b.sendMouseRelease(px, py, button, clicks, mods)); }
+        @Override public void wheel(int px, int py, double amount, int mods) { run(b -> b.sendMouseWheel(px, py, amount, mods)); }
+
+        @Override public void keyPress(int key, int mods) {
+            run(b -> {
+                b.sendKeyPress(key, GLFW.glfwGetKeyScancode(key), mods);
+                // like the Minecraft-drawn shell: Chromium submits forms on the text event, which GLFW does not send for Enter
+                if ((key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) && (mods & GLFW.GLFW_MOD_ALT) == 0)
+                    b.sendKeyTyped('\r', mods & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SHIFT));
+            });
+        }
+
+        @Override public void keyRelease(int key, int mods) { run(b -> b.sendKeyRelease(key, GLFW.glfwGetKeyScancode(key), mods)); }
+        @Override public void keyTyped(char c, int mods) { run(b -> b.sendKeyTyped(c, mods)); }
+        @Override public void clip(boolean cut) { run(b -> ClipboardBridge.copy(b, cut)); }
+
+        @Override public void pageFocus(boolean focused) { run(b -> b.setFocus(focused)); }
+
+        @Override public void shortcut(Shortcuts.Match m) { inbox.add(() -> runShortcut(m)); }
+
+        @Override public void selectTab(int i) { inbox.add(() -> { if (i >= 0 && i < BrowserSession.get().tabCount()) BrowserSession.get().select(i); }); }
+        @Override public void closeTab(int i) { inbox.add(() -> { BrowserSession s = BrowserSession.get(); if (i >= 0 && i < s.tabCount() && s.closeTab(i)) closeSessionNow(); }); }
+        @Override public void newTab() { inbox.add(DesktopShell::newTabNow); }
+        @Override public void back() { run(b -> { if (b.canGoBack()) b.goBack(); }); }
+        @Override public void forward() { run(b -> { if (b.canGoForward()) b.goForward(); }); }
+
+        @Override public void reloadOrStop() {
+            inbox.add(() -> {
+                BrowserTab t = BrowserSession.get().active();
+                if (t == null) return;
+                if (t.loading()) t.browser().stopLoad(); else t.browser().reload();
+            });
+        }
+
+        @Override public void navigate(String typed) {
+            inbox.add(() -> {
+                var url = UrlInput.toUrl(typed);
+                BrowserTab t = BrowserSession.get().active();
+                if (url.isEmpty() || t == null) return;
+                if (!WikiUrls.isTopLevelAllowed(url.get())) { say(Component.translatable("integratedntwiki.urlbar.blocked").getString()); return; }
+                t.browser().loadURL(url.get());
+            });
+        }
+
+        @Override public void closeSession() { inbox.add(DesktopShell::closeSessionNow); }
+        @Override public void dock() { inbox.add(DesktopShell::dockNow); }
+        @Override public void hide() { inbox.add(DesktopShell::hide); }
+        @Override public void boundsChanged(Box b) { inbox.add(() -> BrowserSession.get().setDesktopBounds(b)); }
+    }
+
+    private static void newTabNow() {
+        DesktopShellWindow w = window;
+        if (w == null) return;
+        if (BrowserSession.get().openTab(WikiUrls.HOME_URL, true, w.contentPixelsW(), w.contentPixelsH()) == null)
+            say(Component.translatable("integratedntwiki.tabs.limit", String.valueOf(BrowserSession.maxTabs())).getString());
+    }
+
+    private static void runShortcut(Shortcuts.Match m) {
+        BrowserSession s = BrowserSession.get();
+        DesktopShellWindow w = window;
+        BrowserTab tab = s.active();
+        if (tab == null || w == null) return;
+        switch (m.action()) {
+            case NEW_TAB -> newTabNow();
+            case REOPEN_TAB -> s.reopenClosedTab(w.contentPixelsW(), w.contentPixelsH());
+            case CLOSE_TAB -> { if (s.closeTab(s.activeIndex())) closeSessionNow(); }
+            case CLOSE_WINDOW -> closeSessionNow();
+            case NEXT_TAB -> s.nextTab();
+            case PREVIOUS_TAB -> s.previousTab();
+            case SELECT_TAB -> s.selectNumber(m.tab());
+            case LAST_TAB -> s.lastTab();
+            case BACK -> { if (tab.canGoBack()) tab.browser().goBack(); }
+            case FORWARD -> { if (tab.canGoForward()) tab.browser().goForward(); }
+            case HOME -> tab.browser().loadURL(WikiUrls.HOME_URL);
+            case RELOAD -> tab.browser().reload();
+            case HARD_RELOAD -> tab.browser().reloadIgnoreCache();
+            case ZOOM_IN -> tab.setZoomLevel(Zoom.step(tab.zoomLevel(), 1));
+            case ZOOM_OUT -> tab.setZoomLevel(Zoom.step(tab.zoomLevel(), -1));
+            case ZOOM_RESET -> tab.setZoomLevel(0);
+            default -> { } // find, markers, pane cycling: Minecraft-drawn shell only (dock the window to use them)
+        }
+    }
+}

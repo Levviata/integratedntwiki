@@ -2,6 +2,7 @@ package com.levviata.integratedntwiki.config;
 
 import com.levviata.integratedntwiki.browser.ExternalBrowser;
 import com.levviata.integratedntwiki.client.SearchMode;
+import com.levviata.integratedntwiki.shell.desktop.SnapSettings;
 import java.util.List;
 import java.util.Locale;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -77,6 +78,49 @@ public final class WikiConfig {
                             "One line per marker; lines that cannot be read are skipped. Delete a line to delete that marker.")
                     .defineListAllowEmpty("markers", List.of(), () -> "", o -> o instanceof String);
 
+    // ---- desktop shell and snapping (Phase 10)
+
+    public static final ModConfigSpec.BooleanValue DESKTOP_WINDOW =
+            BUILDER.comment(
+                            "Allow the browser window to leave the Minecraft window and become a native desktop window",
+                            "(drag it past the edge of the game window, or use the window menu). Needs a desktop session (not headless).")
+                    .define("desktopWindow", true);
+
+    public static final ModConfigSpec.BooleanValue GLOBAL_HOTKEY =
+            BUILDER.comment(
+                            "Windows only: F9 (the key bound to 'Open browser window') also works while Minecraft is not the active window.",
+                            "The key is claimed system-wide ONLY while Minecraft is in the background, and released as soon as Minecraft is active again;",
+                            "another program that already owns the key keeps it (this then simply does nothing). Turn off to never register it.")
+                    .define("globalHotkey", true);
+
+    public static final ModConfigSpec.BooleanValue SNAP_ENABLED =
+            BUILDER.comment("Snap the browser window to the left / top / right / bottom of the screen when dragged against an edge.")
+                    .define("snapEnabled", SnapSettings.DEFAULT_ENABLED);
+
+    public static final ModConfigSpec.IntValue SNAP_ACTIVATION =
+            BUILDER.comment("How close (pixels) the pointer must be to a screen edge for the snap preview to appear.")
+                    .defineInRange("snapActivationDistance", SnapSettings.DEFAULT_ACTIVATION, SnapSettings.MIN_ACTIVATION, SnapSettings.MAX_ACTIVATION);
+
+    public static final ModConfigSpec.BooleanValue SNAP_PREVIEW =
+            BUILDER.comment("Show the outline of where the window will snap while dragging. The snap still happens on release when off.")
+                    .define("snapPreview", SnapSettings.DEFAULT_PREVIEW);
+
+    public static final ModConfigSpec.DoubleValue SNAP_FRACTION =
+            BUILDER.comment("How much of the screen a snapped window covers across the snap direction (0.5 = half).")
+                    .defineInRange("snapFraction", SnapSettings.DEFAULT_FRACTION, SnapSettings.MIN_FRACTION, SnapSettings.MAX_FRACTION);
+
+    public static final ModConfigSpec.IntValue DESKTOP_WIDTH =
+            BUILDER.comment("Size of the desktop window when it is opened centred (screen pixels, never larger than the screen).")
+                    .defineInRange("desktopWindowWidth", SnapSettings.DEFAULT_DESKTOP_W, 300, 16384);
+
+    public static final ModConfigSpec.IntValue DESKTOP_HEIGHT =
+            BUILDER.comment("Height of the desktop window when it is opened centred.")
+                    .defineInRange("desktopWindowHeight", SnapSettings.DEFAULT_DESKTOP_H, 180, 16384);
+
+    public static final ModConfigSpec.IntValue TEAR_OFF_DISTANCE =
+            BUILDER.comment("How far (GUI units) past the edge of the Minecraft window the pointer must drag the browser window to pull it onto the desktop.")
+                    .defineInRange("tearOffDistance", SnapSettings.DEFAULT_TEAR_OFF, 0, 200);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private WikiConfig() {}
@@ -89,6 +133,12 @@ public final class WikiConfig {
             case LONG -> LONG_RANGE_SEARCH.get();
             case LONG_LIQUID -> LIQUID_LONG_RANGE_SEARCH.get();
         };
+    }
+
+    /** The snapping / desktop-window settings as one value (call on the render thread; it is safe to hand to other threads). */
+    public static SnapSettings snapSettings() {
+        return new SnapSettings(SNAP_ENABLED.get(), SNAP_ACTIVATION.get(), SnapSettings.DEFAULT_EXIT_FACTOR, SNAP_PREVIEW.get(),
+                SNAP_FRACTION.get(), DESKTOP_WIDTH.get(), DESKTOP_HEIGHT.get(), TEAR_OFF_DISTANCE.get());
     }
 
     private static boolean validMapping(Object entry) {
