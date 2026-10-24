@@ -81,7 +81,31 @@ public final class WikiEvents {
 
     private static boolean typing(Screen screen) {
         if (screen.getFocused() instanceof EditBox box && box.isFocused()) return true;
+        if (textInput(screen)) return true;
         return ModList.get().isLoaded("jei") && JeiHover.typing();
+    }
+
+    /**
+     * Text boxes that are not a focused {@code EditBox}: the sign and book editors (they type through their own text helper, and
+     * a letter bound to a lookup key would otherwise start a lookup), multi-line boxes, and an EditBox nested in a container.
+     * Matched by class name so one rule serves every Minecraft version this mod builds for.
+     */
+    private static boolean textInput(Screen screen) {
+        for (Class<?> c = screen.getClass(); c != null; c = c.getSuperclass()) {
+            String n = c.getSimpleName();
+            if (n.contains("SignEditScreen") || n.contains("BookEditScreen")) return true;
+        }
+        Object focused = screen.getFocused();
+        for (int depth = 0; focused != null && depth < 8; depth++) {
+            for (Class<?> c = focused.getClass(); c != null; c = c.getSuperclass()) {
+                String n = c.getSimpleName();
+                if (n.endsWith("EditBox") || n.contains("TextField")) {
+                    return !(focused instanceof net.minecraft.client.gui.components.events.GuiEventListener l) || l.isFocused();
+                }
+            }
+            focused = focused instanceof net.minecraft.client.gui.components.events.ContainerEventHandler h ? h.getFocused() : null;
+        }
+        return false;
     }
 
     private static volatile boolean resolving;
