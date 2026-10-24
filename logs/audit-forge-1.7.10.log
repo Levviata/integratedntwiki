@@ -1,0 +1,24 @@
+jar: forge-1.7.10/build/libs/integratedntwiki-3c63d95-ports-legacy+3c63d95d2e-dirty-downgraded.jar (1.3M)
+== major versions (count per version, main tree)
+    380 52
+== multi-release trees
+21
+== classes (main tree) referencing java/net/http
+== classes (main tree) referencing java/lang/foreign
+== classes (main tree) referencing java/lang/invoke/VarHandle
+== classes (main tree) referencing java/util/concurrent/Flow
+== classes (main tree) referencing java/lang/Record
+== classes (main tree) referencing java/lang/runtime/ObjectMethods
+== downgraded API stub packages shaded into the jar
+== top-level entries
+JAVA-CEF-LICENSE.txt
+MCEF-LICENSE.txt
+META-INF
+THIRD_PARTY_NOTICES.md
+assets
+com
+jcef-commit.txt
+logo.png
+mcmod.info
+net
+org
