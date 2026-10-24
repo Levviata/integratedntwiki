@@ -39,7 +39,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
-      - run: gradle build --stacktrace
+      - run: set -o pipefail; gradle build --stacktrace 2>&1 | tee build.log
+      - if: failure()
+        run: bash tools/annotate-build-log.sh build.log
       - uses: actions/upload-artifact@v4
         with:
           name: neoforge-26.2-jar
@@ -60,8 +62,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: ${{ env.GRADLE_VERSION }}
-      - run: gradle build --stacktrace
+      - run: set -o pipefail; gradle build --stacktrace 2>&1 | tee ../build.log
         working-directory: fabric-26.2
+      - if: failure()
+        run: bash tools/annotate-build-log.sh build.log
       - uses: actions/upload-artifact@v4
         with:
           name: fabric-26.2-jar
