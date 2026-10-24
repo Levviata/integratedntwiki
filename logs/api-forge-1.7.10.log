@@ -1,0 +1,3131 @@
+classpath entries: 66
+jvmdowngrader-java-api-2.0.1-downgraded-8.jar
+jabel-stubs-1.0.0.jar
+lwjgl_util-2.9.4-nightly-20150209.jar
+lwjgl-2.9.4-nightly-20150209.jar
+lwjgl-platform-2.9.4-nightly-20150209-natives-linux.jar
+lwjgl-platform-2.9.4-nightly-20150209-natives-windows.jar
+lwjgl-platform-2.9.4-nightly-20150209-natives-osx.jar
+java-8-unsupported-shim-1.0.0.jar
+launchwrapper-1.12.jar
+authlib-1.5.21.jar
+jsr305-2.0.1.jar
+akka-actor_2.11-2.3.3.jar
+config-1.2.1.jar
+scala-actors-migration_2.11-1.1.0.jar
+scala-compiler-2.11.5.jar
+scala-continuations-library_2.11-1.0.2.jar
+scala-continuations-plugin_2.11.1-1.0.2.jar
+scala-library-2.11.5.jar
+scala-parser-combinators_2.11-1.0.1.jar
+scala-reflect-2.11.5.jar
+scala-swing_2.11-1.0.1.jar
+scala-xml_2.11-1.0.2.jar
+lzma-0.0.1.jar
+asm-debug-all-5.0.3.jar
+codecjorbis-20101023.jar
+codecwav-20101023.jar
+libraryjavasound-20101123.jar
+librarylwjglopenal-20100824.jar
+soundsystem-20120107.jar
+netty-1.8.8.jar
+realms-1.3.5.jar
+commons-compress-1.8.1.jar
+httpclient-4.3.3.jar
+commons-logging-1.1.3.jar
+httpcore-4.3.2.jar
+vecmath-1.3.1.jar
+trove4j-3.0.3.jar
+icu4j-core-mojang-51.2.jar
+jopt-simple-4.5.jar
+netty-all-4.0.10.Final.jar
+guava-17.0.jar
+commons-lang3-3.3.2.jar
+commons-io-2.4.jar
+commons-codec-1.9.jar
+jinput-2.0.5.jar
+jutils-1.0.0.jar
+gson-2.2.4.jar
+log4j-api-2.0-beta9-fixed.jar
+log4j-core-2.0-beta9-fixed.jar
+jinput-platform-2.0.5-natives-linux.jar
+twitch-5.16.jar
+twitch-platform-5.16-natives-windows-32.jar
+twitch-platform-5.16-natives-windows-64.jar
+twitch-platform-5.16-natives-osx.jar
+twitch-external-platform-4.5-natives-windows-32.jar
+twitch-external-platform-4.5-natives-windows-64.jar
+api
+api
+injectedInterfaces
+injectedInterfaces
+mcLauncher
+mcLauncher
+patchedMc
+patchedMc
+injectedTags
+injectedTags
+
+##### net.minecraft.client.Minecraft
+Compiled from "Minecraft.java"
+public class net.minecraft.client.Minecraft implements net.minecraft.profiler.IPlayerUsage {
+  public static final boolean isRunningOnMac;
+  public static byte[] memoryReserve;
+  public net.minecraft.client.renderer.texture.TextureManager renderEngine;
+  public net.minecraft.client.multiplayer.PlayerControllerMP playerController;
+  public int displayWidth;
+  public int displayHeight;
+  public net.minecraft.client.multiplayer.WorldClient theWorld;
+  public net.minecraft.client.renderer.RenderGlobal renderGlobal;
+  public net.minecraft.client.entity.EntityClientPlayerMP thePlayer;
+  public net.minecraft.entity.EntityLivingBase renderViewEntity;
+  public net.minecraft.entity.Entity pointedEntity;
+  public net.minecraft.client.particle.EffectRenderer effectRenderer;
+  public net.minecraft.client.gui.FontRenderer fontRenderer;
+  public net.minecraft.client.gui.FontRenderer standardGalacticFontRenderer;
+  public net.minecraft.client.gui.GuiScreen currentScreen;
+  public net.minecraft.client.LoadingScreenRenderer loadingScreen;
+  public net.minecraft.client.renderer.EntityRenderer entityRenderer;
+  public net.minecraft.client.gui.achievement.GuiAchievement guiAchievement;
+  public net.minecraft.client.gui.GuiIngame ingameGUI;
+  public boolean skipRenderWorld;
+  public net.minecraft.util.MovingObjectPosition objectMouseOver;
+  public net.minecraft.client.settings.GameSettings gameSettings;
+  public net.minecraft.util.MouseHelper mouseHelper;
+  public final java.io.File mcDataDir;
+  public boolean inGameHasFocus;
+  public final net.minecraft.profiler.Profiler mcProfiler;
+  public net.minecraft.client.resources.DefaultResourcePack mcDefaultResourcePack;
+  public java.lang.String debug;
+  public net.minecraft.client.Minecraft(net.minecraft.util.Session, int, int, boolean, boolean, java.io.File, java.io.File, java.io.File, java.net.Proxy, java.lang.String, com.google.common.collect.Multimap<java.lang.String, java.lang.String>, java.lang.String);
+  public net.minecraft.client.shader.Framebuffer getFramebuffer();
+  public void crashed(net.minecraft.crash.CrashReport);
+  public void displayCrashReport(net.minecraft.crash.CrashReport);
+  public void setServer(java.lang.String, int);
+  public boolean func_152349_b();
+  public void refreshResources();
+  public void loadScreen() throws org.lwjgl.LWJGLException;
+  public void scaledTessellator(int, int, int, int, int, int);
+  public net.minecraft.world.storage.ISaveFormat getSaveLoader();
+  public void displayGuiScreen(net.minecraft.client.gui.GuiScreen);
+  public void shutdownMinecraftApplet();
+  public void run();
+  public void func_147120_f();
+  public int getLimitFramerate();
+  public boolean isFramerateLimitBelowMax();
+  public void freeMemory();
+  public void shutdown();
+  public void setIngameFocus();
+  public void setIngameNotInFocus();
+  public void displayInGameMenu();
+  public void toggleFullscreen();
+  public void resize(int, int);
+  public void runTick();
+  public void launchIntegratedServer(java.lang.String, java.lang.String, net.minecraft.world.WorldSettings);
+  public void loadWorld(net.minecraft.client.multiplayer.WorldClient);
+  public void loadWorld(net.minecraft.client.multiplayer.WorldClient, java.lang.String);
+  public java.lang.String debugInfoRenders();
+  public java.lang.String getEntityDebug();
+  public java.lang.String getWorldProviderName();
+  public java.lang.String debugInfoEntities();
+  public void setDimensionAndSpawnPlayer(int);
+  public final boolean isDemo();
+  public net.minecraft.client.network.NetHandlerPlayClient getNetHandler();
+  public static boolean isGuiEnabled();
+  public static boolean isFancyGraphicsEnabled();
+  public static boolean isAmbientOcclusionEnabled();
+  public net.minecraft.crash.CrashReport addGraphicsAndWorldToCrashReport(net.minecraft.crash.CrashReport);
+  public static net.minecraft.client.Minecraft getMinecraft();
+  public void scheduleResourcesRefresh();
+  public void addServerStatsToSnooper(net.minecraft.profiler.PlayerUsageSnooper);
+  public void addServerTypeToSnooper(net.minecraft.profiler.PlayerUsageSnooper);
+  public static int getGLMaximumTextureSize();
+  public boolean isSnooperEnabled();
+  public void setServerData(net.minecraft.client.multiplayer.ServerData);
+  public net.minecraft.client.multiplayer.ServerData func_147104_D();
+  public boolean isIntegratedServerRunning();
+  public boolean isSingleplayer();
+  public net.minecraft.server.integrated.IntegratedServer getIntegratedServer();
+  public static void stopIntegratedServer();
+  public net.minecraft.profiler.PlayerUsageSnooper getPlayerUsageSnooper();
+  public static long getSystemTime();
+  public boolean isFullScreen();
+  public net.minecraft.util.Session getSession();
+  public com.google.common.collect.Multimap<java.lang.String, java.lang.String> func_152341_N();
+  public java.net.Proxy getProxy();
+  public net.minecraft.client.renderer.texture.TextureManager getTextureManager();
+  public net.minecraft.client.resources.IResourceManager getResourceManager();
+  public net.minecraft.client.resources.ResourcePackRepository getResourcePackRepository();
+  public net.minecraft.client.resources.LanguageManager getLanguageManager();
+  public net.minecraft.client.renderer.texture.TextureMap getTextureMapBlocks();
+  public boolean isJava64bit();
+  public boolean isGamePaused();
+  public net.minecraft.client.audio.SoundHandler getSoundHandler();
+  public net.minecraft.client.audio.MusicTicker$MusicType func_147109_W();
+  public net.minecraft.client.stream.IStream func_152346_Z();
+  public void func_152348_aa();
+  public com.google.common.util.concurrent.ListenableFuture func_152343_a(java.util.concurrent.Callable);
+  public com.google.common.util.concurrent.ListenableFuture func_152344_a(java.lang.Runnable);
+  public boolean func_152345_ab();
+  public com.mojang.authlib.minecraft.MinecraftSessionService func_152347_ac();
+  public net.minecraft.client.resources.SkinManager func_152342_ad();
+}
+
+##### net.minecraft.client.gui.Gui
+Compiled from "Gui.java"
+public class net.minecraft.client.gui.Gui {
+  public static final net.minecraft.util.ResourceLocation optionsBackground;
+  public static final net.minecraft.util.ResourceLocation statIcons;
+  public static final net.minecraft.util.ResourceLocation icons;
+  public net.minecraft.client.gui.Gui();
+  public static void drawRect(int, int, int, int, int);
+  public void drawCenteredString(net.minecraft.client.gui.FontRenderer, java.lang.String, int, int, int);
+  public void drawString(net.minecraft.client.gui.FontRenderer, java.lang.String, int, int, int);
+  public void drawTexturedModalRect(int, int, int, int, int, int);
+  public void drawTexturedModelRectFromIcon(int, int, net.minecraft.util.IIcon, int, int);
+  public static void func_146110_a(int, int, float, float, int, int, float, float);
+  public static void func_152125_a(int, int, float, float, int, int, int, int, float, float);
+}
+
+##### net.minecraft.client.gui.GuiScreen
+Compiled from "GuiScreen.java"
+public class net.minecraft.client.gui.GuiScreen extends net.minecraft.client.gui.Gui {
+  public net.minecraft.client.Minecraft mc;
+  public int width;
+  public int height;
+  public boolean allowUserInput;
+  public net.minecraft.client.gui.GuiScreen();
+  public void drawScreen(int, int, float);
+  public static java.lang.String getClipboardString();
+  public static void setClipboardString(java.lang.String);
+  public void setWorldAndResolution(net.minecraft.client.Minecraft, int, int);
+  public void initGui();
+  public void handleInput();
+  public void handleMouseInput();
+  public void handleKeyboardInput();
+  public void updateScreen();
+  public void onGuiClosed();
+  public void drawDefaultBackground();
+  public void drawWorldBackground(int);
+  public void drawBackground(int);
+  public boolean doesGuiPauseGame();
+  public void confirmClicked(boolean, int);
+  public static boolean isCtrlKeyDown();
+  public static boolean isShiftKeyDown();
+}
+
+##### net.minecraft.client.gui.FontRenderer
+Compiled from "FontRenderer.java"
+public class net.minecraft.client.gui.FontRenderer implements net.minecraft.client.resources.IResourceManagerReloadListener {
+  public int FONT_HEIGHT;
+  public java.util.Random fontRandom;
+  public net.minecraft.client.gui.FontRenderer(net.minecraft.client.settings.GameSettings, net.minecraft.util.ResourceLocation, net.minecraft.client.renderer.texture.TextureManager, boolean);
+  public void onResourceManagerReload(net.minecraft.client.resources.IResourceManager);
+  public int drawStringWithShadow(java.lang.String, int, int, int);
+  public int drawString(java.lang.String, int, int, int);
+  public int drawString(java.lang.String, int, int, int, boolean);
+  public int getStringWidth(java.lang.String);
+  public int getCharWidth(char);
+  public java.lang.String trimStringToWidth(java.lang.String, int);
+  public java.lang.String trimStringToWidth(java.lang.String, int, boolean);
+  public void drawSplitString(java.lang.String, int, int, int, int);
+  public int splitStringWidth(java.lang.String, int);
+  public void setUnicodeFlag(boolean);
+  public boolean getUnicodeFlag();
+  public void setBidiFlag(boolean);
+  public java.util.List<java.lang.String> listFormattedStringToWidth(java.lang.String, int);
+  public boolean getBidiFlag();
+}
+
+##### net.minecraft.client.gui.GuiTextField
+Compiled from "GuiTextField.java"
+public class net.minecraft.client.gui.GuiTextField extends net.minecraft.client.gui.Gui {
+  public int xPosition;
+  public int yPosition;
+  public int width;
+  public int height;
+  public net.minecraft.client.gui.GuiTextField(net.minecraft.client.gui.FontRenderer, int, int, int, int);
+  public void updateCursorCounter();
+  public void setText(java.lang.String);
+  public java.lang.String getText();
+  public java.lang.String getSelectedText();
+  public void writeText(java.lang.String);
+  public void deleteWords(int);
+  public void deleteFromCursor(int);
+  public int getNthWordFromCursor(int);
+  public int getNthWordFromPos(int, int);
+  public int func_146197_a(int, int, boolean);
+  public void moveCursorBy(int);
+  public void setCursorPosition(int);
+  public void setCursorPositionZero();
+  public void setCursorPositionEnd();
+  public boolean textboxKeyTyped(char, int);
+  public void mouseClicked(int, int, int);
+  public void drawTextBox();
+  public void setMaxStringLength(int);
+  public int getMaxStringLength();
+  public int getCursorPosition();
+  public boolean getEnableBackgroundDrawing();
+  public void setEnableBackgroundDrawing(boolean);
+  public void setTextColor(int);
+  public void setDisabledTextColour(int);
+  public void setFocused(boolean);
+  public boolean isFocused();
+  public void setEnabled(boolean);
+  public int getSelectionEnd();
+  public int getWidth();
+  public void setSelectionPos(int);
+  public void setCanLoseFocus(boolean);
+  public boolean getVisible();
+  public void setVisible(boolean);
+}
+
+##### net.minecraft.client.gui.ScaledResolution
+Compiled from "ScaledResolution.java"
+public class net.minecraft.client.gui.ScaledResolution {
+  public net.minecraft.client.gui.ScaledResolution(net.minecraft.client.Minecraft, int, int);
+  public int getScaledWidth();
+  public int getScaledHeight();
+  public double getScaledWidth_double();
+  public double getScaledHeight_double();
+  public int getScaleFactor();
+}
+
+##### net.minecraft.client.gui.inventory.GuiContainer
+Compiled from "GuiContainer.java"
+public abstract class net.minecraft.client.gui.inventory.GuiContainer extends net.minecraft.client.gui.GuiScreen {
+  public net.minecraft.inventory.Container inventorySlots;
+  public net.minecraft.client.gui.inventory.GuiContainer(net.minecraft.inventory.Container);
+  public void initGui();
+  public void drawScreen(int, int, float);
+  public void onGuiClosed();
+  public boolean doesGuiPauseGame();
+  public void updateScreen();
+}
+
+##### net.minecraft.client.renderer.texture.TextureManager
+Compiled from "TextureManager.java"
+public class net.minecraft.client.renderer.texture.TextureManager implements net.minecraft.client.renderer.texture.ITickable,net.minecraft.client.resources.IResourceManagerReloadListener {
+  public net.minecraft.client.renderer.texture.TextureManager(net.minecraft.client.resources.IResourceManager);
+  public void bindTexture(net.minecraft.util.ResourceLocation);
+  public net.minecraft.util.ResourceLocation getResourceLocation(int);
+  public boolean loadTextureMap(net.minecraft.util.ResourceLocation, net.minecraft.client.renderer.texture.TextureMap);
+  public boolean loadTickableTexture(net.minecraft.util.ResourceLocation, net.minecraft.client.renderer.texture.ITickableTextureObject);
+  public boolean loadTexture(net.minecraft.util.ResourceLocation, net.minecraft.client.renderer.texture.ITextureObject);
+  public net.minecraft.client.renderer.texture.ITextureObject getTexture(net.minecraft.util.ResourceLocation);
+  public net.minecraft.util.ResourceLocation getDynamicTextureLocation(java.lang.String, net.minecraft.client.renderer.texture.DynamicTexture);
+  public void tick();
+  public void deleteTexture(net.minecraft.util.ResourceLocation);
+  public void onResourceManagerReload(net.minecraft.client.resources.IResourceManager);
+}
+
+##### net.minecraft.client.renderer.texture.DynamicTexture
+Compiled from "DynamicTexture.java"
+public class net.minecraft.client.renderer.texture.DynamicTexture extends net.minecraft.client.renderer.texture.AbstractTexture {
+  public net.minecraft.client.renderer.texture.DynamicTexture(java.awt.image.BufferedImage);
+  public net.minecraft.client.renderer.texture.DynamicTexture(int, int);
+  public void loadTexture(net.minecraft.client.resources.IResourceManager) throws java.io.IOException;
+  public void updateDynamicTexture();
+  public int[] getTextureData();
+}
+
+##### net.minecraft.client.renderer.texture.AbstractTexture
+Compiled from "AbstractTexture.java"
+public abstract class net.minecraft.client.renderer.texture.AbstractTexture implements net.minecraft.client.renderer.texture.ITextureObject {
+  public net.minecraft.client.renderer.texture.AbstractTexture();
+  public int getGlTextureId();
+  public void deleteGlTexture();
+}
+
+##### net.minecraft.client.renderer.Tessellator
+Compiled from "Tessellator.java"
+public class net.minecraft.client.renderer.Tessellator {
+  public static boolean renderingWorldRenderer;
+  public boolean defaultTexture;
+  public int textureID;
+  public static final net.minecraft.client.renderer.Tessellator instance;
+  public net.minecraft.client.renderer.Tessellator();
+  public int draw();
+  public net.minecraft.client.shader.TesselatorVertexState getVertexState(float, float, float);
+  public void setVertexState(net.minecraft.client.shader.TesselatorVertexState);
+  public void startDrawingQuads();
+  public void startDrawing(int);
+  public void setTextureUV(double, double);
+  public void setBrightness(int);
+  public void setColorOpaque_F(float, float, float);
+  public void setColorRGBA_F(float, float, float, float);
+  public void setColorOpaque(int, int, int);
+  public void setColorRGBA(int, int, int, int);
+  public void func_154352_a(byte, byte, byte);
+  public void addVertexWithUV(double, double, double, double, double);
+  public void addVertex(double, double, double);
+  public void setColorOpaque_I(int);
+  public void setColorRGBA_I(int, int);
+  public void disableColor();
+  public void setNormal(float, float, float);
+  public void setTranslation(double, double, double);
+  public void addTranslation(float, float, float);
+}
+
+##### net.minecraft.client.renderer.OpenGlHelper
+Compiled from "OpenGlHelper.java"
+public class net.minecraft.client.renderer.OpenGlHelper {
+  public static boolean openGL21;
+  public static int defaultTexUnit;
+  public static int lightmapTexUnit;
+  public static boolean field_153197_d;
+  public static int field_153198_e;
+  public static int field_153199_f;
+  public static int field_153200_g;
+  public static int field_153201_h;
+  public static int field_153202_i;
+  public static int field_153203_j;
+  public static int field_153204_k;
+  public static int field_153205_l;
+  public static int field_153206_m;
+  public static boolean framebufferSupported;
+  public static int field_153207_o;
+  public static int field_153208_p;
+  public static int field_153209_q;
+  public static int field_153210_r;
+  public static boolean anisotropicFilteringSupported;
+  public static int anisotropicFilteringMax;
+  public static boolean field_153211_u;
+  public static boolean shadersSupported;
+  public static float lastBrightnessX;
+  public static float lastBrightnessY;
+  public net.minecraft.client.renderer.OpenGlHelper();
+  public static void initializeTextures();
+  public static boolean func_153193_b();
+  public static java.lang.String func_153172_c();
+  public static int func_153175_a(int, int);
+  public static void func_153178_b(int, int);
+  public static void func_153180_a(int);
+  public static int func_153195_b(int);
+  public static void func_153169_a(int, java.nio.ByteBuffer);
+  public static void func_153170_c(int);
+  public static int func_153157_c(int, int);
+  public static java.lang.String func_153158_d(int, int);
+  public static java.lang.String func_153166_e(int, int);
+  public static void func_153161_d(int);
+  public static int func_153183_d();
+  public static void func_153187_e(int);
+  public static void func_153179_f(int);
+  public static int func_153194_a(int, java.lang.CharSequence);
+  public static void func_153181_a(int, java.nio.IntBuffer);
+  public static void func_153163_f(int, int);
+  public static void func_153168_a(int, java.nio.FloatBuffer);
+  public static void func_153182_b(int, java.nio.IntBuffer);
+  public static void func_153177_b(int, java.nio.FloatBuffer);
+  public static void func_153192_c(int, java.nio.IntBuffer);
+  public static void func_153191_c(int, java.nio.FloatBuffer);
+  public static void func_153162_d(int, java.nio.IntBuffer);
+  public static void func_153159_d(int, java.nio.FloatBuffer);
+  public static void func_153173_a(int, boolean, java.nio.FloatBuffer);
+  public static void func_153189_b(int, boolean, java.nio.FloatBuffer);
+  public static void func_153160_c(int, boolean, java.nio.FloatBuffer);
+  public static int func_153164_b(int, java.lang.CharSequence);
+  public static void func_153171_g(int, int);
+  public static void func_153176_h(int, int);
+  public static void func_153184_g(int);
+  public static void func_153174_h(int);
+  public static int func_153165_e();
+  public static int func_153185_f();
+  public static void func_153186_a(int, int, int, int);
+  public static void func_153190_b(int, int, int, int);
+  public static int func_153167_i(int);
+  public static void func_153188_a(int, int, int, int, int);
+  public static void setActiveTexture(int);
+  public static void setClientActiveTexture(int);
+  public static void setLightmapTextureCoords(int, float, float);
+  public static void glBlendFunc(int, int, int, int);
+  public static boolean isFramebufferEnabled();
+}
+
+##### net.minecraft.client.settings.KeyBinding
+Compiled from "KeyBinding.java"
+public class net.minecraft.client.settings.KeyBinding implements java.lang.Comparable {
+  public static void onTick(int);
+  public static void setKeyBindState(int, boolean);
+  public static void unPressAllKeys();
+  public static void resetKeyBindingArrayAndHash();
+  public static java.util.Set<java.lang.String> getKeybinds();
+  public net.minecraft.client.settings.KeyBinding(java.lang.String, int, java.lang.String);
+  public boolean getIsKeyPressed();
+  public java.lang.String getKeyCategory();
+  public boolean isPressed();
+  public java.lang.String getKeyDescription();
+  public int getKeyCodeDefault();
+  public int getKeyCode();
+  public void setKeyCode(int);
+  public int compareTo(net.minecraft.client.settings.KeyBinding);
+  public int compareTo(java.lang.Object);
+}
+
+##### net.minecraft.client.settings.GameSettings
+Compiled from "GameSettings.java"
+public class net.minecraft.client.settings.GameSettings {
+  public float mouseSensitivity;
+  public boolean invertMouse;
+  public int renderDistanceChunks;
+  public boolean viewBobbing;
+  public boolean anaglyph;
+  public boolean advancedOpengl;
+  public boolean fboEnable;
+  public int limitFramerate;
+  public boolean fancyGraphics;
+  public int ambientOcclusion;
+  public boolean clouds;
+  public java.util.List<java.lang.String> resourcePacks;
+  public net.minecraft.entity.player.EntityPlayer$EnumChatVisibility chatVisibility;
+  public boolean chatColours;
+  public boolean chatLinks;
+  public boolean chatLinksPrompt;
+  public float chatOpacity;
+  public boolean snooperEnabled;
+  public boolean fullScreen;
+  public boolean enableVsync;
+  public boolean hideServerAddress;
+  public boolean advancedItemTooltips;
+  public boolean pauseOnLostFocus;
+  public boolean showCape;
+  public boolean touchscreen;
+  public int overrideWidth;
+  public int overrideHeight;
+  public boolean heldItemTooltips;
+  public float chatScale;
+  public float chatWidth;
+  public float chatHeightUnfocused;
+  public float chatHeightFocused;
+  public boolean showInventoryAchievementHint;
+  public int mipmapLevels;
+  public int anisotropicFiltering;
+  public float field_152400_J;
+  public float field_152401_K;
+  public float field_152402_L;
+  public float field_152403_M;
+  public float field_152404_N;
+  public int field_152405_O;
+  public boolean field_152406_P;
+  public java.lang.String field_152407_Q;
+  public int field_152408_R;
+  public int field_152409_S;
+  public int field_152410_T;
+  public net.minecraft.client.settings.KeyBinding keyBindForward;
+  public net.minecraft.client.settings.KeyBinding keyBindLeft;
+  public net.minecraft.client.settings.KeyBinding keyBindBack;
+  public net.minecraft.client.settings.KeyBinding keyBindRight;
+  public net.minecraft.client.settings.KeyBinding keyBindJump;
+  public net.minecraft.client.settings.KeyBinding keyBindSneak;
+  public net.minecraft.client.settings.KeyBinding keyBindInventory;
+  public net.minecraft.client.settings.KeyBinding keyBindUseItem;
+  public net.minecraft.client.settings.KeyBinding keyBindDrop;
+  public net.minecraft.client.settings.KeyBinding keyBindAttack;
+  public net.minecraft.client.settings.KeyBinding keyBindPickBlock;
+  public net.minecraft.client.settings.KeyBinding keyBindSprint;
+  public net.minecraft.client.settings.KeyBinding keyBindChat;
+  public net.minecraft.client.settings.KeyBinding keyBindPlayerList;
+  public net.minecraft.client.settings.KeyBinding keyBindCommand;
+  public net.minecraft.client.settings.KeyBinding keyBindScreenshot;
+  public net.minecraft.client.settings.KeyBinding keyBindTogglePerspective;
+  public net.minecraft.client.settings.KeyBinding keyBindSmoothCamera;
+  public net.minecraft.client.settings.KeyBinding field_152395_am;
+  public net.minecraft.client.settings.KeyBinding field_152396_an;
+  public net.minecraft.client.settings.KeyBinding field_152397_ao;
+  public net.minecraft.client.settings.KeyBinding field_152398_ap;
+  public net.minecraft.client.settings.KeyBinding field_152399_aq;
+  public net.minecraft.client.settings.KeyBinding[] keyBindsHotbar;
+  public net.minecraft.client.settings.KeyBinding[] keyBindings;
+  public net.minecraft.world.EnumDifficulty difficulty;
+  public boolean hideGUI;
+  public int thirdPersonView;
+  public boolean showDebugInfo;
+  public boolean showDebugProfilerChart;
+  public java.lang.String lastServer;
+  public boolean noclip;
+  public boolean smoothCamera;
+  public boolean debugCamEnable;
+  public float noclipRate;
+  public float debugCamRate;
+  public float fovSetting;
+  public float gammaSetting;
+  public float saturation;
+  public int guiScale;
+  public int particleSetting;
+  public java.lang.String language;
+  public boolean forceUnicodeFont;
+  public net.minecraft.client.settings.GameSettings(net.minecraft.client.Minecraft, java.io.File);
+  public net.minecraft.client.settings.GameSettings();
+  public static java.lang.String getKeyDisplayString(int);
+  public static boolean isKeyDown(net.minecraft.client.settings.KeyBinding);
+  public void setOptionKeyBinding(net.minecraft.client.settings.KeyBinding, int);
+  public void setOptionFloatValue(net.minecraft.client.settings.GameSettings$Options, float);
+  public void setOptionValue(net.minecraft.client.settings.GameSettings$Options, int);
+  public float getOptionFloatValue(net.minecraft.client.settings.GameSettings$Options);
+  public boolean getOptionOrdinalValue(net.minecraft.client.settings.GameSettings$Options);
+  public java.lang.String getKeyBinding(net.minecraft.client.settings.GameSettings$Options);
+  public void loadOptions();
+  public void saveOptions();
+  public float getSoundLevel(net.minecraft.client.audio.SoundCategory);
+  public void setSoundLevel(net.minecraft.client.audio.SoundCategory, float);
+  public void sendSettingsToServer();
+  public boolean shouldRenderClouds();
+}
+
+##### net.minecraft.client.resources.I18n
+Compiled from "I18n.java"
+public class net.minecraft.client.resources.I18n {
+  public net.minecraft.client.resources.I18n();
+  public static java.lang.String format(java.lang.String, java.lang.Object...);
+}
+
+##### net.minecraft.client.multiplayer.WorldClient
+Compiled from "WorldClient.java"
+public class net.minecraft.client.multiplayer.WorldClient extends net.minecraft.world.World {
+  public net.minecraft.client.multiplayer.WorldClient(net.minecraft.client.network.NetHandlerPlayClient, net.minecraft.world.WorldSettings, int, net.minecraft.world.EnumDifficulty, net.minecraft.profiler.Profiler);
+  public void tick();
+  public void invalidateBlockReceiveRegion(int, int, int, int, int, int);
+  public void doPreChunk(int, int, boolean);
+  public boolean spawnEntityInWorld(net.minecraft.entity.Entity);
+  public void removeEntity(net.minecraft.entity.Entity);
+  public void onEntityAdded(net.minecraft.entity.Entity);
+  public void onEntityRemoved(net.minecraft.entity.Entity);
+  public void addEntityToWorld(int, net.minecraft.entity.Entity);
+  public net.minecraft.entity.Entity getEntityByID(int);
+  public net.minecraft.entity.Entity removeEntityFromWorld(int);
+  public boolean func_147492_c(int, int, int, net.minecraft.block.Block, int);
+  public void sendQuittingDisconnectingPacket();
+  public void updateWeatherBody();
+  public void doVoidFogParticles(int, int, int);
+  public void removeAllEntities();
+  public net.minecraft.crash.CrashReportCategory addWorldInfoToCrashReport(net.minecraft.crash.CrashReport);
+  public void playSound(double, double, double, java.lang.String, float, float, boolean);
+  public void makeFireworks(double, double, double, double, double, double, net.minecraft.nbt.NBTTagCompound);
+  public void setWorldScoreboard(net.minecraft.scoreboard.Scoreboard);
+  public void setWorldTime(long);
+}
+
+##### net.minecraft.client.entity.EntityClientPlayerMP
+Compiled from "EntityClientPlayerMP.java"
+public class net.minecraft.client.entity.EntityClientPlayerMP extends net.minecraft.client.entity.EntityPlayerSP {
+  public final net.minecraft.client.network.NetHandlerPlayClient sendQueue;
+  public net.minecraft.client.entity.EntityClientPlayerMP(net.minecraft.client.Minecraft, net.minecraft.world.World, net.minecraft.util.Session, net.minecraft.client.network.NetHandlerPlayClient, net.minecraft.stats.StatFileWriter);
+  public boolean attackEntityFrom(net.minecraft.util.DamageSource, float);
+  public void heal(float);
+  public void mountEntity(net.minecraft.entity.Entity);
+  public void onUpdate();
+  public void sendMotionUpdates();
+  public net.minecraft.entity.item.EntityItem dropOneItem(boolean);
+  public void joinEntityItemWithWorld(net.minecraft.entity.item.EntityItem);
+  public void sendChatMessage(java.lang.String);
+  public void swingItem();
+  public void respawnPlayer();
+  public void closeScreen();
+  public void closeScreenNoPacket();
+  public void setPlayerSPHealth(float);
+  public void addStat(net.minecraft.stats.StatBase, int);
+  public void sendPlayerAbilities();
+  public void func_110322_i();
+  public void func_142020_c(java.lang.String);
+  public java.lang.String func_142021_k();
+  public net.minecraft.stats.StatFileWriter getStatFileWriter();
+}
+
+##### net.minecraft.entity.Entity
+Compiled from "Entity.java"
+public abstract class net.minecraft.entity.Entity {
+  public double renderDistanceWeight;
+  public boolean preventEntitySpawning;
+  public net.minecraft.entity.Entity riddenByEntity;
+  public net.minecraft.entity.Entity ridingEntity;
+  public boolean forceSpawn;
+  public net.minecraft.world.World worldObj;
+  public double prevPosX;
+  public double prevPosY;
+  public double prevPosZ;
+  public double posX;
+  public double posY;
+  public double posZ;
+  public double motionX;
+  public double motionY;
+  public double motionZ;
+  public float rotationYaw;
+  public float rotationPitch;
+  public float prevRotationYaw;
+  public float prevRotationPitch;
+  public final net.minecraft.util.AxisAlignedBB boundingBox;
+  public boolean onGround;
+  public boolean isCollidedHorizontally;
+  public boolean isCollidedVertically;
+  public boolean isCollided;
+  public boolean velocityChanged;
+  public boolean field_70135_K;
+  public boolean isDead;
+  public float yOffset;
+  public float width;
+  public float height;
+  public float prevDistanceWalkedModified;
+  public float distanceWalkedModified;
+  public float distanceWalkedOnStepModified;
+  public float fallDistance;
+  public double lastTickPosX;
+  public double lastTickPosY;
+  public double lastTickPosZ;
+  public float ySize;
+  public float stepHeight;
+  public boolean noClip;
+  public float entityCollisionReduction;
+  public int ticksExisted;
+  public int fireResistance;
+  public int hurtResistantTime;
+  public boolean addedToChunk;
+  public int chunkCoordX;
+  public int chunkCoordY;
+  public int chunkCoordZ;
+  public int serverPosX;
+  public int serverPosY;
+  public int serverPosZ;
+  public boolean ignoreFrustumCheck;
+  public boolean isAirBorne;
+  public int timeUntilPortal;
+  public int dimension;
+  public net.minecraft.entity.Entity$EnumEntitySize myEntitySize;
+  public boolean captureDrops;
+  public java.util.ArrayList<net.minecraft.entity.item.EntityItem> capturedDrops;
+  public int getEntityId();
+  public void setEntityId(int);
+  public net.minecraft.entity.Entity(net.minecraft.world.World);
+  public net.minecraft.entity.DataWatcher getDataWatcher();
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public void setDead();
+  public void setPosition(double, double, double);
+  public void setAngles(float, float);
+  public void onUpdate();
+  public void onEntityUpdate();
+  public int getMaxInPortalTime();
+  public void setFire(int);
+  public void extinguish();
+  public boolean isOffsetPositionInLiquid(double, double, double);
+  public void moveEntity(double, double, double);
+  public void playSound(java.lang.String, float, float);
+  public net.minecraft.util.AxisAlignedBB getBoundingBox();
+  public final boolean isImmuneToFire();
+  public boolean isWet();
+  public boolean isInWater();
+  public boolean handleWaterMovement();
+  public boolean isInsideOfMaterial(net.minecraft.block.material.Material);
+  public float getEyeHeight();
+  public boolean handleLavaMovement();
+  public void moveFlying(float, float, float);
+  public int getBrightnessForRender(float);
+  public float getBrightness(float);
+  public void setWorld(net.minecraft.world.World);
+  public void setPositionAndRotation(double, double, double, float, float);
+  public void setLocationAndAngles(double, double, double, float, float);
+  public float getDistanceToEntity(net.minecraft.entity.Entity);
+  public double getDistanceSq(double, double, double);
+  public double getDistance(double, double, double);
+  public double getDistanceSqToEntity(net.minecraft.entity.Entity);
+  public void onCollideWithPlayer(net.minecraft.entity.player.EntityPlayer);
+  public void applyEntityCollision(net.minecraft.entity.Entity);
+  public void addVelocity(double, double, double);
+  public boolean attackEntityFrom(net.minecraft.util.DamageSource, float);
+  public boolean canBeCollidedWith();
+  public boolean canBePushed();
+  public void addToPlayerScore(net.minecraft.entity.Entity, int);
+  public boolean isInRangeToRender3d(double, double, double);
+  public boolean isInRangeToRenderDist(double);
+  public boolean writeMountToNBT(net.minecraft.nbt.NBTTagCompound);
+  public boolean writeToNBTOptional(net.minecraft.nbt.NBTTagCompound);
+  public void writeToNBT(net.minecraft.nbt.NBTTagCompound);
+  public void readFromNBT(net.minecraft.nbt.NBTTagCompound);
+  public void onChunkLoad();
+  public net.minecraft.entity.item.EntityItem dropItem(net.minecraft.item.Item, int);
+  public net.minecraft.entity.item.EntityItem func_145778_a(net.minecraft.item.Item, int, float);
+  public net.minecraft.entity.item.EntityItem entityDropItem(net.minecraft.item.ItemStack, float);
+  public float getShadowSize();
+  public boolean isEntityAlive();
+  public boolean isEntityInsideOpaqueBlock();
+  public boolean interactFirst(net.minecraft.entity.player.EntityPlayer);
+  public net.minecraft.util.AxisAlignedBB getCollisionBox(net.minecraft.entity.Entity);
+  public void updateRidden();
+  public void updateRiderPosition();
+  public double getYOffset();
+  public double getMountedYOffset();
+  public void mountEntity(net.minecraft.entity.Entity);
+  public void setPositionAndRotation2(double, double, double, float, float, int);
+  public float getCollisionBorderSize();
+  public net.minecraft.util.Vec3 getLookVec();
+  public void setInPortal();
+  public int getPortalCooldown();
+  public void setVelocity(double, double, double);
+  public void handleHealthUpdate(byte);
+  public void performHurtAnimation();
+  public net.minecraft.item.ItemStack[] getLastActiveItems();
+  public void setCurrentItemOrArmor(int, net.minecraft.item.ItemStack);
+  public boolean isBurning();
+  public boolean isRiding();
+  public boolean isSneaking();
+  public void setSneaking(boolean);
+  public boolean isSprinting();
+  public void setSprinting(boolean);
+  public boolean isInvisible();
+  public boolean isInvisibleToPlayer(net.minecraft.entity.player.EntityPlayer);
+  public void setInvisible(boolean);
+  public boolean isEating();
+  public void setEating(boolean);
+  public int getAir();
+  public void setAir(int);
+  public void onStruckByLightning(net.minecraft.entity.effect.EntityLightningBolt);
+  public void onKillEntity(net.minecraft.entity.EntityLivingBase);
+  public void setInWeb();
+  public java.lang.String getCommandSenderName();
+  public net.minecraft.entity.Entity[] getParts();
+  public boolean isEntityEqual(net.minecraft.entity.Entity);
+  public float getRotationYawHead();
+  public void setRotationYawHead(float);
+  public boolean canAttackWithItem();
+  public boolean hitByEntity(net.minecraft.entity.Entity);
+  public java.lang.String toString();
+  public boolean isEntityInvulnerable();
+  public void copyLocationAndAnglesFrom(net.minecraft.entity.Entity);
+  public void copyDataFrom(net.minecraft.entity.Entity, boolean);
+  public void travelToDimension(int);
+  public float func_145772_a(net.minecraft.world.Explosion, net.minecraft.world.World, int, int, int, net.minecraft.block.Block);
+  public boolean func_145774_a(net.minecraft.world.Explosion, net.minecraft.world.World, int, int, int, net.minecraft.block.Block, float);
+  public int getMaxSafePointTries();
+  public int getTeleportDirection();
+  public boolean doesEntityNotTriggerPressurePlate();
+  public void addEntityCrashInfo(net.minecraft.crash.CrashReportCategory);
+  public boolean canRenderOnFire();
+  public java.util.UUID getUniqueID();
+  public boolean isPushedByWater();
+  public net.minecraft.util.IChatComponent func_145748_c_();
+  public void func_145781_i(int);
+  public net.minecraft.nbt.NBTTagCompound getEntityData();
+  public boolean shouldRiderSit();
+  public net.minecraft.item.ItemStack getPickedResult(net.minecraft.util.MovingObjectPosition);
+  public java.util.UUID getPersistentID();
+  public final void resetEntityId();
+  public boolean shouldRenderInPass(int);
+  public boolean isCreatureType(net.minecraft.entity.EnumCreatureType, boolean);
+  public java.lang.String registerExtendedProperties(java.lang.String, net.minecraftforge.common.IExtendedEntityProperties);
+  public net.minecraftforge.common.IExtendedEntityProperties getExtendedProperties(java.lang.String);
+  public boolean canRiderInteract();
+  public boolean shouldDismountInWater(net.minecraft.entity.Entity);
+}
+
+##### net.minecraft.entity.EntityList
+Compiled from "EntityList.java"
+public class net.minecraft.entity.EntityList {
+  public static java.util.Map<java.lang.String, java.lang.Class<? extends net.minecraft.entity.Entity>> stringToClassMapping;
+  public static java.util.Map<java.lang.Class<? extends net.minecraft.entity.Entity>, java.lang.String> classToStringMapping;
+  public static java.util.Map<java.lang.Integer, java.lang.Class<? extends net.minecraft.entity.Entity>> IDtoClassMapping;
+  public static java.util.HashMap<java.lang.Integer, net.minecraft.entity.EntityList$EntityEggInfo> entityEggs;
+  public net.minecraft.entity.EntityList();
+  public static void addMapping(java.lang.Class<? extends net.minecraft.entity.Entity>, java.lang.String, int);
+  public static void addMapping(java.lang.Class<? extends net.minecraft.entity.Entity>, java.lang.String, int, int, int);
+  public static net.minecraft.entity.Entity createEntityByName(java.lang.String, net.minecraft.world.World);
+  public static net.minecraft.entity.Entity createEntityFromNBT(net.minecraft.nbt.NBTTagCompound, net.minecraft.world.World);
+  public static net.minecraft.entity.Entity createEntityByID(int, net.minecraft.world.World);
+  public static int getEntityID(net.minecraft.entity.Entity);
+  public static java.lang.Class<? extends net.minecraft.entity.Entity> getClassFromID(int);
+  public static java.lang.String getEntityString(net.minecraft.entity.Entity);
+  public static java.lang.String getStringFromID(int);
+  public static void func_151514_a();
+  public static java.util.Set<java.lang.String> func_151515_b();
+}
+
+##### net.minecraft.entity.player.EntityPlayer
+Compiled from "EntityPlayer.java"
+public abstract class net.minecraft.entity.player.EntityPlayer extends net.minecraft.entity.EntityLivingBase implements net.minecraft.command.ICommandSender {
+  public static final java.lang.String PERSISTED_NBT_TAG;
+  public net.minecraft.entity.player.InventoryPlayer inventory;
+  public net.minecraft.inventory.Container inventoryContainer;
+  public net.minecraft.inventory.Container openContainer;
+  public float prevCameraYaw;
+  public float cameraYaw;
+  public int xpCooldown;
+  public double field_71091_bM;
+  public double field_71096_bN;
+  public double field_71097_bO;
+  public double field_71094_bP;
+  public double field_71095_bQ;
+  public double field_71085_bR;
+  public net.minecraft.util.ChunkCoordinates playerLocation;
+  public float field_71079_bU;
+  public float field_71082_cx;
+  public float field_71089_bV;
+  public net.minecraft.entity.player.PlayerCapabilities capabilities;
+  public int experienceLevel;
+  public int experienceTotal;
+  public float experience;
+  public net.minecraft.entity.projectile.EntityFishHook fishEntity;
+  public float eyeHeight;
+  public net.minecraft.entity.player.EntityPlayer(net.minecraft.world.World, com.mojang.authlib.GameProfile);
+  public net.minecraft.item.ItemStack getItemInUse();
+  public int getItemInUseCount();
+  public boolean isUsingItem();
+  public int getItemInUseDuration();
+  public void stopUsingItem();
+  public void clearItemInUse();
+  public boolean isBlocking();
+  public void onUpdate();
+  public int getMaxInPortalTime();
+  public int getPortalCooldown();
+  public void playSound(java.lang.String, float, float);
+  public void handleHealthUpdate(byte);
+  public void closeScreen();
+  public void mountEntity(net.minecraft.entity.Entity);
+  public void updateRidden();
+  public void preparePlayerToSpawn();
+  public void onLivingUpdate();
+  public int getScore();
+  public void setScore(int);
+  public void addScore(int);
+  public void onDeath(net.minecraft.util.DamageSource);
+  public void addToPlayerScore(net.minecraft.entity.Entity, int);
+  public net.minecraft.entity.item.EntityItem dropOneItem(boolean);
+  public net.minecraft.entity.item.EntityItem dropPlayerItemWithRandomChoice(net.minecraft.item.ItemStack, boolean);
+  public net.minecraft.entity.item.EntityItem func_146097_a(net.minecraft.item.ItemStack, boolean, boolean);
+  public void joinEntityItemWithWorld(net.minecraft.entity.item.EntityItem);
+  public float getCurrentPlayerStrVsBlock(net.minecraft.block.Block, boolean);
+  public float getBreakSpeed(net.minecraft.block.Block, boolean, int);
+  public float getBreakSpeed(net.minecraft.block.Block, boolean, int, int, int, int);
+  public boolean canHarvestBlock(net.minecraft.block.Block);
+  public void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound);
+  public void writeEntityToNBT(net.minecraft.nbt.NBTTagCompound);
+  public void displayGUIChest(net.minecraft.inventory.IInventory);
+  public void func_146093_a(net.minecraft.tileentity.TileEntityHopper);
+  public void displayGUIHopperMinecart(net.minecraft.entity.item.EntityMinecartHopper);
+  public void displayGUIHorse(net.minecraft.entity.passive.EntityHorse, net.minecraft.inventory.IInventory);
+  public void displayGUIEnchantment(int, int, int, java.lang.String);
+  public void displayGUIAnvil(int, int, int);
+  public void displayGUIWorkbench(int, int, int);
+  public float getEyeHeight();
+  public boolean attackEntityFrom(net.minecraft.util.DamageSource, float);
+  public boolean canAttackPlayer(net.minecraft.entity.player.EntityPlayer);
+  public int getTotalArmorValue();
+  public float getArmorVisibility();
+  public void func_146101_a(net.minecraft.tileentity.TileEntityFurnace);
+  public void func_146102_a(net.minecraft.tileentity.TileEntityDispenser);
+  public void func_146100_a(net.minecraft.tileentity.TileEntity);
+  public void func_146095_a(net.minecraft.command.server.CommandBlockLogic);
+  public void func_146098_a(net.minecraft.tileentity.TileEntityBrewingStand);
+  public void func_146104_a(net.minecraft.tileentity.TileEntityBeacon);
+  public void displayGUIMerchant(net.minecraft.entity.IMerchant, java.lang.String);
+  public void displayGUIBook(net.minecraft.item.ItemStack);
+  public boolean interactWith(net.minecraft.entity.Entity);
+  public net.minecraft.item.ItemStack getCurrentEquippedItem();
+  public void destroyCurrentEquippedItem();
+  public double getYOffset();
+  public void attackTargetEntityWithCurrentItem(net.minecraft.entity.Entity);
+  public void onCriticalHit(net.minecraft.entity.Entity);
+  public void onEnchantmentCritical(net.minecraft.entity.Entity);
+  public void respawnPlayer();
+  public void setDead();
+  public boolean isEntityInsideOpaqueBlock();
+  public com.mojang.authlib.GameProfile getGameProfile();
+  public net.minecraft.entity.player.EntityPlayer$EnumStatus sleepInBedAt(int, int, int);
+  public void wakeUpPlayer(boolean, boolean, boolean);
+  public static net.minecraft.util.ChunkCoordinates verifyRespawnCoordinates(net.minecraft.world.World, net.minecraft.util.ChunkCoordinates, boolean);
+  public float getBedOrientationInDegrees();
+  public boolean isPlayerSleeping();
+  public boolean isPlayerFullyAsleep();
+  public int getSleepTimer();
+  public void addChatComponentMessage(net.minecraft.util.IChatComponent);
+  public net.minecraft.util.ChunkCoordinates getBedLocation();
+  public boolean isSpawnForced();
+  public void setSpawnChunk(net.minecraft.util.ChunkCoordinates, boolean);
+  public void triggerAchievement(net.minecraft.stats.StatBase);
+  public void addStat(net.minecraft.stats.StatBase, int);
+  public void jump();
+  public void moveEntityWithHeading(float, float);
+  public float getAIMoveSpeed();
+  public void addMovementStat(double, double, double);
+  public void onKillEntity(net.minecraft.entity.EntityLivingBase);
+  public void setInWeb();
+  public net.minecraft.util.IIcon getItemIcon(net.minecraft.item.ItemStack, int);
+  public net.minecraft.item.ItemStack getCurrentArmor(int);
+  public void addExperience(int);
+  public void addExperienceLevel(int);
+  public int xpBarCap();
+  public void addExhaustion(float);
+  public net.minecraft.util.FoodStats getFoodStats();
+  public boolean canEat(boolean);
+  public boolean shouldHeal();
+  public void setItemInUse(net.minecraft.item.ItemStack, int);
+  public boolean isCurrentToolAdventureModeExempt(int, int, int);
+  public boolean canPlayerEdit(int, int, int, int, net.minecraft.item.ItemStack);
+  public boolean getAlwaysRenderNameTagForRender();
+  public void clonePlayer(net.minecraft.entity.player.EntityPlayer, boolean);
+  public void sendPlayerAbilities();
+  public void setGameType(net.minecraft.world.WorldSettings$GameType);
+  public java.lang.String getCommandSenderName();
+  public net.minecraft.world.World getEntityWorld();
+  public net.minecraft.inventory.InventoryEnderChest getInventoryEnderChest();
+  public net.minecraft.item.ItemStack getEquipmentInSlot(int);
+  public net.minecraft.item.ItemStack getHeldItem();
+  public void setCurrentItemOrArmor(int, net.minecraft.item.ItemStack);
+  public boolean isInvisibleToPlayer(net.minecraft.entity.player.EntityPlayer);
+  public net.minecraft.item.ItemStack[] getLastActiveItems();
+  public boolean getHideCape();
+  public boolean isPushedByWater();
+  public net.minecraft.scoreboard.Scoreboard getWorldScoreboard();
+  public net.minecraft.scoreboard.Team getTeam();
+  public net.minecraft.util.IChatComponent func_145748_c_();
+  public void setAbsorptionAmount(float);
+  public float getAbsorptionAmount();
+  public static java.util.UUID func_146094_a(com.mojang.authlib.GameProfile);
+  public void openGui(java.lang.Object, int, net.minecraft.world.World, int, int, int);
+  public net.minecraft.util.Vec3 getPosition(float);
+  public net.minecraft.util.ChunkCoordinates getBedLocation(int);
+  public boolean isSpawnForced(int);
+  public void setSpawnChunk(net.minecraft.util.ChunkCoordinates, boolean, int);
+  public float getDefaultEyeHeight();
+  public java.lang.String getDisplayName();
+  public void refreshDisplayName();
+}
+
+##### net.minecraft.block.Block
+Compiled from "Block.java"
+public class net.minecraft.block.Block {
+  public static final net.minecraft.util.RegistryNamespaced blockRegistry;
+  public static final net.minecraft.block.Block$SoundType soundTypeStone;
+  public static final net.minecraft.block.Block$SoundType soundTypeWood;
+  public static final net.minecraft.block.Block$SoundType soundTypeGravel;
+  public static final net.minecraft.block.Block$SoundType soundTypeGrass;
+  public static final net.minecraft.block.Block$SoundType soundTypePiston;
+  public static final net.minecraft.block.Block$SoundType soundTypeMetal;
+  public static final net.minecraft.block.Block$SoundType soundTypeGlass;
+  public static final net.minecraft.block.Block$SoundType soundTypeCloth;
+  public static final net.minecraft.block.Block$SoundType soundTypeSand;
+  public static final net.minecraft.block.Block$SoundType soundTypeSnow;
+  public static final net.minecraft.block.Block$SoundType soundTypeLadder;
+  public static final net.minecraft.block.Block$SoundType soundTypeAnvil;
+  public net.minecraft.block.Block$SoundType stepSound;
+  public float blockParticleGravity;
+  public float slipperiness;
+  public final cpw.mods.fml.common.registry.RegistryDelegate<net.minecraft.block.Block> delegate;
+  public static int getIdFromBlock(net.minecraft.block.Block);
+  public static net.minecraft.block.Block getBlockById(int);
+  public static net.minecraft.block.Block getBlockFromItem(net.minecraft.item.Item);
+  public static net.minecraft.block.Block getBlockFromName(java.lang.String);
+  public boolean func_149730_j();
+  public int getLightOpacity();
+  public boolean getCanBlockGrass();
+  public int getLightValue();
+  public boolean getUseNeighborBrightness();
+  public net.minecraft.block.material.Material getMaterial();
+  public net.minecraft.block.material.MapColor getMapColor(int);
+  public static void registerBlocks();
+  public net.minecraft.block.Block setStepSound(net.minecraft.block.Block$SoundType);
+  public net.minecraft.block.Block setLightOpacity(int);
+  public net.minecraft.block.Block setLightLevel(float);
+  public net.minecraft.block.Block setResistance(float);
+  public boolean isBlockNormalCube();
+  public boolean isNormalCube();
+  public boolean renderAsNormalBlock();
+  public boolean getBlocksMovement(net.minecraft.world.IBlockAccess, int, int, int);
+  public int getRenderType();
+  public net.minecraft.block.Block setHardness(float);
+  public net.minecraft.block.Block setBlockUnbreakable();
+  public float getBlockHardness(net.minecraft.world.World, int, int, int);
+  public net.minecraft.block.Block setTickRandomly(boolean);
+  public boolean getTickRandomly();
+  public boolean hasTileEntity();
+  public final void setBlockBounds(float, float, float, float, float, float);
+  public int getMixedBrightnessForBlock(net.minecraft.world.IBlockAccess, int, int, int);
+  public boolean shouldSideBeRendered(net.minecraft.world.IBlockAccess, int, int, int, int);
+  public boolean isBlockSolid(net.minecraft.world.IBlockAccess, int, int, int, int);
+  public net.minecraft.util.IIcon getIcon(net.minecraft.world.IBlockAccess, int, int, int, int);
+  public net.minecraft.util.IIcon getIcon(int, int);
+  public void addCollisionBoxesToList(net.minecraft.world.World, int, int, int, net.minecraft.util.AxisAlignedBB, java.util.List<net.minecraft.util.AxisAlignedBB>, net.minecraft.entity.Entity);
+  public net.minecraft.util.AxisAlignedBB getCollisionBoundingBoxFromPool(net.minecraft.world.World, int, int, int);
+  public final net.minecraft.util.IIcon getBlockTextureFromSide(int);
+  public net.minecraft.util.AxisAlignedBB getSelectedBoundingBoxFromPool(net.minecraft.world.World, int, int, int);
+  public boolean isOpaqueCube();
+  public boolean canCollideCheck(int, boolean);
+  public boolean isCollidable();
+  public void updateTick(net.minecraft.world.World, int, int, int, java.util.Random);
+  public void randomDisplayTick(net.minecraft.world.World, int, int, int, java.util.Random);
+  public void onBlockDestroyedByPlayer(net.minecraft.world.World, int, int, int, int);
+  public void onNeighborBlockChange(net.minecraft.world.World, int, int, int, net.minecraft.block.Block);
+  public int tickRate(net.minecraft.world.World);
+  public void onBlockAdded(net.minecraft.world.World, int, int, int);
+  public void breakBlock(net.minecraft.world.World, int, int, int, net.minecraft.block.Block, int);
+  public int quantityDropped(java.util.Random);
+  public net.minecraft.item.Item getItemDropped(int, java.util.Random, int);
+  public float getPlayerRelativeBlockHardness(net.minecraft.entity.player.EntityPlayer, net.minecraft.world.World, int, int, int);
+  public final void dropBlockAsItem(net.minecraft.world.World, int, int, int, int, int);
+  public void dropBlockAsItemWithChance(net.minecraft.world.World, int, int, int, int, float, int);
+  public void dropXpOnBlockBreak(net.minecraft.world.World, int, int, int, int);
+  public int damageDropped(int);
+  public float getExplosionResistance(net.minecraft.entity.Entity);
+  public net.minecraft.util.MovingObjectPosition collisionRayTrace(net.minecraft.world.World, int, int, int, net.minecraft.util.Vec3, net.minecraft.util.Vec3);
+  public void onBlockDestroyedByExplosion(net.minecraft.world.World, int, int, int, net.minecraft.world.Explosion);
+  public boolean canReplace(net.minecraft.world.World, int, int, int, int, net.minecraft.item.ItemStack);
+  public int getRenderBlockPass();
+  public boolean canPlaceBlockOnSide(net.minecraft.world.World, int, int, int, int);
+  public boolean canPlaceBlockAt(net.minecraft.world.World, int, int, int);
+  public boolean onBlockActivated(net.minecraft.world.World, int, int, int, net.minecraft.entity.player.EntityPlayer, int, float, float, float);
+  public void onEntityWalking(net.minecraft.world.World, int, int, int, net.minecraft.entity.Entity);
+  public int onBlockPlaced(net.minecraft.world.World, int, int, int, int, float, float, float, int);
+  public void onBlockClicked(net.minecraft.world.World, int, int, int, net.minecraft.entity.player.EntityPlayer);
+  public void velocityToAddToEntity(net.minecraft.world.World, int, int, int, net.minecraft.entity.Entity, net.minecraft.util.Vec3);
+  public void setBlockBoundsBasedOnState(net.minecraft.world.IBlockAccess, int, int, int);
+  public final double getBlockBoundsMinX();
+  public final double getBlockBoundsMaxX();
+  public final double getBlockBoundsMinY();
+  public final double getBlockBoundsMaxY();
+  public final double getBlockBoundsMinZ();
+  public final double getBlockBoundsMaxZ();
+  public int getBlockColor();
+  public int getRenderColor(int);
+  public int colorMultiplier(net.minecraft.world.IBlockAccess, int, int, int);
+  public int isProvidingWeakPower(net.minecraft.world.IBlockAccess, int, int, int, int);
+  public boolean canProvidePower();
+  public void onEntityCollidedWithBlock(net.minecraft.world.World, int, int, int, net.minecraft.entity.Entity);
+  public int isProvidingStrongPower(net.minecraft.world.IBlockAccess, int, int, int, int);
+  public void setBlockBoundsForItemRender();
+  public void harvestBlock(net.minecraft.world.World, net.minecraft.entity.player.EntityPlayer, int, int, int, int);
+  public int quantityDroppedWithBonus(int, java.util.Random);
+  public boolean canBlockStay(net.minecraft.world.World, int, int, int);
+  public void onBlockPlacedBy(net.minecraft.world.World, int, int, int, net.minecraft.entity.EntityLivingBase, net.minecraft.item.ItemStack);
+  public void onPostBlockPlaced(net.minecraft.world.World, int, int, int, int);
+  public net.minecraft.block.Block setBlockName(java.lang.String);
+  public java.lang.String getLocalizedName();
+  public java.lang.String getUnlocalizedName();
+  public boolean onBlockEventReceived(net.minecraft.world.World, int, int, int, int, int);
+  public boolean getEnableStats();
+  public int getMobilityFlag();
+  public float getAmbientOcclusionLightValue();
+  public void onFallenUpon(net.minecraft.world.World, int, int, int, net.minecraft.entity.Entity, float);
+  public net.minecraft.item.Item getItem(net.minecraft.world.World, int, int, int);
+  public int getDamageValue(net.minecraft.world.World, int, int, int);
+  public void getSubBlocks(net.minecraft.item.Item, net.minecraft.creativetab.CreativeTabs, java.util.List<net.minecraft.item.ItemStack>);
+  public net.minecraft.block.Block setCreativeTab(net.minecraft.creativetab.CreativeTabs);
+  public void onBlockHarvested(net.minecraft.world.World, int, int, int, int, net.minecraft.entity.player.EntityPlayer);
+  public net.minecraft.creativetab.CreativeTabs getCreativeTabToDisplayOn();
+  public void onBlockPreDestroy(net.minecraft.world.World, int, int, int, int);
+  public void fillWithRain(net.minecraft.world.World, int, int, int);
+  public boolean isFlowerPot();
+  public boolean func_149698_L();
+  public boolean canDropFromExplosion(net.minecraft.world.Explosion);
+  public boolean isAssociatedBlock(net.minecraft.block.Block);
+  public static boolean isEqualTo(net.minecraft.block.Block, net.minecraft.block.Block);
+  public boolean hasComparatorInputOverride();
+  public int getComparatorInputOverride(net.minecraft.world.World, int, int, int, int);
+  public net.minecraft.block.Block setBlockTextureName(java.lang.String);
+  public net.minecraft.util.IIcon func_149735_b(int, int);
+  public void registerBlockIcons(net.minecraft.client.renderer.texture.IIconRegister);
+  public java.lang.String getItemIconName();
+  public int getLightValue(net.minecraft.world.IBlockAccess, int, int, int);
+  public boolean isLadder(net.minecraft.world.IBlockAccess, int, int, int, net.minecraft.entity.EntityLivingBase);
+  public boolean isNormalCube(net.minecraft.world.IBlockAccess, int, int, int);
+  public boolean isSideSolid(net.minecraft.world.IBlockAccess, int, int, int, net.minecraftforge.common.util.ForgeDirection);
+  public boolean isReplaceable(net.minecraft.world.IBlockAccess, int, int, int);
+  public boolean isBurning(net.minecraft.world.IBlockAccess, int, int, int);
+  public boolean isAir(net.minecraft.world.IBlockAccess, int, int, int);
+  public boolean canHarvestBlock(net.minecraft.entity.player.EntityPlayer, int);
+  public boolean removedByPlayer(net.minecraft.world.World, net.minecraft.entity.player.EntityPlayer, int, int, int, boolean);
+  public boolean removedByPlayer(net.minecraft.world.World, net.minecraft.entity.player.EntityPlayer, int, int, int);
+  public int getFlammability(net.minecraft.world.IBlockAccess, int, int, int, net.minecraftforge.common.util.ForgeDirection);
+  public boolean isFlammable(net.minecraft.world.IBlockAccess, int, int, int, net.minecraftforge.common.util.ForgeDirection);
+  public int getFireSpreadSpeed(net.minecraft.world.IBlockAccess, int, int, int, net.minecraftforge.common.util.ForgeDirection);
+  public boolean isFireSource(net.minecraft.world.World, int, int, int, net.minecraftforge.common.util.ForgeDirection);
+  public boolean hasTileEntity(int);
+  public net.minecraft.tileentity.TileEntity createTileEntity(net.minecraft.world.World, int);
+  public int quantityDropped(int, int, java.util.Random);
+  public java.util.ArrayList<net.minecraft.item.ItemStack> getDrops(net.minecraft.world.World, int, int, int, int, int);
+  public boolean canSilkHarvest(net.minecraft.world.World, net.minecraft.entity.player.EntityPlayer, int, int, int, int);
+  public boolean canCreatureSpawn(net.minecraft.entity.EnumCreatureType, net.minecraft.world.IBlockAccess, int, int, int);
+  public boolean isBed(net.minecraft.world.IBlockAccess, int, int, int, net.minecraft.entity.EntityLivingBase);
+  public net.minecraft.util.ChunkCoordinates getBedSpawnPosition(net.minecraft.world.IBlockAccess, int, int, int, net.minecraft.entity.player.EntityPlayer);
+  public void setBedOccupied(net.minecraft.world.IBlockAccess, int, int, int, net.minecraft.entity.player.EntityPlayer, boolean);
+  public int getBedDirection(net.minecraft.world.IBlockAccess, int, int, int);
+  public boolean isBedFoot(net.minecraft.world.IBlockAccess, int, int, int);
+  public void beginLeavesDecay(net.minecraft.world.World, int, int, int);
+  public boolean canSustainLeaves(net.minecraft.world.IBlockAccess, int, int, int);
+  public boolean isLeaves(net.minecraft.world.IBlockAccess, int, int, int);
+  public boolean canBeReplacedByLeaves(net.minecraft.world.IBlockAccess, int, int, int);
+  public boolean isWood(net.minecraft.world.IBlockAccess, int, int, int);
+  public boolean isReplaceableOreGen(net.minecraft.world.World, int, int, int, net.minecraft.block.Block);
+  public float getExplosionResistance(net.minecraft.entity.Entity, net.minecraft.world.World, int, int, int, double, double, double);
+  public void onBlockExploded(net.minecraft.world.World, int, int, int, net.minecraft.world.Explosion);
+  public boolean canConnectRedstone(net.minecraft.world.IBlockAccess, int, int, int, int);
+  public boolean canPlaceTorchOnTop(net.minecraft.world.World, int, int, int);
+  public boolean canRenderInPass(int);
+  public net.minecraft.item.ItemStack getPickBlock(net.minecraft.util.MovingObjectPosition, net.minecraft.world.World, int, int, int, net.minecraft.entity.player.EntityPlayer);
+  public net.minecraft.item.ItemStack getPickBlock(net.minecraft.util.MovingObjectPosition, net.minecraft.world.World, int, int, int);
+  public boolean isFoliage(net.minecraft.world.IBlockAccess, int, int, int);
+  public boolean addHitEffects(net.minecraft.world.World, net.minecraft.util.MovingObjectPosition, net.minecraft.client.particle.EffectRenderer);
+  public boolean addDestroyEffects(net.minecraft.world.World, int, int, int, int, net.minecraft.client.particle.EffectRenderer);
+  public boolean canSustainPlant(net.minecraft.world.IBlockAccess, int, int, int, net.minecraftforge.common.util.ForgeDirection, net.minecraftforge.common.IPlantable);
+  public void onPlantGrow(net.minecraft.world.World, int, int, int, int, int, int);
+  public boolean isFertile(net.minecraft.world.World, int, int, int);
+  public int getLightOpacity(net.minecraft.world.IBlockAccess, int, int, int);
+  public boolean canEntityDestroy(net.minecraft.world.IBlockAccess, int, int, int, net.minecraft.entity.Entity);
+  public boolean isBeaconBase(net.minecraft.world.IBlockAccess, int, int, int, int, int, int);
+  public boolean rotateBlock(net.minecraft.world.World, int, int, int, net.minecraftforge.common.util.ForgeDirection);
+  public net.minecraftforge.common.util.ForgeDirection[] getValidRotations(net.minecraft.world.World, int, int, int);
+  public float getEnchantPowerBonus(net.minecraft.world.World, int, int, int);
+  public boolean recolourBlock(net.minecraft.world.World, int, int, int, net.minecraftforge.common.util.ForgeDirection, int);
+  public int getExpDrop(net.minecraft.world.IBlockAccess, int, int);
+  public void onNeighborChange(net.minecraft.world.IBlockAccess, int, int, int, int, int, int);
+  public boolean shouldCheckWeakPower(net.minecraft.world.IBlockAccess, int, int, int, int);
+  public boolean getWeakChanges(net.minecraft.world.IBlockAccess, int, int, int);
+  public void setHarvestLevel(java.lang.String, int);
+  public void setHarvestLevel(java.lang.String, int, int);
+  public java.lang.String getHarvestTool(int);
+  public int getHarvestLevel(int);
+  public boolean isToolEffective(java.lang.String, int);
+}
+
+##### net.minecraft.item.Item
+Compiled from "Item.java"
+public class net.minecraft.item.Item {
+  public static final net.minecraft.util.RegistryNamespaced itemRegistry;
+  public final cpw.mods.fml.common.registry.RegistryDelegate<net.minecraft.item.Item> delegate;
+  public net.minecraft.item.Item();
+  public static int getIdFromItem(net.minecraft.item.Item);
+  public static net.minecraft.item.Item getItemById(int);
+  public static net.minecraft.item.Item getItemFromBlock(net.minecraft.block.Block);
+  public static void registerItems();
+  public net.minecraft.item.Item setMaxStackSize(int);
+  public int getSpriteNumber();
+  public net.minecraft.util.IIcon getIconFromDamage(int);
+  public net.minecraft.util.IIcon getIconIndex(net.minecraft.item.ItemStack);
+  public boolean onItemUse(net.minecraft.item.ItemStack, net.minecraft.entity.player.EntityPlayer, net.minecraft.world.World, int, int, int, int, float, float, float);
+  public float func_150893_a(net.minecraft.item.ItemStack, net.minecraft.block.Block);
+  public net.minecraft.item.ItemStack onItemRightClick(net.minecraft.item.ItemStack, net.minecraft.world.World, net.minecraft.entity.player.EntityPlayer);
+  public net.minecraft.item.ItemStack onEaten(net.minecraft.item.ItemStack, net.minecraft.world.World, net.minecraft.entity.player.EntityPlayer);
+  public int getItemStackLimit();
+  public int getMetadata(int);
+  public boolean getHasSubtypes();
+  public net.minecraft.item.Item setHasSubtypes(boolean);
+  public int getMaxDamage();
+  public net.minecraft.item.Item setMaxDamage(int);
+  public boolean isDamageable();
+  public boolean hitEntity(net.minecraft.item.ItemStack, net.minecraft.entity.EntityLivingBase, net.minecraft.entity.EntityLivingBase);
+  public boolean onBlockDestroyed(net.minecraft.item.ItemStack, net.minecraft.world.World, net.minecraft.block.Block, int, int, int, net.minecraft.entity.EntityLivingBase);
+  public boolean func_150897_b(net.minecraft.block.Block);
+  public boolean itemInteractionForEntity(net.minecraft.item.ItemStack, net.minecraft.entity.player.EntityPlayer, net.minecraft.entity.EntityLivingBase);
+  public net.minecraft.item.Item setFull3D();
+  public boolean isFull3D();
+  public boolean shouldRotateAroundWhenRendering();
+  public net.minecraft.item.Item setUnlocalizedName(java.lang.String);
+  public java.lang.String getUnlocalizedNameInefficiently(net.minecraft.item.ItemStack);
+  public java.lang.String getUnlocalizedName();
+  public java.lang.String getUnlocalizedName(net.minecraft.item.ItemStack);
+  public net.minecraft.item.Item setContainerItem(net.minecraft.item.Item);
+  public boolean doesContainerItemLeaveCraftingGrid(net.minecraft.item.ItemStack);
+  public boolean getShareTag();
+  public net.minecraft.item.Item getContainerItem();
+  public boolean hasContainerItem();
+  public int getColorFromItemStack(net.minecraft.item.ItemStack, int);
+  public void onUpdate(net.minecraft.item.ItemStack, net.minecraft.world.World, net.minecraft.entity.Entity, int, boolean);
+  public void onCreated(net.minecraft.item.ItemStack, net.minecraft.world.World, net.minecraft.entity.player.EntityPlayer);
+  public boolean isMap();
+  public net.minecraft.item.EnumAction getItemUseAction(net.minecraft.item.ItemStack);
+  public int getMaxItemUseDuration(net.minecraft.item.ItemStack);
+  public void onPlayerStoppedUsing(net.minecraft.item.ItemStack, net.minecraft.world.World, net.minecraft.entity.player.EntityPlayer, int);
+  public net.minecraft.item.Item setPotionEffect(java.lang.String);
+  public java.lang.String getPotionEffect(net.minecraft.item.ItemStack);
+  public boolean isPotionIngredient(net.minecraft.item.ItemStack);
+  public void addInformation(net.minecraft.item.ItemStack, net.minecraft.entity.player.EntityPlayer, java.util.List<java.lang.String>, boolean);
+  public java.lang.String getItemStackDisplayName(net.minecraft.item.ItemStack);
+  public boolean hasEffect(net.minecraft.item.ItemStack);
+  public net.minecraft.item.EnumRarity getRarity(net.minecraft.item.ItemStack);
+  public boolean isItemTool(net.minecraft.item.ItemStack);
+  public int getItemEnchantability();
+  public boolean requiresMultipleRenderPasses();
+  public net.minecraft.util.IIcon getIconFromDamageForRenderPass(int, int);
+  public void getSubItems(net.minecraft.item.Item, net.minecraft.creativetab.CreativeTabs, java.util.List<net.minecraft.item.ItemStack>);
+  public net.minecraft.item.Item setCreativeTab(net.minecraft.creativetab.CreativeTabs);
+  public net.minecraft.creativetab.CreativeTabs getCreativeTab();
+  public boolean canItemEditBlocks();
+  public boolean getIsRepairable(net.minecraft.item.ItemStack, net.minecraft.item.ItemStack);
+  public void registerIcons(net.minecraft.client.renderer.texture.IIconRegister);
+  public com.google.common.collect.Multimap<java.lang.String, net.minecraft.entity.ai.attributes.AttributeModifier> getItemAttributeModifiers();
+  public net.minecraft.item.Item setTextureName(java.lang.String);
+  public com.google.common.collect.Multimap<java.lang.String, net.minecraft.entity.ai.attributes.AttributeModifier> getAttributeModifiers(net.minecraft.item.ItemStack);
+  public boolean onDroppedByPlayer(net.minecraft.item.ItemStack, net.minecraft.entity.player.EntityPlayer);
+  public boolean onItemUseFirst(net.minecraft.item.ItemStack, net.minecraft.entity.player.EntityPlayer, net.minecraft.world.World, int, int, int, int, float, float, float);
+  public float getDigSpeed(net.minecraft.item.ItemStack, net.minecraft.block.Block, int);
+  public boolean isRepairable();
+  public net.minecraft.item.Item setNoRepair();
+  public boolean onBlockStartBreak(net.minecraft.item.ItemStack, int, int, int, net.minecraft.entity.player.EntityPlayer);
+  public void onUsingTick(net.minecraft.item.ItemStack, net.minecraft.entity.player.EntityPlayer, int);
+  public boolean onLeftClickEntity(net.minecraft.item.ItemStack, net.minecraft.entity.player.EntityPlayer, net.minecraft.entity.Entity);
+  public net.minecraft.util.IIcon getIcon(net.minecraft.item.ItemStack, int, net.minecraft.entity.player.EntityPlayer, net.minecraft.item.ItemStack, int);
+  public int getRenderPasses(int);
+  public net.minecraft.item.ItemStack getContainerItem(net.minecraft.item.ItemStack);
+  public boolean hasContainerItem(net.minecraft.item.ItemStack);
+  public int getEntityLifespan(net.minecraft.item.ItemStack, net.minecraft.world.World);
+  public boolean hasCustomEntity(net.minecraft.item.ItemStack);
+  public net.minecraft.entity.Entity createEntity(net.minecraft.world.World, net.minecraft.entity.Entity, net.minecraft.item.ItemStack);
+  public boolean onEntityItemUpdate(net.minecraft.entity.item.EntityItem);
+  public net.minecraft.creativetab.CreativeTabs[] getCreativeTabs();
+  public float getSmeltingExperience(net.minecraft.item.ItemStack);
+  public net.minecraft.util.IIcon getIcon(net.minecraft.item.ItemStack, int);
+  public net.minecraft.util.WeightedRandomChestContent getChestGenBase(net.minecraftforge.common.ChestGenHooks, java.util.Random, net.minecraft.util.WeightedRandomChestContent);
+  public boolean doesSneakBypassUse(net.minecraft.world.World, int, int, int, net.minecraft.entity.player.EntityPlayer);
+  public void onArmorTick(net.minecraft.world.World, net.minecraft.entity.player.EntityPlayer, net.minecraft.item.ItemStack);
+  public boolean isValidArmor(net.minecraft.item.ItemStack, int, net.minecraft.entity.Entity);
+  public boolean isBookEnchantable(net.minecraft.item.ItemStack, net.minecraft.item.ItemStack);
+  public java.lang.String getArmorTexture(net.minecraft.item.ItemStack, net.minecraft.entity.Entity, int, java.lang.String);
+  public net.minecraft.client.gui.FontRenderer getFontRenderer(net.minecraft.item.ItemStack);
+  public net.minecraft.client.model.ModelBiped getArmorModel(net.minecraft.entity.EntityLivingBase, net.minecraft.item.ItemStack, int);
+  public boolean onEntitySwing(net.minecraft.entity.EntityLivingBase, net.minecraft.item.ItemStack);
+  public void renderHelmetOverlay(net.minecraft.item.ItemStack, net.minecraft.entity.player.EntityPlayer, net.minecraft.client.gui.ScaledResolution, float, boolean, int, int);
+  public int getDamage(net.minecraft.item.ItemStack);
+  public int getDisplayDamage(net.minecraft.item.ItemStack);
+  public boolean showDurabilityBar(net.minecraft.item.ItemStack);
+  public double getDurabilityForDisplay(net.minecraft.item.ItemStack);
+  public int getMaxDamage(net.minecraft.item.ItemStack);
+  public boolean isDamaged(net.minecraft.item.ItemStack);
+  public void setDamage(net.minecraft.item.ItemStack, int);
+  public boolean canHarvestBlock(net.minecraft.block.Block, net.minecraft.item.ItemStack);
+  public boolean hasEffect(net.minecraft.item.ItemStack, int);
+  public int getItemStackLimit(net.minecraft.item.ItemStack);
+  public void setHarvestLevel(java.lang.String, int);
+  public java.util.Set<java.lang.String> getToolClasses(net.minecraft.item.ItemStack);
+  public int getHarvestLevel(net.minecraft.item.ItemStack, java.lang.String);
+  public int getItemEnchantability(net.minecraft.item.ItemStack);
+  public boolean isBeaconPayment(net.minecraft.item.ItemStack);
+}
+
+##### net.minecraft.item.ItemStack
+Compiled from "ItemStack.java"
+public final class net.minecraft.item.ItemStack {
+  public static final java.text.DecimalFormat field_111284_a;
+  public int stackSize;
+  public int animationsToGo;
+  public net.minecraft.nbt.NBTTagCompound stackTagCompound;
+  public net.minecraft.item.ItemStack(net.minecraft.block.Block);
+  public net.minecraft.item.ItemStack(net.minecraft.block.Block, int);
+  public net.minecraft.item.ItemStack(net.minecraft.block.Block, int, int);
+  public net.minecraft.item.ItemStack(net.minecraft.item.Item);
+  public net.minecraft.item.ItemStack(net.minecraft.item.Item, int);
+  public net.minecraft.item.ItemStack(net.minecraft.item.Item, int, int);
+  public static net.minecraft.item.ItemStack loadItemStackFromNBT(net.minecraft.nbt.NBTTagCompound);
+  public net.minecraft.item.ItemStack splitStack(int);
+  public net.minecraft.item.Item getItem();
+  public net.minecraft.util.IIcon getIconIndex();
+  public int getItemSpriteNumber();
+  public boolean tryPlaceItemIntoWorld(net.minecraft.entity.player.EntityPlayer, net.minecraft.world.World, int, int, int, int, float, float, float);
+  public float func_150997_a(net.minecraft.block.Block);
+  public net.minecraft.item.ItemStack useItemRightClick(net.minecraft.world.World, net.minecraft.entity.player.EntityPlayer);
+  public net.minecraft.item.ItemStack onFoodEaten(net.minecraft.world.World, net.minecraft.entity.player.EntityPlayer);
+  public net.minecraft.nbt.NBTTagCompound writeToNBT(net.minecraft.nbt.NBTTagCompound);
+  public void readFromNBT(net.minecraft.nbt.NBTTagCompound);
+  public int getMaxStackSize();
+  public boolean isStackable();
+  public boolean isItemStackDamageable();
+  public boolean getHasSubtypes();
+  public boolean isItemDamaged();
+  public int getItemDamageForDisplay();
+  public int getItemDamage();
+  public void setItemDamage(int);
+  public int getMaxDamage();
+  public boolean attemptDamageItem(int, java.util.Random);
+  public void damageItem(int, net.minecraft.entity.EntityLivingBase);
+  public void hitEntity(net.minecraft.entity.EntityLivingBase, net.minecraft.entity.player.EntityPlayer);
+  public void func_150999_a(net.minecraft.world.World, net.minecraft.block.Block, int, int, int, net.minecraft.entity.player.EntityPlayer);
+  public boolean func_150998_b(net.minecraft.block.Block);
+  public boolean interactWithEntity(net.minecraft.entity.player.EntityPlayer, net.minecraft.entity.EntityLivingBase);
+  public net.minecraft.item.ItemStack copy();
+  public static boolean areItemStackTagsEqual(net.minecraft.item.ItemStack, net.minecraft.item.ItemStack);
+  public static boolean areItemStacksEqual(net.minecraft.item.ItemStack, net.minecraft.item.ItemStack);
+  public boolean isItemEqual(net.minecraft.item.ItemStack);
+  public java.lang.String getUnlocalizedName();
+  public static net.minecraft.item.ItemStack copyItemStack(net.minecraft.item.ItemStack);
+  public java.lang.String toString();
+  public void updateAnimation(net.minecraft.world.World, net.minecraft.entity.Entity, int, boolean);
+  public void onCrafting(net.minecraft.world.World, net.minecraft.entity.player.EntityPlayer, int);
+  public int getMaxItemUseDuration();
+  public net.minecraft.item.EnumAction getItemUseAction();
+  public void onPlayerStoppedUsing(net.minecraft.world.World, net.minecraft.entity.player.EntityPlayer, int);
+  public boolean hasTagCompound();
+  public net.minecraft.nbt.NBTTagCompound getTagCompound();
+  public net.minecraft.nbt.NBTTagList getEnchantmentTagList();
+  public void setTagCompound(net.minecraft.nbt.NBTTagCompound);
+  public java.lang.String getDisplayName();
+  public net.minecraft.item.ItemStack setStackDisplayName(java.lang.String);
+  public void func_135074_t();
+  public boolean hasDisplayName();
+  public java.util.List<java.lang.String> getTooltip(net.minecraft.entity.player.EntityPlayer, boolean);
+  public boolean hasEffect();
+  public boolean hasEffect(int);
+  public net.minecraft.item.EnumRarity getRarity();
+  public boolean isItemEnchantable();
+  public void addEnchantment(net.minecraft.enchantment.Enchantment, int);
+  public boolean isItemEnchanted();
+  public void setTagInfo(java.lang.String, net.minecraft.nbt.NBTBase);
+  public boolean canEditBlocks();
+  public boolean isOnItemFrame();
+  public void setItemFrame(net.minecraft.entity.item.EntityItemFrame);
+  public net.minecraft.entity.item.EntityItemFrame getItemFrame();
+  public int getRepairCost();
+  public void setRepairCost(int);
+  public com.google.common.collect.Multimap<java.lang.String, net.minecraft.entity.ai.attributes.AttributeModifier> getAttributeModifiers();
+  public void func_150996_a(net.minecraft.item.Item);
+  public net.minecraft.util.IChatComponent func_151000_E();
+}
+
+##### net.minecraft.inventory.Slot
+Compiled from "Slot.java"
+public class net.minecraft.inventory.Slot {
+  public final net.minecraft.inventory.IInventory inventory;
+  public int slotNumber;
+  public int xDisplayPosition;
+  public int yDisplayPosition;
+  public net.minecraft.inventory.Slot(net.minecraft.inventory.IInventory, int, int, int);
+  public void onSlotChange(net.minecraft.item.ItemStack, net.minecraft.item.ItemStack);
+  public void onPickupFromSlot(net.minecraft.entity.player.EntityPlayer, net.minecraft.item.ItemStack);
+  public boolean isItemValid(net.minecraft.item.ItemStack);
+  public net.minecraft.item.ItemStack getStack();
+  public boolean getHasStack();
+  public void putStack(net.minecraft.item.ItemStack);
+  public void onSlotChanged();
+  public int getSlotStackLimit();
+  public net.minecraft.item.ItemStack decrStackSize(int);
+  public boolean isSlotInInventory(net.minecraft.inventory.IInventory, int);
+  public boolean canTakeStack(net.minecraft.entity.player.EntityPlayer);
+  public net.minecraft.util.IIcon getBackgroundIconIndex();
+  public boolean func_111238_b();
+  public net.minecraft.util.ResourceLocation getBackgroundIconTexture();
+  public void setBackgroundIcon(net.minecraft.util.IIcon);
+  public void setBackgroundIconTexture(net.minecraft.util.ResourceLocation);
+  public int getSlotIndex();
+}
+
+##### net.minecraft.util.MovingObjectPosition
+Compiled from "MovingObjectPosition.java"
+public class net.minecraft.util.MovingObjectPosition {
+  public net.minecraft.util.MovingObjectPosition$MovingObjectType typeOfHit;
+  public int blockX;
+  public int blockY;
+  public int blockZ;
+  public int sideHit;
+  public net.minecraft.util.Vec3 hitVec;
+  public net.minecraft.entity.Entity entityHit;
+  public int subHit;
+  public java.lang.Object hitInfo;
+  public net.minecraft.util.MovingObjectPosition(int, int, int, int, net.minecraft.util.Vec3);
+  public net.minecraft.util.MovingObjectPosition(int, int, int, int, net.minecraft.util.Vec3, boolean);
+  public net.minecraft.util.MovingObjectPosition(net.minecraft.entity.Entity);
+  public net.minecraft.util.MovingObjectPosition(net.minecraft.entity.Entity, net.minecraft.util.Vec3);
+  public java.lang.String toString();
+}
+
+##### net.minecraft.util.Vec3
+Compiled from "Vec3.java"
+public class net.minecraft.util.Vec3 {
+  public double xCoord;
+  public double yCoord;
+  public double zCoord;
+  public static net.minecraft.util.Vec3 createVectorHelper(double, double, double);
+  public net.minecraft.util.Vec3 subtract(net.minecraft.util.Vec3);
+  public net.minecraft.util.Vec3 normalize();
+  public double dotProduct(net.minecraft.util.Vec3);
+  public net.minecraft.util.Vec3 crossProduct(net.minecraft.util.Vec3);
+  public net.minecraft.util.Vec3 addVector(double, double, double);
+  public double distanceTo(net.minecraft.util.Vec3);
+  public double squareDistanceTo(net.minecraft.util.Vec3);
+  public double squareDistanceTo(double, double, double);
+  public double lengthVector();
+  public net.minecraft.util.Vec3 getIntermediateWithXValue(net.minecraft.util.Vec3, double);
+  public net.minecraft.util.Vec3 getIntermediateWithYValue(net.minecraft.util.Vec3, double);
+  public net.minecraft.util.Vec3 getIntermediateWithZValue(net.minecraft.util.Vec3, double);
+  public java.lang.String toString();
+  public void rotateAroundX(float);
+  public void rotateAroundY(float);
+  public void rotateAroundZ(float);
+}
+
+##### net.minecraft.util.AxisAlignedBB
+Compiled from "AxisAlignedBB.java"
+public class net.minecraft.util.AxisAlignedBB {
+  public double minX;
+  public double minY;
+  public double minZ;
+  public double maxX;
+  public double maxY;
+  public double maxZ;
+  public static net.minecraft.util.AxisAlignedBB getBoundingBox(double, double, double, double, double, double);
+  public net.minecraft.util.AxisAlignedBB setBounds(double, double, double, double, double, double);
+  public net.minecraft.util.AxisAlignedBB addCoord(double, double, double);
+  public net.minecraft.util.AxisAlignedBB expand(double, double, double);
+  public net.minecraft.util.AxisAlignedBB func_111270_a(net.minecraft.util.AxisAlignedBB);
+  public net.minecraft.util.AxisAlignedBB getOffsetBoundingBox(double, double, double);
+  public double calculateXOffset(net.minecraft.util.AxisAlignedBB, double);
+  public double calculateYOffset(net.minecraft.util.AxisAlignedBB, double);
+  public double calculateZOffset(net.minecraft.util.AxisAlignedBB, double);
+  public boolean intersectsWith(net.minecraft.util.AxisAlignedBB);
+  public net.minecraft.util.AxisAlignedBB offset(double, double, double);
+  public boolean isVecInside(net.minecraft.util.Vec3);
+  public double getAverageEdgeLength();
+  public net.minecraft.util.AxisAlignedBB contract(double, double, double);
+  public net.minecraft.util.AxisAlignedBB copy();
+  public net.minecraft.util.MovingObjectPosition calculateIntercept(net.minecraft.util.Vec3, net.minecraft.util.Vec3);
+  public void setBB(net.minecraft.util.AxisAlignedBB);
+  public java.lang.String toString();
+}
+
+##### net.minecraft.util.ResourceLocation
+Compiled from "ResourceLocation.java"
+public class net.minecraft.util.ResourceLocation {
+  public net.minecraft.util.ResourceLocation(java.lang.String, java.lang.String);
+  public net.minecraft.util.ResourceLocation(java.lang.String);
+  public java.lang.String getResourcePath();
+  public java.lang.String getResourceDomain();
+  public java.lang.String toString();
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+}
+
+##### net.minecraft.world.World
+Compiled from "World.java"
+public abstract class net.minecraft.world.World implements net.minecraft.world.IBlockAccess {
+  public static double MAX_ENTITY_RADIUS;
+  public final net.minecraft.world.storage.MapStorage perWorldStorage;
+  public boolean scheduledUpdatesAreImmediate;
+  public java.util.List<net.minecraft.entity.Entity> loadedEntityList;
+  public java.util.List<net.minecraft.tileentity.TileEntity> loadedTileEntityList;
+  public java.util.List<net.minecraft.entity.player.EntityPlayer> playerEntities;
+  public java.util.List<net.minecraft.entity.Entity> weatherEffects;
+  public int skylightSubtracted;
+  public float prevRainingStrength;
+  public float rainingStrength;
+  public float prevThunderingStrength;
+  public float thunderingStrength;
+  public int lastLightningBolt;
+  public net.minecraft.world.EnumDifficulty difficultySetting;
+  public java.util.Random rand;
+  public final net.minecraft.world.WorldProvider provider;
+  public boolean findingSpawnPoint;
+  public net.minecraft.world.storage.MapStorage mapStorage;
+  public net.minecraft.village.VillageCollection villageCollectionObj;
+  public final net.minecraft.profiler.Profiler theProfiler;
+  public boolean isRemote;
+  public boolean restoringBlockSnapshots;
+  public boolean captureBlockSnapshots;
+  public java.util.ArrayList<net.minecraftforge.common.util.BlockSnapshot> capturedBlockSnapshots;
+  public net.minecraft.world.biome.BiomeGenBase getBiomeGenForCoords(int, int);
+  public net.minecraft.world.biome.BiomeGenBase getBiomeGenForCoordsBody(int, int);
+  public net.minecraft.world.biome.WorldChunkManager getWorldChunkManager();
+  public net.minecraft.world.World(net.minecraft.world.storage.ISaveHandler, java.lang.String, net.minecraft.world.WorldProvider, net.minecraft.world.WorldSettings, net.minecraft.profiler.Profiler);
+  public net.minecraft.world.World(net.minecraft.world.storage.ISaveHandler, java.lang.String, net.minecraft.world.WorldSettings, net.minecraft.world.WorldProvider, net.minecraft.profiler.Profiler);
+  public void setSpawnLocation();
+  public net.minecraft.block.Block getTopBlock(int, int);
+  public net.minecraft.block.Block getBlock(int, int, int);
+  public boolean isAirBlock(int, int, int);
+  public boolean blockExists(int, int, int);
+  public boolean doChunksNearChunkExist(int, int, int, int);
+  public boolean checkChunksExist(int, int, int, int, int, int);
+  public net.minecraft.world.chunk.Chunk getChunkFromBlockCoords(int, int);
+  public net.minecraft.world.chunk.Chunk getChunkFromChunkCoords(int, int);
+  public boolean setBlock(int, int, int, net.minecraft.block.Block, int, int);
+  public void markAndNotifyBlock(int, int, int, net.minecraft.world.chunk.Chunk, net.minecraft.block.Block, net.minecraft.block.Block, int);
+  public int getBlockMetadata(int, int, int);
+  public boolean setBlockMetadataWithNotify(int, int, int, int, int);
+  public boolean setBlockToAir(int, int, int);
+  public boolean func_147480_a(int, int, int, boolean);
+  public boolean setBlock(int, int, int, net.minecraft.block.Block);
+  public void markBlockForUpdate(int, int, int);
+  public void notifyBlockChange(int, int, int, net.minecraft.block.Block);
+  public void markBlocksDirtyVertical(int, int, int, int);
+  public void markBlockRangeForRenderUpdate(int, int, int, int, int, int);
+  public void notifyBlocksOfNeighborChange(int, int, int, net.minecraft.block.Block);
+  public void notifyBlocksOfNeighborChange(int, int, int, net.minecraft.block.Block, int);
+  public void notifyBlockOfNeighborChange(int, int, int, net.minecraft.block.Block);
+  public boolean isBlockTickScheduledThisTick(int, int, int, net.minecraft.block.Block);
+  public boolean canBlockSeeTheSky(int, int, int);
+  public int getFullBlockLightValue(int, int, int);
+  public int getBlockLightValue(int, int, int);
+  public int getBlockLightValue_do(int, int, int, boolean);
+  public int getHeightValue(int, int);
+  public int getChunkHeightMapMinimum(int, int);
+  public int getSkyBlockTypeBrightness(net.minecraft.world.EnumSkyBlock, int, int, int);
+  public int getSavedLightValue(net.minecraft.world.EnumSkyBlock, int, int, int);
+  public void setLightValue(net.minecraft.world.EnumSkyBlock, int, int, int, int);
+  public void func_147479_m(int, int, int);
+  public int getLightBrightnessForSkyBlocks(int, int, int, int);
+  public float getLightBrightness(int, int, int);
+  public boolean isDaytime();
+  public net.minecraft.util.MovingObjectPosition rayTraceBlocks(net.minecraft.util.Vec3, net.minecraft.util.Vec3);
+  public net.minecraft.util.MovingObjectPosition rayTraceBlocks(net.minecraft.util.Vec3, net.minecraft.util.Vec3, boolean);
+  public net.minecraft.util.MovingObjectPosition func_147447_a(net.minecraft.util.Vec3, net.minecraft.util.Vec3, boolean, boolean, boolean);
+  public void playSoundAtEntity(net.minecraft.entity.Entity, java.lang.String, float, float);
+  public void playSoundToNearExcept(net.minecraft.entity.player.EntityPlayer, java.lang.String, float, float);
+  public void playSoundEffect(double, double, double, java.lang.String, float, float);
+  public void playSound(double, double, double, java.lang.String, float, float, boolean);
+  public void playRecord(java.lang.String, int, int, int);
+  public void spawnParticle(java.lang.String, double, double, double, double, double, double);
+  public boolean addWeatherEffect(net.minecraft.entity.Entity);
+  public boolean spawnEntityInWorld(net.minecraft.entity.Entity);
+  public void onEntityAdded(net.minecraft.entity.Entity);
+  public void onEntityRemoved(net.minecraft.entity.Entity);
+  public void removeEntity(net.minecraft.entity.Entity);
+  public void removePlayerEntityDangerously(net.minecraft.entity.Entity);
+  public void addWorldAccess(net.minecraft.world.IWorldAccess);
+  public java.util.List<net.minecraft.util.AxisAlignedBB> getCollidingBoundingBoxes(net.minecraft.entity.Entity, net.minecraft.util.AxisAlignedBB);
+  public java.util.List<net.minecraft.util.AxisAlignedBB> func_147461_a(net.minecraft.util.AxisAlignedBB);
+  public int calculateSkylightSubtracted(float);
+  public float getSunBrightnessFactor(float);
+  public void removeWorldAccess(net.minecraft.world.IWorldAccess);
+  public float getSunBrightness(float);
+  public float getSunBrightnessBody(float);
+  public net.minecraft.util.Vec3 getSkyColor(net.minecraft.entity.Entity, float);
+  public net.minecraft.util.Vec3 getSkyColorBody(net.minecraft.entity.Entity, float);
+  public float getCelestialAngle(float);
+  public int getMoonPhase();
+  public float getCurrentMoonPhaseFactor();
+  public float getCurrentMoonPhaseFactorBody();
+  public float getCelestialAngleRadians(float);
+  public net.minecraft.util.Vec3 getCloudColour(float);
+  public net.minecraft.util.Vec3 drawCloudsBody(float);
+  public net.minecraft.util.Vec3 getFogColor(float);
+  public int getPrecipitationHeight(int, int);
+  public int getTopSolidOrLiquidBlock(int, int);
+  public float getStarBrightness(float);
+  public float getStarBrightnessBody(float);
+  public void scheduleBlockUpdate(int, int, int, net.minecraft.block.Block, int);
+  public void scheduleBlockUpdateWithPriority(int, int, int, net.minecraft.block.Block, int, int);
+  public void func_147446_b(int, int, int, net.minecraft.block.Block, int, int);
+  public void updateEntities();
+  public void func_147448_a(java.util.Collection<net.minecraft.tileentity.TileEntity>);
+  public void updateEntity(net.minecraft.entity.Entity);
+  public void updateEntityWithOptionalForce(net.minecraft.entity.Entity, boolean);
+  public boolean checkNoEntityCollision(net.minecraft.util.AxisAlignedBB);
+  public boolean checkNoEntityCollision(net.minecraft.util.AxisAlignedBB, net.minecraft.entity.Entity);
+  public boolean checkBlockCollision(net.minecraft.util.AxisAlignedBB);
+  public boolean isAnyLiquid(net.minecraft.util.AxisAlignedBB);
+  public boolean func_147470_e(net.minecraft.util.AxisAlignedBB);
+  public boolean handleMaterialAcceleration(net.minecraft.util.AxisAlignedBB, net.minecraft.block.material.Material, net.minecraft.entity.Entity);
+  public boolean isMaterialInBB(net.minecraft.util.AxisAlignedBB, net.minecraft.block.material.Material);
+  public boolean isAABBInMaterial(net.minecraft.util.AxisAlignedBB, net.minecraft.block.material.Material);
+  public net.minecraft.world.Explosion createExplosion(net.minecraft.entity.Entity, double, double, double, float, boolean);
+  public net.minecraft.world.Explosion newExplosion(net.minecraft.entity.Entity, double, double, double, float, boolean, boolean);
+  public float getBlockDensity(net.minecraft.util.Vec3, net.minecraft.util.AxisAlignedBB);
+  public boolean extinguishFire(net.minecraft.entity.player.EntityPlayer, int, int, int, int);
+  public java.lang.String getDebugLoadedEntities();
+  public java.lang.String getProviderName();
+  public net.minecraft.tileentity.TileEntity getTileEntity(int, int, int);
+  public void setTileEntity(int, int, int, net.minecraft.tileentity.TileEntity);
+  public void removeTileEntity(int, int, int);
+  public void func_147457_a(net.minecraft.tileentity.TileEntity);
+  public boolean func_147469_q(int, int, int);
+  public static boolean doesBlockHaveSolidTopSurface(net.minecraft.world.IBlockAccess, int, int, int);
+  public boolean isBlockNormalCubeDefault(int, int, int, boolean);
+  public void calculateInitialSkylight();
+  public void setAllowedSpawnTypes(boolean, boolean);
+  public void tick();
+  public void calculateInitialWeatherBody();
+  public void updateWeatherBody();
+  public boolean isBlockFreezable(int, int, int);
+  public boolean isBlockFreezableNaturally(int, int, int);
+  public boolean canBlockFreeze(int, int, int, boolean);
+  public boolean canBlockFreezeBody(int, int, int, boolean);
+  public boolean func_147478_e(int, int, int, boolean);
+  public boolean canSnowAtBody(int, int, int, boolean);
+  public boolean func_147451_t(int, int, int);
+  public boolean updateLightByType(net.minecraft.world.EnumSkyBlock, int, int, int);
+  public boolean tickUpdates(boolean);
+  public java.util.List<net.minecraft.world.NextTickListEntry> getPendingBlockUpdates(net.minecraft.world.chunk.Chunk, boolean);
+  public java.util.List<net.minecraft.entity.Entity> getEntitiesWithinAABBExcludingEntity(net.minecraft.entity.Entity, net.minecraft.util.AxisAlignedBB);
+  public java.util.List<net.minecraft.entity.Entity> getEntitiesWithinAABBExcludingEntity(net.minecraft.entity.Entity, net.minecraft.util.AxisAlignedBB, net.minecraft.command.IEntitySelector);
+  public <T> java.util.List<T> getEntitiesWithinAABB(java.lang.Class<T>, net.minecraft.util.AxisAlignedBB);
+  public <T> java.util.List<T> selectEntitiesWithinAABB(java.lang.Class<T>, net.minecraft.util.AxisAlignedBB, net.minecraft.command.IEntitySelector);
+  public net.minecraft.entity.Entity findNearestEntityWithinAABB(java.lang.Class<? extends net.minecraft.entity.Entity>, net.minecraft.util.AxisAlignedBB, net.minecraft.entity.Entity);
+  public abstract net.minecraft.entity.Entity getEntityByID(int);
+  public java.util.List<net.minecraft.entity.Entity> getLoadedEntityList();
+  public void markTileEntityChunkModified(int, int, int, net.minecraft.tileentity.TileEntity);
+  public int countEntities(java.lang.Class<? extends net.minecraft.entity.Entity>);
+  public void addLoadedEntities(java.util.List<net.minecraft.entity.Entity>);
+  public void unloadEntities(java.util.List<net.minecraft.entity.Entity>);
+  public boolean canPlaceEntityOnSide(net.minecraft.block.Block, int, int, int, boolean, int, net.minecraft.entity.Entity, net.minecraft.item.ItemStack);
+  public net.minecraft.pathfinding.PathEntity getPathEntityToEntity(net.minecraft.entity.Entity, net.minecraft.entity.Entity, float, boolean, boolean, boolean, boolean);
+  public net.minecraft.pathfinding.PathEntity getEntityPathToXYZ(net.minecraft.entity.Entity, int, int, int, float, boolean, boolean, boolean, boolean);
+  public int isBlockProvidingPowerTo(int, int, int, int);
+  public int getBlockPowerInput(int, int, int);
+  public boolean getIndirectPowerOutput(int, int, int, int);
+  public int getIndirectPowerLevelTo(int, int, int, int);
+  public boolean isBlockIndirectlyGettingPowered(int, int, int);
+  public int getStrongestIndirectPower(int, int, int);
+  public net.minecraft.entity.player.EntityPlayer getClosestPlayerToEntity(net.minecraft.entity.Entity, double);
+  public net.minecraft.entity.player.EntityPlayer getClosestPlayer(double, double, double, double);
+  public net.minecraft.entity.player.EntityPlayer getClosestVulnerablePlayerToEntity(net.minecraft.entity.Entity, double);
+  public net.minecraft.entity.player.EntityPlayer getClosestVulnerablePlayer(double, double, double, double);
+  public net.minecraft.entity.player.EntityPlayer getPlayerEntityByName(java.lang.String);
+  public net.minecraft.entity.player.EntityPlayer func_152378_a(java.util.UUID);
+  public void sendQuittingDisconnectingPacket();
+  public void checkSessionLock() throws net.minecraft.world.MinecraftException;
+  public void func_82738_a(long);
+  public long getSeed();
+  public long getTotalWorldTime();
+  public long getWorldTime();
+  public void setWorldTime(long);
+  public net.minecraft.util.ChunkCoordinates getSpawnPoint();
+  public void setSpawnLocation(int, int, int);
+  public void joinEntityInSurroundings(net.minecraft.entity.Entity);
+  public boolean canMineBlock(net.minecraft.entity.player.EntityPlayer, int, int, int);
+  public boolean canMineBlockBody(net.minecraft.entity.player.EntityPlayer, int, int, int);
+  public void setEntityState(net.minecraft.entity.Entity, byte);
+  public net.minecraft.world.chunk.IChunkProvider getChunkProvider();
+  public void addBlockEvent(int, int, int, net.minecraft.block.Block, int, int);
+  public net.minecraft.world.storage.ISaveHandler getSaveHandler();
+  public net.minecraft.world.storage.WorldInfo getWorldInfo();
+  public net.minecraft.world.GameRules getGameRules();
+  public void updateAllPlayersSleepingFlag();
+  public float getWeightedThunderStrength(float);
+  public void setThunderStrength(float);
+  public float getRainStrength(float);
+  public void setRainStrength(float);
+  public boolean isThundering();
+  public boolean isRaining();
+  public boolean canLightningStrikeAt(int, int, int);
+  public boolean isBlockHighHumidity(int, int, int);
+  public void setItemData(java.lang.String, net.minecraft.world.WorldSavedData);
+  public net.minecraft.world.WorldSavedData loadItemData(java.lang.Class<? extends net.minecraft.world.WorldSavedData>, java.lang.String);
+  public int getUniqueDataId(java.lang.String);
+  public void playBroadcastSound(int, int, int, int, int);
+  public void playAuxSFX(int, int, int, int, int);
+  public void playAuxSFXAtEntity(net.minecraft.entity.player.EntityPlayer, int, int, int, int, int);
+  public int getHeight();
+  public int getActualHeight();
+  public java.util.Random setRandomSeed(int, int, int);
+  public net.minecraft.world.ChunkPosition findClosestStructure(java.lang.String, int, int, int);
+  public boolean extendedLevelsInChunkCache();
+  public double getHorizon();
+  public net.minecraft.crash.CrashReportCategory addWorldInfoToCrashReport(net.minecraft.crash.CrashReport);
+  public void destroyBlockInWorldPartially(int, int, int, int, int);
+  public java.util.Calendar getCurrentDate();
+  public void makeFireworks(double, double, double, double, double, double, net.minecraft.nbt.NBTTagCompound);
+  public net.minecraft.scoreboard.Scoreboard getScoreboard();
+  public void func_147453_f(int, int, int, net.minecraft.block.Block);
+  public float func_147462_b(double, double, double);
+  public float func_147473_B(int, int, int);
+  public void func_147450_X();
+  public void addTileEntity(net.minecraft.tileentity.TileEntity);
+  public boolean isSideSolid(int, int, int, net.minecraftforge.common.util.ForgeDirection);
+  public boolean isSideSolid(int, int, int, net.minecraftforge.common.util.ForgeDirection, boolean);
+  public com.google.common.collect.ImmutableSetMultimap<net.minecraft.world.ChunkCoordIntPair, net.minecraftforge.common.ForgeChunkManager$Ticket> getPersistentChunks();
+  public int getBlockLightOpacity(int, int, int);
+  public int countEntities(net.minecraft.entity.EnumCreatureType, boolean);
+}
+
+##### net.minecraftforge.fluids.Fluid
+Compiled from "Fluid.java"
+public class net.minecraftforge.fluids.Fluid {
+  public net.minecraftforge.fluids.Fluid(java.lang.String);
+  public net.minecraftforge.fluids.Fluid setUnlocalizedName(java.lang.String);
+  public net.minecraftforge.fluids.Fluid setBlock(net.minecraft.block.Block);
+  public net.minecraftforge.fluids.Fluid setLuminosity(int);
+  public net.minecraftforge.fluids.Fluid setDensity(int);
+  public net.minecraftforge.fluids.Fluid setTemperature(int);
+  public net.minecraftforge.fluids.Fluid setViscosity(int);
+  public net.minecraftforge.fluids.Fluid setGaseous(boolean);
+  public net.minecraftforge.fluids.Fluid setRarity(net.minecraft.item.EnumRarity);
+  public final java.lang.String getName();
+  public final int getID();
+  public final net.minecraft.block.Block getBlock();
+  public final boolean canBePlacedInWorld();
+  public java.lang.String getLocalizedName(net.minecraftforge.fluids.FluidStack);
+  public java.lang.String getLocalizedName();
+  public java.lang.String getUnlocalizedName(net.minecraftforge.fluids.FluidStack);
+  public java.lang.String getUnlocalizedName();
+  public final int getSpriteNumber();
+  public final int getLuminosity();
+  public final int getDensity();
+  public final int getTemperature();
+  public final int getViscosity();
+  public final boolean isGaseous();
+  public net.minecraft.item.EnumRarity getRarity();
+  public int getColor();
+  public final net.minecraftforge.fluids.Fluid setStillIcon(net.minecraft.util.IIcon);
+  public final net.minecraftforge.fluids.Fluid setFlowingIcon(net.minecraft.util.IIcon);
+  public final net.minecraftforge.fluids.Fluid setIcons(net.minecraft.util.IIcon, net.minecraft.util.IIcon);
+  public final net.minecraftforge.fluids.Fluid setIcons(net.minecraft.util.IIcon);
+  public net.minecraft.util.IIcon getIcon();
+  public net.minecraft.util.IIcon getStillIcon();
+  public net.minecraft.util.IIcon getFlowingIcon();
+  public int getLuminosity(net.minecraftforge.fluids.FluidStack);
+  public int getDensity(net.minecraftforge.fluids.FluidStack);
+  public int getTemperature(net.minecraftforge.fluids.FluidStack);
+  public int getViscosity(net.minecraftforge.fluids.FluidStack);
+  public boolean isGaseous(net.minecraftforge.fluids.FluidStack);
+  public net.minecraft.item.EnumRarity getRarity(net.minecraftforge.fluids.FluidStack);
+  public int getColor(net.minecraftforge.fluids.FluidStack);
+  public net.minecraft.util.IIcon getIcon(net.minecraftforge.fluids.FluidStack);
+  public int getLuminosity(net.minecraft.world.World, int, int, int);
+  public int getDensity(net.minecraft.world.World, int, int, int);
+  public int getTemperature(net.minecraft.world.World, int, int, int);
+  public int getViscosity(net.minecraft.world.World, int, int, int);
+  public boolean isGaseous(net.minecraft.world.World, int, int, int);
+  public net.minecraft.item.EnumRarity getRarity(net.minecraft.world.World, int, int, int);
+  public int getColor(net.minecraft.world.World, int, int, int);
+  public net.minecraft.util.IIcon getIcon(net.minecraft.world.World, int, int, int);
+}
+
+##### net.minecraftforge.fluids.FluidStack
+Compiled from "FluidStack.java"
+public class net.minecraftforge.fluids.FluidStack {
+  public final net.minecraftforge.fluids.Fluid fluid;
+  public int amount;
+  public net.minecraft.nbt.NBTTagCompound tag;
+  public net.minecraftforge.fluids.FluidStack(net.minecraftforge.fluids.Fluid, int);
+  public net.minecraftforge.fluids.FluidStack(net.minecraftforge.fluids.Fluid, int, net.minecraft.nbt.NBTTagCompound);
+  public net.minecraftforge.fluids.FluidStack(net.minecraftforge.fluids.FluidStack, int);
+  public net.minecraftforge.fluids.FluidStack(int, int);
+  public net.minecraftforge.fluids.FluidStack(int, int, net.minecraft.nbt.NBTTagCompound);
+  public static net.minecraftforge.fluids.FluidStack loadFluidStackFromNBT(net.minecraft.nbt.NBTTagCompound);
+  public net.minecraft.nbt.NBTTagCompound writeToNBT(net.minecraft.nbt.NBTTagCompound);
+  public final net.minecraftforge.fluids.Fluid getFluid();
+  public final int getFluidID();
+  public java.lang.String getLocalizedName();
+  public java.lang.String getUnlocalizedName();
+  public net.minecraftforge.fluids.FluidStack copy();
+  public boolean isFluidEqual(net.minecraftforge.fluids.FluidStack);
+  public static boolean areFluidStackTagsEqual(net.minecraftforge.fluids.FluidStack, net.minecraftforge.fluids.FluidStack);
+  public boolean containsFluid(net.minecraftforge.fluids.FluidStack);
+  public boolean isFluidStackIdentical(net.minecraftforge.fluids.FluidStack);
+  public boolean isFluidEqual(net.minecraft.item.ItemStack);
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+}
+
+##### net.minecraftforge.fluids.FluidRegistry
+Compiled from "FluidRegistry.java"
+public abstract class net.minecraftforge.fluids.FluidRegistry {
+  public static final net.minecraftforge.fluids.Fluid WATER;
+  public static final net.minecraftforge.fluids.Fluid LAVA;
+  public static int renderIdFluid;
+  public static void initFluidIDs(com.google.common.collect.BiMap<net.minecraftforge.fluids.Fluid, java.lang.Integer>, java.util.Set<java.lang.String>);
+  public static boolean registerFluid(net.minecraftforge.fluids.Fluid);
+  public static boolean isFluidDefault(net.minecraftforge.fluids.Fluid);
+  public static boolean isFluidRegistered(net.minecraftforge.fluids.Fluid);
+  public static boolean isFluidRegistered(java.lang.String);
+  public static net.minecraftforge.fluids.Fluid getFluid(java.lang.String);
+  public static net.minecraftforge.fluids.Fluid getFluid(int);
+  public static int getFluidID(net.minecraftforge.fluids.Fluid);
+  public static int getFluidID(java.lang.String);
+  public static java.lang.String getFluidName(int);
+  public static java.lang.String getFluidName(net.minecraftforge.fluids.Fluid);
+  public static java.lang.String getFluidName(net.minecraftforge.fluids.FluidStack);
+  public static net.minecraftforge.fluids.FluidStack getFluidStack(java.lang.String, int);
+  public static java.util.Map<java.lang.String, net.minecraftforge.fluids.Fluid> getRegisteredFluids();
+  public static java.util.Map<java.lang.String, java.lang.Integer> getRegisteredFluidIDs();
+  public static java.util.Map<net.minecraftforge.fluids.Fluid, java.lang.Integer> getRegisteredFluidIDsByFluid();
+  public static net.minecraftforge.fluids.Fluid lookupFluidForBlock(net.minecraft.block.Block);
+  public static int getMaxID();
+  public static java.lang.String getDefaultFluidName(net.minecraftforge.fluids.Fluid);
+  public static void loadFluidDefaults(net.minecraft.nbt.NBTTagCompound);
+  public static void writeDefaultFluidList(net.minecraft.nbt.NBTTagCompound);
+  public static void validateFluidRegistry();
+}
+
+##### net.minecraftforge.fluids.IFluidBlock
+Compiled from "IFluidBlock.java"
+public interface net.minecraftforge.fluids.IFluidBlock {
+  public abstract net.minecraftforge.fluids.Fluid getFluid();
+  public abstract net.minecraftforge.fluids.FluidStack drain(net.minecraft.world.World, int, int, int, boolean);
+  public abstract boolean canDrain(net.minecraft.world.World, int, int, int);
+  public abstract float getFilledPercentage(net.minecraft.world.World, int, int, int);
+}
+
+##### net.minecraftforge.client.event.GuiScreenEvent
+Compiled from "GuiScreenEvent.java"
+public class net.minecraftforge.client.event.GuiScreenEvent extends cpw.mods.fml.common.eventhandler.Event {
+  public final net.minecraft.client.gui.GuiScreen gui;
+  public net.minecraftforge.client.event.GuiScreenEvent(net.minecraft.client.gui.GuiScreen);
+}
+
+##### net.minecraftforge.common.MinecraftForge
+Compiled from "MinecraftForge.java"
+public class net.minecraftforge.common.MinecraftForge {
+  public static final cpw.mods.fml.common.eventhandler.EventBus EVENT_BUS;
+  public static final cpw.mods.fml.common.eventhandler.EventBus TERRAIN_GEN_BUS;
+  public static final cpw.mods.fml.common.eventhandler.EventBus ORE_GEN_BUS;
+  public static final java.lang.String MC_VERSION;
+  public net.minecraftforge.common.MinecraftForge();
+  public static void addGrassSeed(net.minecraft.item.ItemStack, int);
+  public static void initialize();
+  public static java.lang.String getBrandingVersion();
+}
+
+##### cpw.mods.fml.common.Loader
+Compiled from "Loader.java"
+public class cpw.mods.fml.common.Loader {
+  public static final java.lang.String MC_VERSION;
+  public static cpw.mods.fml.common.Loader instance();
+  public static void injectData(java.lang.Object...);
+  public java.util.List<cpw.mods.fml.common.ModContainer> getModList();
+  public void loadMods();
+  public void preinitializeMods();
+  public static boolean isModLoaded(java.lang.String);
+  public java.io.File getConfigDir();
+  public java.lang.String getCrashInformation();
+  public java.lang.String getFMLVersionString();
+  public java.lang.ClassLoader getModClassLoader();
+  public void computeDependencies(java.lang.String, java.util.Set<cpw.mods.fml.common.versioning.ArtifactVersion>, java.util.List<cpw.mods.fml.common.versioning.ArtifactVersion>, java.util.List<cpw.mods.fml.common.versioning.ArtifactVersion>);
+  public java.util.Map<java.lang.String, cpw.mods.fml.common.ModContainer> getIndexedModList();
+  public void initializeMods();
+  public cpw.mods.fml.common.ICrashCallable getCallableCrashInformation();
+  public java.util.List<cpw.mods.fml.common.ModContainer> getActiveModList();
+  public cpw.mods.fml.common.LoaderState$ModState getModState(cpw.mods.fml.common.ModContainer);
+  public java.lang.String getMCVersionString();
+  public boolean serverStarting(java.lang.Object);
+  public void serverStarted();
+  public void serverStopping();
+  public com.google.common.collect.BiMap<cpw.mods.fml.common.ModContainer, java.lang.Object> getModObjectList();
+  public com.google.common.collect.BiMap<java.lang.Object, cpw.mods.fml.common.ModContainer> getReversedModObjectList();
+  public cpw.mods.fml.common.ModContainer activeModContainer();
+  public boolean isInState(cpw.mods.fml.common.LoaderState);
+  public cpw.mods.fml.common.MinecraftDummyContainer getMinecraftModContainer();
+  public boolean hasReachedState(cpw.mods.fml.common.LoaderState);
+  public java.lang.String getMCPVersionString();
+  public void serverStopped();
+  public boolean serverAboutToStart(java.lang.Object);
+  public java.util.Map<java.lang.String, java.lang.String> getFMLBrandingProperties();
+  public java.util.Map<java.lang.String, java.lang.String> getCustomModProperties(java.lang.String);
+  public java.util.List<java.lang.String> fireMissingMappingEvent(java.util.LinkedHashMap<java.lang.String, java.lang.Integer>, boolean, cpw.mods.fml.common.registry.GameData, java.util.Map<java.lang.String, java.lang.Integer[]>);
+  public void fireRemapEvent(java.util.Map<java.lang.String, java.lang.Integer[]>);
+  public void runtimeDisableMod(java.lang.String);
+  public void loadingComplete();
+  public final cpw.mods.fml.common.LoaderState getLoaderState();
+}
+
+##### cpw.mods.fml.common.Mod
+Compiled from "Mod.java"
+public interface cpw.mods.fml.common.Mod extends java.lang.annotation.Annotation {
+  public abstract java.lang.String modid();
+  public abstract java.lang.String name();
+  public abstract java.lang.String version();
+  public abstract java.lang.String dependencies();
+  public abstract boolean useMetadata();
+  public abstract java.lang.String acceptedMinecraftVersions();
+  public abstract java.lang.String acceptableRemoteVersions();
+  public abstract java.lang.String acceptableSaveVersions();
+  public abstract java.lang.String bukkitPlugin();
+  public abstract java.lang.String certificateFingerprint();
+  public abstract java.lang.String modLanguage();
+  public abstract java.lang.String modLanguageAdapter();
+  public abstract java.lang.String asmHookClass();
+  public abstract boolean canBeDeactivated();
+  public abstract java.lang.String guiFactory();
+  public abstract cpw.mods.fml.common.Mod$CustomProperty[] customProperties();
+}
+
+##### cpw.mods.fml.client.registry.ClientRegistry
+Compiled from "ClientRegistry.java"
+public class cpw.mods.fml.client.registry.ClientRegistry {
+  public cpw.mods.fml.client.registry.ClientRegistry();
+  public static void registerTileEntity(java.lang.Class<? extends net.minecraft.tileentity.TileEntity>, java.lang.String, net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer);
+  public static void bindTileEntitySpecialRenderer(java.lang.Class<? extends net.minecraft.tileentity.TileEntity>, net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer);
+  public static void registerKeyBinding(net.minecraft.client.settings.KeyBinding);
+}
+
+##### cpw.mods.fml.common.gameevent.TickEvent
+Compiled from "TickEvent.java"
+public class cpw.mods.fml.common.gameevent.TickEvent extends cpw.mods.fml.common.eventhandler.Event {
+  public final cpw.mods.fml.common.gameevent.TickEvent$Type type;
+  public final cpw.mods.fml.relauncher.Side side;
+  public final cpw.mods.fml.common.gameevent.TickEvent$Phase phase;
+  public cpw.mods.fml.common.gameevent.TickEvent(cpw.mods.fml.common.gameevent.TickEvent$Type, cpw.mods.fml.relauncher.Side, cpw.mods.fml.common.gameevent.TickEvent$Phase);
+}
+
+##### cpw.mods.fml.common.gameevent.InputEvent
+Compiled from "InputEvent.java"
+public class cpw.mods.fml.common.gameevent.InputEvent extends cpw.mods.fml.common.eventhandler.Event {
+  public cpw.mods.fml.common.gameevent.InputEvent();
+}
+
+##### cpw.mods.fml.common.eventhandler.Event
+Compiled from "Event.java"
+public class cpw.mods.fml.common.eventhandler.Event {
+  public cpw.mods.fml.common.eventhandler.Event();
+  public boolean isCancelable();
+  public boolean isCanceled();
+  public void setCanceled(boolean);
+  public boolean hasResult();
+  public cpw.mods.fml.common.eventhandler.Event$Result getResult();
+  public void setResult(cpw.mods.fml.common.eventhandler.Event$Result);
+  public cpw.mods.fml.common.eventhandler.ListenerList getListenerList();
+  public cpw.mods.fml.common.eventhandler.EventPriority getPhase();
+  public void setPhase(cpw.mods.fml.common.eventhandler.EventPriority);
+}
+
+##### cpw.mods.fml.common.eventhandler.SubscribeEvent
+Compiled from "SubscribeEvent.java"
+public interface cpw.mods.fml.common.eventhandler.SubscribeEvent extends java.lang.annotation.Annotation {
+  public abstract cpw.mods.fml.common.eventhandler.EventPriority priority();
+  public abstract boolean receiveCanceled();
+}
+
+##### cpw.mods.fml.common.registry.GameRegistry
+Compiled from "GameRegistry.java"
+public class cpw.mods.fml.common.registry.GameRegistry {
+  public cpw.mods.fml.common.registry.GameRegistry();
+  public static void registerWorldGenerator(cpw.mods.fml.common.IWorldGenerator, int);
+  public static void generateWorld(int, int, net.minecraft.world.World, net.minecraft.world.chunk.IChunkProvider, net.minecraft.world.chunk.IChunkProvider);
+  public static void registerItem(net.minecraft.item.Item, java.lang.String);
+  public static net.minecraft.item.Item registerItem(net.minecraft.item.Item, java.lang.String, java.lang.String);
+  public static void addSubstitutionAlias(java.lang.String, cpw.mods.fml.common.registry.GameRegistry$Type, java.lang.Object) throws cpw.mods.fml.common.registry.ExistingSubstitutionException;
+  public static net.minecraft.block.Block registerBlock(net.minecraft.block.Block, java.lang.String);
+  public static net.minecraft.block.Block registerBlock(net.minecraft.block.Block, java.lang.Class<? extends net.minecraft.item.ItemBlock>, java.lang.String);
+  public static net.minecraft.block.Block registerBlock(net.minecraft.block.Block, java.lang.Class<? extends net.minecraft.item.ItemBlock>, java.lang.String, java.lang.String, java.lang.Object...);
+  public static net.minecraft.block.Block registerBlock(net.minecraft.block.Block, java.lang.Class<? extends net.minecraft.item.ItemBlock>, java.lang.String, java.lang.Object...);
+  public static void addRecipe(net.minecraft.item.ItemStack, java.lang.Object...);
+  public static net.minecraft.item.crafting.IRecipe addShapedRecipe(net.minecraft.item.ItemStack, java.lang.Object...);
+  public static void addShapelessRecipe(net.minecraft.item.ItemStack, java.lang.Object...);
+  public static void addRecipe(net.minecraft.item.crafting.IRecipe);
+  public static void addSmelting(net.minecraft.block.Block, net.minecraft.item.ItemStack, float);
+  public static void addSmelting(net.minecraft.item.Item, net.minecraft.item.ItemStack, float);
+  public static void addSmelting(net.minecraft.item.ItemStack, net.minecraft.item.ItemStack, float);
+  public static void registerTileEntity(java.lang.Class<? extends net.minecraft.tileentity.TileEntity>, java.lang.String);
+  public static void registerTileEntityWithAlternatives(java.lang.Class<? extends net.minecraft.tileentity.TileEntity>, java.lang.String, java.lang.String...);
+  public static void registerFuelHandler(cpw.mods.fml.common.IFuelHandler);
+  public static int getFuelValue(net.minecraft.item.ItemStack);
+  public static net.minecraft.block.Block findBlock(java.lang.String, java.lang.String);
+  public static net.minecraft.item.Item findItem(java.lang.String, java.lang.String);
+  public static void registerCustomItemStack(java.lang.String, net.minecraft.item.ItemStack);
+  public static net.minecraft.item.ItemStack findItemStack(java.lang.String, java.lang.String, int);
+  public static cpw.mods.fml.common.registry.GameRegistry$UniqueIdentifier findUniqueIdentifierFor(net.minecraft.block.Block);
+  public static cpw.mods.fml.common.registry.GameRegistry$UniqueIdentifier findUniqueIdentifierFor(net.minecraft.item.Item);
+  public static net.minecraft.item.ItemStack makeItemStack(java.lang.String, int, int, java.lang.String);
+}
+
+##### org.lwjgl.input.Keyboard
+Compiled from "Keyboard.java"
+public class org.lwjgl.input.Keyboard {
+  public static final int EVENT_SIZE;
+  public static final int CHAR_NONE;
+  public static final int KEY_NONE;
+  public static final int KEY_ESCAPE;
+  public static final int KEY_1;
+  public static final int KEY_2;
+  public static final int KEY_3;
+  public static final int KEY_4;
+  public static final int KEY_5;
+  public static final int KEY_6;
+  public static final int KEY_7;
+  public static final int KEY_8;
+  public static final int KEY_9;
+  public static final int KEY_0;
+  public static final int KEY_MINUS;
+  public static final int KEY_EQUALS;
+  public static final int KEY_BACK;
+  public static final int KEY_TAB;
+  public static final int KEY_Q;
+  public static final int KEY_W;
+  public static final int KEY_E;
+  public static final int KEY_R;
+  public static final int KEY_T;
+  public static final int KEY_Y;
+  public static final int KEY_U;
+  public static final int KEY_I;
+  public static final int KEY_O;
+  public static final int KEY_P;
+  public static final int KEY_LBRACKET;
+  public static final int KEY_RBRACKET;
+  public static final int KEY_RETURN;
+  public static final int KEY_LCONTROL;
+  public static final int KEY_A;
+  public static final int KEY_S;
+  public static final int KEY_D;
+  public static final int KEY_F;
+  public static final int KEY_G;
+  public static final int KEY_H;
+  public static final int KEY_J;
+  public static final int KEY_K;
+  public static final int KEY_L;
+  public static final int KEY_SEMICOLON;
+  public static final int KEY_APOSTROPHE;
+  public static final int KEY_GRAVE;
+  public static final int KEY_LSHIFT;
+  public static final int KEY_BACKSLASH;
+  public static final int KEY_Z;
+  public static final int KEY_X;
+  public static final int KEY_C;
+  public static final int KEY_V;
+  public static final int KEY_B;
+  public static final int KEY_N;
+  public static final int KEY_M;
+  public static final int KEY_COMMA;
+  public static final int KEY_PERIOD;
+  public static final int KEY_SLASH;
+  public static final int KEY_RSHIFT;
+  public static final int KEY_MULTIPLY;
+  public static final int KEY_LMENU;
+  public static final int KEY_SPACE;
+  public static final int KEY_CAPITAL;
+  public static final int KEY_F1;
+  public static final int KEY_F2;
+  public static final int KEY_F3;
+  public static final int KEY_F4;
+  public static final int KEY_F5;
+  public static final int KEY_F6;
+  public static final int KEY_F7;
+  public static final int KEY_F8;
+  public static final int KEY_F9;
+  public static final int KEY_F10;
+  public static final int KEY_NUMLOCK;
+  public static final int KEY_SCROLL;
+  public static final int KEY_NUMPAD7;
+  public static final int KEY_NUMPAD8;
+  public static final int KEY_NUMPAD9;
+  public static final int KEY_SUBTRACT;
+  public static final int KEY_NUMPAD4;
+  public static final int KEY_NUMPAD5;
+  public static final int KEY_NUMPAD6;
+  public static final int KEY_ADD;
+  public static final int KEY_NUMPAD1;
+  public static final int KEY_NUMPAD2;
+  public static final int KEY_NUMPAD3;
+  public static final int KEY_NUMPAD0;
+  public static final int KEY_DECIMAL;
+  public static final int KEY_F11;
+  public static final int KEY_F12;
+  public static final int KEY_F13;
+  public static final int KEY_F14;
+  public static final int KEY_F15;
+  public static final int KEY_F16;
+  public static final int KEY_F17;
+  public static final int KEY_F18;
+  public static final int KEY_KANA;
+  public static final int KEY_F19;
+  public static final int KEY_CONVERT;
+  public static final int KEY_NOCONVERT;
+  public static final int KEY_YEN;
+  public static final int KEY_NUMPADEQUALS;
+  public static final int KEY_CIRCUMFLEX;
+  public static final int KEY_AT;
+  public static final int KEY_COLON;
+  public static final int KEY_UNDERLINE;
+  public static final int KEY_KANJI;
+  public static final int KEY_STOP;
+  public static final int KEY_AX;
+  public static final int KEY_UNLABELED;
+  public static final int KEY_NUMPADENTER;
+  public static final int KEY_RCONTROL;
+  public static final int KEY_SECTION;
+  public static final int KEY_NUMPADCOMMA;
+  public static final int KEY_DIVIDE;
+  public static final int KEY_SYSRQ;
+  public static final int KEY_RMENU;
+  public static final int KEY_FUNCTION;
+  public static final int KEY_PAUSE;
+  public static final int KEY_HOME;
+  public static final int KEY_UP;
+  public static final int KEY_PRIOR;
+  public static final int KEY_LEFT;
+  public static final int KEY_RIGHT;
+  public static final int KEY_END;
+  public static final int KEY_DOWN;
+  public static final int KEY_NEXT;
+  public static final int KEY_INSERT;
+  public static final int KEY_DELETE;
+  public static final int KEY_CLEAR;
+  public static final int KEY_LMETA;
+  public static final int KEY_LWIN;
+  public static final int KEY_RMETA;
+  public static final int KEY_RWIN;
+  public static final int KEY_APPS;
+  public static final int KEY_POWER;
+  public static final int KEY_SLEEP;
+  public static final int KEYBOARD_SIZE;
+  public static void create() throws org.lwjgl.LWJGLException;
+  public static boolean isCreated();
+  public static void destroy();
+  public static void poll();
+  public static boolean isKeyDown(int);
+  public static synchronized java.lang.String getKeyName(int);
+  public static synchronized int getKeyIndex(java.lang.String);
+  public static int getNumKeyboardEvents();
+  public static boolean next();
+  public static void enableRepeatEvents(boolean);
+  public static boolean areRepeatEventsEnabled();
+  public static int getKeyCount();
+  public static char getEventCharacter();
+  public static int getEventKey();
+  public static boolean getEventKeyState();
+  public static long getEventNanoseconds();
+  public static boolean isRepeatEvent();
+}
+
+##### org.lwjgl.input.Mouse
+Compiled from "Mouse.java"
+public class org.lwjgl.input.Mouse {
+  public static final int EVENT_SIZE;
+  public static org.lwjgl.input.Cursor getNativeCursor();
+  public static org.lwjgl.input.Cursor setNativeCursor(org.lwjgl.input.Cursor) throws org.lwjgl.LWJGLException;
+  public static boolean isClipMouseCoordinatesToWindow();
+  public static void setClipMouseCoordinatesToWindow(boolean);
+  public static void setCursorPosition(int, int);
+  public static void create() throws org.lwjgl.LWJGLException;
+  public static boolean isCreated();
+  public static void destroy();
+  public static void poll();
+  public static boolean isButtonDown(int);
+  public static java.lang.String getButtonName(int);
+  public static int getButtonIndex(java.lang.String);
+  public static boolean next();
+  public static int getEventButton();
+  public static boolean getEventButtonState();
+  public static int getEventDX();
+  public static int getEventDY();
+  public static int getEventX();
+  public static int getEventY();
+  public static int getEventDWheel();
+  public static long getEventNanoseconds();
+  public static int getX();
+  public static int getY();
+  public static int getDX();
+  public static int getDY();
+  public static int getDWheel();
+  public static int getButtonCount();
+  public static boolean hasWheel();
+  public static boolean isGrabbed();
+  public static void setGrabbed(boolean);
+  public static void updateCursor();
+  public static boolean isInsideWindow();
+}
+
+##### org.lwjgl.input.Cursor
+Compiled from "Cursor.java"
+public class org.lwjgl.input.Cursor {
+  public static final int CURSOR_ONE_BIT_TRANSPARENCY;
+  public static final int CURSOR_8_BIT_ALPHA;
+  public static final int CURSOR_ANIMATION;
+  public org.lwjgl.input.Cursor(int, int, int, int, int, java.nio.IntBuffer, java.nio.IntBuffer) throws org.lwjgl.LWJGLException;
+  public static int getMinCursorSize();
+  public static int getMaxCursorSize();
+  public static int getCapabilities();
+  public void destroy();
+}
+
+##### org.lwjgl.opengl.Display
+Compiled from "Display.java"
+public final class org.lwjgl.opengl.Display {
+  public static org.lwjgl.opengl.Drawable getDrawable();
+  public static org.lwjgl.opengl.DisplayMode[] getAvailableDisplayModes() throws org.lwjgl.LWJGLException;
+  public static org.lwjgl.opengl.DisplayMode getDesktopDisplayMode();
+  public static org.lwjgl.opengl.DisplayMode getDisplayMode();
+  public static void setDisplayMode(org.lwjgl.opengl.DisplayMode) throws org.lwjgl.LWJGLException;
+  public static void setDisplayConfiguration(float, float, float) throws org.lwjgl.LWJGLException;
+  public static void sync(int);
+  public static java.lang.String getTitle();
+  public static java.awt.Canvas getParent();
+  public static void setParent(java.awt.Canvas) throws org.lwjgl.LWJGLException;
+  public static void setFullscreen(boolean) throws org.lwjgl.LWJGLException;
+  public static void setDisplayModeAndFullscreen(org.lwjgl.opengl.DisplayMode) throws org.lwjgl.LWJGLException;
+  public static boolean isFullscreen();
+  public static void setTitle(java.lang.String);
+  public static boolean isCloseRequested();
+  public static boolean isVisible();
+  public static boolean isActive();
+  public static boolean isDirty();
+  public static void processMessages();
+  public static void swapBuffers() throws org.lwjgl.LWJGLException;
+  public static void update();
+  public static void update(boolean);
+  public static void releaseContext() throws org.lwjgl.LWJGLException;
+  public static boolean isCurrent() throws org.lwjgl.LWJGLException;
+  public static void makeCurrent() throws org.lwjgl.LWJGLException;
+  public static void create() throws org.lwjgl.LWJGLException;
+  public static void create(org.lwjgl.opengl.PixelFormat) throws org.lwjgl.LWJGLException;
+  public static void create(org.lwjgl.opengl.PixelFormat, org.lwjgl.opengl.Drawable) throws org.lwjgl.LWJGLException;
+  public static void create(org.lwjgl.opengl.PixelFormat, org.lwjgl.opengl.ContextAttribs) throws org.lwjgl.LWJGLException;
+  public static void create(org.lwjgl.opengl.PixelFormat, org.lwjgl.opengl.Drawable, org.lwjgl.opengl.ContextAttribs) throws org.lwjgl.LWJGLException;
+  public static void create(org.lwjgl.opengl.PixelFormatLWJGL) throws org.lwjgl.LWJGLException;
+  public static void create(org.lwjgl.opengl.PixelFormatLWJGL, org.lwjgl.opengl.Drawable) throws org.lwjgl.LWJGLException;
+  public static void create(org.lwjgl.opengl.PixelFormatLWJGL, org.lwjgl.opengles.ContextAttribs) throws org.lwjgl.LWJGLException;
+  public static void create(org.lwjgl.opengl.PixelFormatLWJGL, org.lwjgl.opengl.Drawable, org.lwjgl.opengles.ContextAttribs) throws org.lwjgl.LWJGLException;
+  public static void setInitialBackground(float, float, float);
+  public static void destroy();
+  public static boolean isCreated();
+  public static void setSwapInterval(int);
+  public static void setVSyncEnabled(boolean);
+  public static void setLocation(int, int);
+  public static java.lang.String getAdapter();
+  public static java.lang.String getVersion();
+  public static int setIcon(java.nio.ByteBuffer[]);
+  public static void setResizable(boolean);
+  public static boolean isResizable();
+  public static boolean wasResized();
+  public static int getX();
+  public static int getY();
+  public static int getWidth();
+  public static int getHeight();
+  public static float getPixelScaleFactor();
+}
+
+##### org.lwjgl.opengl.GL11
+Compiled from "GL11.java"
+public final class org.lwjgl.opengl.GL11 {
+  public static final int GL_ACCUM;
+  public static final int GL_LOAD;
+  public static final int GL_RETURN;
+  public static final int GL_MULT;
+  public static final int GL_ADD;
+  public static final int GL_NEVER;
+  public static final int GL_LESS;
+  public static final int GL_EQUAL;
+  public static final int GL_LEQUAL;
+  public static final int GL_GREATER;
+  public static final int GL_NOTEQUAL;
+  public static final int GL_GEQUAL;
+  public static final int GL_ALWAYS;
+  public static final int GL_CURRENT_BIT;
+  public static final int GL_POINT_BIT;
+  public static final int GL_LINE_BIT;
+  public static final int GL_POLYGON_BIT;
+  public static final int GL_POLYGON_STIPPLE_BIT;
+  public static final int GL_PIXEL_MODE_BIT;
+  public static final int GL_LIGHTING_BIT;
+  public static final int GL_FOG_BIT;
+  public static final int GL_DEPTH_BUFFER_BIT;
+  public static final int GL_ACCUM_BUFFER_BIT;
+  public static final int GL_STENCIL_BUFFER_BIT;
+  public static final int GL_VIEWPORT_BIT;
+  public static final int GL_TRANSFORM_BIT;
+  public static final int GL_ENABLE_BIT;
+  public static final int GL_COLOR_BUFFER_BIT;
+  public static final int GL_HINT_BIT;
+  public static final int GL_EVAL_BIT;
+  public static final int GL_LIST_BIT;
+  public static final int GL_TEXTURE_BIT;
+  public static final int GL_SCISSOR_BIT;
+  public static final int GL_ALL_ATTRIB_BITS;
+  public static final int GL_POINTS;
+  public static final int GL_LINES;
+  public static final int GL_LINE_LOOP;
+  public static final int GL_LINE_STRIP;
+  public static final int GL_TRIANGLES;
+  public static final int GL_TRIANGLE_STRIP;
+  public static final int GL_TRIANGLE_FAN;
+  public static final int GL_QUADS;
+  public static final int GL_QUAD_STRIP;
+  public static final int GL_POLYGON;
+  public static final int GL_ZERO;
+  public static final int GL_ONE;
+  public static final int GL_SRC_COLOR;
+  public static final int GL_ONE_MINUS_SRC_COLOR;
+  public static final int GL_SRC_ALPHA;
+  public static final int GL_ONE_MINUS_SRC_ALPHA;
+  public static final int GL_DST_ALPHA;
+  public static final int GL_ONE_MINUS_DST_ALPHA;
+  public static final int GL_DST_COLOR;
+  public static final int GL_ONE_MINUS_DST_COLOR;
+  public static final int GL_SRC_ALPHA_SATURATE;
+  public static final int GL_CONSTANT_COLOR;
+  public static final int GL_ONE_MINUS_CONSTANT_COLOR;
+  public static final int GL_CONSTANT_ALPHA;
+  public static final int GL_ONE_MINUS_CONSTANT_ALPHA;
+  public static final int GL_TRUE;
+  public static final int GL_FALSE;
+  public static final int GL_CLIP_PLANE0;
+  public static final int GL_CLIP_PLANE1;
+  public static final int GL_CLIP_PLANE2;
+  public static final int GL_CLIP_PLANE3;
+  public static final int GL_CLIP_PLANE4;
+  public static final int GL_CLIP_PLANE5;
+  public static final int GL_BYTE;
+  public static final int GL_UNSIGNED_BYTE;
+  public static final int GL_SHORT;
+  public static final int GL_UNSIGNED_SHORT;
+  public static final int GL_INT;
+  public static final int GL_UNSIGNED_INT;
+  public static final int GL_FLOAT;
+  public static final int GL_2_BYTES;
+  public static final int GL_3_BYTES;
+  public static final int GL_4_BYTES;
+  public static final int GL_DOUBLE;
+  public static final int GL_NONE;
+  public static final int GL_FRONT_LEFT;
+  public static final int GL_FRONT_RIGHT;
+  public static final int GL_BACK_LEFT;
+  public static final int GL_BACK_RIGHT;
+  public static final int GL_FRONT;
+  public static final int GL_BACK;
+  public static final int GL_LEFT;
+  public static final int GL_RIGHT;
+  public static final int GL_FRONT_AND_BACK;
+  public static final int GL_AUX0;
+  public static final int GL_AUX1;
+  public static final int GL_AUX2;
+  public static final int GL_AUX3;
+  public static final int GL_NO_ERROR;
+  public static final int GL_INVALID_ENUM;
+  public static final int GL_INVALID_VALUE;
+  public static final int GL_INVALID_OPERATION;
+  public static final int GL_STACK_OVERFLOW;
+  public static final int GL_STACK_UNDERFLOW;
+  public static final int GL_OUT_OF_MEMORY;
+  public static final int GL_2D;
+  public static final int GL_3D;
+  public static final int GL_3D_COLOR;
+  public static final int GL_3D_COLOR_TEXTURE;
+  public static final int GL_4D_COLOR_TEXTURE;
+  public static final int GL_PASS_THROUGH_TOKEN;
+  public static final int GL_POINT_TOKEN;
+  public static final int GL_LINE_TOKEN;
+  public static final int GL_POLYGON_TOKEN;
+  public static final int GL_BITMAP_TOKEN;
+  public static final int GL_DRAW_PIXEL_TOKEN;
+  public static final int GL_COPY_PIXEL_TOKEN;
+  public static final int GL_LINE_RESET_TOKEN;
+  public static final int GL_EXP;
+  public static final int GL_EXP2;
+  public static final int GL_CW;
+  public static final int GL_CCW;
+  public static final int GL_COEFF;
+  public static final int GL_ORDER;
+  public static final int GL_DOMAIN;
+  public static final int GL_CURRENT_COLOR;
+  public static final int GL_CURRENT_INDEX;
+  public static final int GL_CURRENT_NORMAL;
+  public static final int GL_CURRENT_TEXTURE_COORDS;
+  public static final int GL_CURRENT_RASTER_COLOR;
+  public static final int GL_CURRENT_RASTER_INDEX;
+  public static final int GL_CURRENT_RASTER_TEXTURE_COORDS;
+  public static final int GL_CURRENT_RASTER_POSITION;
+  public static final int GL_CURRENT_RASTER_POSITION_VALID;
+  public static final int GL_CURRENT_RASTER_DISTANCE;
+  public static final int GL_POINT_SMOOTH;
+  public static final int GL_POINT_SIZE;
+  public static final int GL_POINT_SIZE_RANGE;
+  public static final int GL_POINT_SIZE_GRANULARITY;
+  public static final int GL_LINE_SMOOTH;
+  public static final int GL_LINE_WIDTH;
+  public static final int GL_LINE_WIDTH_RANGE;
+  public static final int GL_LINE_WIDTH_GRANULARITY;
+  public static final int GL_LINE_STIPPLE;
+  public static final int GL_LINE_STIPPLE_PATTERN;
+  public static final int GL_LINE_STIPPLE_REPEAT;
+  public static final int GL_LIST_MODE;
+  public static final int GL_MAX_LIST_NESTING;
+  public static final int GL_LIST_BASE;
+  public static final int GL_LIST_INDEX;
+  public static final int GL_POLYGON_MODE;
+  public static final int GL_POLYGON_SMOOTH;
+  public static final int GL_POLYGON_STIPPLE;
+  public static final int GL_EDGE_FLAG;
+  public static final int GL_CULL_FACE;
+  public static final int GL_CULL_FACE_MODE;
+  public static final int GL_FRONT_FACE;
+  public static final int GL_LIGHTING;
+  public static final int GL_LIGHT_MODEL_LOCAL_VIEWER;
+  public static final int GL_LIGHT_MODEL_TWO_SIDE;
+  public static final int GL_LIGHT_MODEL_AMBIENT;
+  public static final int GL_SHADE_MODEL;
+  public static final int GL_COLOR_MATERIAL_FACE;
+  public static final int GL_COLOR_MATERIAL_PARAMETER;
+  public static final int GL_COLOR_MATERIAL;
+  public static final int GL_FOG;
+  public static final int GL_FOG_INDEX;
+  public static final int GL_FOG_DENSITY;
+  public static final int GL_FOG_START;
+  public static final int GL_FOG_END;
+  public static final int GL_FOG_MODE;
+  public static final int GL_FOG_COLOR;
+  public static final int GL_DEPTH_RANGE;
+  public static final int GL_DEPTH_TEST;
+  public static final int GL_DEPTH_WRITEMASK;
+  public static final int GL_DEPTH_CLEAR_VALUE;
+  public static final int GL_DEPTH_FUNC;
+  public static final int GL_ACCUM_CLEAR_VALUE;
+  public static final int GL_STENCIL_TEST;
+  public static final int GL_STENCIL_CLEAR_VALUE;
+  public static final int GL_STENCIL_FUNC;
+  public static final int GL_STENCIL_VALUE_MASK;
+  public static final int GL_STENCIL_FAIL;
+  public static final int GL_STENCIL_PASS_DEPTH_FAIL;
+  public static final int GL_STENCIL_PASS_DEPTH_PASS;
+  public static final int GL_STENCIL_REF;
+  public static final int GL_STENCIL_WRITEMASK;
+  public static final int GL_MATRIX_MODE;
+  public static final int GL_NORMALIZE;
+  public static final int GL_VIEWPORT;
+  public static final int GL_MODELVIEW_STACK_DEPTH;
+  public static final int GL_PROJECTION_STACK_DEPTH;
+  public static final int GL_TEXTURE_STACK_DEPTH;
+  public static final int GL_MODELVIEW_MATRIX;
+  public static final int GL_PROJECTION_MATRIX;
+  public static final int GL_TEXTURE_MATRIX;
+  public static final int GL_ATTRIB_STACK_DEPTH;
+  public static final int GL_CLIENT_ATTRIB_STACK_DEPTH;
+  public static final int GL_ALPHA_TEST;
+  public static final int GL_ALPHA_TEST_FUNC;
+  public static final int GL_ALPHA_TEST_REF;
+  public static final int GL_DITHER;
+  public static final int GL_BLEND_DST;
+  public static final int GL_BLEND_SRC;
+  public static final int GL_BLEND;
+  public static final int GL_LOGIC_OP_MODE;
+  public static final int GL_INDEX_LOGIC_OP;
+  public static final int GL_COLOR_LOGIC_OP;
+  public static final int GL_AUX_BUFFERS;
+  public static final int GL_DRAW_BUFFER;
+  public static final int GL_READ_BUFFER;
+  public static final int GL_SCISSOR_BOX;
+  public static final int GL_SCISSOR_TEST;
+  public static final int GL_INDEX_CLEAR_VALUE;
+  public static final int GL_INDEX_WRITEMASK;
+  public static final int GL_COLOR_CLEAR_VALUE;
+  public static final int GL_COLOR_WRITEMASK;
+  public static final int GL_INDEX_MODE;
+  public static final int GL_RGBA_MODE;
+  public static final int GL_DOUBLEBUFFER;
+  public static final int GL_STEREO;
+  public static final int GL_RENDER_MODE;
+  public static final int GL_PERSPECTIVE_CORRECTION_HINT;
+  public static final int GL_POINT_SMOOTH_HINT;
+  public static final int GL_LINE_SMOOTH_HINT;
+  public static final int GL_POLYGON_SMOOTH_HINT;
+  public static final int GL_FOG_HINT;
+  public static final int GL_TEXTURE_GEN_S;
+  public static final int GL_TEXTURE_GEN_T;
+  public static final int GL_TEXTURE_GEN_R;
+  public static final int GL_TEXTURE_GEN_Q;
+  public static final int GL_PIXEL_MAP_I_TO_I;
+  public static final int GL_PIXEL_MAP_S_TO_S;
+  public static final int GL_PIXEL_MAP_I_TO_R;
+  public static final int GL_PIXEL_MAP_I_TO_G;
+  public static final int GL_PIXEL_MAP_I_TO_B;
+  public static final int GL_PIXEL_MAP_I_TO_A;
+  public static final int GL_PIXEL_MAP_R_TO_R;
+  public static final int GL_PIXEL_MAP_G_TO_G;
+  public static final int GL_PIXEL_MAP_B_TO_B;
+  public static final int GL_PIXEL_MAP_A_TO_A;
+  public static final int GL_PIXEL_MAP_I_TO_I_SIZE;
+  public static final int GL_PIXEL_MAP_S_TO_S_SIZE;
+  public static final int GL_PIXEL_MAP_I_TO_R_SIZE;
+  public static final int GL_PIXEL_MAP_I_TO_G_SIZE;
+  public static final int GL_PIXEL_MAP_I_TO_B_SIZE;
+  public static final int GL_PIXEL_MAP_I_TO_A_SIZE;
+  public static final int GL_PIXEL_MAP_R_TO_R_SIZE;
+  public static final int GL_PIXEL_MAP_G_TO_G_SIZE;
+  public static final int GL_PIXEL_MAP_B_TO_B_SIZE;
+  public static final int GL_PIXEL_MAP_A_TO_A_SIZE;
+  public static final int GL_UNPACK_SWAP_BYTES;
+  public static final int GL_UNPACK_LSB_FIRST;
+  public static final int GL_UNPACK_ROW_LENGTH;
+  public static final int GL_UNPACK_SKIP_ROWS;
+  public static final int GL_UNPACK_SKIP_PIXELS;
+  public static final int GL_UNPACK_ALIGNMENT;
+  public static final int GL_PACK_SWAP_BYTES;
+  public static final int GL_PACK_LSB_FIRST;
+  public static final int GL_PACK_ROW_LENGTH;
+  public static final int GL_PACK_SKIP_ROWS;
+  public static final int GL_PACK_SKIP_PIXELS;
+  public static final int GL_PACK_ALIGNMENT;
+  public static final int GL_MAP_COLOR;
+  public static final int GL_MAP_STENCIL;
+  public static final int GL_INDEX_SHIFT;
+  public static final int GL_INDEX_OFFSET;
+  public static final int GL_RED_SCALE;
+  public static final int GL_RED_BIAS;
+  public static final int GL_ZOOM_X;
+  public static final int GL_ZOOM_Y;
+  public static final int GL_GREEN_SCALE;
+  public static final int GL_GREEN_BIAS;
+  public static final int GL_BLUE_SCALE;
+  public static final int GL_BLUE_BIAS;
+  public static final int GL_ALPHA_SCALE;
+  public static final int GL_ALPHA_BIAS;
+  public static final int GL_DEPTH_SCALE;
+  public static final int GL_DEPTH_BIAS;
+  public static final int GL_MAX_EVAL_ORDER;
+  public static final int GL_MAX_LIGHTS;
+  public static final int GL_MAX_CLIP_PLANES;
+  public static final int GL_MAX_TEXTURE_SIZE;
+  public static final int GL_MAX_PIXEL_MAP_TABLE;
+  public static final int GL_MAX_ATTRIB_STACK_DEPTH;
+  public static final int GL_MAX_MODELVIEW_STACK_DEPTH;
+  public static final int GL_MAX_NAME_STACK_DEPTH;
+  public static final int GL_MAX_PROJECTION_STACK_DEPTH;
+  public static final int GL_MAX_TEXTURE_STACK_DEPTH;
+  public static final int GL_MAX_VIEWPORT_DIMS;
+  public static final int GL_MAX_CLIENT_ATTRIB_STACK_DEPTH;
+  public static final int GL_SUBPIXEL_BITS;
+  public static final int GL_INDEX_BITS;
+  public static final int GL_RED_BITS;
+  public static final int GL_GREEN_BITS;
+  public static final int GL_BLUE_BITS;
+  public static final int GL_ALPHA_BITS;
+  public static final int GL_DEPTH_BITS;
+  public static final int GL_STENCIL_BITS;
+  public static final int GL_ACCUM_RED_BITS;
+  public static final int GL_ACCUM_GREEN_BITS;
+  public static final int GL_ACCUM_BLUE_BITS;
+  public static final int GL_ACCUM_ALPHA_BITS;
+  public static final int GL_NAME_STACK_DEPTH;
+  public static final int GL_AUTO_NORMAL;
+  public static final int GL_MAP1_COLOR_4;
+  public static final int GL_MAP1_INDEX;
+  public static final int GL_MAP1_NORMAL;
+  public static final int GL_MAP1_TEXTURE_COORD_1;
+  public static final int GL_MAP1_TEXTURE_COORD_2;
+  public static final int GL_MAP1_TEXTURE_COORD_3;
+  public static final int GL_MAP1_TEXTURE_COORD_4;
+  public static final int GL_MAP1_VERTEX_3;
+  public static final int GL_MAP1_VERTEX_4;
+  public static final int GL_MAP2_COLOR_4;
+  public static final int GL_MAP2_INDEX;
+  public static final int GL_MAP2_NORMAL;
+  public static final int GL_MAP2_TEXTURE_COORD_1;
+  public static final int GL_MAP2_TEXTURE_COORD_2;
+  public static final int GL_MAP2_TEXTURE_COORD_3;
+  public static final int GL_MAP2_TEXTURE_COORD_4;
+  public static final int GL_MAP2_VERTEX_3;
+  public static final int GL_MAP2_VERTEX_4;
+  public static final int GL_MAP1_GRID_DOMAIN;
+  public static final int GL_MAP1_GRID_SEGMENTS;
+  public static final int GL_MAP2_GRID_DOMAIN;
+  public static final int GL_MAP2_GRID_SEGMENTS;
+  public static final int GL_TEXTURE_1D;
+  public static final int GL_TEXTURE_2D;
+  public static final int GL_FEEDBACK_BUFFER_POINTER;
+  public static final int GL_FEEDBACK_BUFFER_SIZE;
+  public static final int GL_FEEDBACK_BUFFER_TYPE;
+  public static final int GL_SELECTION_BUFFER_POINTER;
+  public static final int GL_SELECTION_BUFFER_SIZE;
+  public static final int GL_TEXTURE_WIDTH;
+  public static final int GL_TEXTURE_HEIGHT;
+  public static final int GL_TEXTURE_INTERNAL_FORMAT;
+  public static final int GL_TEXTURE_BORDER_COLOR;
+  public static final int GL_TEXTURE_BORDER;
+  public static final int GL_DONT_CARE;
+  public static final int GL_FASTEST;
+  public static final int GL_NICEST;
+  public static final int GL_LIGHT0;
+  public static final int GL_LIGHT1;
+  public static final int GL_LIGHT2;
+  public static final int GL_LIGHT3;
+  public static final int GL_LIGHT4;
+  public static final int GL_LIGHT5;
+  public static final int GL_LIGHT6;
+  public static final int GL_LIGHT7;
+  public static final int GL_AMBIENT;
+  public static final int GL_DIFFUSE;
+  public static final int GL_SPECULAR;
+  public static final int GL_POSITION;
+  public static final int GL_SPOT_DIRECTION;
+  public static final int GL_SPOT_EXPONENT;
+  public static final int GL_SPOT_CUTOFF;
+  public static final int GL_CONSTANT_ATTENUATION;
+  public static final int GL_LINEAR_ATTENUATION;
+  public static final int GL_QUADRATIC_ATTENUATION;
+  public static final int GL_COMPILE;
+  public static final int GL_COMPILE_AND_EXECUTE;
+  public static final int GL_CLEAR;
+  public static final int GL_AND;
+  public static final int GL_AND_REVERSE;
+  public static final int GL_COPY;
+  public static final int GL_AND_INVERTED;
+  public static final int GL_NOOP;
+  public static final int GL_XOR;
+  public static final int GL_OR;
+  public static final int GL_NOR;
+  public static final int GL_EQUIV;
+  public static final int GL_INVERT;
+  public static final int GL_OR_REVERSE;
+  public static final int GL_COPY_INVERTED;
+  public static final int GL_OR_INVERTED;
+  public static final int GL_NAND;
+  public static final int GL_SET;
+  public static final int GL_EMISSION;
+  public static final int GL_SHININESS;
+  public static final int GL_AMBIENT_AND_DIFFUSE;
+  public static final int GL_COLOR_INDEXES;
+  public static final int GL_MODELVIEW;
+  public static final int GL_PROJECTION;
+  public static final int GL_TEXTURE;
+  public static final int GL_COLOR;
+  public static final int GL_DEPTH;
+  public static final int GL_STENCIL;
+  public static final int GL_COLOR_INDEX;
+  public static final int GL_STENCIL_INDEX;
+  public static final int GL_DEPTH_COMPONENT;
+  public static final int GL_RED;
+  public static final int GL_GREEN;
+  public static final int GL_BLUE;
+  public static final int GL_ALPHA;
+  public static final int GL_RGB;
+  public static final int GL_RGBA;
+  public static final int GL_LUMINANCE;
+  public static final int GL_LUMINANCE_ALPHA;
+  public static final int GL_BITMAP;
+  public static final int GL_POINT;
+  public static final int GL_LINE;
+  public static final int GL_FILL;
+  public static final int GL_RENDER;
+  public static final int GL_FEEDBACK;
+  public static final int GL_SELECT;
+  public static final int GL_FLAT;
+  public static final int GL_SMOOTH;
+  public static final int GL_KEEP;
+  public static final int GL_REPLACE;
+  public static final int GL_INCR;
+  public static final int GL_DECR;
+  public static final int GL_VENDOR;
+  public static final int GL_RENDERER;
+  public static final int GL_VERSION;
+  public static final int GL_EXTENSIONS;
+  public static final int GL_S;
+  public static final int GL_T;
+  public static final int GL_R;
+  public static final int GL_Q;
+  public static final int GL_MODULATE;
+  public static final int GL_DECAL;
+  public static final int GL_TEXTURE_ENV_MODE;
+  public static final int GL_TEXTURE_ENV_COLOR;
+  public static final int GL_TEXTURE_ENV;
+  public static final int GL_EYE_LINEAR;
+  public static final int GL_OBJECT_LINEAR;
+  public static final int GL_SPHERE_MAP;
+  public static final int GL_TEXTURE_GEN_MODE;
+  public static final int GL_OBJECT_PLANE;
+  public static final int GL_EYE_PLANE;
+  public static final int GL_NEAREST;
+  public static final int GL_LINEAR;
+  public static final int GL_NEAREST_MIPMAP_NEAREST;
+  public static final int GL_LINEAR_MIPMAP_NEAREST;
+  public static final int GL_NEAREST_MIPMAP_LINEAR;
+  public static final int GL_LINEAR_MIPMAP_LINEAR;
+  public static final int GL_TEXTURE_MAG_FILTER;
+  public static final int GL_TEXTURE_MIN_FILTER;
+  public static final int GL_TEXTURE_WRAP_S;
+  public static final int GL_TEXTURE_WRAP_T;
+  public static final int GL_CLAMP;
+  public static final int GL_REPEAT;
+  public static final int GL_CLIENT_PIXEL_STORE_BIT;
+  public static final int GL_CLIENT_VERTEX_ARRAY_BIT;
+  public static final int GL_ALL_CLIENT_ATTRIB_BITS;
+  public static final int GL_POLYGON_OFFSET_FACTOR;
+  public static final int GL_POLYGON_OFFSET_UNITS;
+  public static final int GL_POLYGON_OFFSET_POINT;
+  public static final int GL_POLYGON_OFFSET_LINE;
+  public static final int GL_POLYGON_OFFSET_FILL;
+  public static final int GL_ALPHA4;
+  public static final int GL_ALPHA8;
+  public static final int GL_ALPHA12;
+  public static final int GL_ALPHA16;
+  public static final int GL_LUMINANCE4;
+  public static final int GL_LUMINANCE8;
+  public static final int GL_LUMINANCE12;
+  public static final int GL_LUMINANCE16;
+  public static final int GL_LUMINANCE4_ALPHA4;
+  public static final int GL_LUMINANCE6_ALPHA2;
+  public static final int GL_LUMINANCE8_ALPHA8;
+  public static final int GL_LUMINANCE12_ALPHA4;
+  public static final int GL_LUMINANCE12_ALPHA12;
+  public static final int GL_LUMINANCE16_ALPHA16;
+  public static final int GL_INTENSITY;
+  public static final int GL_INTENSITY4;
+  public static final int GL_INTENSITY8;
+  public static final int GL_INTENSITY12;
+  public static final int GL_INTENSITY16;
+  public static final int GL_R3_G3_B2;
+  public static final int GL_RGB4;
+  public static final int GL_RGB5;
+  public static final int GL_RGB8;
+  public static final int GL_RGB10;
+  public static final int GL_RGB12;
+  public static final int GL_RGB16;
+  public static final int GL_RGBA2;
+  public static final int GL_RGBA4;
+  public static final int GL_RGB5_A1;
+  public static final int GL_RGBA8;
+  public static final int GL_RGB10_A2;
+  public static final int GL_RGBA12;
+  public static final int GL_RGBA16;
+  public static final int GL_TEXTURE_RED_SIZE;
+  public static final int GL_TEXTURE_GREEN_SIZE;
+  public static final int GL_TEXTURE_BLUE_SIZE;
+  public static final int GL_TEXTURE_ALPHA_SIZE;
+  public static final int GL_TEXTURE_LUMINANCE_SIZE;
+  public static final int GL_TEXTURE_INTENSITY_SIZE;
+  public static final int GL_PROXY_TEXTURE_1D;
+  public static final int GL_PROXY_TEXTURE_2D;
+  public static final int GL_TEXTURE_PRIORITY;
+  public static final int GL_TEXTURE_RESIDENT;
+  public static final int GL_TEXTURE_BINDING_1D;
+  public static final int GL_TEXTURE_BINDING_2D;
+  public static final int GL_VERTEX_ARRAY;
+  public static final int GL_NORMAL_ARRAY;
+  public static final int GL_COLOR_ARRAY;
+  public static final int GL_INDEX_ARRAY;
+  public static final int GL_TEXTURE_COORD_ARRAY;
+  public static final int GL_EDGE_FLAG_ARRAY;
+  public static final int GL_VERTEX_ARRAY_SIZE;
+  public static final int GL_VERTEX_ARRAY_TYPE;
+  public static final int GL_VERTEX_ARRAY_STRIDE;
+  public static final int GL_NORMAL_ARRAY_TYPE;
+  public static final int GL_NORMAL_ARRAY_STRIDE;
+  public static final int GL_COLOR_ARRAY_SIZE;
+  public static final int GL_COLOR_ARRAY_TYPE;
+  public static final int GL_COLOR_ARRAY_STRIDE;
+  public static final int GL_INDEX_ARRAY_TYPE;
+  public static final int GL_INDEX_ARRAY_STRIDE;
+  public static final int GL_TEXTURE_COORD_ARRAY_SIZE;
+  public static final int GL_TEXTURE_COORD_ARRAY_TYPE;
+  public static final int GL_TEXTURE_COORD_ARRAY_STRIDE;
+  public static final int GL_EDGE_FLAG_ARRAY_STRIDE;
+  public static final int GL_VERTEX_ARRAY_POINTER;
+  public static final int GL_NORMAL_ARRAY_POINTER;
+  public static final int GL_COLOR_ARRAY_POINTER;
+  public static final int GL_INDEX_ARRAY_POINTER;
+  public static final int GL_TEXTURE_COORD_ARRAY_POINTER;
+  public static final int GL_EDGE_FLAG_ARRAY_POINTER;
+  public static final int GL_V2F;
+  public static final int GL_V3F;
+  public static final int GL_C4UB_V2F;
+  public static final int GL_C4UB_V3F;
+  public static final int GL_C3F_V3F;
+  public static final int GL_N3F_V3F;
+  public static final int GL_C4F_N3F_V3F;
+  public static final int GL_T2F_V3F;
+  public static final int GL_T4F_V4F;
+  public static final int GL_T2F_C4UB_V3F;
+  public static final int GL_T2F_C3F_V3F;
+  public static final int GL_T2F_N3F_V3F;
+  public static final int GL_T2F_C4F_N3F_V3F;
+  public static final int GL_T4F_C4F_N3F_V4F;
+  public static final int GL_LOGIC_OP;
+  public static final int GL_TEXTURE_COMPONENTS;
+  public static void glAccum(int, float);
+  public static void glAlphaFunc(int, float);
+  public static void glClearColor(float, float, float, float);
+  public static void glClearAccum(float, float, float, float);
+  public static void glClear(int);
+  public static void glCallLists(java.nio.ByteBuffer);
+  public static void glCallLists(java.nio.IntBuffer);
+  public static void glCallLists(java.nio.ShortBuffer);
+  public static void glCallList(int);
+  public static void glBlendFunc(int, int);
+  public static void glBitmap(int, int, float, float, float, float, java.nio.ByteBuffer);
+  public static void glBitmap(int, int, float, float, float, float, long);
+  public static void glBindTexture(int, int);
+  public static void glPrioritizeTextures(java.nio.IntBuffer, java.nio.FloatBuffer);
+  public static boolean glAreTexturesResident(java.nio.IntBuffer, java.nio.ByteBuffer);
+  public static void glBegin(int);
+  public static void glEnd();
+  public static void glArrayElement(int);
+  public static void glClearDepth(double);
+  public static void glDeleteLists(int, int);
+  public static void glDeleteTextures(java.nio.IntBuffer);
+  public static void glDeleteTextures(int);
+  public static void glCullFace(int);
+  public static void glCopyTexSubImage2D(int, int, int, int, int, int, int, int);
+  public static void glCopyTexSubImage1D(int, int, int, int, int, int);
+  public static void glCopyTexImage2D(int, int, int, int, int, int, int, int);
+  public static void glCopyTexImage1D(int, int, int, int, int, int, int);
+  public static void glCopyPixels(int, int, int, int, int);
+  public static void glColorPointer(int, int, java.nio.DoubleBuffer);
+  public static void glColorPointer(int, int, java.nio.FloatBuffer);
+  public static void glColorPointer(int, boolean, int, java.nio.ByteBuffer);
+  public static void glColorPointer(int, int, int, long);
+  public static void glColorPointer(int, int, int, java.nio.ByteBuffer);
+  public static void glColorMaterial(int, int);
+  public static void glColorMask(boolean, boolean, boolean, boolean);
+  public static void glColor3b(byte, byte, byte);
+  public static void glColor3f(float, float, float);
+  public static void glColor3d(double, double, double);
+  public static void glColor3ub(byte, byte, byte);
+  public static void glColor4b(byte, byte, byte, byte);
+  public static void glColor4f(float, float, float, float);
+  public static void glColor4d(double, double, double, double);
+  public static void glColor4ub(byte, byte, byte, byte);
+  public static void glClipPlane(int, java.nio.DoubleBuffer);
+  public static void glClearStencil(int);
+  public static void glEvalPoint1(int);
+  public static void glEvalPoint2(int, int);
+  public static void glEvalMesh1(int, int, int);
+  public static void glEvalMesh2(int, int, int, int, int);
+  public static void glEvalCoord1f(float);
+  public static void glEvalCoord1d(double);
+  public static void glEvalCoord2f(float, float);
+  public static void glEvalCoord2d(double, double);
+  public static void glEnableClientState(int);
+  public static void glDisableClientState(int);
+  public static void glEnable(int);
+  public static void glDisable(int);
+  public static void glEdgeFlagPointer(int, java.nio.ByteBuffer);
+  public static void glEdgeFlagPointer(int, long);
+  public static void glEdgeFlag(boolean);
+  public static void glDrawPixels(int, int, int, int, java.nio.ByteBuffer);
+  public static void glDrawPixels(int, int, int, int, java.nio.IntBuffer);
+  public static void glDrawPixels(int, int, int, int, java.nio.ShortBuffer);
+  public static void glDrawPixels(int, int, int, int, long);
+  public static void glDrawElements(int, java.nio.ByteBuffer);
+  public static void glDrawElements(int, java.nio.IntBuffer);
+  public static void glDrawElements(int, java.nio.ShortBuffer);
+  public static void glDrawElements(int, int, int, long);
+  public static void glDrawElements(int, int, int, java.nio.ByteBuffer);
+  public static void glDrawBuffer(int);
+  public static void glDrawArrays(int, int, int);
+  public static void glDepthRange(double, double);
+  public static void glDepthMask(boolean);
+  public static void glDepthFunc(int);
+  public static void glFeedbackBuffer(int, java.nio.FloatBuffer);
+  public static void glGetPixelMap(int, java.nio.FloatBuffer);
+  public static void glGetPixelMapfv(int, long);
+  public static void glGetPixelMapu(int, java.nio.IntBuffer);
+  public static void glGetPixelMapuiv(int, long);
+  public static void glGetPixelMapu(int, java.nio.ShortBuffer);
+  public static void glGetPixelMapusv(int, long);
+  public static void glGetMaterial(int, int, java.nio.FloatBuffer);
+  public static void glGetMaterial(int, int, java.nio.IntBuffer);
+  public static void glGetMap(int, int, java.nio.FloatBuffer);
+  public static void glGetMap(int, int, java.nio.DoubleBuffer);
+  public static void glGetMap(int, int, java.nio.IntBuffer);
+  public static void glGetLight(int, int, java.nio.FloatBuffer);
+  public static void glGetLight(int, int, java.nio.IntBuffer);
+  public static int glGetError();
+  public static void glGetClipPlane(int, java.nio.DoubleBuffer);
+  public static void glGetBoolean(int, java.nio.ByteBuffer);
+  public static boolean glGetBoolean(int);
+  public static void glGetDouble(int, java.nio.DoubleBuffer);
+  public static double glGetDouble(int);
+  public static void glGetFloat(int, java.nio.FloatBuffer);
+  public static float glGetFloat(int);
+  public static void glGetInteger(int, java.nio.IntBuffer);
+  public static int glGetInteger(int);
+  public static void glGenTextures(java.nio.IntBuffer);
+  public static int glGenTextures();
+  public static int glGenLists(int);
+  public static void glFrustum(double, double, double, double, double, double);
+  public static void glFrontFace(int);
+  public static void glFogf(int, float);
+  public static void glFogi(int, int);
+  public static void glFog(int, java.nio.FloatBuffer);
+  public static void glFog(int, java.nio.IntBuffer);
+  public static void glFlush();
+  public static void glFinish();
+  public static java.nio.ByteBuffer glGetPointer(int, long);
+  public static boolean glIsEnabled(int);
+  public static void glInterleavedArrays(int, int, java.nio.ByteBuffer);
+  public static void glInterleavedArrays(int, int, java.nio.DoubleBuffer);
+  public static void glInterleavedArrays(int, int, java.nio.FloatBuffer);
+  public static void glInterleavedArrays(int, int, java.nio.IntBuffer);
+  public static void glInterleavedArrays(int, int, java.nio.ShortBuffer);
+  public static void glInterleavedArrays(int, int, long);
+  public static void glInitNames();
+  public static void glHint(int, int);
+  public static void glGetTexParameter(int, int, java.nio.FloatBuffer);
+  public static float glGetTexParameterf(int, int);
+  public static void glGetTexParameter(int, int, java.nio.IntBuffer);
+  public static int glGetTexParameteri(int, int);
+  public static void glGetTexLevelParameter(int, int, int, java.nio.FloatBuffer);
+  public static float glGetTexLevelParameterf(int, int, int);
+  public static void glGetTexLevelParameter(int, int, int, java.nio.IntBuffer);
+  public static int glGetTexLevelParameteri(int, int, int);
+  public static void glGetTexImage(int, int, int, int, java.nio.ByteBuffer);
+  public static void glGetTexImage(int, int, int, int, java.nio.DoubleBuffer);
+  public static void glGetTexImage(int, int, int, int, java.nio.FloatBuffer);
+  public static void glGetTexImage(int, int, int, int, java.nio.IntBuffer);
+  public static void glGetTexImage(int, int, int, int, java.nio.ShortBuffer);
+  public static void glGetTexImage(int, int, int, int, long);
+  public static void glGetTexGen(int, int, java.nio.IntBuffer);
+  public static int glGetTexGeni(int, int);
+  public static void glGetTexGen(int, int, java.nio.FloatBuffer);
+  public static float glGetTexGenf(int, int);
+  public static void glGetTexGen(int, int, java.nio.DoubleBuffer);
+  public static double glGetTexGend(int, int);
+  public static void glGetTexEnv(int, int, java.nio.IntBuffer);
+  public static int glGetTexEnvi(int, int);
+  public static void glGetTexEnv(int, int, java.nio.FloatBuffer);
+  public static float glGetTexEnvf(int, int);
+  public static java.lang.String glGetString(int);
+  public static void glGetPolygonStipple(java.nio.ByteBuffer);
+  public static void glGetPolygonStipple(long);
+  public static boolean glIsList(int);
+  public static void glMaterialf(int, int, float);
+  public static void glMateriali(int, int, int);
+  public static void glMaterial(int, int, java.nio.FloatBuffer);
+  public static void glMaterial(int, int, java.nio.IntBuffer);
+  public static void glMapGrid1f(int, float, float);
+  public static void glMapGrid1d(int, double, double);
+  public static void glMapGrid2f(int, float, float, int, float, float);
+  public static void glMapGrid2d(int, double, double, int, double, double);
+  public static void glMap2f(int, float, float, int, int, float, float, int, int, java.nio.FloatBuffer);
+  public static void glMap2d(int, double, double, int, int, double, double, int, int, java.nio.DoubleBuffer);
+  public static void glMap1f(int, float, float, int, int, java.nio.FloatBuffer);
+  public static void glMap1d(int, double, double, int, int, java.nio.DoubleBuffer);
+  public static void glLogicOp(int);
+  public static void glLoadName(int);
+  public static void glLoadMatrix(java.nio.FloatBuffer);
+  public static void glLoadMatrix(java.nio.DoubleBuffer);
+  public static void glLoadIdentity();
+  public static void glListBase(int);
+  public static void glLineWidth(float);
+  public static void glLineStipple(int, short);
+  public static void glLightModelf(int, float);
+  public static void glLightModeli(int, int);
+  public static void glLightModel(int, java.nio.FloatBuffer);
+  public static void glLightModel(int, java.nio.IntBuffer);
+  public static void glLightf(int, int, float);
+  public static void glLighti(int, int, int);
+  public static void glLight(int, int, java.nio.FloatBuffer);
+  public static void glLight(int, int, java.nio.IntBuffer);
+  public static boolean glIsTexture(int);
+  public static void glMatrixMode(int);
+  public static void glPolygonStipple(java.nio.ByteBuffer);
+  public static void glPolygonStipple(long);
+  public static void glPolygonOffset(float, float);
+  public static void glPolygonMode(int, int);
+  public static void glPointSize(float);
+  public static void glPixelZoom(float, float);
+  public static void glPixelTransferf(int, float);
+  public static void glPixelTransferi(int, int);
+  public static void glPixelStoref(int, float);
+  public static void glPixelStorei(int, int);
+  public static void glPixelMap(int, java.nio.FloatBuffer);
+  public static void glPixelMapfv(int, int, long);
+  public static void glPixelMapu(int, java.nio.IntBuffer);
+  public static void glPixelMapuiv(int, int, long);
+  public static void glPixelMapu(int, java.nio.ShortBuffer);
+  public static void glPixelMapusv(int, int, long);
+  public static void glPassThrough(float);
+  public static void glOrtho(double, double, double, double, double, double);
+  public static void glNormalPointer(int, java.nio.ByteBuffer);
+  public static void glNormalPointer(int, java.nio.DoubleBuffer);
+  public static void glNormalPointer(int, java.nio.FloatBuffer);
+  public static void glNormalPointer(int, java.nio.IntBuffer);
+  public static void glNormalPointer(int, int, long);
+  public static void glNormalPointer(int, int, java.nio.ByteBuffer);
+  public static void glNormal3b(byte, byte, byte);
+  public static void glNormal3f(float, float, float);
+  public static void glNormal3d(double, double, double);
+  public static void glNormal3i(int, int, int);
+  public static void glNewList(int, int);
+  public static void glEndList();
+  public static void glMultMatrix(java.nio.FloatBuffer);
+  public static void glMultMatrix(java.nio.DoubleBuffer);
+  public static void glShadeModel(int);
+  public static void glSelectBuffer(java.nio.IntBuffer);
+  public static void glScissor(int, int, int, int);
+  public static void glScalef(float, float, float);
+  public static void glScaled(double, double, double);
+  public static void glRotatef(float, float, float, float);
+  public static void glRotated(double, double, double, double);
+  public static int glRenderMode(int);
+  public static void glRectf(float, float, float, float);
+  public static void glRectd(double, double, double, double);
+  public static void glRecti(int, int, int, int);
+  public static void glReadPixels(int, int, int, int, int, int, java.nio.ByteBuffer);
+  public static void glReadPixels(int, int, int, int, int, int, java.nio.DoubleBuffer);
+  public static void glReadPixels(int, int, int, int, int, int, java.nio.FloatBuffer);
+  public static void glReadPixels(int, int, int, int, int, int, java.nio.IntBuffer);
+  public static void glReadPixels(int, int, int, int, int, int, java.nio.ShortBuffer);
+  public static void glReadPixels(int, int, int, int, int, int, long);
+  public static void glReadBuffer(int);
+  public static void glRasterPos2f(float, float);
+  public static void glRasterPos2d(double, double);
+  public static void glRasterPos2i(int, int);
+  public static void glRasterPos3f(float, float, float);
+  public static void glRasterPos3d(double, double, double);
+  public static void glRasterPos3i(int, int, int);
+  public static void glRasterPos4f(float, float, float, float);
+  public static void glRasterPos4d(double, double, double, double);
+  public static void glRasterPos4i(int, int, int, int);
+  public static void glPushName(int);
+  public static void glPopName();
+  public static void glPushMatrix();
+  public static void glPopMatrix();
+  public static void glPushClientAttrib(int);
+  public static void glPopClientAttrib();
+  public static void glPushAttrib(int);
+  public static void glPopAttrib();
+  public static void glStencilFunc(int, int, int);
+  public static void glVertexPointer(int, int, java.nio.DoubleBuffer);
+  public static void glVertexPointer(int, int, java.nio.FloatBuffer);
+  public static void glVertexPointer(int, int, java.nio.IntBuffer);
+  public static void glVertexPointer(int, int, java.nio.ShortBuffer);
+  public static void glVertexPointer(int, int, int, long);
+  public static void glVertexPointer(int, int, int, java.nio.ByteBuffer);
+  public static void glVertex2f(float, float);
+  public static void glVertex2d(double, double);
+  public static void glVertex2i(int, int);
+  public static void glVertex3f(float, float, float);
+  public static void glVertex3d(double, double, double);
+  public static void glVertex3i(int, int, int);
+  public static void glVertex4f(float, float, float, float);
+  public static void glVertex4d(double, double, double, double);
+  public static void glVertex4i(int, int, int, int);
+  public static void glTranslatef(float, float, float);
+  public static void glTranslated(double, double, double);
+  public static void glTexImage1D(int, int, int, int, int, int, int, java.nio.ByteBuffer);
+  public static void glTexImage1D(int, int, int, int, int, int, int, java.nio.DoubleBuffer);
+  public static void glTexImage1D(int, int, int, int, int, int, int, java.nio.FloatBuffer);
+  public static void glTexImage1D(int, int, int, int, int, int, int, java.nio.IntBuffer);
+  public static void glTexImage1D(int, int, int, int, int, int, int, java.nio.ShortBuffer);
+  public static void glTexImage1D(int, int, int, int, int, int, int, long);
+  public static void glTexImage2D(int, int, int, int, int, int, int, int, java.nio.ByteBuffer);
+  public static void glTexImage2D(int, int, int, int, int, int, int, int, java.nio.DoubleBuffer);
+  public static void glTexImage2D(int, int, int, int, int, int, int, int, java.nio.FloatBuffer);
+  public static void glTexImage2D(int, int, int, int, int, int, int, int, java.nio.IntBuffer);
+  public static void glTexImage2D(int, int, int, int, int, int, int, int, java.nio.ShortBuffer);
+  public static void glTexImage2D(int, int, int, int, int, int, int, int, long);
+  public static void glTexSubImage1D(int, int, int, int, int, int, java.nio.ByteBuffer);
+  public static void glTexSubImage1D(int, int, int, int, int, int, java.nio.DoubleBuffer);
+  public static void glTexSubImage1D(int, int, int, int, int, int, java.nio.FloatBuffer);
+  public static void glTexSubImage1D(int, int, int, int, int, int, java.nio.IntBuffer);
+  public static void glTexSubImage1D(int, int, int, int, int, int, java.nio.ShortBuffer);
+  public static void glTexSubImage1D(int, int, int, int, int, int, long);
+  public static void glTexSubImage2D(int, int, int, int, int, int, int, int, java.nio.ByteBuffer);
+  public static void glTexSubImage2D(int, int, int, int, int, int, int, int, java.nio.DoubleBuffer);
+  public static void glTexSubImage2D(int, int, int, int, int, int, int, int, java.nio.FloatBuffer);
+  public static void glTexSubImage2D(int, int, int, int, int, int, int, int, java.nio.IntBuffer);
+  public static void glTexSubImage2D(int, int, int, int, int, int, int, int, java.nio.ShortBuffer);
+  public static void glTexSubImage2D(int, int, int, int, int, int, int, int, long);
+  public static void glTexParameterf(int, int, float);
+  public static void glTexParameteri(int, int, int);
+  public static void glTexParameter(int, int, java.nio.FloatBuffer);
+  public static void glTexParameter(int, int, java.nio.IntBuffer);
+  public static void glTexGenf(int, int, float);
+  public static void glTexGend(int, int, double);
+  public static void glTexGen(int, int, java.nio.FloatBuffer);
+  public static void glTexGen(int, int, java.nio.DoubleBuffer);
+  public static void glTexGeni(int, int, int);
+  public static void glTexGen(int, int, java.nio.IntBuffer);
+  public static void glTexEnvf(int, int, float);
+  public static void glTexEnvi(int, int, int);
+  public static void glTexEnv(int, int, java.nio.FloatBuffer);
+  public static void glTexEnv(int, int, java.nio.IntBuffer);
+  public static void glTexCoordPointer(int, int, java.nio.DoubleBuffer);
+  public static void glTexCoordPointer(int, int, java.nio.FloatBuffer);
+  public static void glTexCoordPointer(int, int, java.nio.IntBuffer);
+  public static void glTexCoordPointer(int, int, java.nio.ShortBuffer);
+  public static void glTexCoordPointer(int, int, int, long);
+  public static void glTexCoordPointer(int, int, int, java.nio.ByteBuffer);
+  public static void glTexCoord1f(float);
+  public static void glTexCoord1d(double);
+  public static void glTexCoord2f(float, float);
+  public static void glTexCoord2d(double, double);
+  public static void glTexCoord3f(float, float, float);
+  public static void glTexCoord3d(double, double, double);
+  public static void glTexCoord4f(float, float, float, float);
+  public static void glTexCoord4d(double, double, double, double);
+  public static void glStencilOp(int, int, int);
+  public static void glStencilMask(int);
+  public static void glViewport(int, int, int, int);
+}
+
+##### org.lwjgl.glfw.GLFW
+Error: class not found: org.lwjgl.glfw.GLFW
+
+##### com.sun.jna.Native
+Error: class not found: com.sun.jna.Native
+
+##### com.sun.jna.Library
+Error: class not found: com.sun.jna.Library
+
+##### com.sun.jna.Platform
+Error: class not found: com.sun.jna.Platform
