@@ -138,6 +138,11 @@ public final class GLFW {
 
     public static long glfwGetCurrentContext() { return WINDOW; }
 
+    private static volatile long lastInputNanos = Long.MIN_VALUE / 2;
+
+    /** Called by {@link Screen} for every mouse / keyboard event it receives: the window evidently has the focus. */
+    static void inputSeen() { lastInputNanos = System.nanoTime(); }
+
     public static int glfwGetKey(long window, int key) {
         int code = toLwjgl(key);
         return code != 0 && Keyboard.isKeyDown(code) ? GLFW_PRESS : GLFW_RELEASE;
@@ -151,7 +156,9 @@ public final class GLFW {
 
     public static int glfwGetWindowAttrib(long window, int attrib) {
         switch (attrib) {
-            case GLFW_FOCUSED: return Display.isActive() ? GLFW_TRUE : GLFW_FALSE;
+            // Cleanroom's SDL3-backed Display.isActive() can report false while the window is plainly in use, which left Chromium
+            // unfocused forever (page ignored input). Input that just arrived proves the window has focus.
+            case GLFW_FOCUSED: return Display.isActive() || System.nanoTime() - lastInputNanos < 2_000_000_000L ? GLFW_TRUE : GLFW_FALSE;
             case GLFW_ICONIFIED: return Display.isVisible() ? GLFW_FALSE : GLFW_TRUE;
             case GLFW_HOVERED: return Mouse.isInsideWindow() ? GLFW_TRUE : GLFW_FALSE;
             default: return GLFW_FALSE;

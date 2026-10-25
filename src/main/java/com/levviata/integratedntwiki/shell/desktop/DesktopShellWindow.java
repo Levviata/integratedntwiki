@@ -1395,6 +1395,7 @@ public final class DesktopShellWindow {
 
         @Override public void mouseWheelMoved(MouseWheelEvent e) {
             if (menuOpen) { closeMenu(true); return; } // the wheel closes an open menu, like the Minecraft-drawn shell
+            if (e.isShiftDown()) { wheelResize(e.getPreciseWheelRotation()); return; } // Shift+wheel sizes the whole window
             Part over = hitAt(e).part();
             if (isMarkerPart(over)) { // the marker panel scrolls its list
                 markerScroll += (int) Math.signum(e.getPreciseWheelRotation());
@@ -1440,6 +1441,23 @@ public final class DesktopShellWindow {
 
     private static boolean isZoomPart(Part p) {
         return p == Part.ZOOM_BUTTON || p == Part.ZOOM_MENU || p == Part.ZOOM_OUT || p == Part.ZOOM_VALUE || p == Part.ZOOM_IN || p == Part.ZOOM_RESET;
+    }
+
+    /** Shift+wheel: grows (wheel up) or shrinks (wheel down) the window by 5% per notch around its centre, keeping the aspect ratio. */
+    private void wheelResize(double rotation) {
+        if (maximized || rotation == 0) return;
+        Box b = bounds();
+        double factor = Math.pow(1.05, -rotation); // AWT: negative = wheel turned up
+        double minScale = Math.max((double) ShellLayout.MIN_W / b.w(), (double) ShellLayout.MIN_H / b.h());
+        double scale = Math.max(factor, minScale);
+        int w = Math.max(ShellLayout.MIN_W, (int) Math.round(b.w() * scale));
+        int h = Math.max(ShellLayout.MIN_H, (int) Math.round(b.h() * scale));
+        if (w == b.w() && h == b.h()) {
+            // sub-pixel notch on a small window: still move by one pixel so a slow wheel is not swallowed
+            if (rotation < 0) { w++; h++; } else return;
+        }
+        frame.setBounds(b.x() - (w - b.w()) / 2, b.y() - (h - b.h()) / 2, w, h);
+        state.freeform();
     }
 
     private void resize(Point screen) {

@@ -69,8 +69,16 @@ public final class Minecraft {
     public static final class Window {
         private Window() {}
 
+        /**
+         * Physical pixels per GUI unit. Derived from the open screen's own size ({@code displayWidth / width}), the same ratio
+         * {@link Screen#handleMouseInput} uses to turn the pointer into GUI units, so the two always agree even when a GUI-scaling
+         * mod (Scalar...) makes the scale something {@code ScaledResolution.getScaleFactor()} does not report.
+         */
         public double getGuiScale() {
-            return new ScaledResolution(mc()).getScaleFactor();
+            net.minecraft.client.Minecraft m = mc();
+            GuiScreen open = m.currentScreen;
+            if (open != null && open.width > 0 && m.displayWidth > 0) return (double) m.displayWidth / open.width;
+            return new ScaledResolution(m).getScaleFactor();
         }
 
         public void toggleFullScreen() {

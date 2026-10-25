@@ -23,7 +23,7 @@
   "integratedntwiki.configuration.cacheLoginCookie": "Cache login cookie",
   "integratedntwiki.configuration.windowBorders": "Window borders",
   "integratedntwiki.configuration.focusSearchOnError": "Focus search bar on error",
-  "key.integratedntwiki.chromiumTest": "Open browser window (F9; also over other screens and, on Windows, from other programs)",
+  "key.integratedntwiki.chromiumTest": "Open browser window",
   "integratedntwiki.chromium.downloading": "Downloading Chromium runtime: %s (%s%%)",
   "integratedntwiki.chromium.failed": "Chromium runtime could not be started. See latest.log (MCEF).",
   "integratedntwiki.configuration.externalBrowserPath": "External browser",

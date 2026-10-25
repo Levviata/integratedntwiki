@@ -86,14 +86,15 @@ public final class WikiEvents {
     }
 
     /**
-     * Text boxes that are not a focused {@code EditBox}: the sign and book editors (they type through their own text helper, and
+     * Text boxes that are not a focused {@code EditBox}, and the Key Binds screen: the sign and book editors (they type through their own text helper, and
      * a letter bound to a lookup key would otherwise start a lookup), multi-line boxes, and an EditBox nested in a container.
      * Matched by class name so one rule serves every Minecraft version this mod builds for.
      */
     private static boolean textInput(Screen screen) {
         for (Class<?> c = screen.getClass(); c != null; c = c.getSuperclass()) {
             String n = c.getSimpleName();
-            if (n.contains("SignEditScreen") || n.contains("BookEditScreen")) return true;
+            // KeyBindsScreen: the next key pressed there becomes the new binding, so a lookup key must not also fire
+            if (n.contains("SignEditScreen") || n.contains("BookEditScreen") || n.equals("KeyBindsScreen")) return true;
         }
         Object focused = screen.getFocused();
         for (int depth = 0; focused != null && depth < 8; depth++) {

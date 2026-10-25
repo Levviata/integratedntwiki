@@ -74,6 +74,11 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     inputs.properties replaceProperties
     expand replaceProperties
     from "../src/main/templates"
+    // The shared template is NeoForge 26.x's, where modLoader / loaderVersion are optional. FML 4 (NeoForge 1.21.1) requires both
+    // at the top of neoforge.mods.toml and refuses the jar otherwise ("Missing ModLoader in file").
+    filesMatching('META-INF/neoforge.mods.toml') {
+        filter { String line -> line.startsWith('license=') ? 'modLoader="javafml"\nloaderVersion="[4,)"\n' + line : line }
+    }
     into "build/generated/sources/modMetadata"
 }
 sourceSets.main.resources.srcDir generateModMetadata
