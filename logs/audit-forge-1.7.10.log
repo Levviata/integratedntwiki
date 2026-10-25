@@ -1,17 +1,17 @@
-total 4028
-drwxr-xr-x  2 runner runner   4096 Oct 25 11:10 .
-drwxr-xr-x 15 runner runner   4096 Oct 25 11:10 ..
--rw-r--r--  1 runner runner 922127 Oct 25 11:10 integratedntwiki-da7d16a-master+da7d16a1f1-dirty-dev.jar
--rw-r--r--  1 runner runner 861006 Oct 25 11:10 integratedntwiki-da7d16a-master+da7d16a1f1-dirty-downgraded.jar
--rw-r--r--  1 runner runner 825039 Oct 25 11:10 integratedntwiki-da7d16a-master+da7d16a1f1-dirty-predowngrade.jar
--rw-r--r--  1 runner runner 571843 Oct 25 11:10 integratedntwiki-da7d16a-master+da7d16a1f1-dirty-sources.jar
--rw-r--r--  1 runner runner 922278 Oct 25 11:10 integratedntwiki-da7d16a-master+da7d16a1f1-dirty.jar
+total 4064
+drwxr-xr-x  2 runner runner   4096 Oct 25 11:28 .
+drwxr-xr-x 15 runner runner   4096 Oct 25 11:28 ..
+-rw-r--r--  1 runner runner 930590 Oct 25 11:28 integratedntwiki-e83f987-git+e83f9874f2-dirty-dev.jar
+-rw-r--r--  1 runner runner 869465 Oct 25 11:28 integratedntwiki-e83f987-git+e83f9874f2-dirty-downgraded.jar
+-rw-r--r--  1 runner runner 833374 Oct 25 11:28 integratedntwiki-e83f987-git+e83f9874f2-dirty-predowngrade.jar
+-rw-r--r--  1 runner runner 576919 Oct 25 11:28 integratedntwiki-e83f987-git+e83f9874f2-dirty-sources.jar
+-rw-r--r--  1 runner runner 930765 Oct 25 11:28 integratedntwiki-e83f987-git+e83f9874f2-dirty.jar
 
-######## forge-1.7.10/build/libs/integratedntwiki-da7d16a-master+da7d16a1f1-dirty-dev.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-da7d16a-master+da7d16a1f1-dirty-dev.jar (904K)
+######## forge-1.7.10/build/libs/integratedntwiki-e83f987-git+e83f9874f2-dirty-dev.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-e83f987-git+e83f9874f2-dirty-dev.jar (912K)
 == major versions (count per version, main tree)
       2 51
-    433 52
+    435 52
 == multi-release trees
 == classes (main tree) referencing java/net/http
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandler.class
@@ -43,7 +43,7 @@ integratedntwiki/xyz/wagyourtail/jvmdg/j16/stub/java_base/J_L_Record.class
 == downgraded API stub packages shaded into the jar
 integratedntwiki/xyz/wagyourtail/jvmdg
 == classes per package (top 40)
-     63 com/levviata/integratedntwiki/shell
+     65 com/levviata/integratedntwiki/shell
      50 org/cef/handler
      46 org/cef/callback
      40 com/levviata/integratedntwiki/shell/desktop
@@ -126,10 +126,10 @@ integratedntwiki/xyz/wagyourtail/jvmdg
 == multi-release version 21 tree (package counts)
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-da7d16a-master+da7d16a1f1-dirty-downgraded.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-da7d16a-master+da7d16a1f1-dirty-downgraded.jar (844K)
+######## forge-1.7.10/build/libs/integratedntwiki-e83f987-git+e83f9874f2-dirty-downgraded.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-e83f987-git+e83f9874f2-dirty-downgraded.jar (852K)
 == major versions (count per version, main tree)
-    388 52
+    390 52
 == multi-release trees
 == classes (main tree) referencing java/net/http
 == classes (main tree) referencing java/lang/foreign
@@ -139,7 +139,7 @@ jar: forge-1.7.10/build/libs/integratedntwiki-da7d16a-master+da7d16a1f1-dirty-do
 == classes (main tree) referencing java/lang/runtime/ObjectMethods
 == downgraded API stub packages shaded into the jar
 == classes per package (top 40)
-     63 com/levviata/integratedntwiki/shell
+     65 com/levviata/integratedntwiki/shell
      50 org/cef/handler
      46 org/cef/callback
      40 com/levviata/integratedntwiki/shell/desktop
@@ -209,10 +209,10 @@ Web error: HTTP
 == multi-release version 21 tree (package counts)
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-da7d16a-master+da7d16a1f1-dirty-predowngrade.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-da7d16a-master+da7d16a1f1-dirty-predowngrade.jar (808K)
+######## forge-1.7.10/build/libs/integratedntwiki-e83f987-git+e83f9874f2-dirty-predowngrade.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-e83f987-git+e83f9874f2-dirty-predowngrade.jar (816K)
 == major versions (count per version, main tree)
-    388 69
+    390 69
 == multi-release trees
 == classes (main tree) referencing java/net/http
 com/levviata/integratedntwiki/wiki/WikiSession.class
@@ -283,7 +283,7 @@ com/levviata/integratedntwiki/shell/ControlList$Entry.class
 com/levviata/integratedntwiki/shell/TextField$Snapshot.class
 == downgraded API stub packages shaded into the jar
 == classes per package (top 40)
-     63 com/levviata/integratedntwiki/shell
+     65 com/levviata/integratedntwiki/shell
      50 org/cef/handler
      46 org/cef/callback
      40 com/levviata/integratedntwiki/shell/desktop
@@ -353,11 +353,11 @@ Web error: HTTP
 == multi-release version 21 tree (package counts)
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-da7d16a-master+da7d16a1f1-dirty.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-da7d16a-master+da7d16a1f1-dirty.jar (904K)
+######## forge-1.7.10/build/libs/integratedntwiki-e83f987-git+e83f9874f2-dirty.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-e83f987-git+e83f9874f2-dirty.jar (912K)
 == major versions (count per version, main tree)
       2 51
-    433 52
+    435 52
 == multi-release trees
 == classes (main tree) referencing java/net/http
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandler.class
@@ -389,7 +389,7 @@ integratedntwiki/xyz/wagyourtail/jvmdg/j16/stub/java_base/J_L_Record.class
 == downgraded API stub packages shaded into the jar
 integratedntwiki/xyz/wagyourtail/jvmdg
 == classes per package (top 40)
-     63 com/levviata/integratedntwiki/shell
+     65 com/levviata/integratedntwiki/shell
      50 org/cef/handler
      46 org/cef/callback
      40 com/levviata/integratedntwiki/shell/desktop
