@@ -30,11 +30,11 @@ Using cached decompiled jar from /home/runner/.gradle/caches/retro_futura_gradle
 
 > Task :cleanupDecompSrgJar
 Fixup stage 1 - applying FF patches
-  Stage 1 took 5793 ms
+  Stage 1 took 4673 ms
 Fixup stage 2 - applying MCP patches
-  Stage 2 took 94 ms
+  Stage 2 took 75 ms
 Fixup stage 3 - applying MCP cleanup
-  Stage 3 took 9630 ms
+  Stage 3 took 6192 ms
 Saving the fixed-up jar
 
 > Task :patchDecompiledJar
@@ -242,7 +242,13 @@ Note: Recompile with -Xlint:unchecked for details.
 > Task :test NO-SOURCE
 > Task :check UP-TO-DATE
 > Task :build
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1792921128517.json
+
+> Task :stripMultiRelease
+stripMultiRelease: integratedntwiki-ab24077-git+ab24077c10-dirty.jar: removed 266 META-INF/versions entries
+stripMultiRelease: integratedntwiki-ab24077-git+ab24077c10-dirty-downgraded.jar: removed 266 META-INF/versions entries
+stripMultiRelease: integratedntwiki-ab24077-git+ab24077c10-dirty-predowngrade.jar: removed 0 META-INF/versions entries
+stripMultiRelease: integratedntwiki-ab24077-git+ab24077c10-dirty-dev.jar: removed 266 META-INF/versions entries
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1792921692505.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/integratedntwiki/integratedntwiki/forge-1.7.10/build/reports/problems/problems-report.html
 
@@ -252,5 +258,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 44s
-35 actionable tasks: 35 executed
+BUILD SUCCESSFUL in 1m 25s
+36 actionable tasks: 36 executed
