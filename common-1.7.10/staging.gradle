@@ -44,6 +44,9 @@ ext.integratedntwikiCommonSeams = [
 
 // Shared classes replaced for every 1.7.10 target (the replacements live in common-1.7.10/src/main/java).
 ext.integratedntwikiCommonReplaced = [
+    // the NeoForge/Forge LoaderBridge needs 26.x/1.20 types (Slot, Fluid): these targets replace WikiTargets and do not use it
+    'com/levviata/integratedntwiki/client/LoaderBridge.java',
+    'com/levviata/integratedntwiki/client/WikiLoader.java',
     // no system-wide hotkey on 1.7.10 (no FFM, no JNA): common-1.7.10/src/main/java
     'com/levviata/integratedntwiki/shell/desktop/GlobalHotkey.java',
     // JEI-only; 1.7.10 has NEI, read by reflection in the loader's WikiTargets / WikiEvents

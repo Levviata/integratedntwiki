@@ -13,7 +13,7 @@ import java.util.Properties;
 import net.neoforged.fml.loading.FMLPaths;
 
 /** Persists wiki login cookies (never the password) and the one-time "not cached" notice flag. */
-final class WikiCookies {
+public final class WikiCookies {
     private static final URI SITE = URI.create("https://nucleartech.wiki/");
     private static final long FALLBACK_AGE = 30L * 24 * 3600;
     private static final String FILE_NAME = "integratedntwiki-cookies.txt";
@@ -42,7 +42,14 @@ final class WikiCookies {
         return base.resolve("integratedntwiki");
     }
 
-    /** One-off: a cookie file left in config/ by an older version is moved out of there (or just removed if the new one exists). */
+    /**
+     * Called once when the mod starts (not only when a login happens): a cookie file left in config/ by an older version is moved out
+     * of there, or just removed if the new one exists. config/ is the folder that gets shared by accident.
+     */
+    public static void relocateLegacyFile() {
+        migrateLegacy();
+    }
+
     private static void migrateLegacy() {
         try {
             if (!Files.exists(LEGACY_FILE)) return;

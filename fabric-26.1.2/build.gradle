@@ -41,11 +41,9 @@ dependencies {
 integratedntwikiStaging(project, [
 	'com/levviata/integratedntwiki/IntegratedNTWiki.java',
 	'com/levviata/integratedntwiki/client/WikiKeys.java',
+	'com/levviata/integratedntwiki/client/WikiLoader.java',
 	'com/levviata/integratedntwiki/client/jei/JeiHover.java',
-], [
-	[from: 'container.getSlotUnderMouse()', to: 'com.levviata.integratedntwiki.fabric.FabricCompat.hoveredSlot(container)', count: 1],
-	[from: 'source.getFluidType().getDescription().getString()', to: 'com.levviata.integratedntwiki.fabric.FabricCompat.fluidName(source)', count: 1],
-])
+], [])  // the loader differences sit behind client/LoaderBridge (WikiLoader is replaced above)
 sourceSets.main.java.srcDir '../fabric-26.2/src/main/java'
 
 processResources {

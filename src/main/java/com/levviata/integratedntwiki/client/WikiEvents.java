@@ -1,5 +1,6 @@
 package com.levviata.integratedntwiki.client;
 
+import com.levviata.integratedntwiki.wiki.WikiCookies;
 import com.levviata.integratedntwiki.browser.UrlInput;
 import com.levviata.integratedntwiki.browser.WikiUrls;
 import com.levviata.integratedntwiki.client.jei.JeiHover;
@@ -28,6 +29,7 @@ public final class WikiEvents {
     private WikiEvents() {}
 
     public static void register() {
+        WikiCookies.relocateLegacyFile(); // a cookie file left in config/ moves to the user's data folder now, not at the next login
         NeoForge.EVENT_BUS.addListener(WikiEvents::onScreenKey);
         NeoForge.EVENT_BUS.addListener(WikiEvents::onTick);
         NeoForge.EVENT_BUS.addListener(WikiEvents::onFrame);

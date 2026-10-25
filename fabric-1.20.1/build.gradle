@@ -65,12 +65,9 @@ tasks.matching { it.name == 'sourcesJar' }.configureEach { dependsOn 'stageFabri
 integratedntwikiStaging(project, [
 	'com/levviata/integratedntwiki/IntegratedNTWiki.java',
 	'com/levviata/integratedntwiki/client/WikiKeys.java',
+	'com/levviata/integratedntwiki/client/WikiLoader.java',
 	'com/levviata/integratedntwiki/client/jei/JeiHover.java',
-], [
-	// The only two NeoForge-only call sites left in WikiTargets (members NeoForge/Forge patch into vanilla classes).
-	[from: 'container.getSlotUnderMouse()', to: 'com.levviata.integratedntwiki.fabric.FabricCompat.hoveredSlot(container)', count: 1],
-	[from: 'source.getFluidType().getDescription().getString()', to: 'com.levviata.integratedntwiki.fabric.FabricCompat.fluidName(source)', count: 1],
-])
+], [])  // the loader differences sit behind client/LoaderBridge (WikiLoader is replaced above)
 
 processResources {
 	def modVersion = project.version

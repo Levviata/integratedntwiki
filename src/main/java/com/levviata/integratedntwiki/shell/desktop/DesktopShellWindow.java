@@ -2,6 +2,7 @@ package com.levviata.integratedntwiki.shell.desktop;
 
 import com.levviata.integratedntwiki.shell.ContextMenu;
 import com.levviata.integratedntwiki.shell.ControlList;
+import com.levviata.integratedntwiki.shell.KeyRebind;
 import com.levviata.integratedntwiki.shell.IconGlyphs;
 import com.levviata.integratedntwiki.shell.PageKeys;
 import com.levviata.integratedntwiki.shell.ShellLayout;
@@ -93,6 +94,7 @@ public final class DesktopShellWindow {
             TAB_ACTIVE = new Color(0x3A3A3A), TAB_IDLE = new Color(0x262626), TAB_HOVER = new Color(0x303030), PIN = new Color(0xD8A83A), TOOLBAR_BG = new Color(0x3A3A3A),
             BUTTON_HOVER = new Color(0x555555), CLOSE_HOVER = new Color(0xB02020), PAGE_BASE = new Color(0x101010),
             WARN = new Color(0xFF8A5C), TEXT = new Color(0xE6E6E6), TEXT_DIM = new Color(0x808080), ACCENT = new Color(0x4FA0FF), FIELD_BG = new Color(0x161616);
+    private static final int MAX_SHELL_UNIT = 8; // same range as ShellScale.MAX_UNIT (the Minecraft-drawn shell)
     private static final int RESIZE_MARGIN = 5, DRAG_THRESHOLD = 4, DOCK_W = 22;
 
     private final DesktopHost host;
@@ -112,6 +114,8 @@ public final class DesktopShellWindow {
     private volatile boolean pageHasKeyboard;
     private volatile int contentPixelsW = 1, contentPixelsH = 1;
     private volatile double scale = 1.0;
+    /** Pixels per shell unit (1..8): the size of the tabs and toolbar, not the page. Ctrl+wheel over the shell changes it, like the Minecraft-drawn shell. */
+    private volatile int unit = 1;
     private volatile SnapSettings settings = SnapSettings.DEFAULTS;
     private volatile boolean onTop;
     /** The key (GLFW code) of the open/close hotkey, so it also hides the window when the global hotkey is not in use. */
@@ -121,6 +125,10 @@ public final class DesktopShellWindow {
     private volatile List<ControlList.Line> keysLines = List.of();
     private boolean keysOpen, zoomOpen;
     private int keysScroll;
+    /** The key mapping waiting for its new key (a click on its row started it), or null. */
+    private String rebindId;
+    private volatile String pressKeyLabel = "Press a key (Esc: unbind)";
+    public void setPressKeyLabel(String label) { pressKeyLabel = label; }
     private final AtomicBoolean repaintQueued = new AtomicBoolean();
     /** Runs only while a snap zone is waiting for its activation delay with the pointer held still (AWT sends no events then). */
     private final Timer snapTimer = new Timer(15, e -> snapTick());
@@ -155,7 +163,7 @@ public final class DesktopShellWindow {
         frame.setTitle(title);
         frame.setUndecorated(true);
         frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-        frame.setMinimumSize(new Dimension(ShellLayout.MIN_W, ShellLayout.MIN_H));
+        frame.setMinimumSize(new Dimension(ShellLayout.MIN_W * unit, ShellLayout.MIN_H * unit));
         frame.setBackground(BG);
         frame.setContentPane(chrome);
         chrome.setLayout(null);
@@ -296,6 +304,7 @@ public final class DesktopShellWindow {
     private void closeKeys() {
         if (!keysOpen) return;
         keysOpen = false;
+        rebindId = null;
         layoutFields();
         chrome.repaint();
     }
@@ -531,13 +540,16 @@ public final class DesktopShellWindow {
 
     // ---- geometry
 
+    private int unitW() { return Math.max(1, chrome.getWidth() / unit); }
+    private int unitH() { return Math.max(1, chrome.getHeight() / unit); }
+
     private ShellLayout layout() {
-        return new ShellLayout(0, 0, chrome.getWidth(), chrome.getHeight(), snapshot.tabs().size());
+        return new ShellLayout(0, 0, unitW(), unitH(), snapshot.tabs().size());
     }
 
     private void geometryChanged() {
         java.awt.geom.AffineTransform t = frame.getGraphicsConfiguration() == null ? null : frame.getGraphicsConfiguration().getDefaultTransform();
-        scale = t == null ? 1.0 : t.getScaleX();
+        scale = (t == null ? 1.0 : t.getScaleX()) * unit;
         Rect c = layout().content();
         contentPixelsW = Math.max(1, (int) Math.round(c.w() * scale));
         contentPixelsH = Math.max(1, (int) Math.round(c.h() * scale));
@@ -553,7 +565,7 @@ public final class DesktopShellWindow {
 
     private void layoutAddressField() {
         Rect f = layout().urlField();
-        addressField.setBounds(f.x(), f.y(), Math.max(0, f.w() - DOCK_W - 2), f.h());
+        addressField.setBounds(f.x() * unit, f.y() * unit, Math.max(0, f.w() - DOCK_W - 2) * unit, f.h() * unit);
     }
 
     /** Ctrl+L / F6 / the pane cycle: shows the URL bar (temporarily, unless pinned) with the caret in it. */
@@ -782,7 +794,7 @@ public final class DesktopShellWindow {
                 w = Math.max(w, fm.stringWidth(it.label()) + (it.shortcut().isEmpty() ? 0 : 14 + fm.stringWidth(it.shortcut())));
             }
             menuItems = items;
-            menuBox = ContextMenu.place(items.size(), w, lastRight.x, lastRight.y, chrome.getWidth(), chrome.getHeight());
+            menuBox = ContextMenu.place(items.size(), w, lastRight.x, lastRight.y, unitW(), unitH());
             menuOpen = true;
             menuHover = -1;
             zoomOpen = false;
@@ -814,8 +826,8 @@ public final class DesktopShellWindow {
         place(markerField, markerRenameId != null && markerOpen && rename != null, rename);
     }
 
-    private static void place(JTextField f, boolean visible, Rect r) {
-        if (visible && r != null) f.setBounds(r.x(), r.y(), r.w(), r.h());
+    private void place(JTextField f, boolean visible, Rect r) {
+        if (visible && r != null) f.setBounds(r.x() * unit, r.y() * unit, r.w() * unit, r.h() * unit);
         if (f.isVisible() != visible) f.setVisible(visible);
     }
 
@@ -920,7 +932,8 @@ public final class DesktopShellWindow {
             try {
                 g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
                 g.setFont(getFont().deriveFont(Font.PLAIN, 12f));
-                scale = g.getTransform().getScaleX();
+                g.scale(unit, unit);
+                scale = g.getTransform().getScaleX(); // device pixels per shell unit (screen scaling x shell size)
                 paintShell(g);
             } finally {
                 g.dispose();
@@ -1204,7 +1217,8 @@ public final class DesktopShellWindow {
                 case ROW -> {
                     boolean note = !line.note().isEmpty();
                     drawText(g, fm, line.left(), nameX, y, keysX - nameX - 4, rowH, TEXT);
-                    drawText(g, fm, line.right(), keysX, y, (note ? noteX : body.right()) - keysX - 4, rowH, line.warn() ? WARN : TEXT_DIM);
+                    boolean waiting = line.rebindable() && line.id().equals(rebindId);
+                    drawText(g, fm, waiting ? pressKeyLabel : line.right(), keysX, y, (note ? noteX : body.right()) - keysX - 4, rowH, waiting ? ACCENT : line.warn() ? WARN : TEXT_DIM);
                     if (note) drawText(g, fm, line.note(), noteX, y, body.right() - noteX - 4, rowH, line.warn() ? WARN : TEXT_DIM);
                 }
             }
@@ -1270,6 +1284,19 @@ public final class DesktopShellWindow {
     }
 
     private final class Mouse extends MouseAdapter {
+        /** The event in shell units (what the layout and every hit test speak); the raw one is only for the window-edge test, which is in pixels. */
+        private MouseEvent units(MouseEvent e) {
+            int u = unit;
+            if (u == 1) return e;
+            int x = e.getX() / u, y = e.getY() / u;
+            if (e instanceof MouseWheelEvent w) {
+                return new MouseWheelEvent(w.getComponent(), w.getID(), w.getWhen(), w.getModifiersEx(), x, y, w.getXOnScreen(), w.getYOnScreen(),
+                        w.getClickCount(), w.isPopupTrigger(), w.getScrollType(), w.getScrollAmount(), w.getWheelRotation(), w.getPreciseWheelRotation());
+            }
+            return new MouseEvent(e.getComponent(), e.getID(), e.getWhen(), e.getModifiersEx(), x, y, e.getXOnScreen(), e.getYOnScreen(),
+                    e.getClickCount(), e.isPopupTrigger(), e.getButton());
+        }
+
         private Hit hitAt(MouseEvent e) {
             if (menuOpen && menuBox.contains(e.getX(), e.getY())) return Hit.NONE; // the menu is over everything; it handles itself
             return layout().hit(e.getX(), e.getY(), snapshot.active(), urlBar.visible(), zoomOpen, findOpen, markerRowCount(), keysOpen);
@@ -1277,7 +1304,8 @@ public final class DesktopShellWindow {
 
         private int mods(MouseEvent e) { return AwtKeys.glfwMods(e.getModifiersEx()); }
 
-        @Override public void mouseMoved(MouseEvent e) {
+        @Override public void mouseMoved(MouseEvent raw) {
+            MouseEvent e = units(raw);
             pointer = e.getPoint();
             if (menuOpen) {
                 int item = ContextMenu.itemAt(menuBox, menuItems.size(), e.getX(), e.getY());
@@ -1290,17 +1318,19 @@ public final class DesktopShellWindow {
                 hoverDock = dock;
                 chrome.repaint();
             }
-            chrome.setCursor(Cursor.getPredefinedCursor(cursorFor(edgeAt(e.getX(), e.getY()))));
+            chrome.setCursor(Cursor.getPredefinedCursor(cursorFor(edgeAt(raw.getX(), raw.getY()))));
             if (h.part() == Part.CONTENT && !menuOpen) host.mouseMove(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()), mods(e));
         }
 
-        @Override public void mouseExited(MouseEvent e) {
-            if (!chrome.contains(e.getPoint())) pointer = null; // moving onto a field (a child) is not leaving the window
+        @Override public void mouseExited(MouseEvent raw) {
+            MouseEvent e = units(raw);
+            if (!chrome.contains(raw.getPoint())) pointer = null; // moving onto a field (a child) is not leaving the window
             if (hover.part() != Part.NONE || hoverDock) { hover = Hit.NONE; hoverDock = false; chrome.repaint(); }
             if (!pageDragging) host.mouseExit(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()));
         }
 
-        @Override public void mousePressed(MouseEvent e) {
+        @Override public void mousePressed(MouseEvent raw) {
+            MouseEvent e = units(raw);
             pointer = e.getPoint();
             lastClickMods = e.getModifiersEx();
             chrome.requestFocusInWindow();
@@ -1318,7 +1348,7 @@ public final class DesktopShellWindow {
                 if (e.getButton() != MouseEvent.BUTTON3 || inside) return; // a right-click elsewhere goes on: it opens the new menu
             }
             if (e.getButton() == MouseEvent.BUTTON1) {
-                int edge = edgeAt(e.getX(), e.getY());
+                int edge = edgeAt(raw.getX(), raw.getY());
                 if (edge != 0) {
                     resizeMask = edge;
                     resizeStart = bounds();
@@ -1332,6 +1362,16 @@ public final class DesktopShellWindow {
             if (zoomOpen && !isZoomPart(h.part())) { zoomOpen = false; endZoomEdit(); chrome.repaint(); } // the zoom button toggles it itself
             if (markerRenameId != null) commitMarkerRename(); // a click elsewhere ends the edit (the typed name is kept)
             if (markerOpen && !isMarkerPart(h.part()) && h.part() != Part.MARKER_BUTTON) closeMarkerPanel(true);
+            if (h.part() == Part.KEYS_PANEL) { // a key mapping's row: the next key pressed becomes its key
+                if (e.getButton() == MouseEvent.BUTTON1) {
+                    FontMetrics fm = chrome.getFontMetrics(chrome.getFont().deriveFont(Font.PLAIN, 12f));
+                    int i = KeyRebind.lineAt(e.getY(), layout().keysBody().y(), keysRowH(fm), keysScroll, keysLines.size());
+                    ControlList.Line line = i < 0 ? null : keysLines.get(i);
+                    rebindId = line != null && line.rebindable() ? line.id() : null;
+                    chrome.repaint();
+                }
+                return;
+            }
             if (h.part() == Part.CONTENT) {
                 int button = AwtKeys.mouseButton(e.getButton());
                 if (button < 0 || pageButton >= 0) return;
@@ -1363,7 +1403,8 @@ public final class DesktopShellWindow {
             }
         }
 
-        @Override public void mouseDragged(MouseEvent e) {
+        @Override public void mouseDragged(MouseEvent raw) {
+            MouseEvent e = units(raw);
             pointer = e.getPoint();
             if (dragTab >= 0) { dragTabTo(e.getX()); return; }
             if (resizeMask != 0) { resize(e.getLocationOnScreen()); return; }
@@ -1374,7 +1415,8 @@ public final class DesktopShellWindow {
             }
         }
 
-        @Override public void mouseReleased(MouseEvent e) {
+        @Override public void mouseReleased(MouseEvent raw) {
+            MouseEvent e = units(raw);
             if (e.getButton() == MouseEvent.BUTTON1 && dragTab >= 0) { dragTab = -1; return; }
             if (resizeMask != 0 && e.getButton() == MouseEvent.BUTTON1) { resizeMask = 0; state.freeform(); return; }
             if (pageDragging && AwtKeys.mouseButton(e.getButton()) == pageButton) {
@@ -1393,9 +1435,9 @@ public final class DesktopShellWindow {
             if (down.part() != Part.NONE && down.equals(hitAt(e)) && !(moved && down.part() == Part.DRAG)) activate(down);
         }
 
-        @Override public void mouseWheelMoved(MouseWheelEvent e) {
+        @Override public void mouseWheelMoved(MouseWheelEvent rawWheel) {
+            MouseWheelEvent e = (MouseWheelEvent) units(rawWheel);
             if (menuOpen) { closeMenu(true); return; } // the wheel closes an open menu, like the Minecraft-drawn shell
-            if (e.isShiftDown()) { wheelResize(e.getPreciseWheelRotation()); return; } // Shift+wheel sizes the whole window
             Part over = hitAt(e).part();
             if (isMarkerPart(over)) { // the marker panel scrolls its list
                 markerScroll += (int) Math.signum(e.getPreciseWheelRotation());
@@ -1411,7 +1453,16 @@ public final class DesktopShellWindow {
                 chrome.repaint();
                 return;
             }
-            if (over != Part.CONTENT) return; // the zoom menu and find bar swallow the wheel like the Minecraft-drawn shell
+            if (over != Part.CONTENT) {
+                // Ctrl+wheel over the shell (not over the page, where it zooms the page, nor the zoom menu / find bar, which swallow the wheel)
+                // sizes the shell itself, like the Minecraft-drawn shell
+                boolean overlay = (isZoomPart(over) && over != Part.ZOOM_BUTTON) || over == Part.FIND_BAR || over == Part.FIND_FIELD
+                        || over == Part.FIND_PREVIOUS || over == Part.FIND_NEXT || over == Part.FIND_CLOSE;
+                if (e.isControlDown() && over != Part.NONE && !overlay && e.getPreciseWheelRotation() != 0) {
+                    changeShellSize(e.getPreciseWheelRotation() < 0 ? 1 : -1); // AWT: negative = wheel turned up = bigger
+                }
+                return;
+            }
             int px = pagePx(e.getX(), lastContent.x()), py = pagePx(e.getY(), lastContent.y());
             if (e.isControlDown()) { // Ctrl+wheel zooms the page, like the shell
                 host.shortcut(new Shortcuts.Match(e.getPreciseWheelRotation() < 0 ? Shortcuts.Action.ZOOM_IN : Shortcuts.Action.ZOOM_OUT, 0));
@@ -1443,21 +1494,28 @@ public final class DesktopShellWindow {
         return p == Part.ZOOM_BUTTON || p == Part.ZOOM_MENU || p == Part.ZOOM_OUT || p == Part.ZOOM_VALUE || p == Part.ZOOM_IN || p == Part.ZOOM_RESET;
     }
 
-    /** Shift+wheel: grows (wheel up) or shrinks (wheel down) the window by 5% per notch around its centre, keeping the aspect ratio. */
-    private void wheelResize(double rotation) {
-        if (maximized || rotation == 0) return;
-        Box b = bounds();
-        double factor = Math.pow(1.05, -rotation); // AWT: negative = wheel turned up
-        double minScale = Math.max((double) ShellLayout.MIN_W / b.w(), (double) ShellLayout.MIN_H / b.h());
-        double scale = Math.max(factor, minScale);
-        int w = Math.max(ShellLayout.MIN_W, (int) Math.round(b.w() * scale));
-        int h = Math.max(ShellLayout.MIN_H, (int) Math.round(b.h() * scale));
-        if (w == b.w() && h == b.h()) {
-            // sub-pixel notch on a small window: still move by one pixel so a slow wheel is not swallowed
-            if (rotation < 0) { w++; h++; } else return;
+    /** Sets the shell size from the saved setting (the game calls this when the window is made). */
+    public void setShellUnit(int value) {
+        SwingUtilities.invokeLater(() -> applyUnit(value));
+    }
+
+    private void changeShellSize(int direction) {
+        int next = Math.max(1, Math.min(MAX_SHELL_UNIT, unit + direction));
+        if (next == unit) return;
+        applyUnit(next);
+        host.shellSizeChanged(next);
+    }
+
+    /** One place that follows the unit: the window's smallest size, the fields' text size, the page area, the picture. */
+    private void applyUnit(int value) {
+        unit = Math.max(1, Math.min(MAX_SHELL_UNIT, value));
+        frame.setMinimumSize(new Dimension(ShellLayout.MIN_W * unit, ShellLayout.MIN_H * unit));
+        for (JTextField f : new JTextField[]{addressField, findField, zoomField, markerField}) {
+            f.setFont(f.getFont().deriveFont(12f * unit));
+            f.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 4 * unit, 0, 4 * unit));
         }
-        frame.setBounds(b.x() - (w - b.w()) / 2, b.y() - (h - b.h()) / 2, w, h);
-        state.freeform();
+        geometryChanged();
+        chrome.repaint();
     }
 
     private void resize(Point screen) {
@@ -1468,8 +1526,9 @@ public final class DesktopShellWindow {
         if ((resizeMask & 8) != 0) h = resizeStart.h() + dy;
         if ((resizeMask & 1) != 0) { w = resizeStart.w() - dx; x = resizeStart.x() + dx; }
         if ((resizeMask & 2) != 0) { h = resizeStart.h() - dy; y = resizeStart.y() + dy; }
-        if (w < ShellLayout.MIN_W) { if ((resizeMask & 1) != 0) x -= ShellLayout.MIN_W - w; w = ShellLayout.MIN_W; }
-        if (h < ShellLayout.MIN_H) { if ((resizeMask & 2) != 0) y -= ShellLayout.MIN_H - h; h = ShellLayout.MIN_H; }
+        int minW = ShellLayout.MIN_W * unit, minH = ShellLayout.MIN_H * unit;
+        if (w < minW) { if ((resizeMask & 1) != 0) x -= minW - w; w = minW; }
+        if (h < minH) { if ((resizeMask & 2) != 0) y -= minH - h; h = minH; }
         frame.setBounds(x, y, w, h);
         maximized = false;
     }
@@ -1518,6 +1577,17 @@ public final class DesktopShellWindow {
             int key = AwtKeys.toGlfw(e.getKeyCode(), e.getKeyLocation());
             if (key < 0) return;
             int mods = AwtKeys.glfwMods(e.getModifiersEx());
+            if (keysOpen && rebindId != null) { // the next key is the new key: Esc unbinds, it does not close the panel
+                consumedKeys.add(key);
+                KeyRebind.Outcome o = KeyRebind.onKey(key, mods & (KeyRebind.MOD_SHIFT | KeyRebind.MOD_CONTROL | KeyRebind.MOD_ALT));
+                if (o.kind() != KeyRebind.Kind.WAIT) {
+                    String id = rebindId;
+                    rebindId = null;
+                    host.rebindKey(id, o.key(), o.mods());
+                    chrome.repaint();
+                }
+                return;
+            }
             if (key == toggleKey && mods == 0) { // the open/close key (F9): put the window away
                 consumedKeys.add(key);
                 host.hide();

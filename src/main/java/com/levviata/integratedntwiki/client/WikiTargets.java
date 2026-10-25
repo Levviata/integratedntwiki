@@ -25,7 +25,7 @@ final class WikiTargets {
 
     static Optional<WikiTarget> hovered(Screen screen) {
         if (screen instanceof AbstractContainerScreen<?> container) {
-            Slot slot = container.getSlotUnderMouse();
+            Slot slot = WikiLoader.BRIDGE.slotUnderMouse(container);
             if (slot != null && slot.hasItem()) return of(slot.getItem());
         }
         if (!ModList.get().isLoaded("jei")) return Optional.empty();
@@ -94,7 +94,7 @@ final class WikiTargets {
     private static Optional<WikiTarget> of(Fluid fluid) {
         if (fluid == Fluids.EMPTY) return Optional.empty();
         Fluid source = fluid instanceof net.minecraft.world.level.material.FlowingFluid flowing ? flowing.getSource() : fluid;
-        return target(BuiltInRegistries.FLUID.getKey(source).toString(), source.getFluidType().getDescription().getString());
+        return target(BuiltInRegistries.FLUID.getKey(source).toString(), WikiLoader.BRIDGE.fluidName(source));
     }
 
     private static Optional<WikiTarget> target(String id, String name) {

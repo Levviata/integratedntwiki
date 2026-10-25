@@ -2,6 +2,9 @@
   "key.category.integratedntwiki.key": "Integrated NT Wiki",
   "key.integratedntwiki.openWiki": "Open wiki article",
   "key.integratedntwiki.openWikiLiquid": "Open wiki article (liquid)",
+  "key.integratedntwiki.openWiki.controls": "Open wiki article (see controls menu)",
+  "key.integratedntwiki.openWikiLiquid.controls": "Open wiki article (liquid) (see controls menu)",
+  "key.integratedntwiki.openWikiLong.controls": "Open wiki article (long range; with Ctrl: long-range liquid) (see controls menu)",
   "key.integratedntwiki.openWikiLong": "Open wiki article (long range; with Ctrl: long-range liquid)",
   "integratedntwiki.search.nothing": "Nothing to look up here",
   "integratedntwiki.search.nothingLiquid": "Nothing liquid to look up here",
@@ -130,5 +133,6 @@
   "integratedntwiki.keys.anywhere": "In game and in screens",
   "integratedntwiki.keys.inBrowser": "In the browser window",
   "integratedntwiki.keys.none": "No mod keys are registered",
+  "integratedntwiki.keys.press": "Press a key (Esc: unbind)",
   "integratedntwiki.keys.button": "Controls"
 }

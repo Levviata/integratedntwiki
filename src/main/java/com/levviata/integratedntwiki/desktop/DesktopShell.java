@@ -254,6 +254,7 @@ public final class DesktopShell {
         }
         window = made[0];
         if (window != null) {
+            window.setShellUnit(WikiConfig.DESKTOP_SHELL_SCALE.get());
             window.setFindHint(Component.translatable("integratedntwiki.find.hint").getString());
             window.setZoomResetLabel(Component.translatable("integratedntwiki.zoom.reset").getString());
         }
@@ -530,9 +531,21 @@ public final class DesktopShell {
         }
 
         @Override public void controls() { inbox.add(DesktopShell::showControlsNow); }
+        @Override public void rebindKey(String id, int key, int mods) {
+            inbox.add(() -> {
+                ControlSource.rebind(Minecraft.getInstance(), id, key, mods);
+                showControlsNow();
+            });
+        }
         @Override public void closeSession() { inbox.add(DesktopShell::closeSessionNow); }
         @Override public void dock() { inbox.add(DesktopShell::dockNow); }
         @Override public void hide() { inbox.add(DesktopShell::hide); }
+        @Override public void shellSizeChanged(int unit) {
+            inbox.add(() -> {
+                WikiConfig.DESKTOP_SHELL_SCALE.set(unit);
+                WikiConfig.DESKTOP_SHELL_SCALE.save();
+            });
+        }
         @Override public void boundsChanged(Box b) { inbox.add(() -> BrowserSession.get().setDesktopBounds(b)); }
     }
 
@@ -541,6 +554,7 @@ public final class DesktopShell {
         DesktopShellWindow w = window;
         if (w == null) return;
         w.setControlsTitle(ControlSource.labels().title());
+        w.setPressKeyLabel(Component.translatable("integratedntwiki.keys.press").getString());
         w.showControls(ControlSource.lines(Minecraft.getInstance()));
     }
 

@@ -18,11 +18,11 @@ public final class WikiKeys {
         return KeyMapping.create(name, lwjglKey, modifierMask, CATEGORY);
     }
 
-    public static final KeyMapping OPEN_WIKI = binding("key.integratedntwiki.openWiki", 0, Keyboard.KEY_H);
-    public static final KeyMapping OPEN_WIKI_LIQUID = binding("key.integratedntwiki.openWikiLiquid", GLFW.GLFW_MOD_CONTROL, Keyboard.KEY_H);
+    public static final KeyMapping OPEN_WIKI = binding("key.integratedntwiki.openWiki.controls", 0, Keyboard.KEY_H);
+    public static final KeyMapping OPEN_WIKI_LIQUID = binding("key.integratedntwiki.openWikiLiquid.controls", GLFW.GLFW_MOD_CONTROL, Keyboard.KEY_H);
 
     /** Alt+H: long-range block/entity search. Ctrl+Alt+H is this same key with Ctrl added (long-range liquid). */
-    public static final KeyMapping OPEN_WIKI_LONG = binding("key.integratedntwiki.openWikiLong", GLFW.GLFW_MOD_ALT, Keyboard.KEY_H);
+    public static final KeyMapping OPEN_WIKI_LONG = binding("key.integratedntwiki.openWikiLong.controls", GLFW.GLFW_MOD_ALT, Keyboard.KEY_H);
 
     /** Phase 1 only: opens the bare Chromium proof screen. Removed once the real browser exists. */
     public static final KeyMapping OPEN_CHROMIUM_TEST = binding("key.integratedntwiki.chromiumTest", 0, Keyboard.KEY_F9);
@@ -59,6 +59,11 @@ public final class WikiKeys {
     /** The GLFW modifier bits (Ctrl / Shift / Alt) a mapping needs besides its key; 0 when none. */
     public static int modifierMask(KeyMapping mapping) {
         return mapping.modifierMask();
+    }
+
+    /** Rebinds from the browser's Controls menu (key and chord). Call on the game thread. {@code glfwKey} -1 unbinds. */
+    public static void rebind(KeyMapping mapping, int glfwKey, int mods) {
+        mapping.rebind(glfwKey, mods);
     }
 
     /** Which search a raw key press inside a screen asks for, or null when it is not a wiki key. Long chords first. */

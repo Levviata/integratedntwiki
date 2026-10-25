@@ -22,7 +22,7 @@ Build: `cd neoforge-26.1.2 && ./gradlew build` / `cd fabric-26.1.2 && ./gradlew 
 | `.gui.screen()`     | `.screen`       | 7     | 26.2 moved the current screen from `Minecraft` to `Gui` (neoforged primers/26.2, "Gui Reorganization"); 26.1.x has `Minecraft#screen` |
 | `.gui.setScreen(`   | `.setScreen(`   | 6     | same change: `Minecraft#setScreen` -> `Gui#setScreen`                                                                  |
 
-Fabric adds the two `WikiTargets` seams of `fabric-26.2` (`getSlotUnderMouse()`, `getFluidType()...`), count 1 each.
+The two former `WikiTargets` seams are now the `client.LoaderBridge` interface; Fabric replaces `client.WikiLoader` (see `fabric-26.2`).
 
 ## What was checked against the primers (and what was not)
 

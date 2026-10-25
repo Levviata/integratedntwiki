@@ -3,6 +3,7 @@ package com.levviata.integratedntwiki.client;
 import com.levviata.integratedntwiki.compat.KeyEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.client.settings.KeyModifier;
@@ -81,6 +82,23 @@ public final class WikiKeys {
             case ALT -> GLFW.GLFW_MOD_ALT;
             default -> 0;
         };
+    }
+
+    /**
+     * Rebinds a mapping the way NeoForge's own Key Binds screen does (key + the active modifier), for the browser's Controls menu.
+     * Call on the game thread. {@code glfwKey} -1 unbinds.
+     */
+    public static void rebind(KeyMapping mapping, int glfwKey, int mods) {
+        Minecraft mc = Minecraft.getInstance();
+        InputConstants.Key key = glfwKey < 0 ? InputConstants.UNKNOWN : InputConstants.Type.KEYSYM.getOrCreate(glfwKey);
+        KeyModifier modifier = glfwKey < 0 ? KeyModifier.NONE
+                : (mods & GLFW.GLFW_MOD_CONTROL) != 0 ? KeyModifier.CONTROL
+                : (mods & GLFW.GLFW_MOD_SHIFT) != 0 ? KeyModifier.SHIFT
+                : (mods & GLFW.GLFW_MOD_ALT) != 0 ? KeyModifier.ALT : KeyModifier.NONE;
+        mapping.setKeyModifierAndCode(modifier, key);
+        mc.options.setKey(mapping, key);
+        KeyMapping.resetMapping();
+        mc.options.save();
     }
 
     /** Which search a raw key press inside a screen asks for, or null when it is not a wiki key. Long chords first. */
