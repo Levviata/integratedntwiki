@@ -6,6 +6,7 @@ import com.levviata.integratedntwiki.shell.KeyRebind;
 import com.levviata.integratedntwiki.shell.IconGlyphs;
 import com.levviata.integratedntwiki.shell.PageKeys;
 import com.levviata.integratedntwiki.shell.ShellLayout;
+import com.levviata.integratedntwiki.shell.Tooltips;
 import com.levviata.integratedntwiki.shell.ShellLayout.Hit;
 import com.levviata.integratedntwiki.shell.ShellLayout.Part;
 import com.levviata.integratedntwiki.shell.ShellLayout.Rect;
@@ -129,6 +130,9 @@ public final class DesktopShellWindow {
     private String rebindId;
     private volatile String pressKeyLabel = "Press a key (Esc: unbind)";
     public void setPressKeyLabel(String label) { pressKeyLabel = label; }
+    /** Turns a tooltip language key ({@link Tooltips}) into the player's text, or null when there is none; set by the host (it owns the game's language). */
+    private volatile java.util.function.Function<String, String> tipText = k -> null;
+    public void setTooltipText(java.util.function.Function<String, String> translate) { tipText = translate; }
     private final AtomicBoolean repaintQueued = new AtomicBoolean();
     /** Runs only while a snap zone is waiting for its activation delay with the pointer held still (AWT sends no events then). */
     private final Timer snapTimer = new Timer(15, e -> snapTick());
@@ -169,6 +173,7 @@ public final class DesktopShellWindow {
         chrome.setLayout(null);
         chrome.setFocusable(true);
         chrome.setFocusTraversalKeysEnabled(false); // Tab belongs to the page
+        javax.swing.ToolTipManager.sharedInstance().setInitialDelay((int) Tooltips.DELAY_MS);
         chrome.setOpaque(true);
         chrome.add(addressField);
         addressField.setVisible(false);
@@ -1256,6 +1261,54 @@ public final class DesktopShellWindow {
         g.drawString(shown, x, y + (h + fm.getAscent() - fm.getDescent()) / 2);
     }
 
+    // ---- tooltips (the texts and what they belong to are shell/Tooltips; the Minecraft-drawn window shows the same ones)
+
+    private String tip(String key) {
+        if (key == null) return null;
+        String text = tipText.apply(key);
+        return text == null || text.equals(key) || text.isEmpty() ? null : text;
+    }
+
+    /** Sets Swing's own tooltip for what the pointer is over (it shows it after the delay and hides it when the pointer moves on). */
+    private void updateTip(MouseEvent e, Hit h, boolean overDock) {
+        String text = null;
+        if (!menuOpen && rebindId == null && !windowDragging && !pageDragging) {
+            Snapshot s = snapshot;
+            FontMetrics fm = chrome.getFontMetrics(chrome.getFont().deriveFont(Font.PLAIN, 12f));
+            if (overDock) {
+                text = s.dockLabel();
+            } else if (h.part() == Part.TAB) {
+                if (h.index() >= 0 && h.index() < s.tabs().size()) text = s.tabs().get(h.index()).title();
+            } else if (h.part() == Part.KEYS_PANEL) {
+                int i = KeyRebind.lineAt(e.getY(), layout().keysBody().y(), keysRowH(fm), keysScroll, keysLines.size());
+                ControlList.Line line = i < 0 ? null : keysLines.get(i);
+                text = tip(Tooltips.rowKey(line));
+                if (text != null && line.warn() && !line.note().isEmpty()) text += "\n" + line.note(); // a clash: say with what
+                if (text != null && Tooltips.rebindHint(line)) { String hint = tip(Tooltips.REBIND_KEY); if (hint != null) text += "\n" + hint; }
+            } else {
+                boolean flag = switch (h.part()) {
+                    case MAXIMIZE -> maximized;
+                    case RELOAD -> s.loading();
+                    case URL_BUTTON -> urlBar.pinned();
+                    default -> false;
+                };
+                text = tip(Tooltips.partKey(h.part(), flag));
+            }
+            if (text != null && !text.isEmpty()) {
+                FontMetrics tfm = chrome.getFontMetrics(chrome.getFont());
+                StringBuilder html = new StringBuilder("<html>");
+                String sep = "";
+                for (String l : Tooltips.wrap(text, 260, tfm::stringWidth)) {
+                    html.append(sep).append(l.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"));
+                    sep = "<br>";
+                }
+                text = html.toString();
+            }
+        }
+        if (text != null && text.isEmpty()) text = null;
+        if (!java.util.Objects.equals(text, chrome.getToolTipText())) chrome.setToolTipText(text);
+    }
+
     // ---- mouse
 
     /** Which window edges (bit 1 left, 2 top, 4 right, 8 bottom) the point is on, for resizing; 0 when none or maximized. */
@@ -1318,6 +1371,7 @@ public final class DesktopShellWindow {
                 hoverDock = dock;
                 chrome.repaint();
             }
+            updateTip(e, h, dock);
             chrome.setCursor(Cursor.getPredefinedCursor(cursorFor(edgeAt(raw.getX(), raw.getY()))));
             if (h.part() == Part.CONTENT && !menuOpen) host.mouseMove(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()), mods(e));
         }
@@ -1325,6 +1379,7 @@ public final class DesktopShellWindow {
         @Override public void mouseExited(MouseEvent raw) {
             MouseEvent e = units(raw);
             if (!chrome.contains(raw.getPoint())) pointer = null; // moving onto a field (a child) is not leaving the window
+            chrome.setToolTipText(null);
             if (hover.part() != Part.NONE || hoverDock) { hover = Hit.NONE; hoverDock = false; chrome.repaint(); }
             if (!pageDragging) host.mouseExit(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()));
         }

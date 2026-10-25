@@ -242,7 +242,10 @@ public final class DesktopShell {
     private static boolean ensureWindow() {
         if (window != null) return true;
         DesktopShellWindow[] made = new DesktopShellWindow[1];
-        Runnable create = () -> made[0] = new DesktopShellWindow(new Host(), Component.translatable("integratedntwiki.desktop.title").getString());
+        Runnable create = () -> {
+            made[0] = new DesktopShellWindow(new Host(), Component.translatable("integratedntwiki.desktop.title").getString());
+            made[0].setTooltipText(k -> Component.translatable(k).getString()); // the tooltips' language keys, translated by the game
+        };
         try {
             if (SwingUtilities.isEventDispatchThread()) create.run();
             else SwingUtilities.invokeAndWait(create);
