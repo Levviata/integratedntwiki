@@ -1,0 +1,22 @@
+name: probe-sdl
+# Throw-away research workflow (branch probe-sdl*): prints the real lwjgl-sdl / lwjgly API of the Cleanroom 1.12.2 classpath to the ci-logs branch.
+on:
+  push:
+    branches: ['probe-sdl*']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { submodules: recursive, fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "25" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "9.8.1" }
+      - run: bash tools/probe-sdl.sh || true
+      - if: always()
+        run: bash tools/push-ci-log.sh probe-sdl-${{ github.run_number }} probe.out
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
