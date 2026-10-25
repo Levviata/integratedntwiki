@@ -1,8 +1,8 @@
 # 26.2 NeoForge (the one and only)
-Bugs AND features in this category.
+Bugs AND features in the same category.
 
-Clearly notify players when trying to get the desktop window/shell advantage that they must use the headless jvm argument or the feature won't work.
 Make Shift+Wheel control the desktop shell's size.
+CRITICAL: integratedntwiki-cookies.txt should be moved outside the .minecraft folder and instead should be store elsewhere in the user's computer. /config is a common folder that might get shared accidentally
 
 # 26.2 Fabric
 
