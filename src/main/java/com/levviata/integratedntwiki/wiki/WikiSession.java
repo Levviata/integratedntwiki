@@ -94,7 +94,20 @@ public final class WikiSession {
     private void loadCachedCookies() {
         if (cookiesLoaded) return;
         cookiesLoaded = true;
-        if (WikiConfig.CACHE_LOGIN_COOKIE.get()) WikiCookies.load(cookies);
+        if (!WikiConfig.CACHE_LOGIN_COOKIE.get()) return;
+        WikiCookies.load(cookies);
+        if (!WikiCookies.cached().isEmpty()) restoreUser();
+    }
+
+    /** The cookies of an earlier login are valid again: ask the wiki who they belong to, so the player is logged in without typing a password. */
+    private void restoreUser() {
+        try {
+            JsonObject result = request("GET", Map.of("action", "query", "meta", "userinfo"));
+            JsonObject info = result == null ? null : result.getAsJsonObject("query").getAsJsonObject("userinfo");
+            if (info != null && !info.has("anon") && info.has("name")) user = info.get("name").getAsString();
+        } catch (RuntimeException e) {
+            // expired cookies or no network: simply not logged in
+        }
     }
 
     private Optional<Article> find(String name) {

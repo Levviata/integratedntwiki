@@ -65,8 +65,13 @@ public abstract class Screen extends GuiScreen {
         for (AbstractWidget w : widgets) w.render(g, mouseX, mouseY, partialTick);
     }
 
-    /** 26.x: draws the dimmed background; 1.12.2 draws none by default. */
+    /**
+     * 26.x: draws the dimmed background. Here too: 1.12.2 redraws nothing behind a screen opened over the title screen (no world is
+     * rendered there), so without a background every frame was drawn over the previous one (a hall of mirrors that grew as the shell
+     * moved or resized). Over a world this is the usual dimming gradient.
+     */
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        drawDefaultBackground();
     }
 
     public void mouseMoved(double mouseX, double mouseY) {}
