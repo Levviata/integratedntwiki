@@ -351,6 +351,7 @@ public final class DesktopShell {
         if (mc == null) return;
         GlobalHotkey.setLogger(m -> WikiLog.warn(m));
         hotkey(mc);
+        com.levviata.integratedntwiki.mcef.MCEF.warmTick(); // Chromium starts now (after the prewarm), not at the first key press
         Runnable task;
         while ((task = inbox.poll()) != null) {
             try { task.run(); } catch (RuntimeException e) { WikiLog.error("Desktop shell task failed", e); }
