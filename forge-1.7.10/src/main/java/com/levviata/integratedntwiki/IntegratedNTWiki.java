@@ -30,6 +30,7 @@ public class IntegratedNTWiki {
         // NeoForge: container.registerConfig(ModConfig.Type.CLIENT, SPEC) -> config/integratedntwiki-client.toml
         WikiConfig.SPEC.bindAndLoad(FMLPaths.CONFIGDIR.get().resolve(MODID + "-client.toml"));
         WikiKeys.register();
+        com.levviata.integratedntwiki.compat.SystemClasspath.addModJar(); // java-cef's native finds org.lwjgl.glfw.GLFW (inside this jar) from the system class loader
     }
 
     @Mod.EventHandler
