@@ -8,7 +8,7 @@
 // Seams for every 1.21.1 target (Minecraft-version common layer). [from, to, expected number of matches over all staged files]
 ext.integratedntwikiCommonSeams = [
     // 26.x input / graphics types -> 1.21.1 stand-ins in com.levviata.integratedntwiki.compat (same ones as 1.20.1, except the graphics adapter)
-    [from: 'import net.minecraft.client.gui.GuiGraphicsExtractor;', to: 'import com.levviata.integratedntwiki.compat.GuiGraphicsExtractor;', count: 3],
+    [from: 'import net.minecraft.client.gui.GuiGraphicsExtractor;', to: 'import com.levviata.integratedntwiki.compat.GuiGraphicsExtractor;', count: 4],
     [from: 'import net.minecraft.client.input.KeyEvent;',            to: 'import com.levviata.integratedntwiki.compat.KeyEvent;',            count: 3],
     [from: 'import net.minecraft.client.input.MouseButtonEvent;',    to: 'import com.levviata.integratedntwiki.compat.MouseButtonEvent;',    count: 2],
     [from: 'import net.minecraft.client.input.CharacterEvent;',      to: 'import com.levviata.integratedntwiki.compat.CharacterEvent;',      count: 3],
@@ -37,7 +37,6 @@ ext.integratedntwikiCommonSeams = [
 // Shared classes replaced for every 1.21.1 target (the replacements live in common-1.21.1/src/main/java).
 ext.integratedntwikiCommonReplaced = [
     'com/levviata/integratedntwiki/mcef/MCEFRenderer.java',
-    'com/levviata/integratedntwiki/client/KeyBindTooltips.java', // common-1.20.1's: the game's own tooltip renderer
     'com/levviata/integratedntwiki/shell/desktop/GlobalHotkey.java',
 ]
 
@@ -51,7 +50,6 @@ ext.integratedntwikiFrom1201 = [
     'com/levviata/integratedntwiki/compat/RenderPipelines.java',
     'com/levviata/integratedntwiki/compat/event/**',
     'com/levviata/integratedntwiki/client/KeyChords.java',
-    'com/levviata/integratedntwiki/client/KeyBindTooltips.java',
     'com/levviata/integratedntwiki/shell/desktop/GlobalHotkey.java',
 ]
 

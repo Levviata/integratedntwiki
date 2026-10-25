@@ -74,28 +74,6 @@ public final class WikiCookies {
         }
     }
 
-    /** One cached login cookie: the name, the value and how many seconds it lives from now. */
-    public record Cached(String name, String value, long ageSeconds) {}
-
-    /** The cookies saved by an earlier login (none when caching is off or there is no file). Used to log in again without a password. */
-    public static List<Cached> cached() {
-        List<Cached> out = new ArrayList<>();
-        if (!com.levviata.integratedntwiki.config.WikiConfig.CACHE_LOGIN_COOKIE.get()) return out;
-        migrateLegacy();
-        if (!Files.exists(FILE)) return out;
-        try {
-            for (String line : Files.readAllLines(FILE)) {
-                String[] f = line.split("\t", 3);
-                if (f.length < 3) continue;
-                out.add(new Cached(f[0], f[1], Long.parseLong(f[2])));
-            }
-        } catch (IOException | RuntimeException e) {
-            IntegratedNTWiki.LOGGER.warn("Could not read cached wiki cookies", e);
-            out.clear();
-        }
-        return out;
-    }
-
     static void load(CookieManager manager) {
         migrateLegacy();
         if (!Files.exists(FILE)) return;
