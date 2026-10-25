@@ -30,7 +30,7 @@ public final class SystemClasspath {
     }
 
     /** The jar (or folder) a class was loaded from, or null. */
-    private static File jarOf(Class<?> type) throws java.net.URISyntaxException {
+    private static File jarOf(Class<?> type) throws java.net.URISyntaxException, java.io.IOException {
         java.security.CodeSource source = type.getProtectionDomain().getCodeSource();
         URL location = source == null ? null : source.getLocation();
         if (location == null) {
