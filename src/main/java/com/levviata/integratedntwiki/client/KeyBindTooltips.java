@@ -17,17 +17,19 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
  * A tooltip on this mod's rows of the game's Key Binds screen: what the key does, which the long names there cannot say. The screen has
  * no tooltips of its own for its rows, so one is drawn over it after a short hover. Only rows of this mod get one (the texts are
  * {@code integratedntwiki.tip.key.*}, the same as in the browser's Controls panel). The row's mapping is found by type, not by name,
- * because the screen's row class is private; if the screen ever looks different nothing is shown and nothing breaks.
+ * because the screen's row class is private. Drawn from {@code ScreenEvent.Render.Foreground}: Minecraft 26.x posts only Background and
+ * Foreground for a screen (a listener on {@code Render.Post} never runs there); if the screen ever looks different nothing is shown and nothing breaks.
  */
 public final class KeyBindTooltips {
     private static Field mappingField;
     private static Class<?> mappingFieldOwner;
     private static Object hoveredRow;
     private static long hoveredSince;
+    private static boolean reported;
 
     private KeyBindTooltips() {}
 
-    public static void onRender(ScreenEvent.Render.Post event) {
+    public static void onRender(ScreenEvent.Render.Foreground event) {
         Screen screen = event.getScreen();
         if (!screen.getClass().getSimpleName().equals("KeyBindsScreen")) return;
         try {
@@ -51,6 +53,7 @@ public final class KeyBindTooltips {
             draw(event, text, mx, my, screen);
         } catch (ReflectiveOperationException | RuntimeException e) {
             hoveredRow = null; // an unexpected screen layout: no tooltip, never a crash in the render loop
+            if (!reported) { reported = true; com.levviata.integratedntwiki.WikiLog.warn("Key Binds tooltips are off: {}", e.toString()); }
         }
     }
 
@@ -74,8 +77,9 @@ public final class KeyBindTooltips {
         return mappingField == null ? null : (KeyMapping) mappingField.get(entry);
     }
 
-    private static void draw(ScreenEvent.Render.Post event, String text, int mx, int my, Screen screen) {
+    private static void draw(ScreenEvent.Render.Foreground event, String text, int mx, int my, Screen screen) {
         var g = event.getGuiGraphics();
+        g.nextStratum(); // a layer of its own, above the list and its buttons
         var font = Minecraft.getInstance().font;
         List<String> lines = Tooltips.wrap(text, Math.max(80, Math.min(220, screen.width / 2)), font::width);
         int w = 0;
