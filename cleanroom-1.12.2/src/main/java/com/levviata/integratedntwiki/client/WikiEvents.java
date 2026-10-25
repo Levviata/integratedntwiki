@@ -5,7 +5,7 @@ import com.levviata.integratedntwiki.browser.UrlInput;
 import com.levviata.integratedntwiki.browser.WikiUrls;
 import com.levviata.integratedntwiki.client.jei.JeiHover;
 import com.levviata.integratedntwiki.client.screen.WikiScreen;
-import com.levviata.integratedntwiki.compat.GLFW;
+import com.levviata.integratedntwiki.compat.sdl.GLFW;
 import com.levviata.integratedntwiki.compat.KeyEvent;
 import com.levviata.integratedntwiki.compat.Minecraft;
 import com.levviata.integratedntwiki.compat.Screen;

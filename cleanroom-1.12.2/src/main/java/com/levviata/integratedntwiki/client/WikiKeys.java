@@ -1,6 +1,6 @@
 package com.levviata.integratedntwiki.client;
 
-import com.levviata.integratedntwiki.compat.GLFW;
+import com.levviata.integratedntwiki.compat.sdl.GLFW;
 import com.levviata.integratedntwiki.compat.KeyEvent;
 import com.levviata.integratedntwiki.compat.KeyMapping;
 import net.minecraft.client.settings.KeyBinding;

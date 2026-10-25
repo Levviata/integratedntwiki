@@ -1,4 +1,4 @@
-package com.levviata.integratedntwiki.compat;
+package com.levviata.integratedntwiki.compat.sdl;
 
 import com.cleanroommc.client.sdl.SDL;
 import com.cleanroommc.client.sdl.Window;
@@ -9,13 +9,14 @@ import com.cleanroommc.client.sdl.input.MouseButton;
 import com.cleanroommc.client.sdl.input.Scancode;
 import com.cleanroommc.client.sdl.input.SystemCursor;
 import com.levviata.integratedntwiki.WikiLog;
+import com.levviata.integratedntwiki.compat.Screen;
 import java.awt.image.BufferedImage;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.lwjgl.sdl.SDLKeyboard;
 import org.lwjgl.sdl.SDLVideo;
 
 /**
- * The only class of the 1.12.2 target that talks to SDL 3, and the boundary between it and the rest of the mod. It uses Cleanroom
+ * The only class of the Cleanroom 1.12.2 target that talks to SDL 3, and the boundary between it and the rest of the mod. It uses Cleanroom
  * 0.7+'s own SDL layer ({@code com.cleanroommc.client.sdl}: the game window, keyboard, mouse, cursors and clipboard) and, for the one
  * thing that layer lacks (restoring a minimised window), {@code lwjgl-sdl}'s {@link SDLVideo} on the same window handle. Nothing here
  * creates a window, initialises SDL or reads the SDL event queue: Cleanroom owns the window and its event pump (one {@code SDL_PollEvent}
@@ -26,7 +27,7 @@ import org.lwjgl.sdl.SDLVideo;
  * cursor run on the Minecraft thread (the thread that pumps SDL events), queued when called from another one. When there is no SDL
  * window (not created yet, or already shut down) reads answer "no" and changes are ignored.
  */
-final class SdlBackend {
+public final class SdlBackend {
     private SdlBackend() {}
 
     // ---- window state --------------------------------------------------------------------------------------------------
@@ -274,7 +275,7 @@ final class SdlBackend {
     private static double pendingHorizontal;
 
     /** Starts collecting horizontal wheel turns (idempotent). Cleanroom's LWJGL 2 mouse queue has one wheel; SDL reports both. */
-    static void listenForHorizontalWheel() {
+    public static void listenForHorizontalWheel() {
         synchronized (WHEEL_LOCK) {
             if (wheelListening) return;
             SDL.events().register(new WheelListener());
@@ -283,14 +284,14 @@ final class SdlBackend {
     }
 
     /** Forgets turns nobody took (a new screen starts from zero). */
-    static void discardHorizontalScroll() {
+    public static void discardHorizontalScroll() {
         synchronized (WHEEL_LOCK) {
             pendingHorizontal = 0.0;
         }
     }
 
     /** The horizontal wheel turns since the last call, in wheel clicks, positive to the right (GLFW's {@code xoffset} sign). */
-    static double takeHorizontalScroll() {
+    public static double takeHorizontalScroll() {
         synchronized (WHEEL_LOCK) {
             double taken = pendingHorizontal;
             pendingHorizontal = 0.0;

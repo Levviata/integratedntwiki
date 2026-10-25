@@ -27,10 +27,10 @@ ext.integratedntwikiCommonSeams = [
     [from: 'import net.minecraft.client.KeyMapping;', to: 'import com.levviata.integratedntwiki.compat.KeyMapping;', count: 1],
     [from: 'import com.mojang.blaze3d.platform.NativeImage;', to: 'import com.levviata.integratedntwiki.compat.NativeImage;', count: 2],
     [from: 'import net.minecraft.client.renderer.texture.DynamicTexture;', to: 'import com.levviata.integratedntwiki.compat.DynamicTexture;', count: 2],
-    // GLFW: Cleanroom has LWJGL 3 + an LWJGL 2 input layer but no GLFW; compat.GLFW translates the key codes (see COMPAT.md)
-    [from: 'import org.lwjgl.glfw.GLFW;', to: 'import com.levviata.integratedntwiki.compat.GLFW;', count: 8],
+    // GLFW: Cleanroom has LWJGL 3 with SDL 3 + an LWJGL 2 input layer but no GLFW; compat.sdl.GLFW answers the GLFW calls from SDL 3 (see COMPAT.md)
+    [from: 'import org.lwjgl.glfw.GLFW;', to: 'import com.levviata.integratedntwiki.compat.sdl.GLFW;', count: 8],
     [from: 'import org.lwjgl.glfw.GLFWImage;', to: 'import com.levviata.integratedntwiki.compat.GLFWImage;', count: 1],
-    [from: 'import static org.lwjgl.glfw.GLFW.*;', to: 'import static com.levviata.integratedntwiki.compat.GLFW.*;', count: 1],
+    [from: 'import static org.lwjgl.glfw.GLFW.*;', to: 'import static com.levviata.integratedntwiki.compat.sdl.GLFW.*;', count: 1],
     // fully qualified uses of the same types
     [from: 'net.minecraft.client.Minecraft minecraft', to: 'com.levviata.integratedntwiki.compat.Minecraft minecraft', count: 4],
     [from: 'net.minecraft.client.KeyMapping key', to: 'com.levviata.integratedntwiki.compat.KeyMapping key', count: 1],

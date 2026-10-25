@@ -36,7 +36,7 @@ Import swaps to `compat.*` for `GuiGraphicsExtractor`, `KeyEvent`, `MouseButtonE
 uses; `InputConstants.getKey(..).getValue()` -> `KeyMapping.glfwKey()`; `options.keyMappings` -> `options.keyMappings()`.
 Language files: the shared JSON language files are converted to `.lang` at build time (`generateLangFiles`), the JSON is not shipped.
 
-## SDL 3 pipeline (why `compat.GLFW` still exists)
+## SDL 3 pipeline (why GLFW names still exist)
 
 Cleanroom 0.7+ ships LWJGL 3 with an SDL 3 window, input and event pump and an LWJGL 2-shaped layer on top (`org.lwjgl.input.Keyboard/Mouse`, `Display`, `Cursor`); there is **no GLFW** on the classpath (checked against the real classpath in CI).
 Cleanroom also exposes its SDL layer to mods: `com.cleanroommc.client.sdl` (`SDL.window()`, `SDL.keyboard()`, `SDL.mouse()`, `SDL.clipboard()`, `SDL.events()`, `Cursor`, `SystemCursor`, `Scancode`...; in `cleanroom-userdev.jar`, signatures dumped by CI into `api-cleanroom-1.12.2`).
@@ -44,9 +44,9 @@ Cleanroom also exposes its SDL layer to mods: `com.cleanroommc.client.sdl` (`SDL
 ```
  shared sources / MCEF / java-cef (GLFW vocabulary, unchanged)
               |  glfw* calls, GLFW_KEY_* numbers
-        compat.GLFW  ---- key tables (GLFW <-> LWJGL 2) ----> compat.Screen  <-- Cleanroom's LWJGL 2-shaped event queues (fed by its SDL pump)
+        compat.sdl.GLFW  ---- key tables (GLFW <-> LWJGL 2, inherited from compat.GLFW) ----> compat.Screen  <-- Cleanroom's LWJGL 2-shaped event queues (fed by its SDL pump)
               |  window / key / button / modifier state, clipboard, cursors
-        compat.SdlBackend  (the only class that touches SDL)
+        compat.sdl.SdlBackend  (the only class that touches SDL)
               |  com.cleanroommc.client.sdl  (+ SDLVideo.SDL_RestoreWindow, SDLKeyboard.SDL_GetKeyboardFocus)
         Cleanroom's SDL 3 window, event pump and event bus
 ```
@@ -54,6 +54,7 @@ Cleanroom also exposes its SDL layer to mods: `com.cleanroommc.client.sdl` (`SDL
 - **Window ownership.** Cleanroom owns the one SDL window and the one `SDL_PollEvent` loop (run from `Display.update`). `SdlBackend` never creates a window, initialises SDL or polls events; it reads state through Cleanroom's synchronized getters and receives events only from `SDL.events()`.
 - **Threading.** Reads can come from any thread. Changes to the window or the cursor run on the Minecraft thread (the thread that pumps SDL), queued when requested from another one (CEF callbacks).
 - **What is SDL now:** key / mouse-button / modifier state (`SDL.keyboard()`, `SDL.mouse()`), window focus / minimised / hovered, restoring and focusing the window (`SDL_RestoreWindow`, `Window.raise()`), the clipboard (`SDL.clipboard()`), standard cursor shapes and custom cursors (`SystemCursor`, `Cursor`), hiding the cursor, the horizontal wheel (`MouseEvent.Wheel` on `SDL.events()`).
+- **Version isolation.** `compat/GLFW.java` (LWJGL 2-backed) is also staged unchanged into Forge 1.7.10 (`forge-1.7.10/build.gradle`, `legacyCompat`), so it is not edited. `compat.sdl.GLFW` extends it, hides the static methods SDL answers, and is what staging (`integratedntwikiCommonSeams`), `compat.Screen`, `WikiKeys`, `WikiEvents` and `org.lwjgl.glfw.GLFW` use in this target.
 - **What is still GLFW-shaped, and why:** the numbers and function names (the shared NeoForge 26.2 sources and java-cef's natives use them and cannot be edited from this target; `org.lwjgl.glfw.GLFW` below must exist by name).
 - **What is still LWJGL 2, and why:** the key *translation* tables and the events `compat.Screen` routes (`GuiScreen`, Forge `KeyBinding` and the `GuiScreenEvent`s are LWJGL 2-coded and are fed by Cleanroom's pump), and `Display.getWidth/getHeight` as the window size (the pixel size the game's own GUI maths uses).
 

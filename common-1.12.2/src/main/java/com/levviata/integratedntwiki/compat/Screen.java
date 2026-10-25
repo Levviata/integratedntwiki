@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import com.levviata.integratedntwiki.compat.sdl.GLFW;
+import com.levviata.integratedntwiki.compat.sdl.SdlBackend;
 import net.minecraft.client.gui.GuiScreen;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
