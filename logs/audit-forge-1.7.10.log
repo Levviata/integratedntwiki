@@ -1,17 +1,17 @@
-total 3964
-drwxr-xr-x  2 runner runner   4096 Oct 25 10:48 .
-drwxr-xr-x 15 runner runner   4096 Oct 25 10:48 ..
--rw-r--r--  1 runner runner 908987 Oct 25 10:48 integratedntwiki-87008e1-master+87008e110e-dirty-dev.jar
--rw-r--r--  1 runner runner 847880 Oct 25 10:48 integratedntwiki-87008e1-master+87008e110e-dirty-downgraded.jar
--rw-r--r--  1 runner runner 813000 Oct 25 10:48 integratedntwiki-87008e1-master+87008e110e-dirty-predowngrade.jar
--rw-r--r--  1 runner runner 565170 Oct 25 10:48 integratedntwiki-87008e1-master+87008e110e-dirty-sources.jar
--rw-r--r--  1 runner runner 909134 Oct 25 10:48 integratedntwiki-87008e1-master+87008e110e-dirty.jar
+total 4028
+drwxr-xr-x  2 runner runner   4096 Oct 25 11:01 .
+drwxr-xr-x 15 runner runner   4096 Oct 25 11:01 ..
+-rw-r--r--  1 runner runner 922122 Oct 25 11:01 integratedntwiki-035c65a-git+035c65a3a4-dirty-dev.jar
+-rw-r--r--  1 runner runner 861001 Oct 25 11:01 integratedntwiki-035c65a-git+035c65a3a4-dirty-downgraded.jar
+-rw-r--r--  1 runner runner 825033 Oct 25 11:01 integratedntwiki-035c65a-git+035c65a3a4-dirty-predowngrade.jar
+-rw-r--r--  1 runner runner 571843 Oct 25 11:01 integratedntwiki-035c65a-git+035c65a3a4-dirty-sources.jar
+-rw-r--r--  1 runner runner 922273 Oct 25 11:01 integratedntwiki-035c65a-git+035c65a3a4-dirty.jar
 
-######## forge-1.7.10/build/libs/integratedntwiki-87008e1-master+87008e110e-dirty-dev.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-87008e1-master+87008e110e-dirty-dev.jar (888K)
+######## forge-1.7.10/build/libs/integratedntwiki-035c65a-git+035c65a3a4-dirty-dev.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-035c65a-git+035c65a3a4-dirty-dev.jar (904K)
 == major versions (count per version, main tree)
       2 51
-    427 52
+    433 52
 == multi-release trees
 == classes (main tree) referencing java/net/http
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandler.class
@@ -43,7 +43,7 @@ integratedntwiki/xyz/wagyourtail/jvmdg/j16/stub/java_base/J_L_Record.class
 == downgraded API stub packages shaded into the jar
 integratedntwiki/xyz/wagyourtail/jvmdg
 == classes per package (top 40)
-     58 com/levviata/integratedntwiki/shell
+     63 com/levviata/integratedntwiki/shell
      50 org/cef/handler
      46 org/cef/callback
      40 com/levviata/integratedntwiki/shell/desktop
@@ -67,6 +67,7 @@ integratedntwiki/xyz/wagyourtail/jvmdg
       3 org/cef/event
       3 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_base
       3 integratedntwiki/xyz/wagyourtail/jvmdg/j10/stub/java_base
+      1 org/lwjgl/glfw
       1 org/cef/browser/mac
       1 net/neoforged/fml/loading
       1 net/neoforged/fml
@@ -125,10 +126,10 @@ integratedntwiki/xyz/wagyourtail/jvmdg
 == multi-release version 21 tree (package counts)
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-87008e1-master+87008e110e-dirty-downgraded.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-87008e1-master+87008e110e-dirty-downgraded.jar (832K)
+######## forge-1.7.10/build/libs/integratedntwiki-035c65a-git+035c65a3a4-dirty-downgraded.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-035c65a-git+035c65a3a4-dirty-downgraded.jar (844K)
 == major versions (count per version, main tree)
-    382 52
+    388 52
 == multi-release trees
 == classes (main tree) referencing java/net/http
 == classes (main tree) referencing java/lang/foreign
@@ -138,7 +139,7 @@ jar: forge-1.7.10/build/libs/integratedntwiki-87008e1-master+87008e110e-dirty-do
 == classes (main tree) referencing java/lang/runtime/ObjectMethods
 == downgraded API stub packages shaded into the jar
 == classes per package (top 40)
-     58 com/levviata/integratedntwiki/shell
+     63 com/levviata/integratedntwiki/shell
      50 org/cef/handler
      46 org/cef/callback
      40 com/levviata/integratedntwiki/shell/desktop
@@ -157,6 +158,7 @@ jar: forge-1.7.10/build/libs/integratedntwiki-87008e1-master+87008e110e-dirty-do
       4 com/levviata/integratedntwiki/config
       4 com/levviata/integratedntwiki
       3 org/cef/event
+      1 org/lwjgl/glfw
       1 org/cef/browser/mac
       1 net/neoforged/fml/loading
       1 net/neoforged/fml
@@ -207,10 +209,10 @@ Web error: HTTP
 == multi-release version 21 tree (package counts)
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-87008e1-master+87008e110e-dirty-predowngrade.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-87008e1-master+87008e110e-dirty-predowngrade.jar (796K)
+######## forge-1.7.10/build/libs/integratedntwiki-035c65a-git+035c65a3a4-dirty-predowngrade.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-035c65a-git+035c65a3a4-dirty-predowngrade.jar (808K)
 == major versions (count per version, main tree)
-    382 69
+    388 69
 == multi-release trees
 == classes (main tree) referencing java/net/http
 com/levviata/integratedntwiki/wiki/WikiSession.class
@@ -218,6 +220,7 @@ com/levviata/integratedntwiki/wiki/WikiSession.class
 == classes (main tree) referencing java/lang/invoke/VarHandle
 == classes (main tree) referencing java/util/concurrent/Flow
 == classes (main tree) referencing java/lang/Record
+com/levviata/integratedntwiki/shell/KeyChordStore$Chord.class
 com/levviata/integratedntwiki/shell/Shortcuts$Described.class
 com/levviata/integratedntwiki/shell/Favicons$Gpu.class
 com/levviata/integratedntwiki/shell/ControlList$Labels.class
@@ -243,12 +246,12 @@ com/levviata/integratedntwiki/shell/BrowserSession$Pending.class
 com/levviata/integratedntwiki/shell/Marker.class
 com/levviata/integratedntwiki/shell/ControlList$Line.class
 com/levviata/integratedntwiki/shell/FaviconSupport$Image.class
+com/levviata/integratedntwiki/shell/KeyRebind$Outcome.class
 com/levviata/integratedntwiki/shell/MarkerNavigation$Pending.class
 com/levviata/integratedntwiki/shell/ControlList$Entry.class
 com/levviata/integratedntwiki/shell/TextField$Snapshot.class
-com/levviata/integratedntwiki/shell/ShellLayout$Rect.class
-com/levviata/integratedntwiki/shell/Shortcuts$Match.class
 == classes (main tree) referencing java/lang/runtime/ObjectMethods
+com/levviata/integratedntwiki/shell/KeyChordStore$Chord.class
 com/levviata/integratedntwiki/shell/Shortcuts$Described.class
 com/levviata/integratedntwiki/shell/Favicons$Gpu.class
 com/levviata/integratedntwiki/shell/ControlList$Labels.class
@@ -274,14 +277,13 @@ com/levviata/integratedntwiki/shell/BrowserSession$Pending.class
 com/levviata/integratedntwiki/shell/Marker.class
 com/levviata/integratedntwiki/shell/ControlList$Line.class
 com/levviata/integratedntwiki/shell/FaviconSupport$Image.class
+com/levviata/integratedntwiki/shell/KeyRebind$Outcome.class
 com/levviata/integratedntwiki/shell/MarkerNavigation$Pending.class
 com/levviata/integratedntwiki/shell/ControlList$Entry.class
 com/levviata/integratedntwiki/shell/TextField$Snapshot.class
-com/levviata/integratedntwiki/shell/ShellLayout$Rect.class
-com/levviata/integratedntwiki/shell/Shortcuts$Match.class
 == downgraded API stub packages shaded into the jar
 == classes per package (top 40)
-     58 com/levviata/integratedntwiki/shell
+     63 com/levviata/integratedntwiki/shell
      50 org/cef/handler
      46 org/cef/callback
      40 com/levviata/integratedntwiki/shell/desktop
@@ -300,6 +302,7 @@ com/levviata/integratedntwiki/shell/Shortcuts$Match.class
       4 com/levviata/integratedntwiki/config
       4 com/levviata/integratedntwiki
       3 org/cef/event
+      1 org/lwjgl/glfw
       1 org/cef/browser/mac
       1 net/neoforged/fml/loading
       1 net/neoforged/fml
@@ -350,11 +353,11 @@ Web error: HTTP
 == multi-release version 21 tree (package counts)
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-87008e1-master+87008e110e-dirty.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-87008e1-master+87008e110e-dirty.jar (888K)
+######## forge-1.7.10/build/libs/integratedntwiki-035c65a-git+035c65a3a4-dirty.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-035c65a-git+035c65a3a4-dirty.jar (904K)
 == major versions (count per version, main tree)
       2 51
-    427 52
+    433 52
 == multi-release trees
 == classes (main tree) referencing java/net/http
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandler.class
@@ -386,7 +389,7 @@ integratedntwiki/xyz/wagyourtail/jvmdg/j16/stub/java_base/J_L_Record.class
 == downgraded API stub packages shaded into the jar
 integratedntwiki/xyz/wagyourtail/jvmdg
 == classes per package (top 40)
-     58 com/levviata/integratedntwiki/shell
+     63 com/levviata/integratedntwiki/shell
      50 org/cef/handler
      46 org/cef/callback
      40 com/levviata/integratedntwiki/shell/desktop
@@ -410,6 +413,7 @@ integratedntwiki/xyz/wagyourtail/jvmdg
       3 org/cef/event
       3 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_base
       3 integratedntwiki/xyz/wagyourtail/jvmdg/j10/stub/java_base
+      1 org/lwjgl/glfw
       1 org/cef/browser/mac
       1 net/neoforged/fml/loading
       1 net/neoforged/fml
