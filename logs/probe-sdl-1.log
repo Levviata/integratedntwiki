@@ -1,0 +1,1834 @@
+sdl=/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-sdl/3.4.3/c02146735d6ff70d070c73532b435e5c893a346b/lwjgl-sdl-3.4.3.jar
+lwjgly=/home/runner/.gradle/caches/modules-2/files-2.1/com.cleanroommc/lwjgly/1.0.2/e116ed56398eee64a4c081716b2abc229d74178d/lwjgly-1.0.2.jar
+
+######## lwjgl-sdl classes
+org/lwjgl/sdl/SDL.class org/lwjgl/sdl/SDLAsyncIO.class org/lwjgl/sdl/SDLAudio.class org/lwjgl/sdl/SDLBlendMode.class org/lwjgl/sdl/SDLCPUInfo.class org/lwjgl/sdl/SDLCamera.class org/lwjgl/sdl/SDLClipboard.class org/lwjgl/sdl/SDLDialog.class org/lwjgl/sdl/SDLError.class org/lwjgl/sdl/SDLEvents.class org/lwjgl/sdl/SDLFileSystem.class org/lwjgl/sdl/SDLGPU.class org/lwjgl/sdl/SDLGUID.class org/lwjgl/sdl/SDLGamepad.class org/lwjgl/sdl/SDLHIDAPI.class org/lwjgl/sdl/SDLHaptic.class org/lwjgl/sdl/SDLHints.class org/lwjgl/sdl/SDLIOStream.class org/lwjgl/sdl/SDLInit.class org/lwjgl/sdl/SDLJoystick.class org/lwjgl/sdl/SDLKeyboard.class org/lwjgl/sdl/SDLKeycode.class org/lwjgl/sdl/SDLLoadSO.class org/lwjgl/sdl/SDLLocale.class org/lwjgl/sdl/SDLLog.class org/lwjgl/sdl/SDLMain.class org/lwjgl/sdl/SDLMessageBox.class org/lwjgl/sdl/SDLMetal.class org/lwjgl/sdl/SDLMisc.class org/lwjgl/sdl/SDLMouse.class org/lwjgl/sdl/SDLPen.class org/lwjgl/sdl/SDLPixels.class org/lwjgl/sdl/SDLPlatform.class org/lwjgl/sdl/SDLPower.class org/lwjgl/sdl/SDLProperties.class org/lwjgl/sdl/SDLRect.class org/lwjgl/sdl/SDLRender.class org/lwjgl/sdl/SDLScancode.class org/lwjgl/sdl/SDLSensor.class org/lwjgl/sdl/SDLStdinc.class org/lwjgl/sdl/SDLStorage.class org/lwjgl/sdl/SDLSurface.class org/lwjgl/sdl/SDLSystem.class org/lwjgl/sdl/SDLThread.class org/lwjgl/sdl/SDLTime.class org/lwjgl/sdl/SDLTimer.class org/lwjgl/sdl/SDLTouch.class org/lwjgl/sdl/SDLTray.class org/lwjgl/sdl/SDLVersion.class org/lwjgl/sdl/SDLVideo.class org/lwjgl/sdl/SDLVulkan.class 
+######## lwjgl-sdl natives in jar?
+       41  2026-08-23 19:00   META-INF/freebsd/x64/org/lwjgl/sdl/libSDL3.so.sha1
+       41  2026-08-23 19:00   META-INF/linux/arm32/org/lwjgl/sdl/libSDL3.so.sha1
+       41  2026-08-23 19:00   META-INF/linux/arm64/org/lwjgl/sdl/libSDL3.so.sha1
+       41  2026-08-23 19:00   META-INF/linux/ppc64le/org/lwjgl/sdl/libSDL3.so.sha1
+       41  2026-08-23 19:00   META-INF/linux/riscv64/org/lwjgl/sdl/libSDL3.so.sha1
+       41  2026-08-23 19:00   META-INF/linux/x64/org/lwjgl/sdl/libSDL3.so.sha1
+       41  2026-08-23 19:00   META-INF/windows/arm64/org/lwjgl/sdl/SDL3.dll.sha1
+       41  2026-08-23 19:00   META-INF/windows/x64/org/lwjgl/sdl/SDL3.dll.sha1
+       41  2026-08-23 19:00   META-INF/windows/x86/org/lwjgl/sdl/SDL3.dll.sha1
+
+######## lwjgly classes
+com/cleanroommc/lwjgly/rt/AlState.class com/cleanroommc/lwjgly/rt/DebugCallbacks.class com/cleanroommc/lwjgly/rt/PointerBufferSupport.class com/cleanroommc/lwjgly/rt/Scancodes.class com/cleanroommc/lwjgly/rt/SizeTypePair.class org/lwjgl/MemoryUtil.class org/lwjgl/Sys.class org/lwjgl/input/Cursor$Frame.class org/lwjgl/input/Cursor.class org/lwjgl/input/CursorConstants.class org/lwjgl/input/Keyboard.class org/lwjgl/input/KeyboardConstants.class org/lwjgl/input/Mouse.class org/lwjgl/input/MouseConstants.class org/lwjgl/openal/ALCBridge.class org/lwjgl/openal/ALCcontext.class org/lwjgl/openal/ALCdevice.class org/lwjgl/openal/EFX10.class org/lwjgl/openal/EFX10Constants.class org/lwjgl/openal/EFXUtil.class org/lwjgl/openal/Util.class org/lwjgl/opencl/APPLEContextLoggingUtil.class org/lwjgl/opencl/APPLEGLSharing.class org/lwjgl/opencl/APPLESetMemObjectDestructor.class org/lwjgl/opencl/CL.class org/lwjgl/opencl/CL10.class org/lwjgl/opencl/CL10GL.class org/lwjgl/opencl/CL11.class org/lwjgl/opencl/CL12.class org/lwjgl/opencl/CL12GL.class org/lwjgl/opencl/CLBuildProgramCallback.class org/lwjgl/opencl/CLCapabilities.class org/lwjgl/opencl/CLCommandQueue.class org/lwjgl/opencl/CLCompileProgramCallback.class org/lwjgl/opencl/CLContext.class org/lwjgl/opencl/CLContextCallback.class org/lwjgl/opencl/CLDevice.class org/lwjgl/opencl/CLDeviceCapabilities.class org/lwjgl/opencl/CLEvent.class org/lwjgl/opencl/CLEventCallback.class org/lwjgl/opencl/CLKernel.class org/lwjgl/opencl/CLLinkProgramCallback.class org/lwjgl/opencl/CLMem.class org/lwjgl/opencl/CLMemObjectDestructorCallback.class org/lwjgl/opencl/CLNativeKernel.class org/lwjgl/opencl/CLPlatform.class org/lwjgl/opencl/CLPlatformCapabilities.class org/lwjgl/opencl/CLPrintfCallback.class org/lwjgl/opencl/CLProgram.class org/lwjgl/opencl/CLProgramCallback.class org/lwjgl/opencl/CLSampler.class org/lwjgl/opencl/EXTDeviceFission.class org/lwjgl/opencl/EXTMigrateMemobject.class org/lwjgl/opencl/KHRGLEvent.class org/lwjgl/opencl/KHRGLSharing.class org/lwjgl/opencl/KHRICD.class org/lwjgl/opencl/KHRSubgroups.class org/lwjgl/opencl/KHRTerminateContext.class org/lwjgl/opencl/api/CLBufferRegion.class org/lwjgl/opengl/AMDDebugOutputCallback$Handler.class org/lwjgl/opengl/AMDDebugOutputCallback.class org/lwjgl/opengl/AMDMultiDrawIndirect.class org/lwjgl/opengl/AMDNameGenDelete.class org/lwjgl/opengl/ARBBufferObject.class org/lwjgl/opengl/ARBDebugOutputCallback$Handler.class org/lwjgl/opengl/ARBDebugOutputCallback.class org/lwjgl/opengl/ARBGpuShaderFp64.class org/lwjgl/opengl/ARBProgram.class org/lwjgl/opengl/ARBVertexAttrib64bit.class org/lwjgl/opengl/ATIDrawBuffers.class org/lwjgl/opengl/ATIDrawBuffersConstants.class org/lwjgl/opengl/ATIElementArray.class org/lwjgl/opengl/ATIEnvmapBumpmap.class org/lwjgl/opengl/ATIFragmentShader.class org/lwjgl/opengl/ATIMapObjectBuffer.class org/lwjgl/opengl/ATIPnTriangles.class org/lwjgl/opengl/ATISeparateStencil.class org/lwjgl/opengl/ATISeparateStencilConstants.class org/lwjgl/opengl/ATIVertexArrayObject.class org/lwjgl/opengl/ATIVertexAttribArrayObject.class org/lwjgl/opengl/ATIVertexStreams.class org/lwjgl/opengl/AWTGLCanvas.class org/lwjgl/opengl/ContextAttribs.class org/lwjgl/opengl/ContextAttribsConstants.class org/lwjgl/opengl/ContextCapabilities.class org/lwjgl/opengl/ContextGL.class org/lwjgl/opengl/DebugCallbackBridge.class org/lwjgl/opengl/Display$1.class org/lwjgl/opengl/Display.class org/lwjgl/opengl/DrawableGL.class org/lwjgl/opengl/DriverExtensions.class org/lwjgl/opengl/EXTDrawRangeElements.class org/lwjgl/opengl/EXTDrawRangeElementsConstants.class org/lwjgl/opengl/EXTFogCoord.class org/lwjgl/opengl/EXTFogCoordConstants.class org/lwjgl/opengl/EXTGpuProgramParameters.class org/lwjgl/opengl/EXTGpuShader4.class org/lwjgl/opengl/EXTMultiDrawArrays.class org/lwjgl/opengl/EXTPalettedTexture.class org/lwjgl/opengl/EXTVertexShader.class org/lwjgl/opengl/EXTVertexWeighting.class org/lwjgl/opengl/GLContext.class org/lwjgl/opengl/GLSync.class org/lwjgl/opengl/GLSyncBridge.class org/lwjgl/opengl/KHRDebugCallback$Handler.class org/lwjgl/opengl/KHRDebugCallback.class org/lwjgl/opengl/NVEvaluators.class org/lwjgl/opengl/NVFragmentProgram.class org/lwjgl/opengl/NVGeometryProgram4.class org/lwjgl/opengl/NVGpuProgram4.class org/lwjgl/opengl/NVGpuShader5.class org/lwjgl/opengl/NVOcclusionQuery.class org/lwjgl/opengl/NVParameterBufferObject.class org/lwjgl/opengl/NVPresentVideo.class org/lwjgl/opengl/NVPresentVideoUtil.class org/lwjgl/opengl/NVProgram.class org/lwjgl/opengl/NVRegisterCombiners.class org/lwjgl/opengl/NVRegisterCombiners2.class org/lwjgl/opengl/NVVertexProgram.class org/lwjgl/opengl/NVVideoCapture.class org/lwjgl/opengl/NVVideoCaptureUtil.class org/lwjgl/opengl/Pbuffer.class org/lwjgl/opengl/PixelFormat.class org/lwjgl/opengl/SharedDrawable.class org/lwjgl/util/Display$Preference.class org/lwjgl/util/Display.class org/lwjgl/util/Timer.class org/lwjgl/util/jinput/LWJGLEnvironmentPlugin.class org/lwjgl/util/mapped/CacheUtil.class org/lwjgl/util/mapped/MappedHelper.class org/lwjgl/util/mapped/MappedObject.class org/lwjgl/util/mapped/MappedObjectClassLoader.class org/lwjgl/util/mapped/MappedObjectTransformer.class org/lwjgl/util/mapped/MappedSet.class org/lwjgl/util/mapped/MappedSet2.class org/lwjgl/util/mapped/MappedSet3.class org/lwjgl/util/mapped/MappedSet4.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/BufferUtils.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/PointerBuffer.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/BufferUtils.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/PointerBuffer.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/openal/AL.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/openal/AL10.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/openal/AL11.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/openal/ALC10.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/openal/ALC11.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/AMDDebugOutput.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/AMDPerformanceMonitor.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/AMDSamplePositions.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/APPLEObjectPurgeable.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/APPLETextureRange.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBBindlessTexture.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBBufferStorage.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBCLEvent.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBClearTexture.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBDebugOutput.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBDirectStateAccess.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBDrawBuffers.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBFramebufferNoAttachments.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBFramebufferObject.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBImaging.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBInternalformatQuery.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBInternalformatQuery2.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBMatrixPalette.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBMultiBind.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBOcclusionQuery.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBPointParameters.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBProgramInterfaceQuery.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBRobustness.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBSamplerObjects.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBSeparateShaderObjects.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBShaderAtomicCounters.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBShaderObjects.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBShaderSubroutine.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBShadingLanguageInclude.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBSparseTexture.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBSync.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBTessellationShader.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBTextureCompression.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBTextureMultisample.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBTimerQuery.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBTransformFeedback3.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBTransposeMatrix.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBUniformBufferObject.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBVertexBlend.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBVertexProgram.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBVertexShader.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBVertexType2_10_10_10_REV.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/ARBViewportArray.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/EXTDirectStateAccess.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/EXTDrawBuffers2.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/EXTFramebufferObject.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/EXTPointParameters.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/EXTSecondaryColor.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/EXTTextureInteger.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/EXTTimerQuery.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/EXTTransformFeedback.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/EXTVertexAttrib64bit.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/GL11.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/GL13.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/GL14.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/GL15.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/GL20.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/GL21.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/GL30.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/GL31.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/GL32.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/GL33.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/GL40.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/GL41.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/GL42.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/GL43.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/GL44.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/GL45.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/INTELMapTexture.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/KHRDebug.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/KHRRobustness.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/NVBindlessTexture.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/NVExplicitMultisample.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/NVHalfFloat.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/NVPathRendering.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/NVPixelDataRange.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/NVPointSprite.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/NVShaderBufferLoad.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/NVTransformFeedback.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/NVVertexArrayRange.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/NVVertexAttribInteger64bit.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/generated/opengl/NVVertexBufferUnifiedMemory.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/openal/AL.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/openal/ALC10.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/openal/ALC11.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/AMDDebugOutput.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/AMDPerformanceMonitor.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/APPLETextureRange.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/ARBDebugOutput.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/ARBDirectStateAccess.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/ARBDrawBuffers.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/ARBMultiBind.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/ARBSeparateShaderObjects.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/ARBShaderObjects.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/ARBShadingLanguageInclude.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/ARBSparseTexture.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/ARBSync.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/ARBVertexBlend.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/ARBVertexProgram.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/ARBVertexShader.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/ARBViewportArray.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/EXTDirectStateAccess.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/EXTSecondaryColor.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/EXTVertexAttrib64bit.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/GL11.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/GL13.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/GL14.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/GL15.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/GL20.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/GL32.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/GL41.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/GL43.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/GL44.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/GL45.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/INTELMapTexture.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/KHRDebug.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/NVExplicitMultisample.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/NVPathRendering.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/NVTransformFeedback.class lwjgly/adapters/com/cleanroommc/lwjgly/adapter/opengl/NVVertexArrayRange.class org/lwjgl/BufferChecks.class org/lwjgl/LWJGLException.class org/lwjgl/LWJGLUtil$1.class org/lwjgl/LWJGLUtil$2.class org/lwjgl/LWJGLUtil$3.class org/lwjgl/LWJGLUtil$4.class org/lwjgl/LWJGLUtil$5.class org/lwjgl/LWJGLUtil$6.class org/lwjgl/LWJGLUtil$TokenFilter.class org/lwjgl/LWJGLUtil.class org/lwjgl/LinuxSysImplementation$1.class org/lwjgl/MemoryUtil$1.class org/lwjgl/MemoryUtil$Accessor.class org/lwjgl/MemoryUtil$CharSequenceNT.class org/lwjgl/MemoryUtilSun.class org/lwjgl/PointerWrapper.class org/lwjgl/PointerWrapperAbstract.class org/lwjgl/Sys$1.class org/lwjgl/Sys$2.class org/lwjgl/Sys$3.class org/lwjgl/SysImplementation.class org/lwjgl/WindowsSysImplementation$1.class org/lwjgl/input/Controller.class org/lwjgl/input/ControllerEvent.class org/lwjgl/input/Controllers.class org/lwjgl/input/Cursor$CursorElement.class org/lwjgl/input/JInputController.class org/lwjgl/input/Keyboard$1.class org/lwjgl/input/Keyboard$KeyEvent.class org/lwjgl/input/Mouse$1.class org/lwjgl/input/OpenGLPackageAccess$1.class org/lwjgl/input/OpenGLPackageAccess$2.class org/lwjgl/input/OpenGLPackageAccess.class org/lwjgl/openal/OpenALException.class org/lwjgl/opencl/AMDDeviceAttributeQuery.class org/lwjgl/opencl/AMDDeviceMemoryFlags.class org/lwjgl/opencl/AMDOfflineDevices.class org/lwjgl/opencl/APIUtil$1.class org/lwjgl/opencl/APIUtil$2.class org/lwjgl/opencl/APIUtil$3.class org/lwjgl/opencl/APIUtil$4.class org/lwjgl/opencl/APIUtil$5.class org/lwjgl/opencl/APIUtil$Buffers.class org/lwjgl/opencl/APIUtil$ObjectDestructor.class org/lwjgl/opencl/CLChecks.class org/lwjgl/opencl/CLContext$CLContextUtil.class org/lwjgl/opencl/CLEvent$CLEventUtil.class org/lwjgl/opencl/CLFunctionAddress.class org/lwjgl/opencl/CLKernel$CLKernelUtil.class org/lwjgl/opencl/CLMem$CLMemUtil.class org/lwjgl/opencl/CLObject.class org/lwjgl/opencl/CLObjectChild.class org/lwjgl/opencl/CLObjectRegistry.class org/lwjgl/opencl/CLObjectRetainable.class org/lwjgl/opencl/CLPlatform$CLPlatformUtil.class org/lwjgl/opencl/CLProgram$CLProgramUtil.class org/lwjgl/opencl/EXTAtomicCounters32.class org/lwjgl/opencl/EXTAtomicCounters64.class org/lwjgl/opencl/FastLongMap$Entry.class org/lwjgl/opencl/FastLongMap$EntryIterator.class org/lwjgl/opencl/FastLongMap.class org/lwjgl/opencl/INTELImmediateExecution.class org/lwjgl/opencl/INTELThreadLocalExec.class org/lwjgl/opencl/InfoUtil.class org/lwjgl/opencl/KHRDepthImages.class org/lwjgl/opencl/KHRFp16.class org/lwjgl/opencl/KHRFp64.class org/lwjgl/opencl/KHRGLDepthImages.class org/lwjgl/opencl/KHRGLMsaaSharing.class org/lwjgl/opencl/KHRImage2DFromBuffer.class org/lwjgl/opencl/KHRInitializeMemory.class org/lwjgl/opencl/NVDeviceAttributeQuery.class org/lwjgl/opencl/OpenCLException.class org/lwjgl/opencl/Util$1.class org/lwjgl/opencl/Util.class org/lwjgl/opencl/api/CLImageFormat.class org/lwjgl/opencl/api/Filter.class org/lwjgl/opengl/AMDDebugOutputCallback$1.class org/lwjgl/opengl/APPLEPackedPixels.class org/lwjgl/opengl/APPLERgb422.class org/lwjgl/opengl/APPLEYcbcr422.class org/lwjgl/opengl/ARBDebugOutputCallback$1.class org/lwjgl/opengl/ARBGpuShader5.class org/lwjgl/opengl/ARBTextureRg.class org/lwjgl/opengl/ARBVertexArrayBgra.class org/lwjgl/opengl/ATITextFragmentShader.class org/lwjgl/opengl/ATITextureEnvCombine3.class org/lwjgl/opengl/ATITextureFloat.class org/lwjgl/opengl/ATITextureMirrorOnce.class org/lwjgl/opengl/AWTCanvasImplementation.class org/lwjgl/opengl/AWTUtil$1.class org/lwjgl/opengl/AWTUtil$2.class org/lwjgl/opengl/AWTUtil.class org/lwjgl/opengl/Context.class org/lwjgl/opengl/ContextImplementation.class org/lwjgl/opengl/Display$7.class org/lwjgl/opengl/Display$8.class org/lwjgl/opengl/DisplayImplementation.class org/lwjgl/opengl/DisplayMode.class org/lwjgl/opengl/Drawable.class org/lwjgl/opengl/DrawableLWJGL.class org/lwjgl/opengl/EXTAbgr.class org/lwjgl/opengl/EXTBgra.class org/lwjgl/opengl/EXTCgShader.class org/lwjgl/opengl/EXTPackedPixels.class org/lwjgl/opengl/EXTRescaleNormal.class org/lwjgl/opengl/EXTSeparateSpecularColor.class org/lwjgl/opengl/EXTTextureEnvCombine.class org/lwjgl/opengl/EXTTextureEnvDot3.class org/lwjgl/opengl/EXTTextureLODBias.class org/lwjgl/opengl/EXTTextureRectangle.class org/lwjgl/opengl/EXTVertexArrayBgra.class org/lwjgl/opengl/EventQueue.class org/lwjgl/opengl/FastIntMap$Entry.class org/lwjgl/opengl/FastIntMap$EntryIterator.class org/lwjgl/opengl/FastIntMap.class org/lwjgl/opengl/GLContext$1.class org/lwjgl/opengl/GLContext$2.class org/lwjgl/opengl/GLContext$CapabilitiesCacheEntry.class org/lwjgl/opengl/GLUConstants.class org/lwjgl/opengl/GlobalLock.class org/lwjgl/opengl/HPOcclusionTest.class org/lwjgl/opengl/IBMRasterposClip.class org/lwjgl/opengl/InputImplementation.class org/lwjgl/opengl/KHRDebugCallback$1.class org/lwjgl/opengl/KHRTextureCompressionAstcLdr.class org/lwjgl/opengl/KeyboardEventQueue.class org/lwjgl/opengl/LinuxCanvasImplementation$1.class org/lwjgl/opengl/LinuxCanvasImplementation$2.class org/lwjgl/opengl/LinuxDisplay$2.class org/lwjgl/opengl/LinuxDisplay$3.class org/lwjgl/opengl/LinuxDisplay$4.class org/lwjgl/opengl/LinuxDisplay$Compiz$Provider.class org/lwjgl/opengl/LinuxKeycodes.class org/lwjgl/opengl/MacOSXCanvasListener$1.class org/lwjgl/opengl/MacOSXCanvasListener.class org/lwjgl/opengl/MacOSXGLCanvas.class org/lwjgl/opengl/MouseEventQueue.class org/lwjgl/opengl/NVComputeProgram5.class org/lwjgl/opengl/NVFragmentProgram2.class org/lwjgl/opengl/NVGpuProgram5.class org/lwjgl/opengl/NVTessellationProgram5.class org/lwjgl/opengl/NVTextureCompressionVTC.class org/lwjgl/opengl/NVTextureEnvCombine4.class org/lwjgl/opengl/NVTextureExpandNormal.class org/lwjgl/opengl/NVTextureRectangle.class org/lwjgl/opengl/NVVertexProgram2Option.class org/lwjgl/opengl/NVVertexProgram3.class org/lwjgl/opengl/NVXGpuMemoryInfo.class org/lwjgl/opengl/OpenGLException.class org/lwjgl/opengl/PeerInfo.class org/lwjgl/opengl/PixelFormatLWJGL.class org/lwjgl/opengl/RenderTexture.class org/lwjgl/opengl/SGISGenerateMipmap.class org/lwjgl/opengl/SGISTextureLOD.class org/lwjgl/opengl/SUNSliceAccum.class org/lwjgl/opengl/StateStack.class org/lwjgl/opengl/StateTracker$1.class org/lwjgl/opengl/StateTracker$VAOState.class org/lwjgl/opengl/Sync$1.class org/lwjgl/opengl/Sync$RunningAvg.class org/lwjgl/opengl/Util.class org/lwjgl/opengl/WindowsCanvasImplementation$1.class org/lwjgl/opengl/WindowsDisplay$Rect.class org/lwjgl/opengl/WindowsFileVersion.class org/lwjgl/opengl/WindowsKeycodes.class org/lwjgl/opengl/XRandR$Screen.class org/lwjgl/opengl/XRandR.class org/lwjgl/opengles/ContextAttribs.class org/lwjgl/util/Color.class org/lwjgl/util/Dimension.class org/lwjgl/util/Display$1FieldAccessor.class org/lwjgl/util/Display$1Sorter.class org/lwjgl/util/Point.class org/lwjgl/util/ReadableColor.class org/lwjgl/util/ReadableDimension.class org/lwjgl/util/ReadablePoint.class org/lwjgl/util/ReadableRectangle.class org/lwjgl/util/Rectangle.class org/lwjgl/util/Renderable.class org/lwjgl/util/WaveData.class org/lwjgl/util/WritableColor.class org/lwjgl/util/WritableDimension.class org/lwjgl/util/WritablePoint.class org/lwjgl/util/WritableRectangle.class org/lwjgl/util/XPMFile.class org/lwjgl/util/glu/Cylinder.class org/lwjgl/util/glu/Disk.class org/lwjgl/util/glu/GLU.class org/lwjgl/util/glu/GLUtessellator.class org/lwjgl/util/glu/GLUtessellatorCallback.class org/lwjgl/util/glu/GLUtessellatorCallbackAdapter.class org/lwjgl/util/glu/MipMap.class org/lwjgl/util/glu/PartialDisk.class org/lwjgl/util/glu/PixelStoreState.class org/lwjgl/util/glu/Project.class org/lwjgl/util/glu/Quadric.class org/lwjgl/util/glu/Registry.class org/lwjgl/util/glu/Sphere.class org/lwjgl/util/glu/Util.class org/lwjgl/util/glu/tessellation/ActiveRegion.class org/lwjgl/util/glu/tessellation/CachedVertex.class org/lwjgl/util/glu/tessellation/Dict$DictLeq.class org/lwjgl/util/glu/tessellation/Dict.class org/lwjgl/util/glu/tessellation/DictNode.class org/lwjgl/util/glu/tessellation/GLUface.class org/lwjgl/util/glu/tessellation/GLUhalfEdge.class org/lwjgl/util/glu/tessellation/GLUmesh.class org/lwjgl/util/glu/tessellation/GLUtessellatorImpl.class org/lwjgl/util/glu/tessellation/GLUvertex.class org/lwjgl/util/glu/tessellation/Geom.class org/lwjgl/util/glu/tessellation/Mesh.class org/lwjgl/util/glu/tessellation/Normal.class org/lwjgl/util/glu/tessellation/PriorityQ$Leq.class org/lwjgl/util/glu/tessellation/PriorityQ$PQhandleElem.class org/lwjgl/util/glu/tessellation/PriorityQ$PQnode.class org/lwjgl/util/glu/tessellation/PriorityQ.class org/lwjgl/util/glu/tessellation/PriorityQHeap.class org/lwjgl/util/glu/tessellation/PriorityQSort$1.class org/lwjgl/util/glu/tessellation/PriorityQSort$Stack.class org/lwjgl/util/glu/tessellation/PriorityQSort.class org/lwjgl/util/glu/tessellation/Render$1.class org/lwjgl/util/glu/tessellation/Render$FaceCount.class org/lwjgl/util/glu/tessellation/Render$RenderFan.class org/lwjgl/util/glu/tessellation/Render$RenderStrip.class org/lwjgl/util/glu/tessellation/Render$RenderTriangle.class org/lwjgl/util/glu/tessellation/Render$renderCallBack.class org/lwjgl/util/glu/tessellation/Render.class org/lwjgl/util/glu/tessellation/Sweep$1.class org/lwjgl/util/glu/tessellation/Sweep$2.class org/lwjgl/util/glu/tessellation/Sweep.class org/lwjgl/util/glu/tessellation/TessMono.class org/lwjgl/util/glu/tessellation/TessState.class org/lwjgl/util/input/ControllerAdapter.class org/lwjgl/util/jinput/KeyMap.class org/lwjgl/util/jinput/LWJGLMouse$Axis.class org/lwjgl/util/jinput/LWJGLMouse$Button.class org/lwjgl/util/mapped/CacheLinePad.class org/lwjgl/util/mapped/MappedField.class org/lwjgl/util/mapped/MappedObjectTransformer$1.class org/lwjgl/util/mapped/MappedObjectTransformer$FieldInfo.class org/lwjgl/util/mapped/MappedObjectTransformer$MappedSubtypeInfo.class org/lwjgl/util/mapped/MappedObjectUnsafe.class org/lwjgl/util/mapped/MappedType.class org/lwjgl/util/mapped/Pointer.class org/lwjgl/util/vector/Matrix.class org/lwjgl/util/vector/Matrix2f.class org/lwjgl/util/vector/Matrix3f.class org/lwjgl/util/vector/Matrix4f.class org/lwjgl/util/vector/Quaternion.class org/lwjgl/util/vector/ReadableVector.class org/lwjgl/util/vector/ReadableVector2f.class org/lwjgl/util/vector/ReadableVector3f.class org/lwjgl/util/vector/ReadableVector4f.class org/lwjgl/util/vector/Vector.class org/lwjgl/util/vector/Vector2f.class org/lwjgl/util/vector/Vector3f.class org/lwjgl/util/vector/Vector4f.class org/lwjgl/util/vector/WritableVector2f.class org/lwjgl/util/vector/WritableVector3f.class org/lwjgl/util/vector/WritableVector4f.class com/cleanroommc/lwjgly/LWJGLY.class com/cleanroommc/lwjgly/LWJGLYTransformer.class com/cleanroommc/lwjgly/merge/ClassMerger$MergeException.class com/cleanroommc/lwjgly/merge/ClassMerger.class com/cleanroommc/lwjgly/spi/WindowBridge$ContextAttributesRequest.class com/cleanroommc/lwjgly/spi/WindowBridge$ContextProfile.class com/cleanroommc/lwjgly/spi/WindowBridge$ContextRequest.class com/cleanroommc/lwjgly/spi/WindowBridge$ContextResult.class com/cleanroommc/lwjgly/spi/WindowBridge$KeyEvent.class com/cleanroommc/lwjgly/spi/WindowBridge$MouseEvent.class com/cleanroommc/lwjgly/spi/WindowBridge$PixelFormatRequest.class com/cleanroommc/lwjgly/spi/WindowBridge$ReleaseBehavior.class com/cleanroommc/lwjgly/spi/WindowBridge$ResetNotification.class com/cleanroommc/lwjgly/spi/WindowBridge.class 
+######## javap -public org.lwjgl.sdl.SDLVideo
+Compiled from "SDLVideo.java"
+public class org.lwjgl.sdl.SDLVideo {
+  public static final java.lang.String SDL_PROP_GLOBAL_VIDEO_WAYLAND_WL_DISPLAY_POINTER;
+  public static final int SDL_SYSTEM_THEME_UNKNOWN;
+  public static final int SDL_SYSTEM_THEME_LIGHT;
+  public static final int SDL_SYSTEM_THEME_DARK;
+  public static final int SDL_ORIENTATION_UNKNOWN;
+  public static final int SDL_ORIENTATION_LANDSCAPE;
+  public static final int SDL_ORIENTATION_LANDSCAPE_FLIPPED;
+  public static final int SDL_ORIENTATION_PORTRAIT;
+  public static final int SDL_ORIENTATION_PORTRAIT_FLIPPED;
+  public static final long SDL_WINDOW_FULLSCREEN;
+  public static final long SDL_WINDOW_OPENGL;
+  public static final long SDL_WINDOW_OCCLUDED;
+  public static final long SDL_WINDOW_HIDDEN;
+  public static final long SDL_WINDOW_BORDERLESS;
+  public static final long SDL_WINDOW_RESIZABLE;
+  public static final long SDL_WINDOW_MINIMIZED;
+  public static final long SDL_WINDOW_MAXIMIZED;
+  public static final long SDL_WINDOW_MOUSE_GRABBED;
+  public static final long SDL_WINDOW_INPUT_FOCUS;
+  public static final long SDL_WINDOW_MOUSE_FOCUS;
+  public static final long SDL_WINDOW_EXTERNAL;
+  public static final long SDL_WINDOW_MODAL;
+  public static final long SDL_WINDOW_HIGH_PIXEL_DENSITY;
+  public static final long SDL_WINDOW_MOUSE_CAPTURE;
+  public static final long SDL_WINDOW_MOUSE_RELATIVE_MODE;
+  public static final long SDL_WINDOW_ALWAYS_ON_TOP;
+  public static final long SDL_WINDOW_UTILITY;
+  public static final long SDL_WINDOW_TOOLTIP;
+  public static final long SDL_WINDOW_POPUP_MENU;
+  public static final long SDL_WINDOW_KEYBOARD_GRABBED;
+  public static final long SDL_WINDOW_FILL_DOCUMENT;
+  public static final long SDL_WINDOW_VULKAN;
+  public static final long SDL_WINDOW_METAL;
+  public static final long SDL_WINDOW_TRANSPARENT;
+  public static final long SDL_WINDOW_NOT_FOCUSABLE;
+  public static final int SDL_WINDOWPOS_UNDEFINED_MASK;
+  public static final int SDL_WINDOWPOS_UNDEFINED;
+  public static final int SDL_WINDOWPOS_CENTERED_MASK;
+  public static final int SDL_WINDOWPOS_CENTERED;
+  public static final int SDL_FLASH_CANCEL;
+  public static final int SDL_FLASH_BRIEFLY;
+  public static final int SDL_FLASH_UNTIL_FOCUSED;
+  public static final int SDL_PROGRESS_STATE_INVALID;
+  public static final int SDL_PROGRESS_STATE_NONE;
+  public static final int SDL_PROGRESS_STATE_INDETERMINATE;
+  public static final int SDL_PROGRESS_STATE_NORMAL;
+  public static final int SDL_PROGRESS_STATE_PAUSED;
+  public static final int SDL_PROGRESS_STATE_ERROR;
+  public static final int SDL_GL_RED_SIZE;
+  public static final int SDL_GL_GREEN_SIZE;
+  public static final int SDL_GL_BLUE_SIZE;
+  public static final int SDL_GL_ALPHA_SIZE;
+  public static final int SDL_GL_BUFFER_SIZE;
+  public static final int SDL_GL_DOUBLEBUFFER;
+  public static final int SDL_GL_DEPTH_SIZE;
+  public static final int SDL_GL_STENCIL_SIZE;
+  public static final int SDL_GL_ACCUM_RED_SIZE;
+  public static final int SDL_GL_ACCUM_GREEN_SIZE;
+  public static final int SDL_GL_ACCUM_BLUE_SIZE;
+  public static final int SDL_GL_ACCUM_ALPHA_SIZE;
+  public static final int SDL_GL_STEREO;
+  public static final int SDL_GL_MULTISAMPLEBUFFERS;
+  public static final int SDL_GL_MULTISAMPLESAMPLES;
+  public static final int SDL_GL_ACCELERATED_VISUAL;
+  public static final int SDL_GL_RETAINED_BACKING;
+  public static final int SDL_GL_CONTEXT_MAJOR_VERSION;
+  public static final int SDL_GL_CONTEXT_MINOR_VERSION;
+  public static final int SDL_GL_CONTEXT_FLAGS;
+  public static final int SDL_GL_CONTEXT_PROFILE_MASK;
+  public static final int SDL_GL_SHARE_WITH_CURRENT_CONTEXT;
+  public static final int SDL_GL_FRAMEBUFFER_SRGB_CAPABLE;
+  public static final int SDL_GL_CONTEXT_RELEASE_BEHAVIOR;
+  public static final int SDL_GL_CONTEXT_RESET_NOTIFICATION;
+  public static final int SDL_GL_CONTEXT_NO_ERROR;
+  public static final int SDL_GL_FLOATBUFFERS;
+  public static final int SDL_GL_EGL_PLATFORM;
+  public static final int SDL_GL_CONTEXT_PROFILE_CORE;
+  public static final int SDL_GL_CONTEXT_PROFILE_COMPATIBILITY;
+  public static final int SDL_GL_CONTEXT_PROFILE_ES;
+  public static final int SDL_GL_CONTEXT_DEBUG_FLAG;
+  public static final int SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG;
+  public static final int SDL_GL_CONTEXT_ROBUST_ACCESS_FLAG;
+  public static final int SDL_GL_CONTEXT_RESET_ISOLATION_FLAG;
+  public static final int SDL_GL_CONTEXT_RELEASE_BEHAVIOR_NONE;
+  public static final int SDL_GL_CONTEXT_RELEASE_BEHAVIOR_FLUSH;
+  public static final int SDL_GL_CONTEXT_RESET_NO_NOTIFICATION;
+  public static final int SDL_GL_CONTEXT_RESET_LOSE_CONTEXT;
+  public static final java.lang.String SDL_PROP_DISPLAY_HDR_ENABLED_BOOLEAN;
+  public static final java.lang.String SDL_PROP_DISPLAY_KMSDRM_PANEL_ORIENTATION_NUMBER;
+  public static final java.lang.String SDL_PROP_DISPLAY_WAYLAND_WL_OUTPUT_POINTER;
+  public static final java.lang.String SDL_PROP_DISPLAY_WINDOWS_HMONITOR_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_ALWAYS_ON_TOP_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_BORDERLESS_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_CONSTRAIN_POPUP_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_FOCUSABLE_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_EXTERNAL_GRAPHICS_CONTEXT_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_FLAGS_NUMBER;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_FULLSCREEN_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_HEIGHT_NUMBER;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_HIDDEN_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_HIGH_PIXEL_DENSITY_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_MAXIMIZED_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_MENU_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_METAL_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_MINIMIZED_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_MODAL_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_MOUSE_GRABBED_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_OPENGL_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_PARENT_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_RESIZABLE_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_TITLE_STRING;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_TRANSPARENT_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_TOOLTIP_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_UTILITY_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_VULKAN_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_X_NUMBER;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_Y_NUMBER;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_COCOA_WINDOW_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_COCOA_VIEW_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_WINDOWSCENE_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_WAYLAND_SURFACE_ROLE_CUSTOM_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_WAYLAND_CREATE_EGL_WINDOW_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_WAYLAND_WL_SURFACE_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_WIN32_HWND_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_WIN32_PIXEL_FORMAT_HWND_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_X11_WINDOW_NUMBER;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_EMSCRIPTEN_CANVAS_ID_STRING;
+  public static final java.lang.String SDL_PROP_WINDOW_CREATE_EMSCRIPTEN_KEYBOARD_ELEMENT_STRING;
+  public static final java.lang.String SDL_PROP_WINDOW_SHAPE_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_HDR_ENABLED_BOOLEAN;
+  public static final java.lang.String SDL_PROP_WINDOW_SDR_WHITE_LEVEL_FLOAT;
+  public static final java.lang.String SDL_PROP_WINDOW_HDR_HEADROOM_FLOAT;
+  public static final java.lang.String SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_ANDROID_SURFACE_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_UIKIT_WINDOW_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_UIKIT_METAL_VIEW_TAG_NUMBER;
+  public static final java.lang.String SDL_PROP_WINDOW_UIKIT_OPENGL_FRAMEBUFFER_NUMBER;
+  public static final java.lang.String SDL_PROP_WINDOW_UIKIT_OPENGL_RENDERBUFFER_NUMBER;
+  public static final java.lang.String SDL_PROP_WINDOW_UIKIT_OPENGL_RESOLVE_FRAMEBUFFER_NUMBER;
+  public static final java.lang.String SDL_PROP_WINDOW_KMSDRM_DEVICE_INDEX_NUMBER;
+  public static final java.lang.String SDL_PROP_WINDOW_KMSDRM_DRM_FD_NUMBER;
+  public static final java.lang.String SDL_PROP_WINDOW_KMSDRM_GBM_DEVICE_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_COCOA_WINDOW_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_COCOA_METAL_VIEW_TAG_NUMBER;
+  public static final java.lang.String SDL_PROP_WINDOW_OPENVR_OVERLAY_ID_NUMBER;
+  public static final java.lang.String SDL_PROP_WINDOW_VIVANTE_DISPLAY_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_VIVANTE_WINDOW_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_VIVANTE_SURFACE_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_WIN32_HWND_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_WIN32_HDC_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_WIN32_INSTANCE_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_WAYLAND_VIEWPORT_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_WAYLAND_EGL_WINDOW_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_WAYLAND_XDG_SURFACE_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_WAYLAND_XDG_TOPLEVEL_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_WAYLAND_XDG_TOPLEVEL_EXPORT_HANDLE_STRING;
+  public static final java.lang.String SDL_PROP_WINDOW_WAYLAND_XDG_POPUP_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_WAYLAND_XDG_POSITIONER_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_X11_DISPLAY_POINTER;
+  public static final java.lang.String SDL_PROP_WINDOW_X11_SCREEN_NUMBER;
+  public static final java.lang.String SDL_PROP_WINDOW_X11_WINDOW_NUMBER;
+  public static final java.lang.String SDL_PROP_WINDOW_EMSCRIPTEN_CANVAS_ID_STRING;
+  public static final java.lang.String SDL_PROP_WINDOW_EMSCRIPTEN_KEYBOARD_ELEMENT_STRING;
+  public static final int SDL_WINDOW_SURFACE_VSYNC_DISABLED;
+  public static final int SDL_WINDOW_SURFACE_VSYNC_ADAPTIVE;
+  public static final int SDL_HITTEST_NORMAL;
+  public static final int SDL_HITTEST_DRAGGABLE;
+  public static final int SDL_HITTEST_RESIZE_TOPLEFT;
+  public static final int SDL_HITTEST_RESIZE_TOP;
+  public static final int SDL_HITTEST_RESIZE_TOPRIGHT;
+  public static final int SDL_HITTEST_RESIZE_RIGHT;
+  public static final int SDL_HITTEST_RESIZE_BOTTOMRIGHT;
+  public static final int SDL_HITTEST_RESIZE_BOTTOM;
+  public static final int SDL_HITTEST_RESIZE_BOTTOMLEFT;
+  public static final int SDL_HITTEST_RESIZE_LEFT;
+  public static int SDL_GetNumVideoDrivers();
+  public static java.lang.String SDL_GetVideoDriver(int);
+  public static java.lang.String SDL_GetCurrentVideoDriver();
+  public static int SDL_GetSystemTheme();
+  public static java.nio.IntBuffer SDL_GetDisplays();
+  public static int SDL_GetPrimaryDisplay();
+  public static int SDL_GetDisplayProperties(int);
+  public static java.lang.String SDL_GetDisplayName(int);
+  public static boolean SDL_GetDisplayBounds(int, org.lwjgl.sdl.SDL_Rect);
+  public static boolean SDL_GetDisplayUsableBounds(int, org.lwjgl.sdl.SDL_Rect);
+  public static int SDL_GetNaturalDisplayOrientation(int);
+  public static int SDL_GetCurrentDisplayOrientation(int);
+  public static float SDL_GetDisplayContentScale(int);
+  public static org.lwjgl.PointerBuffer SDL_GetFullscreenDisplayModes(int);
+  public static boolean SDL_GetClosestFullscreenDisplayMode(int, int, int, float, boolean, org.lwjgl.sdl.SDL_DisplayMode);
+  public static org.lwjgl.sdl.SDL_DisplayMode SDL_GetDesktopDisplayMode(int);
+  public static org.lwjgl.sdl.SDL_DisplayMode SDL_GetCurrentDisplayMode(int);
+  public static int SDL_GetDisplayForPoint(org.lwjgl.sdl.SDL_Point);
+  public static int SDL_GetDisplayForRect(org.lwjgl.sdl.SDL_Rect);
+  public static int SDL_GetDisplayForWindow(long);
+  public static float SDL_GetWindowPixelDensity(long);
+  public static float SDL_GetWindowDisplayScale(long);
+  public static boolean SDL_SetWindowFullscreenMode(long, org.lwjgl.sdl.SDL_DisplayMode);
+  public static org.lwjgl.sdl.SDL_DisplayMode SDL_GetWindowFullscreenMode(long);
+  public static int SDL_GetWindowPixelFormat(long);
+  public static org.lwjgl.PointerBuffer SDL_GetWindows();
+  public static long SDL_CreateWindow(java.lang.CharSequence, int, int, long);
+  public static long SDL_CreatePopupWindow(long, int, int, int, int, long);
+  public static long SDL_CreateWindowWithProperties(int);
+  public static int SDL_GetWindowID(long);
+  public static long SDL_GetWindowFromID(int);
+  public static long SDL_GetWindowParent(long);
+  public static int SDL_GetWindowProperties(long);
+  public static long SDL_GetWindowFlags(long);
+  public static boolean SDL_SetWindowTitle(long, java.lang.CharSequence);
+  public static java.lang.String SDL_GetWindowTitle(long);
+  public static boolean SDL_SetWindowIcon(long, org.lwjgl.sdl.SDL_Surface);
+  public static boolean SDL_SetWindowPosition(long, int, int);
+  public static boolean SDL_GetWindowPosition(long, java.nio.IntBuffer, java.nio.IntBuffer);
+  public static boolean SDL_SetWindowSize(long, int, int);
+  public static boolean SDL_GetWindowSize(long, java.nio.IntBuffer, java.nio.IntBuffer);
+  public static boolean SDL_GetWindowSafeArea(long, org.lwjgl.sdl.SDL_Rect);
+  public static boolean SDL_SetWindowAspectRatio(long, float, float);
+  public static boolean SDL_GetWindowAspectRatio(long, java.nio.FloatBuffer, java.nio.FloatBuffer);
+  public static boolean SDL_GetWindowBordersSize(long, java.nio.IntBuffer, java.nio.IntBuffer, java.nio.IntBuffer, java.nio.IntBuffer);
+  public static boolean SDL_GetWindowSizeInPixels(long, java.nio.IntBuffer, java.nio.IntBuffer);
+  public static boolean SDL_SetWindowMinimumSize(long, int, int);
+  public static boolean SDL_GetWindowMinimumSize(long, java.nio.IntBuffer, java.nio.IntBuffer);
+  public static boolean SDL_SetWindowMaximumSize(long, int, int);
+  public static boolean SDL_GetWindowMaximumSize(long, java.nio.IntBuffer, java.nio.IntBuffer);
+  public static boolean SDL_SetWindowBordered(long, boolean);
+  public static boolean SDL_SetWindowResizable(long, boolean);
+  public static boolean SDL_SetWindowAlwaysOnTop(long, boolean);
+  public static boolean SDL_SetWindowFillDocument(long, boolean);
+  public static boolean SDL_ShowWindow(long);
+  public static boolean SDL_HideWindow(long);
+  public static boolean SDL_RaiseWindow(long);
+  public static boolean SDL_MaximizeWindow(long);
+  public static boolean SDL_MinimizeWindow(long);
+  public static boolean SDL_RestoreWindow(long);
+  public static boolean SDL_SetWindowFullscreen(long, boolean);
+  public static boolean SDL_SyncWindow(long);
+  public static boolean SDL_WindowHasSurface(long);
+  public static org.lwjgl.sdl.SDL_Surface SDL_GetWindowSurface(long);
+  public static boolean SDL_SetWindowSurfaceVSync(long, int);
+  public static boolean SDL_GetWindowSurfaceVSync(long, java.nio.IntBuffer);
+  public static boolean SDL_UpdateWindowSurface(long);
+  public static boolean SDL_UpdateWindowSurfaceRects(long, org.lwjgl.sdl.SDL_Rect$Buffer);
+  public static boolean SDL_DestroyWindowSurface(long);
+  public static boolean SDL_SetWindowKeyboardGrab(long, boolean);
+  public static boolean SDL_SetWindowMouseGrab(long, boolean);
+  public static boolean SDL_GetWindowKeyboardGrab(long);
+  public static boolean SDL_GetWindowMouseGrab(long);
+  public static long SDL_GetGrabbedWindow();
+  public static boolean SDL_SetWindowMouseRect(long, org.lwjgl.sdl.SDL_Rect);
+  public static org.lwjgl.sdl.SDL_Rect SDL_GetWindowMouseRect(long);
+  public static boolean SDL_SetWindowOpacity(long, float);
+  public static float SDL_GetWindowOpacity(long);
+  public static boolean SDL_SetWindowParent(long, long);
+  public static boolean SDL_SetWindowModal(long, boolean);
+  public static boolean SDL_SetWindowFocusable(long, boolean);
+  public static boolean SDL_ShowWindowSystemMenu(long, int, int);
+  public static boolean SDL_SetWindowHitTest(long, org.lwjgl.sdl.SDL_HitTestI, long);
+  public static boolean SDL_SetWindowShape(long, org.lwjgl.sdl.SDL_Surface);
+  public static boolean SDL_FlashWindow(long, int);
+  public static boolean SDL_SetWindowProgressState(long, int);
+  public static int SDL_GetWindowProgressState(long);
+  public static boolean SDL_SetWindowProgressValue(long, float);
+  public static float SDL_GetWindowProgressValue(long);
+  public static void SDL_DestroyWindow(long);
+  public static boolean SDL_ScreenSaverEnabled();
+  public static boolean SDL_EnableScreenSaver();
+  public static boolean SDL_DisableScreenSaver();
+  public static boolean SDL_GL_LoadLibrary(java.lang.CharSequence);
+  public static long SDL_GL_GetProcAddress(java.lang.CharSequence);
+  public static long SDL_EGL_GetProcAddress(java.lang.CharSequence);
+  public static void SDL_GL_UnloadLibrary();
+  public static boolean SDL_GL_ExtensionSupported(java.lang.CharSequence);
+  public static void SDL_GL_ResetAttributes();
+  public static boolean SDL_GL_SetAttribute(int, int);
+  public static boolean SDL_GL_GetAttribute(int, java.nio.IntBuffer);
+  public static long SDL_GL_CreateContext(long);
+  public static boolean SDL_GL_MakeCurrent(long, long);
+  public static long SDL_GL_GetCurrentWindow();
+  public static long SDL_GL_GetCurrentContext();
+  public static long SDL_EGL_GetCurrentDisplay();
+  public static long SDL_EGL_GetCurrentConfig();
+  public static long SDL_EGL_GetWindowSurface(long);
+  public static void SDL_EGL_SetAttributeCallbacks(org.lwjgl.sdl.SDL_EGLAttribArrayCallbackI, org.lwjgl.sdl.SDL_EGLIntArrayCallbackI, org.lwjgl.sdl.SDL_EGLIntArrayCallbackI, long);
+  public static boolean SDL_GL_SetSwapInterval(int);
+  public static boolean SDL_GL_GetSwapInterval(java.nio.IntBuffer);
+  public static boolean SDL_GL_SwapWindow(long);
+  public static boolean SDL_GL_DestroyContext(long);
+  public static int SDL_WINDOWPOS_UNDEFINED_DISPLAY(int);
+  public static boolean SDL_WINDOWPOS_ISUNDEFINED(int);
+  public static int SDL_WINDOWPOS_CENTERED_DISPLAY(int);
+  public static boolean SDL_WINDOWPOS_ISCENTERED(int);
+}
+
+######## javap -public org.lwjgl.sdl.SDLMouse
+Compiled from "SDLMouse.java"
+public class org.lwjgl.sdl.SDLMouse {
+  public static final int SDL_SYSTEM_CURSOR_DEFAULT;
+  public static final int SDL_SYSTEM_CURSOR_TEXT;
+  public static final int SDL_SYSTEM_CURSOR_WAIT;
+  public static final int SDL_SYSTEM_CURSOR_CROSSHAIR;
+  public static final int SDL_SYSTEM_CURSOR_PROGRESS;
+  public static final int SDL_SYSTEM_CURSOR_NWSE_RESIZE;
+  public static final int SDL_SYSTEM_CURSOR_NESW_RESIZE;
+  public static final int SDL_SYSTEM_CURSOR_EW_RESIZE;
+  public static final int SDL_SYSTEM_CURSOR_NS_RESIZE;
+  public static final int SDL_SYSTEM_CURSOR_MOVE;
+  public static final int SDL_SYSTEM_CURSOR_NOT_ALLOWED;
+  public static final int SDL_SYSTEM_CURSOR_POINTER;
+  public static final int SDL_SYSTEM_CURSOR_NW_RESIZE;
+  public static final int SDL_SYSTEM_CURSOR_N_RESIZE;
+  public static final int SDL_SYSTEM_CURSOR_NE_RESIZE;
+  public static final int SDL_SYSTEM_CURSOR_E_RESIZE;
+  public static final int SDL_SYSTEM_CURSOR_SE_RESIZE;
+  public static final int SDL_SYSTEM_CURSOR_S_RESIZE;
+  public static final int SDL_SYSTEM_CURSOR_SW_RESIZE;
+  public static final int SDL_SYSTEM_CURSOR_W_RESIZE;
+  public static final int SDL_SYSTEM_CURSOR_COUNT;
+  public static final int SDL_MOUSEWHEEL_NORMAL;
+  public static final int SDL_MOUSEWHEEL_FLIPPED;
+  public static final int SDL_BUTTON_LEFT;
+  public static final int SDL_BUTTON_MIDDLE;
+  public static final int SDL_BUTTON_RIGHT;
+  public static final int SDL_BUTTON_X1;
+  public static final int SDL_BUTTON_X2;
+  public static final int SDL_BUTTON_LMASK;
+  public static final int SDL_BUTTON_MMASK;
+  public static final int SDL_BUTTON_RMASK;
+  public static final int SDL_BUTTON_X1MASK;
+  public static final int SDL_BUTTON_X2MASK;
+  public static boolean SDL_HasMouse();
+  public static java.nio.IntBuffer SDL_GetMice();
+  public static java.lang.String SDL_GetMouseNameForID(int);
+  public static long SDL_GetMouseFocus();
+  public static int SDL_GetMouseState(java.nio.FloatBuffer, java.nio.FloatBuffer);
+  public static int SDL_GetGlobalMouseState(java.nio.FloatBuffer, java.nio.FloatBuffer);
+  public static int SDL_GetRelativeMouseState(java.nio.FloatBuffer, java.nio.FloatBuffer);
+  public static void SDL_WarpMouseInWindow(long, float, float);
+  public static boolean SDL_WarpMouseGlobal(float, float);
+  public static boolean SDL_SetRelativeMouseTransform(org.lwjgl.sdl.SDL_MouseMotionTransformCallbackI, long);
+  public static boolean SDL_SetWindowRelativeMouseMode(long, boolean);
+  public static boolean SDL_GetWindowRelativeMouseMode(long);
+  public static boolean SDL_CaptureMouse(boolean);
+  public static long SDL_CreateColorCursor(org.lwjgl.sdl.SDL_Surface, int, int);
+  public static long SDL_CreateAnimatedCursor(org.lwjgl.sdl.SDL_CursorFrameInfo$Buffer, int, int);
+  public static long SDL_CreateSystemCursor(int);
+  public static boolean SDL_SetCursor(long);
+  public static long SDL_GetCursor();
+  public static long SDL_GetDefaultCursor();
+  public static void SDL_DestroyCursor(long);
+  public static boolean SDL_ShowCursor();
+  public static boolean SDL_HideCursor();
+  public static boolean SDL_CursorVisible();
+}
+
+######## javap -public org.lwjgl.sdl.SDLEvents
+Compiled from "SDLEvents.java"
+public class org.lwjgl.sdl.SDLEvents {
+  public static final int SDL_EVENT_FIRST;
+  public static final int SDL_EVENT_QUIT;
+  public static final int SDL_EVENT_TERMINATING;
+  public static final int SDL_EVENT_LOW_MEMORY;
+  public static final int SDL_EVENT_WILL_ENTER_BACKGROUND;
+  public static final int SDL_EVENT_DID_ENTER_BACKGROUND;
+  public static final int SDL_EVENT_WILL_ENTER_FOREGROUND;
+  public static final int SDL_EVENT_DID_ENTER_FOREGROUND;
+  public static final int SDL_EVENT_LOCALE_CHANGED;
+  public static final int SDL_EVENT_SYSTEM_THEME_CHANGED;
+  public static final int SDL_EVENT_DISPLAY_ORIENTATION;
+  public static final int SDL_EVENT_DISPLAY_ADDED;
+  public static final int SDL_EVENT_DISPLAY_REMOVED;
+  public static final int SDL_EVENT_DISPLAY_MOVED;
+  public static final int SDL_EVENT_DISPLAY_DESKTOP_MODE_CHANGED;
+  public static final int SDL_EVENT_DISPLAY_CURRENT_MODE_CHANGED;
+  public static final int SDL_EVENT_DISPLAY_CONTENT_SCALE_CHANGED;
+  public static final int SDL_EVENT_DISPLAY_USABLE_BOUNDS_CHANGED;
+  public static final int SDL_EVENT_DISPLAY_FIRST;
+  public static final int SDL_EVENT_DISPLAY_LAST;
+  public static final int SDL_EVENT_WINDOW_SHOWN;
+  public static final int SDL_EVENT_WINDOW_HIDDEN;
+  public static final int SDL_EVENT_WINDOW_EXPOSED;
+  public static final int SDL_EVENT_WINDOW_MOVED;
+  public static final int SDL_EVENT_WINDOW_RESIZED;
+  public static final int SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED;
+  public static final int SDL_EVENT_WINDOW_METAL_VIEW_RESIZED;
+  public static final int SDL_EVENT_WINDOW_MINIMIZED;
+  public static final int SDL_EVENT_WINDOW_MAXIMIZED;
+  public static final int SDL_EVENT_WINDOW_RESTORED;
+  public static final int SDL_EVENT_WINDOW_MOUSE_ENTER;
+  public static final int SDL_EVENT_WINDOW_MOUSE_LEAVE;
+  public static final int SDL_EVENT_WINDOW_FOCUS_GAINED;
+  public static final int SDL_EVENT_WINDOW_FOCUS_LOST;
+  public static final int SDL_EVENT_WINDOW_CLOSE_REQUESTED;
+  public static final int SDL_EVENT_WINDOW_HIT_TEST;
+  public static final int SDL_EVENT_WINDOW_ICCPROF_CHANGED;
+  public static final int SDL_EVENT_WINDOW_DISPLAY_CHANGED;
+  public static final int SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED;
+  public static final int SDL_EVENT_WINDOW_SAFE_AREA_CHANGED;
+  public static final int SDL_EVENT_WINDOW_OCCLUDED;
+  public static final int SDL_EVENT_WINDOW_ENTER_FULLSCREEN;
+  public static final int SDL_EVENT_WINDOW_LEAVE_FULLSCREEN;
+  public static final int SDL_EVENT_WINDOW_DESTROYED;
+  public static final int SDL_EVENT_WINDOW_HDR_STATE_CHANGED;
+  public static final int SDL_EVENT_WINDOW_FIRST;
+  public static final int SDL_EVENT_WINDOW_LAST;
+  public static final int SDL_EVENT_KEY_DOWN;
+  public static final int SDL_EVENT_KEY_UP;
+  public static final int SDL_EVENT_TEXT_EDITING;
+  public static final int SDL_EVENT_TEXT_INPUT;
+  public static final int SDL_EVENT_KEYMAP_CHANGED;
+  public static final int SDL_EVENT_KEYBOARD_ADDED;
+  public static final int SDL_EVENT_KEYBOARD_REMOVED;
+  public static final int SDL_EVENT_TEXT_EDITING_CANDIDATES;
+  public static final int SDL_EVENT_SCREEN_KEYBOARD_SHOWN;
+  public static final int SDL_EVENT_SCREEN_KEYBOARD_HIDDEN;
+  public static final int SDL_EVENT_MOUSE_MOTION;
+  public static final int SDL_EVENT_MOUSE_BUTTON_DOWN;
+  public static final int SDL_EVENT_MOUSE_BUTTON_UP;
+  public static final int SDL_EVENT_MOUSE_WHEEL;
+  public static final int SDL_EVENT_MOUSE_ADDED;
+  public static final int SDL_EVENT_MOUSE_REMOVED;
+  public static final int SDL_EVENT_JOYSTICK_AXIS_MOTION;
+  public static final int SDL_EVENT_JOYSTICK_BALL_MOTION;
+  public static final int SDL_EVENT_JOYSTICK_HAT_MOTION;
+  public static final int SDL_EVENT_JOYSTICK_BUTTON_DOWN;
+  public static final int SDL_EVENT_JOYSTICK_BUTTON_UP;
+  public static final int SDL_EVENT_JOYSTICK_ADDED;
+  public static final int SDL_EVENT_JOYSTICK_REMOVED;
+  public static final int SDL_EVENT_JOYSTICK_BATTERY_UPDATED;
+  public static final int SDL_EVENT_JOYSTICK_UPDATE_COMPLETE;
+  public static final int SDL_EVENT_GAMEPAD_AXIS_MOTION;
+  public static final int SDL_EVENT_GAMEPAD_BUTTON_DOWN;
+  public static final int SDL_EVENT_GAMEPAD_BUTTON_UP;
+  public static final int SDL_EVENT_GAMEPAD_ADDED;
+  public static final int SDL_EVENT_GAMEPAD_REMOVED;
+  public static final int SDL_EVENT_GAMEPAD_REMAPPED;
+  public static final int SDL_EVENT_GAMEPAD_TOUCHPAD_DOWN;
+  public static final int SDL_EVENT_GAMEPAD_TOUCHPAD_MOTION;
+  public static final int SDL_EVENT_GAMEPAD_TOUCHPAD_UP;
+  public static final int SDL_EVENT_GAMEPAD_SENSOR_UPDATE;
+  public static final int SDL_EVENT_GAMEPAD_UPDATE_COMPLETE;
+  public static final int SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED;
+  public static final int SDL_EVENT_FINGER_DOWN;
+  public static final int SDL_EVENT_FINGER_UP;
+  public static final int SDL_EVENT_FINGER_MOTION;
+  public static final int SDL_EVENT_FINGER_CANCELED;
+  public static final int SDL_EVENT_PINCH_BEGIN;
+  public static final int SDL_EVENT_PINCH_UPDATE;
+  public static final int SDL_EVENT_PINCH_END;
+  public static final int SDL_EVENT_CLIPBOARD_UPDATE;
+  public static final int SDL_EVENT_DROP_FILE;
+  public static final int SDL_EVENT_DROP_TEXT;
+  public static final int SDL_EVENT_DROP_BEGIN;
+  public static final int SDL_EVENT_DROP_COMPLETE;
+  public static final int SDL_EVENT_DROP_POSITION;
+  public static final int SDL_EVENT_AUDIO_DEVICE_ADDED;
+  public static final int SDL_EVENT_AUDIO_DEVICE_REMOVED;
+  public static final int SDL_EVENT_AUDIO_DEVICE_FORMAT_CHANGED;
+  public static final int SDL_EVENT_SENSOR_UPDATE;
+  public static final int SDL_EVENT_PEN_PROXIMITY_IN;
+  public static final int SDL_EVENT_PEN_PROXIMITY_OUT;
+  public static final int SDL_EVENT_PEN_DOWN;
+  public static final int SDL_EVENT_PEN_UP;
+  public static final int SDL_EVENT_PEN_BUTTON_DOWN;
+  public static final int SDL_EVENT_PEN_BUTTON_UP;
+  public static final int SDL_EVENT_PEN_MOTION;
+  public static final int SDL_EVENT_PEN_AXIS;
+  public static final int SDL_EVENT_CAMERA_DEVICE_ADDED;
+  public static final int SDL_EVENT_CAMERA_DEVICE_REMOVED;
+  public static final int SDL_EVENT_CAMERA_DEVICE_APPROVED;
+  public static final int SDL_EVENT_CAMERA_DEVICE_DENIED;
+  public static final int SDL_EVENT_RENDER_TARGETS_RESET;
+  public static final int SDL_EVENT_RENDER_DEVICE_RESET;
+  public static final int SDL_EVENT_RENDER_DEVICE_LOST;
+  public static final int SDL_EVENT_PRIVATE0;
+  public static final int SDL_EVENT_PRIVATE1;
+  public static final int SDL_EVENT_PRIVATE2;
+  public static final int SDL_EVENT_PRIVATE3;
+  public static final int SDL_EVENT_POLL_SENTINEL;
+  public static final int SDL_EVENT_USER;
+  public static final int SDL_EVENT_LAST;
+  public static final int SDL_EVENT_ENUM_PADDING;
+  public static final int SDL_ADDEVENT;
+  public static final int SDL_PEEKEVENT;
+  public static final int SDL_GETEVENT;
+  public static void SDL_PumpEvents();
+  public static int SDL_PeepEvents(org.lwjgl.sdl.SDL_Event$Buffer, int, int, int);
+  public static boolean SDL_HasEvent(int);
+  public static boolean SDL_HasEvents(int, int);
+  public static void SDL_FlushEvent(int);
+  public static void SDL_FlushEvents(int, int);
+  public static boolean SDL_PollEvent(org.lwjgl.sdl.SDL_Event);
+  public static boolean SDL_WaitEvent(org.lwjgl.sdl.SDL_Event);
+  public static boolean SDL_WaitEventTimeout(org.lwjgl.sdl.SDL_Event, int);
+  public static boolean SDL_PushEvent(org.lwjgl.sdl.SDL_Event);
+  public static void SDL_SetEventFilter(org.lwjgl.sdl.SDL_EventFilterI, long);
+  public static boolean SDL_GetEventFilter(org.lwjgl.PointerBuffer, org.lwjgl.PointerBuffer);
+  public static boolean SDL_AddEventWatch(org.lwjgl.sdl.SDL_EventFilterI, long);
+  public static void SDL_RemoveEventWatch(org.lwjgl.sdl.SDL_EventFilterI, long);
+  public static void SDL_FilterEvents(org.lwjgl.sdl.SDL_EventFilterI, long);
+  public static void SDL_SetEventEnabled(int, boolean);
+  public static boolean SDL_EventEnabled(int);
+  public static int SDL_RegisterEvents(int);
+  public static long SDL_GetWindowFromEvent(org.lwjgl.sdl.SDL_Event);
+  public static java.lang.String SDL_GetEventDescription(org.lwjgl.sdl.SDL_Event, int);
+  public static java.lang.String SDL_GetEventDescription(org.lwjgl.sdl.SDL_Event);
+}
+
+######## javap -public org.lwjgl.sdl.SDLClipboard
+Compiled from "SDLClipboard.java"
+public class org.lwjgl.sdl.SDLClipboard {
+  public static boolean SDL_SetClipboardText(java.lang.CharSequence);
+  public static java.lang.String SDL_GetClipboardText();
+  public static boolean SDL_HasClipboardText();
+  public static boolean SDL_SetPrimarySelectionText(java.lang.CharSequence);
+  public static java.lang.String SDL_GetPrimarySelectionText();
+  public static boolean SDL_HasPrimarySelectionText();
+  public static boolean SDL_SetClipboardData(org.lwjgl.sdl.SDL_ClipboardDataCallbackI, org.lwjgl.sdl.SDL_ClipboardCleanupCallbackI, long, org.lwjgl.PointerBuffer);
+  public static boolean SDL_ClearClipboardData();
+  public static boolean SDL_HasClipboardData(java.lang.CharSequence);
+  public static org.lwjgl.PointerBuffer SDL_GetClipboardMimeTypes();
+}
+
+######## javap -public org.lwjgl.sdl.SDLProperties
+Compiled from "SDLProperties.java"
+public class org.lwjgl.sdl.SDLProperties {
+  public static final int SDL_PROPERTY_TYPE_INVALID;
+  public static final int SDL_PROPERTY_TYPE_POINTER;
+  public static final int SDL_PROPERTY_TYPE_STRING;
+  public static final int SDL_PROPERTY_TYPE_NUMBER;
+  public static final int SDL_PROPERTY_TYPE_FLOAT;
+  public static final int SDL_PROPERTY_TYPE_BOOLEAN;
+  public static final java.lang.String SDL_PROP_NAME_STRING;
+  public static int SDL_GetGlobalProperties();
+  public static int SDL_CreateProperties();
+  public static boolean SDL_CopyProperties(int, int);
+  public static boolean SDL_LockProperties(int);
+  public static void SDL_UnlockProperties(int);
+  public static boolean SDL_SetPointerPropertyWithCleanup(int, java.lang.CharSequence, long, org.lwjgl.sdl.SDL_CleanupPropertyCallbackI, long);
+  public static boolean SDL_SetPointerProperty(int, java.lang.CharSequence, long);
+  public static boolean SDL_SetStringProperty(int, java.lang.CharSequence, java.lang.CharSequence);
+  public static boolean SDL_SetNumberProperty(int, java.lang.CharSequence, long);
+  public static boolean SDL_SetFloatProperty(int, java.lang.CharSequence, float);
+  public static boolean SDL_SetBooleanProperty(int, java.lang.CharSequence, boolean);
+  public static boolean SDL_HasProperty(int, java.lang.CharSequence);
+  public static int SDL_GetPropertyType(int, java.lang.CharSequence);
+  public static long SDL_GetPointerProperty(int, java.lang.CharSequence, long);
+  public static java.lang.String SDL_GetStringProperty(int, java.lang.CharSequence, java.lang.CharSequence);
+  public static long SDL_GetNumberProperty(int, java.lang.CharSequence, long);
+  public static float SDL_GetFloatProperty(int, java.lang.CharSequence, float);
+  public static boolean SDL_GetBooleanProperty(int, java.lang.CharSequence, boolean);
+  public static boolean SDL_ClearProperty(int, java.lang.CharSequence);
+  public static boolean SDL_EnumerateProperties(int, org.lwjgl.sdl.SDL_EnumeratePropertiesCallbackI, long);
+  public static void SDL_DestroyProperties(int);
+}
+
+######## javap -public org.lwjgl.sdl.SDLInit
+Compiled from "SDLInit.java"
+public class org.lwjgl.sdl.SDLInit {
+  public static final int SDL_INIT_AUDIO;
+  public static final int SDL_INIT_VIDEO;
+  public static final int SDL_INIT_JOYSTICK;
+  public static final int SDL_INIT_HAPTIC;
+  public static final int SDL_INIT_GAMEPAD;
+  public static final int SDL_INIT_EVENTS;
+  public static final int SDL_INIT_SENSOR;
+  public static final int SDL_INIT_CAMERA;
+  public static final int SDL_APP_CONTINUE;
+  public static final int SDL_APP_SUCCESS;
+  public static final int SDL_APP_FAILURE;
+  public static final java.lang.String SDL_PROP_APP_METADATA_NAME_STRING;
+  public static final java.lang.String SDL_PROP_APP_METADATA_VERSION_STRING;
+  public static final java.lang.String SDL_PROP_APP_METADATA_IDENTIFIER_STRING;
+  public static final java.lang.String SDL_PROP_APP_METADATA_CREATOR_STRING;
+  public static final java.lang.String SDL_PROP_APP_METADATA_COPYRIGHT_STRING;
+  public static final java.lang.String SDL_PROP_APP_METADATA_URL_STRING;
+  public static final java.lang.String SDL_PROP_APP_METADATA_TYPE_STRING;
+  public static boolean SDL_Init(int);
+  public static boolean SDL_InitSubSystem(int);
+  public static void SDL_QuitSubSystem(int);
+  public static int SDL_WasInit(int);
+  public static void SDL_Quit();
+  public static boolean SDL_IsMainThread();
+  public static boolean SDL_RunOnMainThread(org.lwjgl.sdl.SDL_MainThreadCallbackI, long, boolean);
+  public static boolean SDL_SetAppMetadata(java.lang.CharSequence, java.lang.CharSequence, java.lang.CharSequence);
+  public static boolean SDL_SetAppMetadataProperty(java.lang.CharSequence, java.lang.CharSequence);
+  public static java.lang.String SDL_GetAppMetadataProperty(java.lang.CharSequence);
+}
+
+######## javap -public org.lwjgl.sdl.SDLError
+Compiled from "SDLError.java"
+public class org.lwjgl.sdl.SDLError {
+  public static boolean SDL_SetError(java.lang.CharSequence);
+  public static boolean SDL_SetErrorV(java.lang.CharSequence, long);
+  public static boolean SDL_OutOfMemory();
+  public static java.lang.String SDL_GetError();
+  public static boolean SDL_ClearError();
+}
+
+######## javap -public org.lwjgl.sdl.SDLCursor
+Error: class not found: org.lwjgl.sdl.SDLCursor
+
+######## javap -public org.lwjgl.sdl.SDL_KeyboardEvent
+Compiled from "SDL_KeyboardEvent.java"
+public class org.lwjgl.sdl.SDL_KeyboardEvent extends org.lwjgl.system.Struct<org.lwjgl.sdl.SDL_KeyboardEvent> implements org.lwjgl.system.NativeResource {
+  public static final int SIZEOF;
+  public static final int ALIGNOF;
+  public static final int TYPE;
+  public static final int RESERVED;
+  public static final int TIMESTAMP;
+  public static final int WINDOWID;
+  public static final int WHICH;
+  public static final int SCANCODE;
+  public static final int KEY;
+  public static final int MOD;
+  public static final int RAW;
+  public static final int DOWN;
+  public static final int REPEAT;
+  public int sizeof();
+  public int type();
+  public long timestamp();
+  public int windowID();
+  public int which();
+  public int scancode();
+  public int key();
+  public short mod();
+  public short raw();
+  public boolean down();
+  public boolean repeat();
+  public org.lwjgl.sdl.SDL_KeyboardEvent type(int);
+  public org.lwjgl.sdl.SDL_KeyboardEvent timestamp(long);
+  public org.lwjgl.sdl.SDL_KeyboardEvent windowID(int);
+  public org.lwjgl.sdl.SDL_KeyboardEvent which(int);
+  public org.lwjgl.sdl.SDL_KeyboardEvent scancode(int);
+  public org.lwjgl.sdl.SDL_KeyboardEvent key(int);
+  public org.lwjgl.sdl.SDL_KeyboardEvent mod(short);
+  public org.lwjgl.sdl.SDL_KeyboardEvent raw(short);
+  public org.lwjgl.sdl.SDL_KeyboardEvent down(boolean);
+  public org.lwjgl.sdl.SDL_KeyboardEvent repeat(boolean);
+  public org.lwjgl.sdl.SDL_KeyboardEvent set(int, long, int, int, int, int, short, short, boolean, boolean);
+  public org.lwjgl.sdl.SDL_KeyboardEvent set(org.lwjgl.sdl.SDL_KeyboardEvent);
+  public static org.lwjgl.sdl.SDL_KeyboardEvent malloc();
+  public static org.lwjgl.sdl.SDL_KeyboardEvent calloc();
+  public static org.lwjgl.sdl.SDL_KeyboardEvent create();
+  public static org.lwjgl.sdl.SDL_KeyboardEvent create(long);
+  public static org.lwjgl.sdl.SDL_KeyboardEvent createSafe(long);
+  public static org.lwjgl.sdl.SDL_KeyboardEvent$Buffer malloc(int);
+  public static org.lwjgl.sdl.SDL_KeyboardEvent$Buffer calloc(int);
+  public static org.lwjgl.sdl.SDL_KeyboardEvent$Buffer create(int);
+  public static org.lwjgl.sdl.SDL_KeyboardEvent$Buffer create(long, int);
+  public static org.lwjgl.sdl.SDL_KeyboardEvent$Buffer createSafe(long, int);
+  public static org.lwjgl.sdl.SDL_KeyboardEvent malloc(org.lwjgl.system.MemoryStack);
+  public static org.lwjgl.sdl.SDL_KeyboardEvent calloc(org.lwjgl.system.MemoryStack);
+  public static org.lwjgl.sdl.SDL_KeyboardEvent$Buffer malloc(int, org.lwjgl.system.MemoryStack);
+  public static org.lwjgl.sdl.SDL_KeyboardEvent$Buffer calloc(int, org.lwjgl.system.MemoryStack);
+  public static int ntype(long);
+  public static long ntimestamp(long);
+  public static int nwindowID(long);
+  public static int nwhich(long);
+  public static int nscancode(long);
+  public static int nkey(long);
+  public static short nmod(long);
+  public static short nraw(long);
+  public static boolean ndown(long);
+  public static boolean nrepeat(long);
+  public static void ntype(long, int);
+  public static void ntimestamp(long, long);
+  public static void nwindowID(long, int);
+  public static void nwhich(long, int);
+  public static void nscancode(long, int);
+  public static void nkey(long, int);
+  public static void nmod(long, short);
+  public static void nraw(long, short);
+  public static void ndown(long, boolean);
+  public static void nrepeat(long, boolean);
+}
+
+######## javap -public org.lwjgl.sdl.SDL_MouseWheelEvent
+Compiled from "SDL_MouseWheelEvent.java"
+public class org.lwjgl.sdl.SDL_MouseWheelEvent extends org.lwjgl.system.Struct<org.lwjgl.sdl.SDL_MouseWheelEvent> implements org.lwjgl.system.NativeResource {
+  public static final int SIZEOF;
+  public static final int ALIGNOF;
+  public static final int TYPE;
+  public static final int RESERVED;
+  public static final int TIMESTAMP;
+  public static final int WINDOWID;
+  public static final int WHICH;
+  public static final int X;
+  public static final int Y;
+  public static final int DIRECTION;
+  public static final int MOUSE_X;
+  public static final int MOUSE_Y;
+  public static final int INTEGER_X;
+  public static final int INTEGER_Y;
+  public int sizeof();
+  public int type();
+  public long timestamp();
+  public int windowID();
+  public int which();
+  public float x();
+  public float y();
+  public int direction();
+  public float mouse_x();
+  public float mouse_y();
+  public int integer_x();
+  public int integer_y();
+  public org.lwjgl.sdl.SDL_MouseWheelEvent type(int);
+  public org.lwjgl.sdl.SDL_MouseWheelEvent timestamp(long);
+  public org.lwjgl.sdl.SDL_MouseWheelEvent windowID(int);
+  public org.lwjgl.sdl.SDL_MouseWheelEvent which(int);
+  public org.lwjgl.sdl.SDL_MouseWheelEvent x(float);
+  public org.lwjgl.sdl.SDL_MouseWheelEvent y(float);
+  public org.lwjgl.sdl.SDL_MouseWheelEvent direction(int);
+  public org.lwjgl.sdl.SDL_MouseWheelEvent mouse_x(float);
+  public org.lwjgl.sdl.SDL_MouseWheelEvent mouse_y(float);
+  public org.lwjgl.sdl.SDL_MouseWheelEvent integer_x(int);
+  public org.lwjgl.sdl.SDL_MouseWheelEvent integer_y(int);
+  public org.lwjgl.sdl.SDL_MouseWheelEvent set(int, long, int, int, float, float, int, float, float, int, int);
+  public org.lwjgl.sdl.SDL_MouseWheelEvent set(org.lwjgl.sdl.SDL_MouseWheelEvent);
+  public static org.lwjgl.sdl.SDL_MouseWheelEvent malloc();
+  public static org.lwjgl.sdl.SDL_MouseWheelEvent calloc();
+  public static org.lwjgl.sdl.SDL_MouseWheelEvent create();
+  public static org.lwjgl.sdl.SDL_MouseWheelEvent create(long);
+  public static org.lwjgl.sdl.SDL_MouseWheelEvent createSafe(long);
+  public static org.lwjgl.sdl.SDL_MouseWheelEvent$Buffer malloc(int);
+  public static org.lwjgl.sdl.SDL_MouseWheelEvent$Buffer calloc(int);
+  public static org.lwjgl.sdl.SDL_MouseWheelEvent$Buffer create(int);
+  public static org.lwjgl.sdl.SDL_MouseWheelEvent$Buffer create(long, int);
+  public static org.lwjgl.sdl.SDL_MouseWheelEvent$Buffer createSafe(long, int);
+  public static org.lwjgl.sdl.SDL_MouseWheelEvent malloc(org.lwjgl.system.MemoryStack);
+  public static org.lwjgl.sdl.SDL_MouseWheelEvent calloc(org.lwjgl.system.MemoryStack);
+  public static org.lwjgl.sdl.SDL_MouseWheelEvent$Buffer malloc(int, org.lwjgl.system.MemoryStack);
+  public static org.lwjgl.sdl.SDL_MouseWheelEvent$Buffer calloc(int, org.lwjgl.system.MemoryStack);
+  public static int ntype(long);
+  public static long ntimestamp(long);
+  public static int nwindowID(long);
+  public static int nwhich(long);
+  public static float nx(long);
+  public static float ny(long);
+  public static int ndirection(long);
+  public static float nmouse_x(long);
+  public static float nmouse_y(long);
+  public static int ninteger_x(long);
+  public static int ninteger_y(long);
+  public static void ntype(long, int);
+  public static void ntimestamp(long, long);
+  public static void nwindowID(long, int);
+  public static void nwhich(long, int);
+  public static void nx(long, float);
+  public static void ny(long, float);
+  public static void ndirection(long, int);
+  public static void nmouse_x(long, float);
+  public static void nmouse_y(long, float);
+  public static void ninteger_x(long, int);
+  public static void ninteger_y(long, int);
+}
+
+######## javap -public org.lwjgl.sdl.SDL_Event
+Compiled from "SDL_Event.java"
+public class org.lwjgl.sdl.SDL_Event extends org.lwjgl.system.Struct<org.lwjgl.sdl.SDL_Event> implements org.lwjgl.system.NativeResource {
+  public static final int SIZEOF;
+  public static final int ALIGNOF;
+  public static final int TYPE;
+  public static final int COMMON;
+  public static final int DISPLAY;
+  public static final int WINDOW;
+  public static final int KDEVICE;
+  public static final int KEY;
+  public static final int EDIT;
+  public static final int EDIT_CANDIDATES;
+  public static final int TEXT;
+  public static final int MDEVICE;
+  public static final int MOTION;
+  public static final int BUTTON;
+  public static final int WHEEL;
+  public static final int JDEVICE;
+  public static final int JAXIS;
+  public static final int JBALL;
+  public static final int JHAT;
+  public static final int JBUTTON;
+  public static final int JBATTERY;
+  public static final int GDEVICE;
+  public static final int GAXIS;
+  public static final int GBUTTON;
+  public static final int GTOUCHPAD;
+  public static final int GSENSOR;
+  public static final int ADEVICE;
+  public static final int CDEVICE;
+  public static final int SENSOR;
+  public static final int QUIT;
+  public static final int USER;
+  public static final int TFINGER;
+  public static final int PINCH;
+  public static final int PPROXIMITY;
+  public static final int PTOUCH;
+  public static final int PMOTION;
+  public static final int PBUTTON;
+  public static final int PAXIS;
+  public static final int RENDER;
+  public static final int DROP;
+  public static final int CLIPBOARD;
+  public static final int PADDING;
+  public int sizeof();
+  public int type();
+  public org.lwjgl.sdl.SDL_CommonEvent common();
+  public org.lwjgl.sdl.SDL_DisplayEvent display();
+  public org.lwjgl.sdl.SDL_WindowEvent window();
+  public org.lwjgl.sdl.SDL_KeyboardDeviceEvent kdevice();
+  public org.lwjgl.sdl.SDL_KeyboardEvent key();
+  public org.lwjgl.sdl.SDL_TextEditingEvent edit();
+  public org.lwjgl.sdl.SDL_TextEditingCandidatesEvent edit_candidates();
+  public org.lwjgl.sdl.SDL_TextInputEvent text();
+  public org.lwjgl.sdl.SDL_MouseDeviceEvent mdevice();
+  public org.lwjgl.sdl.SDL_MouseMotionEvent motion();
+  public org.lwjgl.sdl.SDL_MouseButtonEvent button();
+  public org.lwjgl.sdl.SDL_MouseWheelEvent wheel();
+  public org.lwjgl.sdl.SDL_JoyDeviceEvent jdevice();
+  public org.lwjgl.sdl.SDL_JoyAxisEvent jaxis();
+  public org.lwjgl.sdl.SDL_JoyBallEvent jball();
+  public org.lwjgl.sdl.SDL_JoyHatEvent jhat();
+  public org.lwjgl.sdl.SDL_JoyButtonEvent jbutton();
+  public org.lwjgl.sdl.SDL_JoyBatteryEvent jbattery();
+  public org.lwjgl.sdl.SDL_GamepadDeviceEvent gdevice();
+  public org.lwjgl.sdl.SDL_GamepadAxisEvent gaxis();
+  public org.lwjgl.sdl.SDL_GamepadButtonEvent gbutton();
+  public org.lwjgl.sdl.SDL_GamepadTouchpadEvent gtouchpad();
+  public org.lwjgl.sdl.SDL_GamepadSensorEvent gsensor();
+  public org.lwjgl.sdl.SDL_AudioDeviceEvent adevice();
+  public org.lwjgl.sdl.SDL_CameraDeviceEvent cdevice();
+  public org.lwjgl.sdl.SDL_SensorEvent sensor();
+  public org.lwjgl.sdl.SDL_QuitEvent quit();
+  public org.lwjgl.sdl.SDL_UserEvent user();
+  public org.lwjgl.sdl.SDL_TouchFingerEvent tfinger();
+  public org.lwjgl.sdl.SDL_PinchFingerEvent pinch();
+  public org.lwjgl.sdl.SDL_PenProximityEvent pproximity();
+  public org.lwjgl.sdl.SDL_PenTouchEvent ptouch();
+  public org.lwjgl.sdl.SDL_PenMotionEvent pmotion();
+  public org.lwjgl.sdl.SDL_PenButtonEvent pbutton();
+  public org.lwjgl.sdl.SDL_PenAxisEvent paxis();
+  public org.lwjgl.sdl.SDL_RenderEvent render();
+  public org.lwjgl.sdl.SDL_DropEvent drop();
+  public org.lwjgl.sdl.SDL_ClipboardEvent clipboard();
+  public org.lwjgl.sdl.SDL_Event type(int);
+  public org.lwjgl.sdl.SDL_Event common(org.lwjgl.sdl.SDL_CommonEvent);
+  public org.lwjgl.sdl.SDL_Event common(java.util.function.Consumer<org.lwjgl.sdl.SDL_CommonEvent>);
+  public org.lwjgl.sdl.SDL_Event display(org.lwjgl.sdl.SDL_DisplayEvent);
+  public org.lwjgl.sdl.SDL_Event display(java.util.function.Consumer<org.lwjgl.sdl.SDL_DisplayEvent>);
+  public org.lwjgl.sdl.SDL_Event window(org.lwjgl.sdl.SDL_WindowEvent);
+  public org.lwjgl.sdl.SDL_Event window(java.util.function.Consumer<org.lwjgl.sdl.SDL_WindowEvent>);
+  public org.lwjgl.sdl.SDL_Event kdevice(org.lwjgl.sdl.SDL_KeyboardDeviceEvent);
+  public org.lwjgl.sdl.SDL_Event kdevice(java.util.function.Consumer<org.lwjgl.sdl.SDL_KeyboardDeviceEvent>);
+  public org.lwjgl.sdl.SDL_Event key(org.lwjgl.sdl.SDL_KeyboardEvent);
+  public org.lwjgl.sdl.SDL_Event key(java.util.function.Consumer<org.lwjgl.sdl.SDL_KeyboardEvent>);
+  public org.lwjgl.sdl.SDL_Event edit(org.lwjgl.sdl.SDL_TextEditingEvent);
+  public org.lwjgl.sdl.SDL_Event edit(java.util.function.Consumer<org.lwjgl.sdl.SDL_TextEditingEvent>);
+  public org.lwjgl.sdl.SDL_Event edit_candidates(org.lwjgl.sdl.SDL_TextEditingCandidatesEvent);
+  public org.lwjgl.sdl.SDL_Event edit_candidates(java.util.function.Consumer<org.lwjgl.sdl.SDL_TextEditingCandidatesEvent>);
+  public org.lwjgl.sdl.SDL_Event text(org.lwjgl.sdl.SDL_TextInputEvent);
+  public org.lwjgl.sdl.SDL_Event text(java.util.function.Consumer<org.lwjgl.sdl.SDL_TextInputEvent>);
+  public org.lwjgl.sdl.SDL_Event mdevice(org.lwjgl.sdl.SDL_MouseDeviceEvent);
+  public org.lwjgl.sdl.SDL_Event mdevice(java.util.function.Consumer<org.lwjgl.sdl.SDL_MouseDeviceEvent>);
+  public org.lwjgl.sdl.SDL_Event motion(org.lwjgl.sdl.SDL_MouseMotionEvent);
+  public org.lwjgl.sdl.SDL_Event motion(java.util.function.Consumer<org.lwjgl.sdl.SDL_MouseMotionEvent>);
+  public org.lwjgl.sdl.SDL_Event button(org.lwjgl.sdl.SDL_MouseButtonEvent);
+  public org.lwjgl.sdl.SDL_Event button(java.util.function.Consumer<org.lwjgl.sdl.SDL_MouseButtonEvent>);
+  public org.lwjgl.sdl.SDL_Event wheel(org.lwjgl.sdl.SDL_MouseWheelEvent);
+  public org.lwjgl.sdl.SDL_Event wheel(java.util.function.Consumer<org.lwjgl.sdl.SDL_MouseWheelEvent>);
+  public org.lwjgl.sdl.SDL_Event jdevice(org.lwjgl.sdl.SDL_JoyDeviceEvent);
+  public org.lwjgl.sdl.SDL_Event jdevice(java.util.function.Consumer<org.lwjgl.sdl.SDL_JoyDeviceEvent>);
+  public org.lwjgl.sdl.SDL_Event jaxis(org.lwjgl.sdl.SDL_JoyAxisEvent);
+  public org.lwjgl.sdl.SDL_Event jaxis(java.util.function.Consumer<org.lwjgl.sdl.SDL_JoyAxisEvent>);
+  public org.lwjgl.sdl.SDL_Event jball(org.lwjgl.sdl.SDL_JoyBallEvent);
+  public org.lwjgl.sdl.SDL_Event jball(java.util.function.Consumer<org.lwjgl.sdl.SDL_JoyBallEvent>);
+  public org.lwjgl.sdl.SDL_Event jhat(org.lwjgl.sdl.SDL_JoyHatEvent);
+  public org.lwjgl.sdl.SDL_Event jhat(java.util.function.Consumer<org.lwjgl.sdl.SDL_JoyHatEvent>);
+  public org.lwjgl.sdl.SDL_Event jbutton(org.lwjgl.sdl.SDL_JoyButtonEvent);
+  public org.lwjgl.sdl.SDL_Event jbutton(java.util.function.Consumer<org.lwjgl.sdl.SDL_JoyButtonEvent>);
+  public org.lwjgl.sdl.SDL_Event jbattery(org.lwjgl.sdl.SDL_JoyBatteryEvent);
+  public org.lwjgl.sdl.SDL_Event jbattery(java.util.function.Consumer<org.lwjgl.sdl.SDL_JoyBatteryEvent>);
+  public org.lwjgl.sdl.SDL_Event gdevice(org.lwjgl.sdl.SDL_GamepadDeviceEvent);
+  public org.lwjgl.sdl.SDL_Event gdevice(java.util.function.Consumer<org.lwjgl.sdl.SDL_GamepadDeviceEvent>);
+  public org.lwjgl.sdl.SDL_Event gaxis(org.lwjgl.sdl.SDL_GamepadAxisEvent);
+  public org.lwjgl.sdl.SDL_Event gaxis(java.util.function.Consumer<org.lwjgl.sdl.SDL_GamepadAxisEvent>);
+  public org.lwjgl.sdl.SDL_Event gbutton(org.lwjgl.sdl.SDL_GamepadButtonEvent);
+  public org.lwjgl.sdl.SDL_Event gbutton(java.util.function.Consumer<org.lwjgl.sdl.SDL_GamepadButtonEvent>);
+  public org.lwjgl.sdl.SDL_Event gtouchpad(org.lwjgl.sdl.SDL_GamepadTouchpadEvent);
+  public org.lwjgl.sdl.SDL_Event gtouchpad(java.util.function.Consumer<org.lwjgl.sdl.SDL_GamepadTouchpadEvent>);
+  public org.lwjgl.sdl.SDL_Event gsensor(org.lwjgl.sdl.SDL_GamepadSensorEvent);
+  public org.lwjgl.sdl.SDL_Event gsensor(java.util.function.Consumer<org.lwjgl.sdl.SDL_GamepadSensorEvent>);
+  public org.lwjgl.sdl.SDL_Event adevice(org.lwjgl.sdl.SDL_AudioDeviceEvent);
+  public org.lwjgl.sdl.SDL_Event adevice(java.util.function.Consumer<org.lwjgl.sdl.SDL_AudioDeviceEvent>);
+  public org.lwjgl.sdl.SDL_Event cdevice(org.lwjgl.sdl.SDL_CameraDeviceEvent);
+  public org.lwjgl.sdl.SDL_Event cdevice(java.util.function.Consumer<org.lwjgl.sdl.SDL_CameraDeviceEvent>);
+  public org.lwjgl.sdl.SDL_Event sensor(org.lwjgl.sdl.SDL_SensorEvent);
+  public org.lwjgl.sdl.SDL_Event sensor(java.util.function.Consumer<org.lwjgl.sdl.SDL_SensorEvent>);
+  public org.lwjgl.sdl.SDL_Event quit(org.lwjgl.sdl.SDL_QuitEvent);
+  public org.lwjgl.sdl.SDL_Event quit(java.util.function.Consumer<org.lwjgl.sdl.SDL_QuitEvent>);
+  public org.lwjgl.sdl.SDL_Event user(org.lwjgl.sdl.SDL_UserEvent);
+  public org.lwjgl.sdl.SDL_Event user(java.util.function.Consumer<org.lwjgl.sdl.SDL_UserEvent>);
+  public org.lwjgl.sdl.SDL_Event tfinger(org.lwjgl.sdl.SDL_TouchFingerEvent);
+  public org.lwjgl.sdl.SDL_Event tfinger(java.util.function.Consumer<org.lwjgl.sdl.SDL_TouchFingerEvent>);
+  public org.lwjgl.sdl.SDL_Event pinch(org.lwjgl.sdl.SDL_PinchFingerEvent);
+  public org.lwjgl.sdl.SDL_Event pinch(java.util.function.Consumer<org.lwjgl.sdl.SDL_PinchFingerEvent>);
+  public org.lwjgl.sdl.SDL_Event pproximity(org.lwjgl.sdl.SDL_PenProximityEvent);
+  public org.lwjgl.sdl.SDL_Event pproximity(java.util.function.Consumer<org.lwjgl.sdl.SDL_PenProximityEvent>);
+  public org.lwjgl.sdl.SDL_Event ptouch(org.lwjgl.sdl.SDL_PenTouchEvent);
+  public org.lwjgl.sdl.SDL_Event ptouch(java.util.function.Consumer<org.lwjgl.sdl.SDL_PenTouchEvent>);
+  public org.lwjgl.sdl.SDL_Event pmotion(org.lwjgl.sdl.SDL_PenMotionEvent);
+  public org.lwjgl.sdl.SDL_Event pmotion(java.util.function.Consumer<org.lwjgl.sdl.SDL_PenMotionEvent>);
+  public org.lwjgl.sdl.SDL_Event pbutton(org.lwjgl.sdl.SDL_PenButtonEvent);
+  public org.lwjgl.sdl.SDL_Event pbutton(java.util.function.Consumer<org.lwjgl.sdl.SDL_PenButtonEvent>);
+  public org.lwjgl.sdl.SDL_Event paxis(org.lwjgl.sdl.SDL_PenAxisEvent);
+  public org.lwjgl.sdl.SDL_Event paxis(java.util.function.Consumer<org.lwjgl.sdl.SDL_PenAxisEvent>);
+  public org.lwjgl.sdl.SDL_Event render(org.lwjgl.sdl.SDL_RenderEvent);
+  public org.lwjgl.sdl.SDL_Event render(java.util.function.Consumer<org.lwjgl.sdl.SDL_RenderEvent>);
+  public org.lwjgl.sdl.SDL_Event drop(org.lwjgl.sdl.SDL_DropEvent);
+  public org.lwjgl.sdl.SDL_Event drop(java.util.function.Consumer<org.lwjgl.sdl.SDL_DropEvent>);
+  public org.lwjgl.sdl.SDL_Event clipboard(org.lwjgl.sdl.SDL_ClipboardEvent);
+  public org.lwjgl.sdl.SDL_Event clipboard(java.util.function.Consumer<org.lwjgl.sdl.SDL_ClipboardEvent>);
+  public org.lwjgl.sdl.SDL_Event set(org.lwjgl.sdl.SDL_Event);
+  public static org.lwjgl.sdl.SDL_Event malloc();
+  public static org.lwjgl.sdl.SDL_Event calloc();
+  public static org.lwjgl.sdl.SDL_Event create();
+  public static org.lwjgl.sdl.SDL_Event create(long);
+  public static org.lwjgl.sdl.SDL_Event createSafe(long);
+  public static org.lwjgl.sdl.SDL_Event$Buffer malloc(int);
+  public static org.lwjgl.sdl.SDL_Event$Buffer calloc(int);
+  public static org.lwjgl.sdl.SDL_Event$Buffer create(int);
+  public static org.lwjgl.sdl.SDL_Event$Buffer create(long, int);
+  public static org.lwjgl.sdl.SDL_Event$Buffer createSafe(long, int);
+  public static org.lwjgl.sdl.SDL_Event malloc(org.lwjgl.system.MemoryStack);
+  public static org.lwjgl.sdl.SDL_Event calloc(org.lwjgl.system.MemoryStack);
+  public static org.lwjgl.sdl.SDL_Event$Buffer malloc(int, org.lwjgl.system.MemoryStack);
+  public static org.lwjgl.sdl.SDL_Event$Buffer calloc(int, org.lwjgl.system.MemoryStack);
+  public static int ntype(long);
+  public static org.lwjgl.sdl.SDL_CommonEvent ncommon(long);
+  public static org.lwjgl.sdl.SDL_DisplayEvent ndisplay(long);
+  public static org.lwjgl.sdl.SDL_WindowEvent nwindow(long);
+  public static org.lwjgl.sdl.SDL_KeyboardDeviceEvent nkdevice(long);
+  public static org.lwjgl.sdl.SDL_KeyboardEvent nkey(long);
+  public static org.lwjgl.sdl.SDL_TextEditingEvent nedit(long);
+  public static org.lwjgl.sdl.SDL_TextEditingCandidatesEvent nedit_candidates(long);
+  public static org.lwjgl.sdl.SDL_TextInputEvent ntext(long);
+  public static org.lwjgl.sdl.SDL_MouseDeviceEvent nmdevice(long);
+  public static org.lwjgl.sdl.SDL_MouseMotionEvent nmotion(long);
+  public static org.lwjgl.sdl.SDL_MouseButtonEvent nbutton(long);
+  public static org.lwjgl.sdl.SDL_MouseWheelEvent nwheel(long);
+  public static org.lwjgl.sdl.SDL_JoyDeviceEvent njdevice(long);
+  public static org.lwjgl.sdl.SDL_JoyAxisEvent njaxis(long);
+  public static org.lwjgl.sdl.SDL_JoyBallEvent njball(long);
+  public static org.lwjgl.sdl.SDL_JoyHatEvent njhat(long);
+  public static org.lwjgl.sdl.SDL_JoyButtonEvent njbutton(long);
+  public static org.lwjgl.sdl.SDL_JoyBatteryEvent njbattery(long);
+  public static org.lwjgl.sdl.SDL_GamepadDeviceEvent ngdevice(long);
+  public static org.lwjgl.sdl.SDL_GamepadAxisEvent ngaxis(long);
+  public static org.lwjgl.sdl.SDL_GamepadButtonEvent ngbutton(long);
+  public static org.lwjgl.sdl.SDL_GamepadTouchpadEvent ngtouchpad(long);
+  public static org.lwjgl.sdl.SDL_GamepadSensorEvent ngsensor(long);
+  public static org.lwjgl.sdl.SDL_AudioDeviceEvent nadevice(long);
+  public static org.lwjgl.sdl.SDL_CameraDeviceEvent ncdevice(long);
+  public static org.lwjgl.sdl.SDL_SensorEvent nsensor(long);
+  public static org.lwjgl.sdl.SDL_QuitEvent nquit(long);
+  public static org.lwjgl.sdl.SDL_UserEvent nuser(long);
+  public static org.lwjgl.sdl.SDL_TouchFingerEvent ntfinger(long);
+  public static org.lwjgl.sdl.SDL_PinchFingerEvent npinch(long);
+  public static org.lwjgl.sdl.SDL_PenProximityEvent npproximity(long);
+  public static org.lwjgl.sdl.SDL_PenTouchEvent nptouch(long);
+  public static org.lwjgl.sdl.SDL_PenMotionEvent npmotion(long);
+  public static org.lwjgl.sdl.SDL_PenButtonEvent npbutton(long);
+  public static org.lwjgl.sdl.SDL_PenAxisEvent npaxis(long);
+  public static org.lwjgl.sdl.SDL_RenderEvent nrender(long);
+  public static org.lwjgl.sdl.SDL_DropEvent ndrop(long);
+  public static org.lwjgl.sdl.SDL_ClipboardEvent nclipboard(long);
+  public static void ntype(long, int);
+  public static void ncommon(long, org.lwjgl.sdl.SDL_CommonEvent);
+  public static void ndisplay(long, org.lwjgl.sdl.SDL_DisplayEvent);
+  public static void nwindow(long, org.lwjgl.sdl.SDL_WindowEvent);
+  public static void nkdevice(long, org.lwjgl.sdl.SDL_KeyboardDeviceEvent);
+  public static void nkey(long, org.lwjgl.sdl.SDL_KeyboardEvent);
+  public static void nedit(long, org.lwjgl.sdl.SDL_TextEditingEvent);
+  public static void nedit_candidates(long, org.lwjgl.sdl.SDL_TextEditingCandidatesEvent);
+  public static void ntext(long, org.lwjgl.sdl.SDL_TextInputEvent);
+  public static void nmdevice(long, org.lwjgl.sdl.SDL_MouseDeviceEvent);
+  public static void nmotion(long, org.lwjgl.sdl.SDL_MouseMotionEvent);
+  public static void nbutton(long, org.lwjgl.sdl.SDL_MouseButtonEvent);
+  public static void nwheel(long, org.lwjgl.sdl.SDL_MouseWheelEvent);
+  public static void njdevice(long, org.lwjgl.sdl.SDL_JoyDeviceEvent);
+  public static void njaxis(long, org.lwjgl.sdl.SDL_JoyAxisEvent);
+  public static void njball(long, org.lwjgl.sdl.SDL_JoyBallEvent);
+  public static void njhat(long, org.lwjgl.sdl.SDL_JoyHatEvent);
+  public static void njbutton(long, org.lwjgl.sdl.SDL_JoyButtonEvent);
+  public static void njbattery(long, org.lwjgl.sdl.SDL_JoyBatteryEvent);
+  public static void ngdevice(long, org.lwjgl.sdl.SDL_GamepadDeviceEvent);
+  public static void ngaxis(long, org.lwjgl.sdl.SDL_GamepadAxisEvent);
+  public static void ngbutton(long, org.lwjgl.sdl.SDL_GamepadButtonEvent);
+  public static void ngtouchpad(long, org.lwjgl.sdl.SDL_GamepadTouchpadEvent);
+  public static void ngsensor(long, org.lwjgl.sdl.SDL_GamepadSensorEvent);
+  public static void nadevice(long, org.lwjgl.sdl.SDL_AudioDeviceEvent);
+  public static void ncdevice(long, org.lwjgl.sdl.SDL_CameraDeviceEvent);
+  public static void nsensor(long, org.lwjgl.sdl.SDL_SensorEvent);
+  public static void nquit(long, org.lwjgl.sdl.SDL_QuitEvent);
+  public static void nuser(long, org.lwjgl.sdl.SDL_UserEvent);
+  public static void ntfinger(long, org.lwjgl.sdl.SDL_TouchFingerEvent);
+  public static void npinch(long, org.lwjgl.sdl.SDL_PinchFingerEvent);
+  public static void npproximity(long, org.lwjgl.sdl.SDL_PenProximityEvent);
+  public static void nptouch(long, org.lwjgl.sdl.SDL_PenTouchEvent);
+  public static void npmotion(long, org.lwjgl.sdl.SDL_PenMotionEvent);
+  public static void npbutton(long, org.lwjgl.sdl.SDL_PenButtonEvent);
+  public static void npaxis(long, org.lwjgl.sdl.SDL_PenAxisEvent);
+  public static void nrender(long, org.lwjgl.sdl.SDL_RenderEvent);
+  public static void ndrop(long, org.lwjgl.sdl.SDL_DropEvent);
+  public static void nclipboard(long, org.lwjgl.sdl.SDL_ClipboardEvent);
+}
+
+######## javap -public org.lwjgl.sdl.SDLScancode
+Compiled from "SDLScancode.java"
+public final class org.lwjgl.sdl.SDLScancode {
+  public static final int SDL_SCANCODE_UNKNOWN;
+  public static final int SDL_SCANCODE_A;
+  public static final int SDL_SCANCODE_B;
+  public static final int SDL_SCANCODE_C;
+  public static final int SDL_SCANCODE_D;
+  public static final int SDL_SCANCODE_E;
+  public static final int SDL_SCANCODE_F;
+  public static final int SDL_SCANCODE_G;
+  public static final int SDL_SCANCODE_H;
+  public static final int SDL_SCANCODE_I;
+  public static final int SDL_SCANCODE_J;
+  public static final int SDL_SCANCODE_K;
+  public static final int SDL_SCANCODE_L;
+  public static final int SDL_SCANCODE_M;
+  public static final int SDL_SCANCODE_N;
+  public static final int SDL_SCANCODE_O;
+  public static final int SDL_SCANCODE_P;
+  public static final int SDL_SCANCODE_Q;
+  public static final int SDL_SCANCODE_R;
+  public static final int SDL_SCANCODE_S;
+  public static final int SDL_SCANCODE_T;
+  public static final int SDL_SCANCODE_U;
+  public static final int SDL_SCANCODE_V;
+  public static final int SDL_SCANCODE_W;
+  public static final int SDL_SCANCODE_X;
+  public static final int SDL_SCANCODE_Y;
+  public static final int SDL_SCANCODE_Z;
+  public static final int SDL_SCANCODE_1;
+  public static final int SDL_SCANCODE_2;
+  public static final int SDL_SCANCODE_3;
+  public static final int SDL_SCANCODE_4;
+  public static final int SDL_SCANCODE_5;
+  public static final int SDL_SCANCODE_6;
+  public static final int SDL_SCANCODE_7;
+  public static final int SDL_SCANCODE_8;
+  public static final int SDL_SCANCODE_9;
+  public static final int SDL_SCANCODE_0;
+  public static final int SDL_SCANCODE_RETURN;
+  public static final int SDL_SCANCODE_ESCAPE;
+  public static final int SDL_SCANCODE_BACKSPACE;
+  public static final int SDL_SCANCODE_TAB;
+  public static final int SDL_SCANCODE_SPACE;
+  public static final int SDL_SCANCODE_MINUS;
+  public static final int SDL_SCANCODE_EQUALS;
+  public static final int SDL_SCANCODE_LEFTBRACKET;
+  public static final int SDL_SCANCODE_RIGHTBRACKET;
+  public static final int SDL_SCANCODE_BACKSLASH;
+  public static final int SDL_SCANCODE_NONUSHASH;
+  public static final int SDL_SCANCODE_SEMICOLON;
+  public static final int SDL_SCANCODE_APOSTROPHE;
+  public static final int SDL_SCANCODE_GRAVE;
+  public static final int SDL_SCANCODE_COMMA;
+  public static final int SDL_SCANCODE_PERIOD;
+  public static final int SDL_SCANCODE_SLASH;
+  public static final int SDL_SCANCODE_CAPSLOCK;
+  public static final int SDL_SCANCODE_F1;
+  public static final int SDL_SCANCODE_F2;
+  public static final int SDL_SCANCODE_F3;
+  public static final int SDL_SCANCODE_F4;
+  public static final int SDL_SCANCODE_F5;
+  public static final int SDL_SCANCODE_F6;
+  public static final int SDL_SCANCODE_F7;
+  public static final int SDL_SCANCODE_F8;
+  public static final int SDL_SCANCODE_F9;
+  public static final int SDL_SCANCODE_F10;
+  public static final int SDL_SCANCODE_F11;
+  public static final int SDL_SCANCODE_F12;
+  public static final int SDL_SCANCODE_PRINTSCREEN;
+  public static final int SDL_SCANCODE_SCROLLLOCK;
+  public static final int SDL_SCANCODE_PAUSE;
+  public static final int SDL_SCANCODE_INSERT;
+  public static final int SDL_SCANCODE_HOME;
+  public static final int SDL_SCANCODE_PAGEUP;
+  public static final int SDL_SCANCODE_DELETE;
+  public static final int SDL_SCANCODE_END;
+  public static final int SDL_SCANCODE_PAGEDOWN;
+  public static final int SDL_SCANCODE_RIGHT;
+  public static final int SDL_SCANCODE_LEFT;
+  public static final int SDL_SCANCODE_DOWN;
+  public static final int SDL_SCANCODE_UP;
+  public static final int SDL_SCANCODE_NUMLOCKCLEAR;
+  public static final int SDL_SCANCODE_KP_DIVIDE;
+  public static final int SDL_SCANCODE_KP_MULTIPLY;
+  public static final int SDL_SCANCODE_KP_MINUS;
+  public static final int SDL_SCANCODE_KP_PLUS;
+  public static final int SDL_SCANCODE_KP_ENTER;
+  public static final int SDL_SCANCODE_KP_1;
+  public static final int SDL_SCANCODE_KP_2;
+  public static final int SDL_SCANCODE_KP_3;
+  public static final int SDL_SCANCODE_KP_4;
+  public static final int SDL_SCANCODE_KP_5;
+  public static final int SDL_SCANCODE_KP_6;
+  public static final int SDL_SCANCODE_KP_7;
+  public static final int SDL_SCANCODE_KP_8;
+  public static final int SDL_SCANCODE_KP_9;
+  public static final int SDL_SCANCODE_KP_0;
+  public static final int SDL_SCANCODE_KP_PERIOD;
+  public static final int SDL_SCANCODE_NONUSBACKSLASH;
+  public static final int SDL_SCANCODE_APPLICATION;
+  public static final int SDL_SCANCODE_POWER;
+  public static final int SDL_SCANCODE_KP_EQUALS;
+  public static final int SDL_SCANCODE_F13;
+  public static final int SDL_SCANCODE_F14;
+  public static final int SDL_SCANCODE_F15;
+  public static final int SDL_SCANCODE_F16;
+  public static final int SDL_SCANCODE_F17;
+  public static final int SDL_SCANCODE_F18;
+  public static final int SDL_SCANCODE_F19;
+  public static final int SDL_SCANCODE_F20;
+  public static final int SDL_SCANCODE_F21;
+  public static final int SDL_SCANCODE_F22;
+  public static final int SDL_SCANCODE_F23;
+  public static final int SDL_SCANCODE_F24;
+  public static final int SDL_SCANCODE_EXECUTE;
+  public static final int SDL_SCANCODE_HELP;
+  public static final int SDL_SCANCODE_MENU;
+  public static final int SDL_SCANCODE_SELECT;
+  public static final int SDL_SCANCODE_STOP;
+  public static final int SDL_SCANCODE_AGAIN;
+  public static final int SDL_SCANCODE_UNDO;
+  public static final int SDL_SCANCODE_CUT;
+  public static final int SDL_SCANCODE_COPY;
+  public static final int SDL_SCANCODE_PASTE;
+  public static final int SDL_SCANCODE_FIND;
+  public static final int SDL_SCANCODE_MUTE;
+  public static final int SDL_SCANCODE_VOLUMEUP;
+  public static final int SDL_SCANCODE_VOLUMEDOWN;
+  public static final int SDL_SCANCODE_KP_COMMA;
+  public static final int SDL_SCANCODE_KP_EQUALSAS400;
+  public static final int SDL_SCANCODE_INTERNATIONAL1;
+  public static final int SDL_SCANCODE_INTERNATIONAL2;
+  public static final int SDL_SCANCODE_INTERNATIONAL3;
+  public static final int SDL_SCANCODE_INTERNATIONAL4;
+  public static final int SDL_SCANCODE_INTERNATIONAL5;
+  public static final int SDL_SCANCODE_INTERNATIONAL6;
+  public static final int SDL_SCANCODE_INTERNATIONAL7;
+  public static final int SDL_SCANCODE_INTERNATIONAL8;
+  public static final int SDL_SCANCODE_INTERNATIONAL9;
+  public static final int SDL_SCANCODE_LANG1;
+  public static final int SDL_SCANCODE_LANG2;
+  public static final int SDL_SCANCODE_LANG3;
+  public static final int SDL_SCANCODE_LANG4;
+  public static final int SDL_SCANCODE_LANG5;
+  public static final int SDL_SCANCODE_LANG6;
+  public static final int SDL_SCANCODE_LANG7;
+  public static final int SDL_SCANCODE_LANG8;
+  public static final int SDL_SCANCODE_LANG9;
+  public static final int SDL_SCANCODE_ALTERASE;
+  public static final int SDL_SCANCODE_SYSREQ;
+  public static final int SDL_SCANCODE_CANCEL;
+  public static final int SDL_SCANCODE_CLEAR;
+  public static final int SDL_SCANCODE_PRIOR;
+  public static final int SDL_SCANCODE_RETURN2;
+  public static final int SDL_SCANCODE_SEPARATOR;
+  public static final int SDL_SCANCODE_OUT;
+  public static final int SDL_SCANCODE_OPER;
+  public static final int SDL_SCANCODE_CLEARAGAIN;
+  public static final int SDL_SCANCODE_CRSEL;
+  public static final int SDL_SCANCODE_EXSEL;
+  public static final int SDL_SCANCODE_KP_00;
+  public static final int SDL_SCANCODE_KP_000;
+  public static final int SDL_SCANCODE_THOUSANDSSEPARATOR;
+  public static final int SDL_SCANCODE_DECIMALSEPARATOR;
+  public static final int SDL_SCANCODE_CURRENCYUNIT;
+  public static final int SDL_SCANCODE_CURRENCYSUBUNIT;
+  public static final int SDL_SCANCODE_KP_LEFTPAREN;
+  public static final int SDL_SCANCODE_KP_RIGHTPAREN;
+  public static final int SDL_SCANCODE_KP_LEFTBRACE;
+  public static final int SDL_SCANCODE_KP_RIGHTBRACE;
+  public static final int SDL_SCANCODE_KP_TAB;
+  public static final int SDL_SCANCODE_KP_BACKSPACE;
+  public static final int SDL_SCANCODE_KP_A;
+  public static final int SDL_SCANCODE_KP_B;
+  public static final int SDL_SCANCODE_KP_C;
+  public static final int SDL_SCANCODE_KP_D;
+  public static final int SDL_SCANCODE_KP_E;
+  public static final int SDL_SCANCODE_KP_F;
+  public static final int SDL_SCANCODE_KP_XOR;
+  public static final int SDL_SCANCODE_KP_POWER;
+  public static final int SDL_SCANCODE_KP_PERCENT;
+  public static final int SDL_SCANCODE_KP_LESS;
+  public static final int SDL_SCANCODE_KP_GREATER;
+  public static final int SDL_SCANCODE_KP_AMPERSAND;
+  public static final int SDL_SCANCODE_KP_DBLAMPERSAND;
+  public static final int SDL_SCANCODE_KP_VERTICALBAR;
+  public static final int SDL_SCANCODE_KP_DBLVERTICALBAR;
+  public static final int SDL_SCANCODE_KP_COLON;
+  public static final int SDL_SCANCODE_KP_HASH;
+  public static final int SDL_SCANCODE_KP_SPACE;
+  public static final int SDL_SCANCODE_KP_AT;
+  public static final int SDL_SCANCODE_KP_EXCLAM;
+  public static final int SDL_SCANCODE_KP_MEMSTORE;
+  public static final int SDL_SCANCODE_KP_MEMRECALL;
+  public static final int SDL_SCANCODE_KP_MEMCLEAR;
+  public static final int SDL_SCANCODE_KP_MEMADD;
+  public static final int SDL_SCANCODE_KP_MEMSUBTRACT;
+  public static final int SDL_SCANCODE_KP_MEMMULTIPLY;
+  public static final int SDL_SCANCODE_KP_MEMDIVIDE;
+  public static final int SDL_SCANCODE_KP_PLUSMINUS;
+  public static final int SDL_SCANCODE_KP_CLEAR;
+  public static final int SDL_SCANCODE_KP_CLEARENTRY;
+  public static final int SDL_SCANCODE_KP_BINARY;
+  public static final int SDL_SCANCODE_KP_OCTAL;
+  public static final int SDL_SCANCODE_KP_DECIMAL;
+  public static final int SDL_SCANCODE_KP_HEXADECIMAL;
+  public static final int SDL_SCANCODE_LCTRL;
+  public static final int SDL_SCANCODE_LSHIFT;
+  public static final int SDL_SCANCODE_LALT;
+  public static final int SDL_SCANCODE_LGUI;
+  public static final int SDL_SCANCODE_RCTRL;
+  public static final int SDL_SCANCODE_RSHIFT;
+  public static final int SDL_SCANCODE_RALT;
+  public static final int SDL_SCANCODE_RGUI;
+  public static final int SDL_SCANCODE_MODE;
+  public static final int SDL_SCANCODE_SLEEP;
+  public static final int SDL_SCANCODE_WAKE;
+  public static final int SDL_SCANCODE_CHANNEL_INCREMENT;
+  public static final int SDL_SCANCODE_CHANNEL_DECREMENT;
+  public static final int SDL_SCANCODE_MEDIA_PLAY;
+  public static final int SDL_SCANCODE_MEDIA_PAUSE;
+  public static final int SDL_SCANCODE_MEDIA_RECORD;
+  public static final int SDL_SCANCODE_MEDIA_FAST_FORWARD;
+  public static final int SDL_SCANCODE_MEDIA_REWIND;
+  public static final int SDL_SCANCODE_MEDIA_NEXT_TRACK;
+  public static final int SDL_SCANCODE_MEDIA_PREVIOUS_TRACK;
+  public static final int SDL_SCANCODE_MEDIA_STOP;
+  public static final int SDL_SCANCODE_MEDIA_EJECT;
+  public static final int SDL_SCANCODE_MEDIA_PLAY_PAUSE;
+  public static final int SDL_SCANCODE_MEDIA_SELECT;
+  public static final int SDL_SCANCODE_AC_NEW;
+  public static final int SDL_SCANCODE_AC_OPEN;
+  public static final int SDL_SCANCODE_AC_CLOSE;
+  public static final int SDL_SCANCODE_AC_EXIT;
+  public static final int SDL_SCANCODE_AC_SAVE;
+  public static final int SDL_SCANCODE_AC_PRINT;
+  public static final int SDL_SCANCODE_AC_PROPERTIES;
+  public static final int SDL_SCANCODE_AC_SEARCH;
+  public static final int SDL_SCANCODE_AC_HOME;
+  public static final int SDL_SCANCODE_AC_BACK;
+  public static final int SDL_SCANCODE_AC_FORWARD;
+  public static final int SDL_SCANCODE_AC_STOP;
+  public static final int SDL_SCANCODE_AC_REFRESH;
+  public static final int SDL_SCANCODE_AC_BOOKMARKS;
+  public static final int SDL_SCANCODE_SOFTLEFT;
+  public static final int SDL_SCANCODE_SOFTRIGHT;
+  public static final int SDL_SCANCODE_CALL;
+  public static final int SDL_SCANCODE_ENDCALL;
+  public static final int SDL_SCANCODE_RESERVED;
+  public static final int SDL_SCANCODE_COUNT;
+}
+
+######## javap -public org.lwjgl.sdl.SDLKeycode
+Compiled from "SDLKeycode.java"
+public class org.lwjgl.sdl.SDLKeycode {
+  public static final int SDLK_EXTENDED_MASK;
+  public static final int SDLK_SCANCODE_MASK;
+  public static final int SDLK_UNKNOWN;
+  public static final int SDLK_RETURN;
+  public static final int SDLK_ESCAPE;
+  public static final int SDLK_BACKSPACE;
+  public static final int SDLK_TAB;
+  public static final int SDLK_SPACE;
+  public static final int SDLK_EXCLAIM;
+  public static final int SDLK_DBLAPOSTROPHE;
+  public static final int SDLK_HASH;
+  public static final int SDLK_DOLLAR;
+  public static final int SDLK_PERCENT;
+  public static final int SDLK_AMPERSAND;
+  public static final int SDLK_APOSTROPHE;
+  public static final int SDLK_LEFTPAREN;
+  public static final int SDLK_RIGHTPAREN;
+  public static final int SDLK_ASTERISK;
+  public static final int SDLK_PLUS;
+  public static final int SDLK_COMMA;
+  public static final int SDLK_MINUS;
+  public static final int SDLK_PERIOD;
+  public static final int SDLK_SLASH;
+  public static final int SDLK_0;
+  public static final int SDLK_1;
+  public static final int SDLK_2;
+  public static final int SDLK_3;
+  public static final int SDLK_4;
+  public static final int SDLK_5;
+  public static final int SDLK_6;
+  public static final int SDLK_7;
+  public static final int SDLK_8;
+  public static final int SDLK_9;
+  public static final int SDLK_COLON;
+  public static final int SDLK_SEMICOLON;
+  public static final int SDLK_LESS;
+  public static final int SDLK_EQUALS;
+  public static final int SDLK_GREATER;
+  public static final int SDLK_QUESTION;
+  public static final int SDLK_AT;
+  public static final int SDLK_LEFTBRACKET;
+  public static final int SDLK_BACKSLASH;
+  public static final int SDLK_RIGHTBRACKET;
+  public static final int SDLK_CARET;
+  public static final int SDLK_UNDERSCORE;
+  public static final int SDLK_GRAVE;
+  public static final int SDLK_A;
+  public static final int SDLK_B;
+  public static final int SDLK_C;
+  public static final int SDLK_D;
+  public static final int SDLK_E;
+  public static final int SDLK_F;
+  public static final int SDLK_G;
+  public static final int SDLK_H;
+  public static final int SDLK_I;
+  public static final int SDLK_J;
+  public static final int SDLK_K;
+  public static final int SDLK_L;
+  public static final int SDLK_M;
+  public static final int SDLK_N;
+  public static final int SDLK_O;
+  public static final int SDLK_P;
+  public static final int SDLK_Q;
+  public static final int SDLK_R;
+  public static final int SDLK_S;
+  public static final int SDLK_T;
+  public static final int SDLK_U;
+  public static final int SDLK_V;
+  public static final int SDLK_W;
+  public static final int SDLK_X;
+  public static final int SDLK_Y;
+  public static final int SDLK_Z;
+  public static final int SDLK_LEFTBRACE;
+  public static final int SDLK_PIPE;
+  public static final int SDLK_RIGHTBRACE;
+  public static final int SDLK_TILDE;
+  public static final int SDLK_DELETE;
+  public static final int SDLK_PLUSMINUS;
+  public static final int SDLK_CAPSLOCK;
+  public static final int SDLK_F1;
+  public static final int SDLK_F2;
+  public static final int SDLK_F3;
+  public static final int SDLK_F4;
+  public static final int SDLK_F5;
+  public static final int SDLK_F6;
+  public static final int SDLK_F7;
+  public static final int SDLK_F8;
+  public static final int SDLK_F9;
+  public static final int SDLK_F10;
+  public static final int SDLK_F11;
+  public static final int SDLK_F12;
+  public static final int SDLK_PRINTSCREEN;
+  public static final int SDLK_SCROLLLOCK;
+  public static final int SDLK_PAUSE;
+  public static final int SDLK_INSERT;
+  public static final int SDLK_HOME;
+  public static final int SDLK_PAGEUP;
+  public static final int SDLK_END;
+  public static final int SDLK_PAGEDOWN;
+  public static final int SDLK_RIGHT;
+  public static final int SDLK_LEFT;
+  public static final int SDLK_DOWN;
+  public static final int SDLK_UP;
+  public static final int SDLK_NUMLOCKCLEAR;
+  public static final int SDLK_KP_DIVIDE;
+  public static final int SDLK_KP_MULTIPLY;
+  public static final int SDLK_KP_MINUS;
+  public static final int SDLK_KP_PLUS;
+  public static final int SDLK_KP_ENTER;
+  public static final int SDLK_KP_1;
+  public static final int SDLK_KP_2;
+  public static final int SDLK_KP_3;
+  public static final int SDLK_KP_4;
+  public static final int SDLK_KP_5;
+  public static final int SDLK_KP_6;
+  public static final int SDLK_KP_7;
+  public static final int SDLK_KP_8;
+  public static final int SDLK_KP_9;
+  public static final int SDLK_KP_0;
+  public static final int SDLK_KP_PERIOD;
+  public static final int SDLK_APPLICATION;
+  public static final int SDLK_POWER;
+  public static final int SDLK_KP_EQUALS;
+  public static final int SDLK_F13;
+  public static final int SDLK_F14;
+  public static final int SDLK_F15;
+  public static final int SDLK_F16;
+  public static final int SDLK_F17;
+  public static final int SDLK_F18;
+  public static final int SDLK_F19;
+  public static final int SDLK_F20;
+  public static final int SDLK_F21;
+  public static final int SDLK_F22;
+  public static final int SDLK_F23;
+  public static final int SDLK_F24;
+  public static final int SDLK_EXECUTE;
+  public static final int SDLK_HELP;
+  public static final int SDLK_MENU;
+  public static final int SDLK_SELECT;
+  public static final int SDLK_STOP;
+  public static final int SDLK_AGAIN;
+  public static final int SDLK_UNDO;
+  public static final int SDLK_CUT;
+  public static final int SDLK_COPY;
+  public static final int SDLK_PASTE;
+  public static final int SDLK_FIND;
+  public static final int SDLK_MUTE;
+  public static final int SDLK_VOLUMEUP;
+  public static final int SDLK_VOLUMEDOWN;
+  public static final int SDLK_KP_COMMA;
+  public static final int SDLK_KP_EQUALSAS400;
+  public static final int SDLK_ALTERASE;
+  public static final int SDLK_SYSREQ;
+  public static final int SDLK_CANCEL;
+  public static final int SDLK_CLEAR;
+  public static final int SDLK_PRIOR;
+  public static final int SDLK_RETURN2;
+  public static final int SDLK_SEPARATOR;
+  public static final int SDLK_OUT;
+  public static final int SDLK_OPER;
+  public static final int SDLK_CLEARAGAIN;
+  public static final int SDLK_CRSEL;
+  public static final int SDLK_EXSEL;
+  public static final int SDLK_KP_00;
+  public static final int SDLK_KP_000;
+  public static final int SDLK_THOUSANDSSEPARATOR;
+  public static final int SDLK_DECIMALSEPARATOR;
+  public static final int SDLK_CURRENCYUNIT;
+  public static final int SDLK_CURRENCYSUBUNIT;
+  public static final int SDLK_KP_LEFTPAREN;
+  public static final int SDLK_KP_RIGHTPAREN;
+  public static final int SDLK_KP_LEFTBRACE;
+  public static final int SDLK_KP_RIGHTBRACE;
+  public static final int SDLK_KP_TAB;
+  public static final int SDLK_KP_BACKSPACE;
+  public static final int SDLK_KP_A;
+  public static final int SDLK_KP_B;
+  public static final int SDLK_KP_C;
+  public static final int SDLK_KP_D;
+  public static final int SDLK_KP_E;
+  public static final int SDLK_KP_F;
+  public static final int SDLK_KP_XOR;
+  public static final int SDLK_KP_POWER;
+  public static final int SDLK_KP_PERCENT;
+  public static final int SDLK_KP_LESS;
+  public static final int SDLK_KP_GREATER;
+  public static final int SDLK_KP_AMPERSAND;
+  public static final int SDLK_KP_DBLAMPERSAND;
+  public static final int SDLK_KP_VERTICALBAR;
+  public static final int SDLK_KP_DBLVERTICALBAR;
+  public static final int SDLK_KP_COLON;
+  public static final int SDLK_KP_HASH;
+  public static final int SDLK_KP_SPACE;
+  public static final int SDLK_KP_AT;
+  public static final int SDLK_KP_EXCLAM;
+  public static final int SDLK_KP_MEMSTORE;
+  public static final int SDLK_KP_MEMRECALL;
+  public static final int SDLK_KP_MEMCLEAR;
+  public static final int SDLK_KP_MEMADD;
+  public static final int SDLK_KP_MEMSUBTRACT;
+  public static final int SDLK_KP_MEMMULTIPLY;
+  public static final int SDLK_KP_MEMDIVIDE;
+  public static final int SDLK_KP_PLUSMINUS;
+  public static final int SDLK_KP_CLEAR;
+  public static final int SDLK_KP_CLEARENTRY;
+  public static final int SDLK_KP_BINARY;
+  public static final int SDLK_KP_OCTAL;
+  public static final int SDLK_KP_DECIMAL;
+  public static final int SDLK_KP_HEXADECIMAL;
+  public static final int SDLK_LCTRL;
+  public static final int SDLK_LSHIFT;
+  public static final int SDLK_LALT;
+  public static final int SDLK_LGUI;
+  public static final int SDLK_RCTRL;
+  public static final int SDLK_RSHIFT;
+  public static final int SDLK_RALT;
+  public static final int SDLK_RGUI;
+  public static final int SDLK_MODE;
+  public static final int SDLK_SLEEP;
+  public static final int SDLK_WAKE;
+  public static final int SDLK_CHANNEL_INCREMENT;
+  public static final int SDLK_CHANNEL_DECREMENT;
+  public static final int SDLK_MEDIA_PLAY;
+  public static final int SDLK_MEDIA_PAUSE;
+  public static final int SDLK_MEDIA_RECORD;
+  public static final int SDLK_MEDIA_FAST_FORWARD;
+  public static final int SDLK_MEDIA_REWIND;
+  public static final int SDLK_MEDIA_NEXT_TRACK;
+  public static final int SDLK_MEDIA_PREVIOUS_TRACK;
+  public static final int SDLK_MEDIA_STOP;
+  public static final int SDLK_MEDIA_EJECT;
+  public static final int SDLK_MEDIA_PLAY_PAUSE;
+  public static final int SDLK_MEDIA_SELECT;
+  public static final int SDLK_AC_NEW;
+  public static final int SDLK_AC_OPEN;
+  public static final int SDLK_AC_CLOSE;
+  public static final int SDLK_AC_EXIT;
+  public static final int SDLK_AC_SAVE;
+  public static final int SDLK_AC_PRINT;
+  public static final int SDLK_AC_PROPERTIES;
+  public static final int SDLK_AC_SEARCH;
+  public static final int SDLK_AC_HOME;
+  public static final int SDLK_AC_BACK;
+  public static final int SDLK_AC_FORWARD;
+  public static final int SDLK_AC_STOP;
+  public static final int SDLK_AC_REFRESH;
+  public static final int SDLK_AC_BOOKMARKS;
+  public static final int SDLK_SOFTLEFT;
+  public static final int SDLK_SOFTRIGHT;
+  public static final int SDLK_CALL;
+  public static final int SDLK_ENDCALL;
+  public static final int SDLK_LEFT_TAB;
+  public static final int SDLK_LEVEL5_SHIFT;
+  public static final int SDLK_MULTI_KEY_COMPOSE;
+  public static final int SDLK_LMETA;
+  public static final int SDLK_RMETA;
+  public static final int SDLK_LHYPER;
+  public static final int SDLK_RHYPER;
+  public static final int SDL_KMOD_NONE;
+  public static final int SDL_KMOD_LSHIFT;
+  public static final int SDL_KMOD_RSHIFT;
+  public static final int SDL_KMOD_LEVEL5;
+  public static final int SDL_KMOD_LCTRL;
+  public static final int SDL_KMOD_RCTRL;
+  public static final int SDL_KMOD_LALT;
+  public static final int SDL_KMOD_RALT;
+  public static final int SDL_KMOD_LGUI;
+  public static final int SDL_KMOD_RGUI;
+  public static final int SDL_KMOD_NUM;
+  public static final int SDL_KMOD_CAPS;
+  public static final int SDL_KMOD_MODE;
+  public static final int SDL_KMOD_SCROLL;
+  public static final int SDL_KMOD_CTRL;
+  public static final int SDL_KMOD_SHIFT;
+  public static final int SDL_KMOD_ALT;
+  public static final int SDL_KMOD_GUI;
+  public static int SDL_SCANCODE_TO_KEYCODE(int);
+}
+
+######## javap -p org.lwjgl.opengl.Display (all members)
+Compiled from "Display.java"
+public class org.lwjgl.opengl.Display {
+  private static final org.lwjgl.opengl.Drawable DRAWABLE;
+  private static long nextFrameNanos;
+  public static void create() throws org.lwjgl.LWJGLException;
+  public static void create(org.lwjgl.opengl.PixelFormat) throws org.lwjgl.LWJGLException;
+  public static void create(org.lwjgl.opengl.PixelFormat, org.lwjgl.opengl.Drawable) throws org.lwjgl.LWJGLException;
+  public static void create(org.lwjgl.opengl.PixelFormat, org.lwjgl.opengl.ContextAttribs) throws org.lwjgl.LWJGLException;
+  public static void create(org.lwjgl.opengl.PixelFormat, org.lwjgl.opengl.Drawable, org.lwjgl.opengl.ContextAttribs) throws org.lwjgl.LWJGLException;
+  public static void create(org.lwjgl.opengl.PixelFormatLWJGL) throws org.lwjgl.LWJGLException;
+  public static void create(org.lwjgl.opengl.PixelFormatLWJGL, org.lwjgl.opengl.Drawable) throws org.lwjgl.LWJGLException;
+  private static com.cleanroommc.lwjgly.spi.WindowBridge$PixelFormatRequest pixelFormatRequest(org.lwjgl.opengl.PixelFormat);
+  private static com.cleanroommc.lwjgly.spi.WindowBridge$ContextAttributesRequest contextRequest(org.lwjgl.opengl.ContextAttribs) throws org.lwjgl.LWJGLException;
+  private static void adoptContext(com.cleanroommc.lwjgly.spi.WindowBridge$ContextRequest) throws org.lwjgl.LWJGLException;
+  private static void failContextAdoption(com.cleanroommc.lwjgly.spi.WindowBridge, java.lang.String, java.lang.Throwable, boolean) throws org.lwjgl.LWJGLException;
+  public static boolean isCreated();
+  public static void destroy();
+  public static void update();
+  public static void update(boolean);
+  public static void swapBuffers() throws org.lwjgl.LWJGLException;
+  public static void processMessages();
+  public static void sync(int);
+  public static void makeCurrent() throws org.lwjgl.LWJGLException;
+  public static void releaseContext() throws org.lwjgl.LWJGLException;
+  public static boolean isCurrent() throws org.lwjgl.LWJGLException;
+  public static org.lwjgl.opengl.Drawable getDrawable();
+  public static java.lang.String getTitle();
+  public static void setTitle(java.lang.String);
+  public static int getWidth();
+  public static int getHeight();
+  public static int getX();
+  public static int getY();
+  public static boolean isCloseRequested();
+  public static boolean isActive();
+  public static boolean wasResized();
+  public static boolean isFullscreen();
+  public static void setFullscreen(boolean) throws org.lwjgl.LWJGLException;
+  public static void setVSyncEnabled(boolean);
+  public static void setSwapInterval(int);
+  public static boolean isVisible();
+  public static boolean isDirty();
+  public static org.lwjgl.opengl.DisplayMode getDisplayMode();
+  public static org.lwjgl.opengl.DisplayMode getDesktopDisplayMode();
+  public static org.lwjgl.opengl.DisplayMode[] getAvailableDisplayModes() throws org.lwjgl.LWJGLException;
+  public static void setDisplayMode(org.lwjgl.opengl.DisplayMode) throws org.lwjgl.LWJGLException;
+  public static void setDisplayModeAndFullscreen(org.lwjgl.opengl.DisplayMode) throws org.lwjgl.LWJGLException;
+  public static void setDisplayConfiguration(float, float, float) throws org.lwjgl.LWJGLException;
+  public static void setInitialBackground(float, float, float);
+  public static int setIcon(java.nio.ByteBuffer[]);
+  public static void setResizable(boolean);
+  public static boolean isResizable();
+  public static void setLocation(int, int);
+  public static java.lang.String getAdapter();
+  public static java.lang.String getVersion();
+  public static float getPixelScaleFactor();
+  public static java.awt.Canvas getParent();
+  public static void setParent(java.awt.Canvas) throws org.lwjgl.LWJGLException;
+  protected org.lwjgl.opengl.Display();
+  static {};
+}
+
+######## SDL calls inside org.lwjgl.opengl.Display
+      1 org/lwjgl/sdl/SDL_DisplayMode.w
+      1 org/lwjgl/sdl/SDL_DisplayMode.h
+      1 org/lwjgl/sdl/SDLVideo.SDL_GetPrimaryDisplay
+      1 org/lwjgl/sdl/SDLVideo.SDL_GetDesktopDisplayMode
+
+######## javap -p org.lwjgl.input.Mouse (all members)
+Compiled from "Mouse.java"
+public class org.lwjgl.input.Mouse {
+  public static final int EVENT_SIZE;
+  private static final int WHEEL_DELTA;
+  private static final int BUTTON_COUNT;
+  private static com.cleanroommc.lwjgly.spi.WindowBridge$MouseEvent current;
+  private static boolean clipToWindow;
+  private static org.lwjgl.input.Cursor currentCursor;
+  private static float deltaXCarry;
+  private static float deltaYCarry;
+  private static float wheelCarry;
+  private static float eventDeltaXCarry;
+  private static float eventDeltaYCarry;
+  private static float eventWheelCarry;
+  public static void create() throws org.lwjgl.LWJGLException;
+  public static boolean isCreated();
+  public static void destroy();
+  public static void poll();
+  public static boolean isButtonDown(int);
+  public static java.lang.String getButtonName(int);
+  public static int getButtonIndex(java.lang.String);
+  public static boolean next();
+  public static int getEventButton();
+  public static boolean getEventButtonState();
+  public static int getEventDX();
+  public static int getEventDY();
+  public static int getEventX();
+  public static int getEventY();
+  public static int getEventDWheel();
+  public static long getEventNanoseconds();
+  public static int getX();
+  public static int getY();
+  public static int getDX();
+  public static int getDY();
+  public static int getDWheel();
+  public static int getButtonCount();
+  public static boolean hasWheel();
+  public static boolean isGrabbed();
+  public static void setGrabbed(boolean);
+  public static void setCursorPosition(int, int);
+  public static boolean isClipMouseCoordinatesToWindow();
+  public static void setClipMouseCoordinatesToWindow(boolean);
+  public static void updateCursor();
+  public static boolean isInsideWindow();
+  public static org.lwjgl.input.Cursor getNativeCursor();
+  public static org.lwjgl.input.Cursor setNativeCursor(org.lwjgl.input.Cursor) throws org.lwjgl.LWJGLException;
+  private static int flipY(float);
+  private static int toSdlButton(int);
+  private static int toLwjglButton(int);
+  protected org.lwjgl.input.Mouse();
+}
+
+######## SDL calls inside org.lwjgl.input.Mouse
+      3 org/lwjgl/sdl/SDLMouse.SDL_SetCursor
+      1 org/lwjgl/sdl/SDLMouse.SDL_GetDefaultCursor
+      1 org/lwjgl/sdl/SDLError.SDL_GetError
+
+######## javap -p org.lwjgl.input.Keyboard (all members)
+Compiled from "Keyboard.java"
+public class org.lwjgl.input.Keyboard implements org.lwjgl.input.KeyboardConstants {
+  public static final int EVENT_SIZE;
+  public static final int CHAR_NONE;
+  public static final int KEYBOARD_SIZE;
+  private static final java.lang.String[] KEY_NAMES;
+  private static final java.util.Map<java.lang.String, java.lang.Integer> KEY_INDICES;
+  private static com.cleanroommc.lwjgly.spi.WindowBridge$KeyEvent current;
+  private static boolean repeatEvents;
+  public static void create() throws org.lwjgl.LWJGLException;
+  public static boolean isCreated();
+  public static void destroy();
+  public static void poll();
+  public static boolean isKeyDown(int);
+  public static java.lang.String getKeyName(int);
+  public static int getKeyIndex(java.lang.String);
+  public static int getNumKeyboardEvents();
+  public static boolean next();
+  public static void enableRepeatEvents(boolean);
+  public static boolean areRepeatEventsEnabled();
+  public static int getKeyCount();
+  public static char getEventCharacter();
+  public static int getEventKey();
+  public static boolean getEventKeyState();
+  public static long getEventNanoseconds();
+  public static boolean isRepeatEvent();
+  protected org.lwjgl.input.Keyboard();
+  static {};
+}
+
+######## SDL calls inside org.lwjgl.input.Keyboard
+
+######## javap -p org.lwjgl.input.Cursor (all members)
+Compiled from "Cursor.java"
+public class org.lwjgl.input.Cursor {
+  public static final int CURSOR_ONE_BIT_TRANSPARENCY;
+  public static final int CURSOR_8_BIT_ALPHA;
+  public static final int CURSOR_ANIMATION;
+  private final org.lwjgl.input.Cursor$Frame[] frames;
+  private int index;
+  private long timeout;
+  private boolean destroyed;
+  public org.lwjgl.input.Cursor(int, int, int, int, int, java.nio.IntBuffer, java.nio.IntBuffer) throws org.lwjgl.LWJGLException;
+  private static org.lwjgl.input.Cursor$Frame build(int, int, int, int, java.nio.IntBuffer, int, long) throws org.lwjgl.LWJGLException;
+  public static int getMinCursorSize();
+  public static int getMaxCursorSize();
+  public static int getCapabilities();
+  long handle();
+  private void checkValid();
+  public void destroy();
+  private void release();
+  protected void setTimeout();
+  protected boolean hasTimedOut();
+  protected void nextCursor();
+}
+
+######## SDL calls inside org.lwjgl.input.Cursor
+      3 org/lwjgl/sdl/SDLError.SDL_GetError
+      2 org/lwjgl/sdl/SDLSurface.SDL_UnlockSurface
+      1 org/lwjgl/sdl/SDL_Surface.pixels
+      1 org/lwjgl/sdl/SDL_Surface.pitch
+      1 org/lwjgl/sdl/SDL_Surface.address
+      1 org/lwjgl/sdl/SDLSurface.nSDL_DestroySurface
+      1 org/lwjgl/sdl/SDLSurface.SDL_LockSurface
+      1 org/lwjgl/sdl/SDLSurface.SDL_DestroySurface
+      1 org/lwjgl/sdl/SDLSurface.SDL_CreateSurface
+      1 org/lwjgl/sdl/SDLMouse.SDL_DestroyCursor
+      1 org/lwjgl/sdl/SDLMouse.SDL_CreateColorCursor
+
+######## all SDL calls in lwjgly
+      3 org.lwjgl.input.Mouse org/lwjgl/sdl/SDLMouse.SDL_SetCursor
+      3 org.lwjgl.input.Cursor org/lwjgl/sdl/SDLError.SDL_GetError
+      2 org.lwjgl.input.Cursor org/lwjgl/sdl/SDLSurface.SDL_UnlockSurface
+      1 org.lwjgl.opengl.Display org/lwjgl/sdl/SDL_DisplayMode.w
+      1 org.lwjgl.opengl.Display org/lwjgl/sdl/SDL_DisplayMode.h
+      1 org.lwjgl.opengl.Display org/lwjgl/sdl/SDLVideo.SDL_GetPrimaryDisplay
+      1 org.lwjgl.opengl.Display org/lwjgl/sdl/SDLVideo.SDL_GetDesktopDisplayMode
+      1 org.lwjgl.input.Mouse org/lwjgl/sdl/SDLMouse.SDL_GetDefaultCursor
+      1 org.lwjgl.input.Mouse org/lwjgl/sdl/SDLError.SDL_GetError
+      1 org.lwjgl.input.Cursor org/lwjgl/sdl/SDL_Surface.pixels
+      1 org.lwjgl.input.Cursor org/lwjgl/sdl/SDL_Surface.pitch
+      1 org.lwjgl.input.Cursor org/lwjgl/sdl/SDL_Surface.address
+      1 org.lwjgl.input.Cursor org/lwjgl/sdl/SDLSurface.nSDL_DestroySurface
+      1 org.lwjgl.input.Cursor org/lwjgl/sdl/SDLSurface.SDL_LockSurface
+      1 org.lwjgl.input.Cursor org/lwjgl/sdl/SDLSurface.SDL_DestroySurface
+      1 org.lwjgl.input.Cursor org/lwjgl/sdl/SDLSurface.SDL_CreateSurface
+      1 org.lwjgl.input.Cursor org/lwjgl/sdl/SDLMouse.SDL_DestroyCursor
+      1 org.lwjgl.input.Cursor org/lwjgl/sdl/SDLMouse.SDL_CreateColorCursor
+      1 org.lwjgl.Sys org/lwjgl/sdl/SDLMisc.SDL_OpenURL
+      1 org.lwjgl.Sys org/lwjgl/sdl/SDLMessageBox.SDL_ShowSimpleMessageBox
+
+######## Cleanroom source: SDL
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/FileSystem.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/LegacyInputQueues.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/SDL.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/RuntimeInfo.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/hid/HidBus.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/hid/HidDevice.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/hid/Hid.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Desktop.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/events/MouseEvent.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/FileDialogs.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Compositor.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Tray.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Window.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/camera/Camera.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/camera/CameraPosition.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/camera/CameraInternal.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/camera/Cameras.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/camera/CameraPermission.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Gamepads.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Touch.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Joysticks.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Haptics.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Haptic.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/JoystickConnection.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Gamepad.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Keycode.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/virtual/Text.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/virtual/TextInputKind.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/virtual/Capitalization.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Mouse.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/MouseButton.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/PenAxis.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Scancode.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/JoystickHat.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Sensors.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/SystemCursor.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/PenType.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/GamepadLabel.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Keyboard.java
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/KeyModifier.java
+grep: write error: Broken pipe
