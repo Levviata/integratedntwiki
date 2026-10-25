@@ -1,0 +1,1364 @@
+
+######## javap -public com.cleanroommc.client.sdl.SDL
+Compiled from "SDL.java"
+public final class com.cleanroommc.client.sdl.SDL {
+  public static net.minecraftforge.fml.common.eventhandler.EventBus events();
+  public static com.cleanroommc.client.sdl.Window window();
+  public static com.cleanroommc.client.sdl.Window$Builder createWindow();
+  public static com.cleanroommc.client.sdl.video.Displays displays();
+  public static com.cleanroommc.client.sdl.input.Keyboard keyboard();
+  public static com.cleanroommc.client.sdl.input.Mouse mouse();
+  public static com.cleanroommc.client.sdl.input.virtual.Text text();
+  public static com.cleanroommc.client.sdl.input.Gamepads gamepads();
+  public static com.cleanroommc.client.sdl.input.Joysticks joysticks();
+  public static com.cleanroommc.client.sdl.input.Haptics haptics();
+  public static com.cleanroommc.client.sdl.input.Sensors sensors();
+  public static com.cleanroommc.client.sdl.input.Touches touches();
+  public static com.cleanroommc.client.sdl.input.Pens pens();
+  public static com.cleanroommc.client.sdl.camera.Cameras cameras();
+  public static com.cleanroommc.client.sdl.audio.AudioDevices audio();
+  public static com.cleanroommc.client.sdl.hid.Hid hid();
+  public static com.cleanroommc.client.sdl.Clipboard clipboard();
+  public static com.cleanroommc.client.sdl.FileDialogs dialogs();
+  public static com.cleanroommc.client.sdl.Desktop desktop();
+  public static com.cleanroommc.client.sdl.FileSystem files();
+  public static com.cleanroommc.client.sdl.RuntimeInfo runtime();
+  public static com.cleanroommc.client.sdl.Power power();
+  public static com.cleanroommc.client.sdl.SystemTheme theme();
+  public static com.cleanroommc.client.sdl.Tray createTray(java.awt.image.BufferedImage, java.lang.String);
+  public static void ensureVideo();
+  public static synchronized void ensureSubsystem(int);
+  public static void hint(java.lang.String, java.lang.String);
+  public static synchronized boolean isInitialized(int);
+  public static synchronized void shutdown();
+  public static void check(boolean, java.lang.String);
+  public static boolean tryCheck(boolean, java.lang.String);
+  public static long checkHandle(long, java.lang.String);
+}
+
+######## javap -public com.cleanroommc.client.sdl.Window
+Compiled from "Window.java"
+public final class com.cleanroommc.client.sdl.Window implements java.lang.AutoCloseable {
+  public long handle();
+  public long nativeHandle();
+  public com.cleanroommc.client.sdl.NativeWindow nativeWindow();
+  public synchronized int width();
+  public synchronized int height();
+  public synchronized int pixelWidth();
+  public synchronized int pixelHeight();
+  public synchronized java.lang.String title();
+  public synchronized boolean focused();
+  public synchronized boolean minimized();
+  public synchronized boolean closeRequested();
+  public synchronized boolean fullscreen();
+  public synchronized boolean borderless();
+  public synchronized boolean maximized();
+  public synchronized boolean hidden();
+  public synchronized boolean resizable();
+  public synchronized boolean alwaysOnTop();
+  public synchronized boolean mouseInside();
+  public synchronized boolean consumeResized();
+  public synchronized com.cleanroommc.client.sdl.Window title(java.lang.String);
+  public synchronized com.cleanroommc.client.sdl.Window fullscreen(boolean);
+  public synchronized com.cleanroommc.client.sdl.Window borderless(boolean);
+  public synchronized com.cleanroommc.client.sdl.Window size(int, int);
+  public synchronized int[] position();
+  public synchronized com.cleanroommc.client.sdl.Window position(int, int);
+  public synchronized com.cleanroommc.client.sdl.Window minimumSize(int, int);
+  public synchronized com.cleanroommc.client.sdl.Window maximumSize(int, int);
+  public synchronized com.cleanroommc.client.sdl.Window resizable(boolean);
+  public synchronized com.cleanroommc.client.sdl.Window alwaysOnTop(boolean);
+  public synchronized com.cleanroommc.client.sdl.Window opacity(float);
+  public synchronized float opacity();
+  public synchronized com.cleanroommc.client.sdl.Window show();
+  public synchronized com.cleanroommc.client.sdl.Window hide();
+  public synchronized com.cleanroommc.client.sdl.Window raise();
+  public synchronized com.cleanroommc.client.sdl.Window minimize();
+  public synchronized com.cleanroommc.client.sdl.Window maximize();
+  public synchronized com.cleanroommc.client.sdl.Window flash(com.cleanroommc.client.sdl.Window$Flash);
+  public synchronized com.cleanroommc.client.sdl.Window progress(com.cleanroommc.client.sdl.Window$Progress);
+  public synchronized com.cleanroommc.client.sdl.Window progress(com.cleanroommc.client.sdl.Window$Progress, float);
+  public synchronized com.cleanroommc.client.sdl.Window icon(java.awt.image.BufferedImage...);
+  public synchronized com.cleanroommc.client.sdl.Window icon(java.nio.file.Path);
+  public com.cleanroommc.client.sdl.video.Display display();
+  public float pixelDensity();
+  public float displayScale();
+  public synchronized com.cleanroommc.client.sdl.Window exclusiveFullscreen();
+  public synchronized com.cleanroommc.client.sdl.Window coverDisplay(boolean, int);
+  public synchronized com.cleanroommc.client.sdl.Window fullscreenMode(com.cleanroommc.client.sdl.video.DisplayMode);
+  public com.cleanroommc.client.sdl.Window vsync(boolean);
+  public com.cleanroommc.client.sdl.Window makeCurrent();
+  public com.cleanroommc.client.sdl.Window releaseContext();
+  public com.cleanroommc.client.sdl.Window swapBuffers();
+  public com.cleanroommc.client.sdl.input.virtual.Text text();
+  public com.cleanroommc.client.sdl.Window textInput(boolean);
+  public synchronized boolean keyDown(int);
+  public synchronized boolean mouseButtonDown(int);
+  public synchronized float mouseX();
+  public synchronized float mouseY();
+  public synchronized void mousePosition(float, float);
+  public synchronized void grabMouse(boolean);
+  public synchronized boolean mouseGrabbed();
+  public synchronized void close();
+}
+
+######## javap -public com.cleanroommc.client.sdl.Clipboard
+Compiled from "Clipboard.java"
+public final class com.cleanroommc.client.sdl.Clipboard {
+  public boolean hasText();
+  public java.lang.String text();
+  public void text(java.lang.String);
+  public boolean hasPrimary();
+  public java.lang.String primary();
+  public void primary(java.lang.String);
+  public boolean has(java.lang.String);
+  public java.util.Optional<byte[]> data(java.lang.String);
+  public boolean hasImage();
+  public java.util.Optional<java.awt.image.BufferedImage> image();
+  public void image(java.awt.image.BufferedImage);
+}
+
+######## javap -public com.cleanroommc.client.sdl.input.Cursor
+Compiled from "Cursor.java"
+public final class com.cleanroommc.client.sdl.input.Cursor implements java.lang.AutoCloseable {
+  public static com.cleanroommc.client.sdl.input.Cursor of(java.awt.image.BufferedImage);
+  public static com.cleanroommc.client.sdl.input.Cursor of(java.awt.image.BufferedImage, int, int);
+  public void close();
+}
+
+######## javap -public com.cleanroommc.client.sdl.input.Keyboard
+Compiled from "Keyboard.java"
+public final class com.cleanroommc.client.sdl.input.Keyboard {
+  public boolean down(com.cleanroommc.client.sdl.input.Scancode);
+  public boolean down(com.cleanroommc.client.sdl.input.Keycode);
+  public com.cleanroommc.client.sdl.input.KeyModifier mods();
+  public java.lang.String name(com.cleanroommc.client.sdl.input.Scancode);
+  public java.lang.String name(com.cleanroommc.client.sdl.input.Keycode);
+  public void reset();
+}
+
+######## javap -public com.cleanroommc.client.sdl.input.Mouse
+Compiled from "Mouse.java"
+public final class com.cleanroommc.client.sdl.input.Mouse {
+  public float x();
+  public float y();
+  public boolean button(com.cleanroommc.client.sdl.input.MouseButton);
+  public boolean grabbed();
+  public com.cleanroommc.client.sdl.input.Mouse grabbed(boolean);
+  public com.cleanroommc.client.sdl.input.Mouse position(float, float);
+  public boolean visible();
+  public com.cleanroommc.client.sdl.input.Mouse visible(boolean);
+  public com.cleanroommc.client.sdl.input.Mouse cursor(com.cleanroommc.client.sdl.input.SystemCursor);
+  public com.cleanroommc.client.sdl.input.Mouse cursor(com.cleanroommc.client.sdl.input.Cursor);
+}
+
+######## javap -public com.cleanroommc.client.sdl.input.MouseButton
+Compiled from "MouseButton.java"
+public final class com.cleanroommc.client.sdl.input.MouseButton extends java.lang.Enum<com.cleanroommc.client.sdl.input.MouseButton> {
+  public static final com.cleanroommc.client.sdl.input.MouseButton LEFT;
+  public static final com.cleanroommc.client.sdl.input.MouseButton MIDDLE;
+  public static final com.cleanroommc.client.sdl.input.MouseButton RIGHT;
+  public static final com.cleanroommc.client.sdl.input.MouseButton X1;
+  public static final com.cleanroommc.client.sdl.input.MouseButton X2;
+  public static com.cleanroommc.client.sdl.input.MouseButton[] values();
+  public static com.cleanroommc.client.sdl.input.MouseButton valueOf(java.lang.String);
+  public static com.cleanroommc.client.sdl.input.MouseButton of(int);
+  public int value();
+  public int mask();
+}
+
+######## javap -public com.cleanroommc.client.sdl.input.KeyModifier
+Compiled from "KeyModifier.java"
+public final class com.cleanroommc.client.sdl.input.KeyModifier {
+  public static final int NONE;
+  public static final int LSHIFT;
+  public static final int RSHIFT;
+  public static final int SHIFT;
+  public static final int LCTRL;
+  public static final int RCTRL;
+  public static final int CTRL;
+  public static final int LALT;
+  public static final int RALT;
+  public static final int ALT;
+  public static final int LGUI;
+  public static final int RGUI;
+  public static final int GUI;
+  public static final int NUM;
+  public static final int CAPS;
+  public static final int MODE;
+  public static final int SCROLL;
+  public static com.cleanroommc.client.sdl.input.KeyModifier none();
+  public static com.cleanroommc.client.sdl.input.KeyModifier of(int);
+  public int value();
+  public boolean has(int);
+  public boolean shift();
+  public boolean ctrl();
+  public boolean alt();
+  public boolean gui();
+  public boolean capsLock();
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public java.lang.String toString();
+}
+
+######## javap -public com.cleanroommc.client.sdl.input.Scancode
+Compiled from "Scancode.java"
+public final class com.cleanroommc.client.sdl.input.Scancode extends java.lang.Enum<com.cleanroommc.client.sdl.input.Scancode> {
+  public static final com.cleanroommc.client.sdl.input.Scancode UNKNOWN;
+  public static final com.cleanroommc.client.sdl.input.Scancode A;
+  public static final com.cleanroommc.client.sdl.input.Scancode B;
+  public static final com.cleanroommc.client.sdl.input.Scancode C;
+  public static final com.cleanroommc.client.sdl.input.Scancode D;
+  public static final com.cleanroommc.client.sdl.input.Scancode E;
+  public static final com.cleanroommc.client.sdl.input.Scancode F;
+  public static final com.cleanroommc.client.sdl.input.Scancode G;
+  public static final com.cleanroommc.client.sdl.input.Scancode H;
+  public static final com.cleanroommc.client.sdl.input.Scancode I;
+  public static final com.cleanroommc.client.sdl.input.Scancode J;
+  public static final com.cleanroommc.client.sdl.input.Scancode K;
+  public static final com.cleanroommc.client.sdl.input.Scancode L;
+  public static final com.cleanroommc.client.sdl.input.Scancode M;
+  public static final com.cleanroommc.client.sdl.input.Scancode N;
+  public static final com.cleanroommc.client.sdl.input.Scancode O;
+  public static final com.cleanroommc.client.sdl.input.Scancode P;
+  public static final com.cleanroommc.client.sdl.input.Scancode Q;
+  public static final com.cleanroommc.client.sdl.input.Scancode R;
+  public static final com.cleanroommc.client.sdl.input.Scancode S;
+  public static final com.cleanroommc.client.sdl.input.Scancode T;
+  public static final com.cleanroommc.client.sdl.input.Scancode U;
+  public static final com.cleanroommc.client.sdl.input.Scancode V;
+  public static final com.cleanroommc.client.sdl.input.Scancode W;
+  public static final com.cleanroommc.client.sdl.input.Scancode X;
+  public static final com.cleanroommc.client.sdl.input.Scancode Y;
+  public static final com.cleanroommc.client.sdl.input.Scancode Z;
+  public static final com.cleanroommc.client.sdl.input.Scancode DIGIT_1;
+  public static final com.cleanroommc.client.sdl.input.Scancode DIGIT_2;
+  public static final com.cleanroommc.client.sdl.input.Scancode DIGIT_3;
+  public static final com.cleanroommc.client.sdl.input.Scancode DIGIT_4;
+  public static final com.cleanroommc.client.sdl.input.Scancode DIGIT_5;
+  public static final com.cleanroommc.client.sdl.input.Scancode DIGIT_6;
+  public static final com.cleanroommc.client.sdl.input.Scancode DIGIT_7;
+  public static final com.cleanroommc.client.sdl.input.Scancode DIGIT_8;
+  public static final com.cleanroommc.client.sdl.input.Scancode DIGIT_9;
+  public static final com.cleanroommc.client.sdl.input.Scancode DIGIT_0;
+  public static final com.cleanroommc.client.sdl.input.Scancode RETURN;
+  public static final com.cleanroommc.client.sdl.input.Scancode ESCAPE;
+  public static final com.cleanroommc.client.sdl.input.Scancode BACKSPACE;
+  public static final com.cleanroommc.client.sdl.input.Scancode TAB;
+  public static final com.cleanroommc.client.sdl.input.Scancode SPACE;
+  public static final com.cleanroommc.client.sdl.input.Scancode MINUS;
+  public static final com.cleanroommc.client.sdl.input.Scancode EQUALS;
+  public static final com.cleanroommc.client.sdl.input.Scancode LEFTBRACKET;
+  public static final com.cleanroommc.client.sdl.input.Scancode RIGHTBRACKET;
+  public static final com.cleanroommc.client.sdl.input.Scancode BACKSLASH;
+  public static final com.cleanroommc.client.sdl.input.Scancode NONUSHASH;
+  public static final com.cleanroommc.client.sdl.input.Scancode SEMICOLON;
+  public static final com.cleanroommc.client.sdl.input.Scancode APOSTROPHE;
+  public static final com.cleanroommc.client.sdl.input.Scancode GRAVE;
+  public static final com.cleanroommc.client.sdl.input.Scancode COMMA;
+  public static final com.cleanroommc.client.sdl.input.Scancode PERIOD;
+  public static final com.cleanroommc.client.sdl.input.Scancode SLASH;
+  public static final com.cleanroommc.client.sdl.input.Scancode CAPSLOCK;
+  public static final com.cleanroommc.client.sdl.input.Scancode F1;
+  public static final com.cleanroommc.client.sdl.input.Scancode F2;
+  public static final com.cleanroommc.client.sdl.input.Scancode F3;
+  public static final com.cleanroommc.client.sdl.input.Scancode F4;
+  public static final com.cleanroommc.client.sdl.input.Scancode F5;
+  public static final com.cleanroommc.client.sdl.input.Scancode F6;
+  public static final com.cleanroommc.client.sdl.input.Scancode F7;
+  public static final com.cleanroommc.client.sdl.input.Scancode F8;
+  public static final com.cleanroommc.client.sdl.input.Scancode F9;
+  public static final com.cleanroommc.client.sdl.input.Scancode F10;
+  public static final com.cleanroommc.client.sdl.input.Scancode F11;
+  public static final com.cleanroommc.client.sdl.input.Scancode F12;
+  public static final com.cleanroommc.client.sdl.input.Scancode PRINTSCREEN;
+  public static final com.cleanroommc.client.sdl.input.Scancode SCROLLLOCK;
+  public static final com.cleanroommc.client.sdl.input.Scancode PAUSE;
+  public static final com.cleanroommc.client.sdl.input.Scancode INSERT;
+  public static final com.cleanroommc.client.sdl.input.Scancode HOME;
+  public static final com.cleanroommc.client.sdl.input.Scancode PAGEUP;
+  public static final com.cleanroommc.client.sdl.input.Scancode DELETE;
+  public static final com.cleanroommc.client.sdl.input.Scancode END;
+  public static final com.cleanroommc.client.sdl.input.Scancode PAGEDOWN;
+  public static final com.cleanroommc.client.sdl.input.Scancode RIGHT;
+  public static final com.cleanroommc.client.sdl.input.Scancode LEFT;
+  public static final com.cleanroommc.client.sdl.input.Scancode DOWN;
+  public static final com.cleanroommc.client.sdl.input.Scancode UP;
+  public static final com.cleanroommc.client.sdl.input.Scancode NUMLOCKCLEAR;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_DIVIDE;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_MULTIPLY;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_MINUS;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_PLUS;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_ENTER;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_1;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_2;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_3;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_4;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_5;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_6;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_7;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_8;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_9;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_0;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_PERIOD;
+  public static final com.cleanroommc.client.sdl.input.Scancode NONUSBACKSLASH;
+  public static final com.cleanroommc.client.sdl.input.Scancode APPLICATION;
+  public static final com.cleanroommc.client.sdl.input.Scancode POWER;
+  public static final com.cleanroommc.client.sdl.input.Scancode KP_EQUALS;
+  public static final com.cleanroommc.client.sdl.input.Scancode F13;
+  public static final com.cleanroommc.client.sdl.input.Scancode F14;
+  public static final com.cleanroommc.client.sdl.input.Scancode F15;
+  public static final com.cleanroommc.client.sdl.input.Scancode F16;
+  public static final com.cleanroommc.client.sdl.input.Scancode F17;
+  public static final com.cleanroommc.client.sdl.input.Scancode F18;
+  public static final com.cleanroommc.client.sdl.input.Scancode F19;
+  public static final com.cleanroommc.client.sdl.input.Scancode F20;
+  public static final com.cleanroommc.client.sdl.input.Scancode F21;
+  public static final com.cleanroommc.client.sdl.input.Scancode F22;
+  public static final com.cleanroommc.client.sdl.input.Scancode F23;
+  public static final com.cleanroommc.client.sdl.input.Scancode F24;
+  public static final com.cleanroommc.client.sdl.input.Scancode EXECUTE;
+  public static final com.cleanroommc.client.sdl.input.Scancode HELP;
+  public static final com.cleanroommc.client.sdl.input.Scancode MENU;
+  public static final com.cleanroommc.client.sdl.input.Scancode SELECT;
+  public static final com.cleanroommc.client.sdl.input.Scancode STOP;
+
+######## javap -public com.cleanroommc.client.sdl.events.WindowEvent
+Compiled from "WindowEvent.java"
+public abstract class com.cleanroommc.client.sdl.events.WindowEvent extends net.minecraftforge.fml.common.eventhandler.Event {
+  public com.cleanroommc.client.sdl.Window window();
+  public long timestampNs();
+}
+
+######## javap -public com.cleanroommc.client.sdl.events.WindowEvent$Focus
+Compiled from "WindowEvent.java"
+public class com.cleanroommc.client.sdl.events.WindowEvent$Focus extends com.cleanroommc.client.sdl.events.WindowEvent {
+  public com.cleanroommc.client.sdl.events.WindowEvent$Focus(com.cleanroommc.client.sdl.Window, long, boolean);
+  public boolean focused();
+}
+
+######## javap -public com.cleanroommc.client.sdl.events.MouseEvent$Wheel
+Compiled from "MouseEvent.java"
+public class com.cleanroommc.client.sdl.events.MouseEvent$Wheel extends com.cleanroommc.client.sdl.events.MouseEvent {
+  public com.cleanroommc.client.sdl.events.MouseEvent$Wheel(int, int, long, float, float, float, float, int, int, boolean);
+  public float horizontal();
+  public float vertical();
+  public int integerHorizontal();
+  public int integerVertical();
+  public boolean flipped();
+}
+
+######## javap -public com.cleanroommc.client.sdl.events.MouseEvent$Button
+Compiled from "MouseEvent.java"
+public class com.cleanroommc.client.sdl.events.MouseEvent$Button extends com.cleanroommc.client.sdl.events.MouseEvent {
+  public com.cleanroommc.client.sdl.events.MouseEvent$Button(int, int, long, float, float, int, boolean, int);
+  public com.cleanroommc.client.sdl.input.MouseButton button();
+  public int rawButton();
+  public boolean pressed();
+  public int clicks();
+}
+
+######## javap -public com.cleanroommc.client.sdl.Pump
+Compiled from "Pump.java"
+final class com.cleanroommc.client.sdl.Pump {
+}
+
+######## javap -public com.cleanroommc.client.sdl.Lifecycle
+Compiled from "Lifecycle.java"
+final class com.cleanroommc.client.sdl.Lifecycle {
+}
+
+######## javap -public com.cleanroommc.client.sdl.SDLHooks
+Compiled from "SDLHooks.java"
+public final class com.cleanroommc.client.sdl.SDLHooks {
+  public static void textFieldDraw(net.minecraft.client.gui.GuiTextField, int, int);
+  public static boolean keyboard(net.minecraft.client.gui.GuiScreen);
+  public static void applyDisplayMode(boolean);
+  public static boolean composing();
+  public static java.lang.String compositionUnderlined();
+  public static void caret(float, float, float, float, float);
+  public static void screenChanged();
+  public static void syncTextInput(net.minecraft.client.gui.GuiScreen);
+  public static net.minecraft.util.text.ITextComponent lendComposition(net.minecraft.tileentity.TileEntitySign, int);
+  public static void takeComposition(net.minecraft.tileentity.TileEntitySign, int, net.minecraft.util.text.ITextComponent);
+  public static void drawSignLineBeingEdited(net.minecraft.client.gui.FontRenderer, java.lang.String, int);
+  public static void draw(net.minecraft.client.gui.GuiScreen);
+}
+
+######## javap -public com.cleanroommc.client.sdl.NativeWindow
+Compiled from "NativeWindow.java"
+public final class com.cleanroommc.client.sdl.NativeWindow extends java.lang.Record {
+  public static final com.cleanroommc.client.sdl.NativeWindow UNKNOWN;
+  public com.cleanroommc.client.sdl.NativeWindow(com.cleanroommc.client.sdl.Compositor, long);
+  public boolean known();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.cleanroommc.client.sdl.Compositor compositor();
+  public long handle();
+}
+
+######## javap -public com.cleanroommc.client.sdl.input.Cursor$Frame
+Error: class not found: com.cleanroommc.client.sdl.input.Cursor$Frame
+
+######## SOURCE Clipboard.java
+
+package com.cleanroommc.client.sdl;
+
+
+
+
+public final class Clipboard {
+
+    static final Clipboard INSTANCE = new Clipboard();
+
+    private static final String IMAGE_PNG = "image/png";
+    private static final String IMAGE_BMP = "image/bmp";
+
+    private static volatile boolean textKnown;
+    private static volatile boolean hasText;
+
+    private static volatile ByteBuffer offeredImage;
+    private static SDL_ClipboardDataCallback imageData;
+    private static SDL_ClipboardCleanupCallback imageCleanup;
+
+    private Clipboard() { }
+
+    /** Called from the window pump when {@code SDL_EVENT_CLIPBOARD_UPDATE} arrives. */
+    static void updated() {
+        textKnown = false;
+    }
+
+    static void cache(boolean present) {
+        hasText = present;
+        textKnown = true;
+    }
+
+    static boolean cachedPresent() {
+        return textKnown && hasText;
+    }
+
+    static boolean cacheValid() {
+        return textKnown;
+    }
+
+    static synchronized void reset() {
+        textKnown = false;
+        hasText = false;
+        if (imageData != null) {
+            SDLClipboard.SDL_ClearClipboardData();
+        }
+        clearOffer();
+        if (imageData != null) {
+            imageData.free();
+            imageData = null;
+        }
+        if (imageCleanup != null) {
+            imageCleanup.free();
+            imageCleanup = null;
+        }
+    }
+
+    private static BufferedImage decode(ByteBuffer bytes, boolean png) {
+        try {
+            long io = SDLIOStream.SDL_IOFromConstMem(bytes);
+            if (io == 0L) {
+                return null;
+            }
+            SDL_Surface surface = png ? SDLSurface.SDL_LoadPNG_IO(io, true) : SDLSurface.SDL_LoadBMP_IO(io, true);
+            if (surface == null) {
+                return null;
+            }
+            try {
+                return Surfaces.toImage(surface);
+            } finally {
+                SDLSurface.SDL_DestroySurface(surface);
+            }
+        } finally {
+            release(bytes);
+        }
+    }
+
+    private static ByteBuffer encodePng(SDL_Surface surface) {
+        long io = SDL.checkHandle(SDLIOStream.SDL_IOFromDynamicMem(), "SDL_IOFromDynamicMem");
+        boolean closed = false;
+        try {
+            SDL.check(SDLSurface.SDL_SavePNG_IO(surface, io, false), "SDL_SavePNG_IO");
+            long size = SDLIOStream.SDL_GetIOSize(io);
+            if (size < 0L || SDLIOStream.SDL_SeekIO(io, 0L, SDLIOStream.SDL_IO_SEEK_SET) < 0L) {
+                throw new SDLException("SDL_GetIOSize/SeekIO failed");
+            }
+            ByteBuffer dest = MemoryUtil.memAlloc((int) size);
+            long read = SDLIOStream.SDL_ReadIO(io, dest);
+            dest.limit((int) Math.max(0L, read)).position(0);
+            return dest;
+        } catch (RuntimeException failure) {
+            SDLIOStream.SDL_CloseIO(io);
+            closed = true;
+            throw failure;
+        } finally {
+            if (!closed) {
+                SDLIOStream.SDL_CloseIO(io);
+            }
+        }
+    }
+
+    private static synchronized void offer(ByteBuffer png) {
+        if (imageData != null) {
+            SDLClipboard.SDL_ClearClipboardData();
+        }
+        clearOffer();
+        offeredImage = png;
+        if (imageData == null) {
+            imageData = SDL_ClipboardDataCallback.create((_, mime, size) -> {
+                ByteBuffer offered = offeredImage;
+                if (offered == null || !IMAGE_PNG.equals(MemoryUtil.memUTF8(mime))) {
+                    return 0L;
+                }
+                if (Pointer.BITS64) {
+                    MemoryUtil.memPutLong(size, offered.remaining());
+                } else {
+                    MemoryUtil.memPutInt(size, offered.remaining());
+                }
+                return MemoryUtil.memAddress(offered);
+            });
+            imageCleanup = SDL_ClipboardCleanupCallback.create(_ -> clearOffer());
+        }
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            PointerBuffer mimes = stack.pointers(stack.UTF8(IMAGE_PNG));
+            SDL.check(SDLClipboard.SDL_SetClipboardData(imageData, imageCleanup, 0L, mimes), "SDL_SetClipboardData");
+        }
+    }
+
+    private static synchronized void clearOffer() {
+        if (offeredImage != null) {
+            MemoryUtil.memFree(offeredImage);
+            offeredImage = null;
+        }
+    }
+
+    private static void release(ByteBuffer data) {
+        if (data != null) {
+            SDLStdinc.SDL_free(data);
+        }
+    }
+
+    public boolean hasText() {
+        if (textKnown) {
+            return hasText;
+        }
+        return SDLClipboard.SDL_HasClipboardText();
+    }
+
+    public String text() {
+        String text = hasText() ? SDLClipboard.SDL_GetClipboardText() : "";
+        cache(!text.isEmpty());
+        return text;
+    }
+
+    public void text(String value) {
+        if (value == null) {
+            value = "";
+        }
+        SDL.check(SDLClipboard.SDL_SetClipboardText(value), "SDL_SetClipboardText");
+        cache(!value.isEmpty());
+    }
+
+    public boolean hasPrimary() {
+        return SDLClipboard.SDL_HasPrimarySelectionText();
+    }
+
+    public String primary() {
+        if (hasPrimary()) {
+            return SDLClipboard.SDL_GetPrimarySelectionText();
+        }
+        return "";
+    }
+
+    public void primary(String value) {
+        if (value == null) {
+            value = "";
+        }
+        SDL.check(SDLClipboard.SDL_SetPrimarySelectionText(value), "SDL_SetPrimarySelectionText");
+    }
+
+    public boolean has(String mime) {
+        return mime != null && SDLClipboard.SDL_HasClipboardData(mime);
+    }
+
+    public Optional<byte[]> data(String mime) {
+        if (mime == null) {
+            return Optional.empty();
+        }
+        ByteBuffer buffer = SDLClipboard.SDL_GetClipboardData(mime);
+        if (buffer == null) {
+            return Optional.empty();
+        }
+        try {
+            byte[] copy = new byte[buffer.remaining()];
+            buffer.get(copy);
+            return Optional.of(copy);
+        } finally {
+            release(buffer);
+        }
+    }
+
+    public boolean hasImage() {
+        return has(IMAGE_PNG) || has(IMAGE_BMP);
+    }
+
+    public Optional<BufferedImage> image() {
+        ByteBuffer png = SDLClipboard.SDL_GetClipboardData(IMAGE_PNG);
+        if (png != null) {
+            return Optional.ofNullable(decode(png, true));
+        }
+        ByteBuffer bmp = SDLClipboard.SDL_GetClipboardData(IMAGE_BMP);
+        return bmp == null ? Optional.empty() : Optional.ofNullable(decode(bmp, false));
+    }
+
+    public void image(BufferedImage image) {
+        if (image == null) {
+            throw new IllegalArgumentException("Image cannot be null");
+        }
+        SDL_Surface surface = Surfaces.from(image);
+        ByteBuffer png;
+        try {
+            png = encodePng(surface);
+        } finally {
+            SDLSurface.SDL_DestroySurface(surface);
+        }
+        offer(png);
+    }
+
+}
+
+######## SOURCE input/Cursor.java
+
+package com.cleanroommc.client.sdl.input;
+
+
+
+
+public final class Cursor implements AutoCloseable {
+
+    private static final Map<SystemCursor, Cursor> SYSTEM = new EnumMap<>(SystemCursor.class);
+    private static final Set<Cursor> CUSTOM = new HashSet<>();
+
+    private final long handle;
+    private final boolean system;
+
+    private boolean closed;
+
+    private Cursor(long handle, boolean system) {
+        this.handle = handle;
+        this.system = system;
+    }
+
+    public static Cursor of(BufferedImage image) {
+        return of(image, 0, 0);
+    }
+
+    public static Cursor of(BufferedImage image, int hotX, int hotY) {
+        SDL_Surface surface = Surfaces.from(image);
+        try {
+            long handle = SDL.checkHandle(SDLMouse.SDL_CreateColorCursor(surface, hotX, hotY), "SDL_CreateColorCursor");
+            Cursor cursor = new Cursor(handle, false);
+            track(cursor);
+            return cursor;
+        } finally {
+            SDLSurface.SDL_DestroySurface(surface);
+        }
+    }
+
+    static synchronized Cursor system(SystemCursor kind) {
+        return SYSTEM.computeIfAbsent(
+            kind,
+            owned -> new Cursor(
+                SDL.checkHandle(SDLMouse.SDL_CreateSystemCursor(owned.value()), "SDL_CreateSystemCursor"), true
+            )
+        );
+    }
+
+    static synchronized void closeAll() {
+        for (Cursor cursor : List.copyOf(SYSTEM.values())) {
+            cursor.close();
+        }
+        SYSTEM.clear();
+        for (Cursor cursor : Set.copyOf(CUSTOM)) {
+            cursor.close();
+        }
+        CUSTOM.clear();
+    }
+
+    private static synchronized void track(Cursor cursor) {
+        CUSTOM.add(cursor);
+    }
+
+    private static synchronized void forget(Cursor cursor) {
+        CUSTOM.remove(cursor);
+        if (cursor.system) {
+            SYSTEM.values().remove(cursor);
+        }
+    }
+
+    @Override
+    public void close() {
+        if (closed) {
+            return;
+        }
+        closed = true;
+        SDLMouse.SDL_DestroyCursor(handle);
+        forget(this);
+    }
+
+    void apply() {
+        ensureOpen();
+        SDL.check(SDLMouse.SDL_SetCursor(handle), "SDL_SetCursor");
+    }
+
+    private void ensureOpen() {
+        if (closed) {
+            throw new IllegalStateException("The cursor is closed");
+        }
+    }
+
+}
+
+######## SOURCE Pump.java
+
+package com.cleanroommc.client.sdl;
+
+
+
+final class Pump {
+
+    private Pump() { }
+
+    static void pump(Window window) {
+        window.beginPump();
+        // The window's own handlers mutate state that its synchronized getters read
+        synchronized (window) {
+            try (MemoryStack stack = MemoryStack.stackPush()) {
+                SDL_Event event = SDL_Event.malloc(stack);
+                while (SDLEvents.SDL_PollEvent(event)) {
+                    dispatch(window, event);
+                }
+            }
+            Tray.pump();
+            FileDialogs.pump();
+            window.endPump();
+        }
+    }
+
+    private static void dispatch(Window window, SDL_Event event) {
+        int type = event.type();
+        switch (type) {
+            case SDLEvents.SDL_EVENT_QUIT -> window.requestClose();
+            case SDLEvents.SDL_EVENT_KEY_DOWN, SDLEvents.SDL_EVENT_KEY_UP -> window.key(event.key());
+            case SDLEvents.SDL_EVENT_TEXT_INPUT -> window.text(event.text());
+            case SDLEvents.SDL_EVENT_TEXT_EDITING -> window.editing(event.edit());
+            case SDLEvents.SDL_EVENT_TEXT_EDITING_CANDIDATES -> window.editingCandidates(event.edit_candidates());
+            case SDLEvents.SDL_EVENT_MOUSE_MOTION -> window.motion(event.motion());
+            case SDLEvents.SDL_EVENT_MOUSE_BUTTON_DOWN, SDLEvents.SDL_EVENT_MOUSE_BUTTON_UP ->
+                window.button(event.button());
+            case SDLEvents.SDL_EVENT_MOUSE_WHEEL -> window.wheel(event.wheel());
+            case SDLEvents.SDL_EVENT_WINDOW_CLOSE_REQUESTED, SDLEvents.SDL_EVENT_WINDOW_RESIZED,
+                SDLEvents.SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED, SDLEvents.SDL_EVENT_WINDOW_FOCUS_GAINED,
+                SDLEvents.SDL_EVENT_WINDOW_FOCUS_LOST, SDLEvents.SDL_EVENT_WINDOW_MINIMIZED,
+                SDLEvents.SDL_EVENT_WINDOW_MAXIMIZED, SDLEvents.SDL_EVENT_WINDOW_RESTORED,
+                SDLEvents.SDL_EVENT_WINDOW_SHOWN, SDLEvents.SDL_EVENT_WINDOW_HIDDEN, SDLEvents.SDL_EVENT_WINDOW_EXPOSED,
+                SDLEvents.SDL_EVENT_WINDOW_MOUSE_ENTER, SDLEvents.SDL_EVENT_WINDOW_MOUSE_LEAVE,
+                SDLEvents.SDL_EVENT_WINDOW_DISPLAY_CHANGED, SDLEvents.SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED,
+                SDLEvents.SDL_EVENT_WINDOW_ENTER_FULLSCREEN, SDLEvents.SDL_EVENT_WINDOW_LEAVE_FULLSCREEN ->
+                window.window(type, event.window());
+            case SDLEvents.SDL_EVENT_CLIPBOARD_UPDATE -> Clipboard.updated();
+            case SDLEvents.SDL_EVENT_SYSTEM_THEME_CHANGED -> SystemTheme.changed(event.common().timestamp());
+            case SDLEvents.SDL_EVENT_DROP_FILE, SDLEvents.SDL_EVENT_DROP_TEXT, SDLEvents.SDL_EVENT_DROP_BEGIN,
+                SDLEvents.SDL_EVENT_DROP_COMPLETE, SDLEvents.SDL_EVENT_DROP_POSITION -> DropInternal.dispatch(event);
+            case SDLEvents.SDL_EVENT_DISPLAY_ADDED, SDLEvents.SDL_EVENT_DISPLAY_REMOVED,
+                SDLEvents.SDL_EVENT_DISPLAY_MOVED, SDLEvents.SDL_EVENT_DISPLAY_DESKTOP_MODE_CHANGED,
+                SDLEvents.SDL_EVENT_DISPLAY_CURRENT_MODE_CHANGED,
+                SDLEvents.SDL_EVENT_DISPLAY_CONTENT_SCALE_CHANGED -> { }
+            case SDLEvents.SDL_EVENT_AUDIO_DEVICE_ADDED, SDLEvents.SDL_EVENT_AUDIO_DEVICE_REMOVED,
+                SDLEvents.SDL_EVENT_AUDIO_DEVICE_FORMAT_CHANGED -> AudioInternal.dispatch(event);
+            default -> {
+                InputInternal.dispatch(event);
+                CameraInternal.dispatch(event);
+            }
+        }
+    }
+
+}
+
+######## SOURCE Lifecycle.java
+
+package com.cleanroommc.client.sdl;
+
+
+final class Lifecycle {
+
+    private Lifecycle() { }
+
+    static void reset() {
+        FileDialogs.pump();
+        InputInternal.reset();
+        CameraInternal.reset();
+        AudioInternal.reset();
+        HidInternal.reset();
+        Tray.reset();
+        Clipboard.reset();
+    }
+
+}
+
+######## SOURCE SDLHooks.java
+
+package com.cleanroommc.client.sdl;
+
+
+
+
+public final class SDLHooks {
+
+    private static final int COMPOSITION_COLOR = 0xFFE0E0E0;
+    private static final int COMPOSITION_UNDERLINE = 0xFFE0E0E0;
+    private static final int COMPOSITION_SELECTION = 0x664080C0;
+    private static final int CANDIDATE_BACKGROUND = 0xC0101010;
+    private static final int CANDIDATE_SELECTED = 0xC04060A0;
+    private static final int CANDIDATE_TEXT = 0xFFE0E0E0;
+    private static final int CANDIDATE_PADDING = 2;
+
+    /**
+     * Cleared when the screen changes, so fields left focused by an old screen do not count.
+     */
+    private static final Set<GuiTextField> focusedFields = Collections.newSetFromMap(new WeakHashMap<>());
+
+    private static FloatBuffer modelview;
+    private static FloatBuffer projection;
+    private static IntBuffer viewport;
+    private static FloatBuffer windowCoords;
+    private static int lastFieldX;
+    private static int lastFieldY;
+    private static int lastFieldWidth;
+    private static int lastFieldHeight;
+    private static boolean focusedFieldDrawn;
+    private static boolean caretPlaced;
+    private static boolean clicked;
+    private static int clickX;
+    private static int clickY;
+    private static boolean anchored;
+    private static int anchorX;
+    private static int anchorY;
+
+    private SDLHooks() { }
+
+    /**
+     * Places the native caret and draws composition plus candidates on a focused text field.
+     */
+    public static void textFieldDraw(GuiTextField field, int textX, int textY) {
+        if (field == null || !field.getVisible() || !field.isFocused()) {
+            return;
+        }
+        Text text = text();
+        if (text == null) {
+            return;
+        }
+        FontRenderer font = font();
+        if (font == null) {
+            return;
+        }
+        int caretX = caretX(field, font, textX);
+        caret(field.x, field.y, field.width, field.height, caretX - field.x);
+        focusedFieldDrawn = true;
+        overlay(
+            text, font, caretX, textY, field.getWidth() - (caretX - textX), field.x, field.y, field.width,
+            field.height
+        );
+    }
+
+    /**
+     * Remembers where the screen was last clicked, in GUI coordinates.
+     */
+    public static void mouseInput(GuiScreen screen) {
+        if (Mouse.getEventButton() == 0 && Mouse.getEventButtonState()) {
+            Minecraft minecraft = Minecraft.getMinecraft();
+            clickX = Mouse.getEventX() * screen.width / minecraft.displayWidth;
+            clickY = screen.height - Mouse.getEventY() * screen.height / minecraft.displayHeight - 1;
+            clicked = true;
+        }
+    }
+
+    /**
+     * Swallows keystrokes the input method is already using, and lets committed text through.
+     *
+     * @return {@code true} when vanilla should not see this key
+     */
+    public static boolean keyboard(GuiScreen screen) {
+        if (screen == null) {
+            return false;
+        }
+        Text text = text();
+        if (text == null || !busy(text)) {
+            return false;
+        }
+        int key = Keyboard.getEventKey();
+        char character = Keyboard.getEventCharacter();
+        if (key == 0 && character >= ' ') {
+            return false;
+        }
+        if (key == 1) {
+            text.clearComposition();
+        }
+        return true;
+    }
+
+    public static void applyDisplayMode(boolean fullscreen) {
+        Window window = Window.main();
+        if (window == null) {
+            return;
+        }
+        if (!fullscreen) {
+            window.fullscreen(false);
+            return;
+        }
+        if (ForgeEarlyConfig.WINDOW_BORDERLESS_REPLACES_FULLSCREEN) {
+            if (ForgeEarlyConfig.WINDOW_BORDERLESS_WINDOWS_COMPATIBILITY && Util.getOSType() == Util.EnumOS.WINDOWS) {
+                window.coverDisplay(true, 1);
+            } else {
+                window.fullscreenMode(null);
+            }
+            return;
+        }
+        window.exclusiveFullscreen();
+    }
+
+    /**
+     * @return whether the input method currently has preedit text
+     */
+    public static boolean composing() {
+        Text text = text();
+        return text != null && text.composition().active();
+    }
+
+    /**
+     * @return what is being composed, underlined so it reads as text that is not committed yet, or empty
+     */
+    public static String compositionUnderlined() {
+        Text text = text();
+        String composition = text == null ? "" : text.composition().text();
+        return composition.isEmpty() ? "" : TextFormatting.UNDERLINE + composition + TextFormatting.RESET;
+    }
+
+    /**
+     * Points the input method at a caret, projected out of the matrices it is drawn with.
+     *
+     * @param x the field's left edge
+     * @param y the field's top edge
+     * @param width the field's width
+     * @param height the field's height, ideally one line so candidates land beneath the text
+     * @param cursorOffset the caret's offset from {@code x}
+     */
+    public static void caret(float x, float y, float width, float height, float cursorOffset) {
+        Text text = text();
+        Window window = Window.main();
+        if (text == null || window == null) {
+            return;
+        }
+        ensureProjectionBuffers();
+        modelview.clear();
+        projection.clear();
+        viewport.clear();
+        GL11.glGetFloatv(GL11.GL_MODELVIEW_MATRIX, modelview);
+        GL11.glGetFloatv(GL11.GL_PROJECTION_MATRIX, projection);
+        GL11.glGetIntegerv(GL11.GL_VIEWPORT, viewport);
+        modelview.rewind();
+        projection.rewind();
+        viewport.rewind();
+        float[] origin = project(x, y);
+        float[] opposite = project(x + width, y + height);
+        float[] cursor = project(x + cursorOffset, y);
+        if (origin == null || opposite == null || cursor == null) {
+            return;
+        }
+        double scale = (double) window.width() / Math.max(1, window.pixelWidth());
+        int top = viewport.get(3);
+        int areaX = (int) Math.round(Math.min(origin[0], opposite[0]) * scale);
+        int areaY = (int) Math.round((top - Math.max(origin[1], opposite[1])) * scale);
+        int areaWidth = (int) Math.round(Math.abs(opposite[0] - origin[0]) * scale);
+        int areaHeight = (int) Math.round(Math.abs(opposite[1] - origin[1]) * scale);
+        int cursorWindow = (int) Math.round(cursor[0] * scale) - areaX;
+        text.area(areaX, areaY, Math.max(1, areaWidth), Math.max(1, areaHeight), Math.max(0, cursorWindow));
+        Minecraft minecraft = Minecraft.getMinecraft();
+        int screenWidth = minecraft != null && minecraft.currentScreen != null ? minecraft.currentScreen.width : 0;
+        int screenHeight = minecraft != null && minecraft.currentScreen != null ? minecraft.currentScreen.height : 0;
+        if (screenWidth <= 0 || screenHeight <= 0) {
+            return;
+        }
+        int windowWidth = Math.max(1, window.width());
+        int windowHeight = Math.max(1, window.height());
+        remember(
+            areaX * screenWidth / windowWidth, areaY * screenHeight / windowHeight,
+            Math.max(1, areaWidth * screenWidth / windowWidth), Math.max(1, areaHeight * screenHeight / windowHeight)
+        );
+    }
+
+    public static void textFieldFocused(GuiTextField field, boolean focused) {
+        if (focused) {
+            focusedFields.add(field);
+        } else {
+            focusedFields.remove(field);
+        }
+    }
+
+    /**
+     * Turns text input off and forgets focused fields until a screen that wants text input has drawn.
+     */
+    public static void screenChanged() {
+        focusedFieldDrawn = false;
+        caretPlaced = false;
+        focusedFields.clear();
+        clicked = false;
+        anchored = false;
+        Text text = text();
+        if (text != null) {
+            text.active(false);
+        }
+    }
+
+    /**
+     * Keeps text input on only while the drawn screen has a focused text field, or is a book or sign.
+     * This runs after drawing so the input area is placed before the input method shows up.
+     *
+     * <p>Focus tracking covers fields that draw themselves without {@link GuiTextField#drawTextBox()}.
+     * The draw covers fields focused before their screen initialized.
+     * The screen's own focus covers text widgets that are not {@link GuiTextField}s, such as ModularUI's.
+     */
+    public static void syncTextInput(GuiScreen screen) {
+        // Widgets that only focus the screen give no position, but are usually focused by clicking them
+        if (!screen.isFocused()) {
+            anchored = false;
+        } else if (clicked) {
+            anchored = true;
+            anchorX = clickX;
+            anchorY = clickY;
+        }
+        clicked = false;
+        boolean wanted = focusedFieldDrawn ||
+            typingField() != null ||
+            screen.isFocused() ||
+            screen instanceof GuiScreenBook ||
+            screen instanceof GuiEditSign;
+        focusedFieldDrawn = false;
+        caretPlaced = false;
+        Text text = text();
+        if (text != null) {
+            text.active(wanted);
+        }
+    }
+
+    /**
+     * Lends the sign line being edited what is being composed, for the one frame it takes to draw.
+     *
+     * @return what the line held before, which the caller hands to {@link #takeComposition} once the sign is drawn
+     */
+    public static ITextComponent lendComposition(TileEntitySign sign, int line) {
+        ITextComponent held = sign.signText[line];
+        Text text = text();
+        String composition = text == null ? "" : text.composition().text();
+        if (!composition.isEmpty()) {
+            sign.signText[line] = new TextComponentString(held.getUnformattedText() + composition);
+        }
+        return held;
+    }
+
+    /**
+     * Puts back the sign line {@link #lendComposition} took, once the sign has been drawn.
+     */
+    public static void takeComposition(TileEntitySign sign, int line, ITextComponent held) {
+        sign.signText[line] = held;
+    }
+
+    /**
+     * Draws the sign line being edited and projects its caret out of the matrices it was drawn with.
+     * Allowing the candidate list to follow a line that has no GUI rectangle of its own.
+     *
+     * @param text the line's text, without the arrows the edited line is marked with
+     * @param y the line's top edge, in the text space the sign renders its lines in
+     */
+    public static void drawSignLineBeingEdited(FontRenderer fontRenderer, String text, int y) {
+        String leading = "> " + text;
+        String line = leading + " <";
+        int width = fontRenderer.getStringWidth(line);
+        fontRenderer.drawString(line, -width / 2, y, 0);
+        caret((float) -width / 2, y, width, fontRenderer.FONT_HEIGHT, fontRenderer.getStringWidth(leading));
+    }
+
+    /**
+     * Draws the input method for focused text widgets that did not draw it themselves this frame.
+     * Has to run before {@link #syncTextInput}, which forgets whether a field drew it.
+     *
+     * <p>The most exact position known this frame wins:
+     * <ol>
+     *     <li>Widgets that placed the caret themselves, like books and signs, draw their own composition, so only
+     *     candidates are drawn for them.</li>
+     *     <li>Fields that skip the vanilla {@link GuiTextField#drawTextBox()} are drawn over with its layout.</li>
+     *     <li>Other widgets only set the screen's focus, so composition goes where the screen was clicked to focus
+     *     them, or on a bar at the bottom of the screen without that click.</li>
+     * </ol>
+     */
+    public static void draw(GuiScreen screen) {
+        Text text = text();
+        FontRenderer font = font();
+        if (screen == null || text == null || font == null || !text.active() || !busy(text)) {
+            return;
+        }
+        if (focusedFieldDrawn) {
+            return;
+        }
+        GlStateManager.disableDepth();
+        if (caretPlaced) {
+            if (text.candidates().active()) {
+                candidates(font, textgrep: write error: Broken pipe
+
+######## SOURCE events/WindowEvent.java
+
+package com.cleanroommc.client.sdl.events;
+
+
+
+public abstract class WindowEvent extends Event {
+
+    private final Window window;
+    private final long timestampNs;
+
+    protected WindowEvent(Window window, long timestampNs) {
+        this.window = window;
+        this.timestampNs = timestampNs;
+    }
+
+    public Window window() {
+        return this.window;
+    }
+
+    /** @return SDL's nanosecond clock, taken when the event was raised */
+    public long timestampNs() {
+        return this.timestampNs;
+    }
+
+    public static class Resized extends WindowEvent {
+
+        private final int width;
+        private final int height;
+
+        public Resized(Window window, long timestampNs, int width, int height) {
+            super(window, timestampNs);
+            this.width = width;
+            this.height = height;
+        }
+
+        public int width() {
+            return this.width;
+        }
+
+        public int height() {
+            return this.height;
+        }
+
+    }
+
+    public static class Focus extends WindowEvent {
+
+        private final boolean focused;
+
+        public Focus(Window window, long timestampNs, boolean focused) {
+            super(window, timestampNs);
+            this.focused = focused;
+        }
+
+        public boolean focused() {
+            return this.focused;
+        }
+
+    }
+
+    public static class CloseRequested extends WindowEvent {
+
+        public CloseRequested(Window window, long timestampNs) {
+            super(window, timestampNs);
+        }
+
+    }
+
+    public static class DisplayChanged extends WindowEvent {
+
+        private final int displayId;
+
+        public DisplayChanged(Window window, long timestampNs, int displayId) {
+            super(window, timestampNs);
+            this.displayId = displayId;
+        }
+
+        /** @return the SDL id of the display the window moved to */
+        public int displayId() {
+            return this.displayId;
+        }
+
+    }
+
+    public static class ScaleChanged extends WindowEvent {
+
+        private final float scale;
+
+        public ScaleChanged(Window window, long timestampNs, float scale) {
+            super(window, timestampNs);
+            this.scale = scale;
+        }
+
+        public float scale() {
+            return this.scale;
+        }
+
+    }
+
+    public static class Fullscreen extends WindowEvent {
+
+        private final boolean fullscreen;
+
+        public Fullscreen(Window window, long timestampNs, boolean fullscreen) {
+            super(window, timestampNs);
+            this.fullscreen = fullscreen;
+        }
+
+        public boolean fullscreen() {
+            return this.fullscreen;
+        }
+
+    }
+
+    public static class Borderless extends WindowEvent {
+
+        private final boolean borderless;
+
+        public Borderless(Window window, long timestampNs, boolean borderless) {
+            super(window, timestampNs);
+            this.borderless = borderless;
+        }
+
+        public boolean borderless() {
+            return this.borderless;
+        }
+
+    }
+
+}
+
+######## Window.java: event handling / posting / threads
+128:    public long handle() {
+137:        return nativeWindow().handle();
+261:            SDL.events().post(new WindowEvent.Borderless(this, SDLTimer.SDL_GetTicksNS(), borderless));
+518:            SDL.events().post(new WindowEvent.Fullscreen(this, SDLTimer.SDL_GetTicksNS(), true));
+527:            SDL.events().post(new WindowEvent.Fullscreen(this, SDLTimer.SDL_GetTicksNS(), false));
+621:    public synchronized void mousePosition(float x, float y) {
+629:    public synchronized void grabMouse(boolean grab) {
+643:    public synchronized void close() {
+724:            .post(new MouseEvent.Motion(
+749:            .post(new MouseEvent.Button(
+769:            .post(new MouseEvent.Wheel(
+782:                SDL.events().post(new WindowEvent.CloseRequested(this, event.timestamp()));
+788:                SDL.events().post(new WindowEvent.Resized(this, event.timestamp(), this.width, this.height));
+797:                SDL.events().post(new WindowEvent.Focus(this, event.timestamp(), true));
+802:                SDL.events().post(new WindowEvent.Focus(this, event.timestamp(), false));
+822:                SDL.events().post(new WindowEvent.DisplayChanged(this, event.timestamp(), event.data1()));
+825:                    .post(new WindowEvent.ScaleChanged(
+830:                SDL.events().post(new WindowEvent.Fullscreen(this, event.timestamp(), true));
+835:                    SDL.events().post(new WindowEvent.Fullscreen(this, event.timestamp(), false));
+
+######## Window.java: first 80 lines of event dispatch
+
+######## who calls the pump
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Lifecycle.java:26:        FileDialogs.pump();
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/FileDialogs.java:35: * <p>File dialogs complete on a later {@link Window#pump()} and invoke {@code onResult} on that thread.
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/CleanroomWindowBridge.java:406:        Pump.pump(window);
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Pump.java:39:            Tray.pump();
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Pump.java:40:            FileDialogs.pump();
+
+######## Display.update / processMessages implementation (lwjgly bridge)
+33:public final class CleanroomWindowBridge implements WindowBridge {
+34-
+35-    private final Window window;
+36-    private final GLCapabilities capabilities;
+37-
+38-    private CleanroomWindowBridge(Window window) {
+39-        this.window = window;
+40-        this.capabilities = GL.getCapabilities();
+41-    }
+42-
+43-    /** Installs the bridge before any call to Display, Keyboard or Mouse. */
+44-    public static void install(Window window) {
+45-        LWJGLY.setWindowBridge(new CleanroomWindowBridge(window));
+46-    }
+47-
+48-    /** Uninstalls the bridge, allowing LWJGLY shim to report a properly closed Display. */
+49-    public static void uninstall() {
+50-        LWJGLY.setWindowBridge(null);
+51-    }
+52-
+53-    private static String validate(ContextRequest request) {
+54-        PixelFormatRequest format = request.pixelFormat();
+55-        if (format.auxiliaryBuffers() > 0) {
+56-            return "SDL cannot guarantee the requested auxiliary buffers";
+57-        }
+58-        if (format.colorSamples() > 0) {
+59-            return "SDL cannot guarantee the requested NV coverage color samples";
+60-        }
+61-        if (format.floatingPointPacked()) {
+62-            return "SDL cannot guarantee a packed floating point color buffer";
+63-        }
+64-        String rejection = firstOf(
+65-            atLeast("alpha bits", format.alphaBits(), SDLVideo.SDL_GL_ALPHA_SIZE),
+66-            atLeast("depth bits", format.depthBits(), SDLVideo.SDL_GL_DEPTH_SIZE),
+67-            atLeast("stencil bits", format.stencilBits(), SDLVideo.SDL_GL_STENCIL_SIZE),
+68-            atLeast("accumulation alpha bits", format.accumulationAlphaBits(), SDLVideo.SDL_GL_ACCUM_ALPHA_SIZE),
+69-            accumulationBits(format.accumulationBitsPerPixel()), multisampling(format.samples()),
+70-            present(format.stereo(), "stereoscopic buffers", SDLVideo.SDL_GL_STEREO),
+71-            present(format.floatingPoint(), "a floating point color buffer", SDLVideo.SDL_GL_FLOATBUFFERS),
+72-            present(format.sRGB(), "an sRGB capable framebuffer", SDLVideo.SDL_GL_FRAMEBUFFER_SRGB_CAPABLE)
+73-        );
+74-        if (rejection != null) {
+75-            return rejection;
+76-        }
+77-        ContextAttributesRequest attributes = request.attributes();
+78-        if (attributes == null) {
+79-            return null;
+80-        }
+81-        if (attributes.layerPlane() != 0) {
+82-            return "SDL does not support OpenGL layer planes";
+83-        }
+84-        return firstOf(
+85-            version(attributes.majorVersion(), attributes.minorVersion()), profile(attributes.profile()),
+86-            flags(attributes), resetNotification(attributes.resetNotification()),
+87-            releaseBehavior(attributes.releaseBehavior())
+88-        );
+89-    }
+90-
+91-    private static String atLeast(String name, int required, int attribute) {
+92-        if (required <= 0) {
+93-            return null;
+
+######## dev/runtime notes
+CHANGELOG.md
+HEADER
+LICENSE
+README.md
+RELICENSING.md
+build.gradle
+checkstyle.xml
+cliff.toml
+formatj.toml
+gradle
+gradle.properties
+gradlew
+gradlew.bat
+module
+settings.gradle
+module/cleanroom/src/main/java/com/cleanroommc/client/sdl/SDL.java:278:     * JVM calls exit() off the main thread. With two or more EGL contexts created, NVIDIA's EGL atexit
