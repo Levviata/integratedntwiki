@@ -1,5 +1,5 @@
 # 26.2 NeoForge (the one and only)
-Bugs AND features in the same category.
+I wasn't automatically logged in when opening the browser, and i have a cookie in my appdata
 
 # 26.2 Fabric
 
@@ -18,3 +18,4 @@ Bugs AND features in the same category.
 # 1.12.2
 
 # 1.7.10
+wontfix: sometimes when starting the browser (F9) in the main screen the first time, the browser doesn't start up, making it a need to press F9 again
