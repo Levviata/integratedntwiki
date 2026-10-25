@@ -52,7 +52,7 @@ public final class KeyBindTooltips {
             long now = System.currentTimeMillis();
             if (row != hoveredRow) { hoveredRow = row; hoveredSince = now; }
             if (now - hoveredSince < Tooltips.DELAY_MS) return;
-            String key = Tooltips.PREFIX + "key." + mapping.getName().substring(ControlList.MOD_PREFIX.length());
+            String key = Tooltips.keyTip(mapping.getName());
             String text = Component.translatable(key).getString();
             if (text.equals(key)) return;
             draw(g, text, mx, my, screen);
