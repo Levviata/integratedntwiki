@@ -1,0 +1,97 @@
+<#
+.SYNOPSIS
+  Downloads the jars built by the GitHub Actions "build" workflow and installs each one into its PolyMC instance.
+
+.DESCRIPTION
+  Instances are found by the display name in their instance.cfg (name=...), not by folder name.
+  For every artifact: the old integratedntwiki*.jar in the instance's mods folder is removed, then the new main jar is copied
+  (the -dev / -sources / -javadoc / -downgraded / -predowngrade jars are never installed).
+  Needs the GitHub CLI (https://cli.github.com) signed in once: gh auth login
+
+.EXAMPLE
+  .\tools\deploy-instances.ps1                         # latest finished run on master
+  .\tools\deploy-instances.ps1 -Branch fix/bugs-round-1
+  .\tools\deploy-instances.ps1 -Only "NTM NEXT 26.2","ntm og 1.7.10"
+  .\tools\deploy-instances.ps1 -DryRun                 # shows what would happen, changes nothing
+#>
+[CmdletBinding()]
+param(
+    [string]$Branch = 'master',
+    [string]$Repo = 'Levviata/integratedntwiki',
+    [string]$InstancesDir = (Join-Path $env:APPDATA 'PolyMC\instances'),
+    [string[]]$Only = @(),
+    [switch]$DryRun
+)
+
+# Artifact name (from .github/workflows/build.yml)  ->  instance display name (instance.cfg). Edit here if you rename an instance.
+$Targets = [ordered]@{
+    'neoforge-26.2-jar'   = 'NTM NEXT 26.2'
+    'fabric-26.2-jar'     = 'ntm next 26.2 fabric'
+    'neoforge-26.1.2-jar' = 'ntm continuum 26.1.2 neoforge'
+    'fabric-26.1.2-jar'   = 'ntm continuum 26.1.2 fabric'
+    'neoforge-1.21.1-jar' = 'ntm continuum 1.21.1 neoforge'
+    'fabric-1.21.1-jar'   = 'ntm continuum 1.21.1 fabric'
+    'forge-1.20.1-jar'    = 'ntm continuum 1.20.1 forge'
+    'fabric-1.20.1-jar'   = 'ntm continuum 1.20.1 fabric'
+    'cleanroom-1.12.2-jar' = 'ntm ce 1.12.2 cleanroom'
+    'forge-1.7.10-jar'    = 'ntm og 1.7.10'
+}
+$NotInstalled = '-(dev|sources|javadoc|downgraded|predowngrade)\.jar$'
+
+$ErrorActionPreference = 'Stop'
+if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'The GitHub CLI (gh) is not installed: https://cli.github.com' }
+if (-not (Test-Path $InstancesDir)) { throw "Instances folder not found: $InstancesDir (use -InstancesDir)" }
+
+# instance display name -> instance folder
+$instances = @{}
+foreach ($dir in Get-ChildItem $InstancesDir -Directory) {
+    $cfg = Join-Path $dir.FullName 'instance.cfg'
+    if (-not (Test-Path $cfg)) { continue }
+    $line = Get-Content $cfg | Where-Object { $_ -match '^name=' } | Select-Object -First 1
+    if ($line) { $instances[($line -replace '^name=', '').Trim().ToLowerInvariant()] = $dir.FullName }
+}
+
+$runId = gh run list -R $Repo -b $Branch -w build --status completed -L 1 --json databaseId --jq '.[0].databaseId'
+if (-not $runId) { throw "No finished 'build' run found on branch '$Branch' of $Repo" }
+Write-Host "Using run $runId on '$Branch'  (https://github.com/$Repo/actions/runs/$runId)"
+
+$tmp = Join-Path ([IO.Path]::GetTempPath()) "integratedntwiki-deploy-$runId"
+if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
+New-Item $tmp -ItemType Directory | Out-Null
+
+$ok = 0; $skipped = @()
+foreach ($artifact in $Targets.Keys) {
+    $name = $Targets[$artifact]
+    if ($Only.Count -gt 0 -and ($Only -notcontains $name) -and ($Only -notcontains $artifact)) { continue }
+
+    $folder = $instances[$name.ToLowerInvariant()]
+    if (-not $folder) { $skipped += "$artifact -> no instance named '$name'"; continue }
+    # PolyMC keeps the game folder as .minecraft (older instances: minecraft)
+    $game = @('.minecraft', 'minecraft') | ForEach-Object { Join-Path $folder $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $game) { $game = Join-Path $folder '.minecraft' }
+    $mods = Join-Path $game 'mods'
+
+    $dest = Join-Path $tmp $artifact
+    gh run download $runId -R $Repo -n $artifact -D $dest 2>$null
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $dest)) { $skipped += "$artifact -> not in this run (that job failed or was skipped)"; continue }
+
+    $jars = @(Get-ChildItem $dest -Filter *.jar -Recurse | Where-Object { $_.Name -notmatch $NotInstalled })
+    if ($jars.Count -eq 0) { $skipped += "$artifact -> no installable jar in the artifact"; continue }
+    if ($jars.Count -gt 1) { Write-Warning "$artifact has $($jars.Count) candidate jars, installing the largest: $(($jars | Sort-Object Length -Descending)[0].Name)" }
+    $jar = ($jars | Sort-Object Length -Descending)[0]
+
+    if ($DryRun) {
+        Write-Host "[dry run] $name : remove integratedntwiki*.jar, copy $($jar.Name) -> $mods"
+    } else {
+        New-Item $mods -ItemType Directory -Force | Out-Null
+        Get-ChildItem $mods -Filter 'integratedntwiki*.jar' -ErrorAction SilentlyContinue | Remove-Item -Force
+        Copy-Item $jar.FullName (Join-Path $mods $jar.Name) -Force
+        Write-Host "installed $($jar.Name) -> $name"
+    }
+    $ok++
+}
+
+Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+Write-Host ""
+Write-Host "$ok instance(s) $(if ($DryRun) { 'would be updated' } else { 'updated' })."
+foreach ($s in $skipped) { Write-Warning "skipped: $s" }

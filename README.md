@@ -25,3 +25,7 @@ Feel free to add it to your modpack. That's part of why I made this anyway.
 # Disclaimer
 
 A 26.2 port for MCEF library is packaged with the mod, by LGPL, you can find the source code and differences of the modified library at GitHub. A fork of JCEF is also bundled as MCEF also does. Check out the bundled THIRD_PARTY_NOTICES.md file for more information.
+
+## Installing CI builds into PolyMC instances
+`tools/deploy-instances.ps1` downloads the jars of the latest finished `build` run (`-Branch` picks the branch, default `master`) and copies each into
+its PolyMC instance, found by the name in `instance.cfg`. Needs the GitHub CLI signed in (`gh auth login`). `-DryRun` shows what it would do.
