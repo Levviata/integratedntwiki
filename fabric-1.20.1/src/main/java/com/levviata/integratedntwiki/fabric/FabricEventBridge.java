@@ -26,5 +26,17 @@ public final class FabricEventBridge {
                     NeoForge.EVENT_BUS.post(event);
                     return !event.isCanceled();
                 }));
+
+        // The Key Binds screen's tooltips: drawn over the screen after it rendered.
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) ->
+                ScreenEvents.afterRender(screen).register((s, graphics, mouseX, mouseY, tickDelta) -> {
+                    // above everything the screen drew: the 1.20 GUI orders by depth, so lift the tooltip over items
+                    graphics.pose().pushPose();
+                    graphics.pose().translate(0, 0, 400);
+                    try {
+                        com.levviata.integratedntwiki.client.KeyBindTooltips.render(s,
+                                new com.levviata.integratedntwiki.compat.GuiGraphicsExtractor(graphics), mouseX, mouseY);
+                    } finally { graphics.pose().popPose(); }
+                }));
     }
 }

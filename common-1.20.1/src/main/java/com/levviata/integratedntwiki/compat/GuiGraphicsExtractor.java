@@ -23,6 +23,10 @@ public final class GuiGraphicsExtractor {
         return graphics;
     }
 
+    /** 26.x draws in layers; before it the later draw call is simply on top. */
+    public void nextStratum() {
+    }
+
     public void fill(int x1, int y1, int x2, int y2, int color) {
         graphics.fill(x1, y1, x2, y2, color);
     }

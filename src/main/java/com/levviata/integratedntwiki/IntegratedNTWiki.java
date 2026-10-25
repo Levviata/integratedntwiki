@@ -35,6 +35,7 @@ public class IntegratedNTWiki {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener(WikiKeys::register);
         WikiEvents.register();
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.levviata.integratedntwiki.client.KeyBindTooltips::onRender); // not in WikiEvents: the Fabric shim bus has no such event
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Render.Foreground e) -> // 26.x posts Foreground, not Post, for screens
+                com.levviata.integratedntwiki.client.KeyBindTooltips.render(e.getScreen(), e.getGuiGraphics(), e.getMouseX(), e.getMouseY()));
     }
 }
