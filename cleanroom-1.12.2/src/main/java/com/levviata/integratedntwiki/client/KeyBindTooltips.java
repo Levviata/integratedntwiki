@@ -62,7 +62,7 @@ public final class KeyBindTooltips {
             long now = System.currentTimeMillis();
             if (row != hoveredRow) { hoveredRow = row; hoveredSince = now; }
             if (now - hoveredSince < Tooltips.DELAY_MS) return;
-            String key = Tooltips.PREFIX + "key." + binding.getKeyDescription().substring(ControlList.MOD_PREFIX.length());
+            String key = Tooltips.keyTip(binding.getKeyDescription());
             String text = I18n.format(key);
             if (text.equals(key)) return;
             draw(gui, text, mx, my);

@@ -35,8 +35,15 @@ public final class NeoForgeEventBridge {
         });
 
         // The Key Binds screen's tooltips: drawn over the screen after it rendered.
-        NeoForge.EVENT_BUS.addListener((ScreenEvent.Render.Post event) ->
+        NeoForge.EVENT_BUS.addListener((ScreenEvent.Render.Post event) -> {
+            // above everything the screen drew: the 1.20/1.21 GUI orders by depth, so lift the tooltip over items (z 100-300)
+            var pose = event.getGuiGraphics().pose();
+            pose.pushPose();
+            pose.translate(0, 0, 400);
+            try {
                 com.levviata.integratedntwiki.client.KeyBindTooltips.render(event.getScreen(),
-                        new com.levviata.integratedntwiki.compat.GuiGraphicsExtractor(event.getGuiGraphics()), event.getMouseX(), event.getMouseY()));
+                        new com.levviata.integratedntwiki.compat.GuiGraphicsExtractor(event.getGuiGraphics()), event.getMouseX(), event.getMouseY());
+            } finally { pose.popPose(); }
+        });
     }
 }

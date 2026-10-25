@@ -56,11 +56,18 @@ public final class Tooltips {
         return k == null ? null : PREFIX + k;
     }
 
+    /** The tooltip key of a mod key mapping by its name; the older versions name three of them {@code ….controls}, which has no text of its own. */
+    public static String keyTip(String mappingName) {
+        String n = mappingName.substring(ControlList.MOD_PREFIX.length());
+        if (n.endsWith(".controls")) n = n.substring(0, n.length() - ".controls".length());
+        return PREFIX + "key." + n;
+    }
+
     /** The tooltip of one row of the Controls panel (what the control does), or null for headings and rows without an id. */
     public static String rowKey(ControlList.Line line) {
         if (line == null || line.type() != ControlList.Type.ROW || line.id() == null) return null;
         String id = line.id();
-        if (id.startsWith(ControlList.MOD_PREFIX)) return PREFIX + "key." + id.substring(ControlList.MOD_PREFIX.length());
+        if (id.startsWith(ControlList.MOD_PREFIX)) return keyTip(id);
         return PREFIX + id.toLowerCase(Locale.ROOT); // browser.<action>, mouse.<gesture>
     }
 
