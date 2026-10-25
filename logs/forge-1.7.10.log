@@ -30,11 +30,11 @@ Using cached decompiled jar from /home/runner/.gradle/caches/retro_futura_gradle
 
 > Task :cleanupDecompSrgJar
 Fixup stage 1 - applying FF patches
-  Stage 1 took 5966 ms
+  Stage 1 took 4821 ms
 Fixup stage 2 - applying MCP patches
-  Stage 2 took 99 ms
+  Stage 2 took 79 ms
 Fixup stage 3 - applying MCP cleanup
-  Stage 3 took 12639 ms
+  Stage 3 took 7506 ms
 Saving the fixed-up jar
 
 > Task :patchDecompiledJar
@@ -244,11 +244,11 @@ Note: Recompile with -Xlint:unchecked for details.
 > Task :build
 
 > Task :stripMultiRelease
-stripMultiRelease: integratedntwiki-399a000-git+399a000cd8-dirty-downgraded.jar: removed 273 META-INF/versions entries
-stripMultiRelease: integratedntwiki-399a000-git+399a000cd8-dirty-predowngrade.jar: removed 0 META-INF/versions entries
-stripMultiRelease: integratedntwiki-399a000-git+399a000cd8-dirty-dev.jar: removed 273 META-INF/versions entries
-stripMultiRelease: integratedntwiki-399a000-git+399a000cd8-dirty.jar: removed 273 META-INF/versions entries
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1792934528420.json
+stripMultiRelease: integratedntwiki-f01a4f5-git+f01a4f5622-dirty.jar: removed 275 META-INF/versions entries
+stripMultiRelease: integratedntwiki-f01a4f5-git+f01a4f5622-dirty-downgraded.jar: removed 275 META-INF/versions entries
+stripMultiRelease: integratedntwiki-f01a4f5-git+f01a4f5622-dirty-predowngrade.jar: removed 0 META-INF/versions entries
+stripMultiRelease: integratedntwiki-f01a4f5-git+f01a4f5622-dirty-dev.jar: removed 275 META-INF/versions entries
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1792934981906.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/integratedntwiki/integratedntwiki/forge-1.7.10/build/reports/problems/problems-report.html
 
@@ -258,5 +258,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 1m 46s
+BUILD SUCCESSFUL in 1m 34s
 36 actionable tasks: 36 executed
