@@ -110,6 +110,11 @@ public class WikiUrlsSelfTest {
         sub("https://u-group13.org/images/buttons/miku.gif", Kind.OTHER, false);
         sub("https://u-group13.org/", Kind.MAIN_FRAME, false);
         sub("https://evil.example/a.png", Kind.IMAGE, false);
+        sub("https://upload.wikimedia.org/wikipedia/commons/b/b0/Broken_link.png?utm_source=commons.wikimedia.org", Kind.IMAGE, true);
+        sub("https://upload.wikimedia.org/wikipedia/commons/b/b0/Broken_link.png", Kind.OTHER, false);
+        sub("https://upload.wikimedia.org/", Kind.MAIN_FRAME, false);
+        sub("http://upload.wikimedia.org/a.png", Kind.IMAGE, false);
+        sub("https://upload.wikimedia.org.evil.example/a.png", Kind.IMAGE, false);
         sub("https://liberapay.com.evil.example/a.png", Kind.IMAGE, false);
         sub("https://evil.example/liberapay.com", Kind.IMAGE, false);
         sub("http://liberapay.com/a.svg", Kind.IMAGE, false);

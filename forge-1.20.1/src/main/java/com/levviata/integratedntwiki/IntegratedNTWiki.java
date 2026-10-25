@@ -4,6 +4,7 @@ import com.levviata.integratedntwiki.client.WikiEvents;
 import com.levviata.integratedntwiki.client.WikiKeys;
 import com.levviata.integratedntwiki.config.WikiConfig;
 import com.levviata.integratedntwiki.forge.ForgeEventBridge;
+import com.levviata.integratedntwiki.shell.desktop.AwtMonitors;
 import com.mojang.logging.LogUtils;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.common.Mod;
@@ -21,6 +22,7 @@ public class IntegratedNTWiki {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public IntegratedNTWiki(FMLJavaModLoadingContext context) {
+        AwtMonitors.allowDesktop(); // before any AWT class is touched: the desktop window needs a non-headless AWT
         // -> config/integratedntwiki-client.toml, the same file name as on NeoForge
         context.registerConfig(ModConfig.Type.CLIENT, WikiConfig.SPEC);
         context.getModEventBus().addListener(WikiKeys::register);

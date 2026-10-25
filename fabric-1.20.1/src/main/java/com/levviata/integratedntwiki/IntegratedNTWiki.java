@@ -3,6 +3,7 @@ package com.levviata.integratedntwiki;
 import com.levviata.integratedntwiki.client.WikiEvents;
 import com.levviata.integratedntwiki.client.WikiKeys;
 import com.levviata.integratedntwiki.config.WikiConfig;
+import com.levviata.integratedntwiki.shell.desktop.AwtMonitors;
 import com.levviata.integratedntwiki.fabric.FabricEventBridge;
 import com.mojang.logging.LogUtils;
 import net.fabricmc.api.ClientModInitializer;
@@ -16,6 +17,7 @@ public class IntegratedNTWiki implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        AwtMonitors.allowDesktop(); // no-op when AwtPreLaunch already did it; the desktop window needs a non-headless AWT
         // NeoForge: container.registerConfig(ModConfig.Type.CLIENT, SPEC) -> config/integratedntwiki-client.toml
         WikiConfig.SPEC.bindAndLoad(FMLPaths.CONFIGDIR.get().resolve(MODID + "-client.toml"));
         WikiKeys.register();

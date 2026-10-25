@@ -86,6 +86,12 @@ processResources {
 	from('../fabric-1.20.1/src/main/resources') {
 		include 'integratedntwiki.mixins.json'
 	}
+	// Selects which java-cef natives MCEF downloads. Generated like the other targets do; without it MCEF stops with
+	// "jcef_commit is not set in gradle.properties" and the browser never starts.
+	from('../src/main/templates') {
+		include 'jcef-commit.txt'
+		expand 'jcef_commit': project.jcef_commit
+	}
 }
 
 tasks.withType(JavaCompile).configureEach {

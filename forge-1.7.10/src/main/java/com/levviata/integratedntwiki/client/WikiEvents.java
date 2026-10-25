@@ -133,7 +133,7 @@ public final class WikiEvents {
     private static boolean textInput(GuiScreen screen) {
         for (Class<?> c = screen.getClass(); c != null; c = c.getSuperclass()) {
             String n = c.getSimpleName();
-            if (n.contains("GuiEditSign") || n.contains("GuiScreenBook") || n.contains("SignEdit") || n.contains("BookEdit")) return true;
+            if (n.contains("GuiEditSign") || n.contains("GuiScreenBook") || n.contains("SignEdit") || n.contains("BookEdit") || n.equals("GuiControls")) return true; // GuiControls: the next key pressed becomes the binding
         }
         for (Field f : textFields(screen.getClass())) {
             try {

@@ -11,6 +11,9 @@
 	"icon": "logo.png",
 	"environment": "client",
 	"entrypoints": {
+		"preLaunch": [
+			"com.levviata.integratedntwiki.fabric.AwtPreLaunch"
+		],
 		"client": [
 			"com.levviata.integratedntwiki.IntegratedNTWiki"
 		],
