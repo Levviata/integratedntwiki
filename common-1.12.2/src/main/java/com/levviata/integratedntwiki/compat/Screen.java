@@ -150,6 +150,11 @@ public abstract class Screen extends GuiScreen {
         int button = Mouse.getEventButton();
         int wheel = Mouse.getEventDWheel();
         int mods = GLFW.heldModifiers();
+        GLFW.inputSeen();
+        if (button >= 0 || wheel != 0) {
+            com.levviata.integratedntwiki.WikiLog.debug("1.12.2 mouse event: button={} down={} wheel={} gui=({},{}) screen={}x{} display={}x{}",
+                    button, Mouse.getEventButtonState(), wheel, x, y, width, height, mc.displayWidth, mc.displayHeight);
+        }
         if (x != lastX || y != lastY) {
             int dx = lastX == Integer.MIN_VALUE ? 0 : x - lastX, dy = lastY == Integer.MIN_VALUE ? 0 : y - lastY;
             lastX = x;
@@ -171,6 +176,7 @@ public abstract class Screen extends GuiScreen {
 
     @Override
     public final void handleKeyboardInput() throws IOException {
+        GLFW.inputSeen();
         int lwjgl = Keyboard.getEventKey();
         char ch = Keyboard.getEventCharacter();
         int key = GLFW.fromLwjgl(lwjgl), mods = GLFW.heldModifiers();

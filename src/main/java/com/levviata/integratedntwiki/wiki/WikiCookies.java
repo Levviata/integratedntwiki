@@ -16,13 +16,59 @@ import net.neoforged.fml.loading.FMLPaths;
 final class WikiCookies {
     private static final URI SITE = URI.create("https://nucleartech.wiki/");
     private static final long FALLBACK_AGE = 30L * 24 * 3600;
-    private static final Path FILE = FMLPaths.CONFIGDIR.get().resolve("integratedntwiki-cookies.txt");
+    private static final String FILE_NAME = "integratedntwiki-cookies.txt";
+    /** Login cookies live in the user's own data folder, never inside .minecraft (config/ gets shared with modpacks and bug reports). */
+    private static final Path FILE = userDataDir().resolve(FILE_NAME);
+    private static final Path LEGACY_FILE = FMLPaths.CONFIGDIR.get().resolve(FILE_NAME);
     private static final Path STATE = FMLPaths.CONFIGDIR.get().resolve("integratedntwiki-state.properties");
     private static final String NOTICE_KEY = "cacheNoticeShown";
 
     private WikiCookies() {}
 
+    /** %APPDATA% on Windows, ~/Library/Application Support on macOS, $XDG_DATA_HOME or ~/.local/share elsewhere. */
+    private static Path userDataDir() {
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        String home = System.getProperty("user.home", ".");
+        Path base;
+        if (os.contains("win")) {
+            String appData = System.getenv("APPDATA");
+            base = Path.of(appData != null && !appData.isBlank() ? appData : home);
+        } else if (os.contains("mac")) {
+            base = Path.of(home, "Library", "Application Support");
+        } else {
+            String xdg = System.getenv("XDG_DATA_HOME");
+            base = xdg != null && !xdg.isBlank() ? Path.of(xdg) : Path.of(home, ".local", "share");
+        }
+        return base.resolve("integratedntwiki");
+    }
+
+    /** One-off: a cookie file left in config/ by an older version is moved out of there (or just removed if the new one exists). */
+    private static void migrateLegacy() {
+        try {
+            if (!Files.exists(LEGACY_FILE)) return;
+            if (!Files.exists(FILE)) {
+                Files.createDirectories(FILE.getParent());
+                Files.move(LEGACY_FILE, FILE);
+                restrict(FILE);
+            } else {
+                Files.delete(LEGACY_FILE);
+            }
+        } catch (IOException | RuntimeException e) {
+            IntegratedNTWiki.LOGGER.warn("Could not move the cached wiki cookies out of the config folder", e);
+        }
+    }
+
+    /** Owner-only access where the file system supports POSIX permissions (best effort). */
+    private static void restrict(Path file) {
+        try {
+            Files.setPosixFilePermissions(file, java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"));
+        } catch (UnsupportedOperationException | IOException ignored) {
+            // Windows: the user profile folder is already private to the user
+        }
+    }
+
     static void load(CookieManager manager) {
+        migrateLegacy();
         if (!Files.exists(FILE)) return;
         try {
             for (String line : Files.readAllLines(FILE)) {
@@ -46,7 +92,9 @@ final class WikiCookies {
             lines.add(c.getName() + "\t" + c.getValue() + "\t" + age);
         }
         try {
+            Files.createDirectories(FILE.getParent());
             Files.write(FILE, lines);
+            restrict(FILE);
         } catch (IOException e) {
             IntegratedNTWiki.LOGGER.warn("Could not cache wiki cookies", e);
         }
@@ -55,6 +103,7 @@ final class WikiCookies {
     static void delete() {
         try {
             Files.deleteIfExists(FILE);
+            Files.deleteIfExists(LEGACY_FILE);
         } catch (IOException e) {
             IntegratedNTWiki.LOGGER.warn("Could not delete cached wiki cookies", e);
         }

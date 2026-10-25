@@ -74,3 +74,43 @@ tasks.matching { it.name.startsWith('spotless') && it.name.endsWith('Check') }.c
 
 // Checkstyle (GTNH conventions) is likewise for GTNH's own style; the shared sources are not edited from here.
 tasks.withType(Checkstyle).configureEach { enabled = false }
+
+// Forge 1.7.10's mod discovery (ASM 5) reads EVERY class entry of a jar, including META-INF/versions/N/**, and dies on Java 21 bytecode
+// ("Unable to read a class file correctly ... probably a corrupt zip", then the whole mod is ignored). The jvmDowngrader output is a
+// multi-release jar; the Java 8 classes at the root already run on every JVM (lwjgl3ify included), so the multi-release tree and
+// the Multi-Release manifest flag are removed from every produced jar (not -sources / -javadoc).
+tasks.register('stripMultiRelease') {
+    description = 'Removes META-INF/versions/** and Multi-Release from the built jars so ASM 5 (FML) can read them'
+    doLast {
+        def libs = layout.buildDirectory.dir('libs').get().asFile
+        (libs.listFiles() ?: new File[0]).findAll {
+            it.name.endsWith('.jar') && !it.name.endsWith('-sources.jar') && !it.name.endsWith('-javadoc.jar')
+        }.each { File jar ->
+            def tmp = new File(jar.parentFile, jar.name + '.tmp')
+            int removed = 0
+            new java.util.zip.ZipFile(jar).withCloseable { zin ->
+                new java.util.zip.ZipOutputStream(new FileOutputStream(tmp)).withCloseable { zout ->
+                    zin.entries().each { entry ->
+                        if (entry.name.startsWith('META-INF/versions/')) { removed++; return }
+                        def out = new java.util.zip.ZipEntry(entry.name)
+                        out.time = entry.time
+                        zout.putNextEntry(out)
+                        if (!entry.isDirectory()) {
+                            def bytes = zin.getInputStream(entry).bytes
+                            if (entry.name == 'META-INF/MANIFEST.MF') {
+                                def text = new String(bytes, 'UTF-8').readLines().findAll { !it.toLowerCase().startsWith('multi-release:') }.join('\r\n') + '\r\n'
+                                bytes = text.getBytes('UTF-8')
+                            }
+                            zout.write(bytes)
+                        }
+                        zout.closeEntry()
+                    }
+                }
+            }
+            java.nio.file.Files.move(tmp.toPath(), jar.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            println "stripMultiRelease: ${jar.name}: removed ${removed} META-INF/versions entries"
+        }
+    }
+}
+tasks.matching { it.name in ['jar', 'reobfJar', 'shadowJar', 'devJar'] }.configureEach { finalizedBy 'stripMultiRelease' }
+tasks.named('build') { finalizedBy 'stripMultiRelease' }

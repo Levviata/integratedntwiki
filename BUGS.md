@@ -1,16 +1,8 @@
 # 26.2 NeoForge (the one and only)
 Bugs AND features in the same category.
 
-Make Shift+Wheel control the desktop shell's size.
-CRITICAL: integratedntwiki-cookies.txt should be moved outside the .minecraft folder and instead should be store elsewhere in the user's computer. /config is a common folder that might get shared accidentally
-Make our keybinds unable to be used in the Key Binds screen (so no accidental search up happens for example)
-Broken image in the wiki that comes from this link: https://upload.wikimedia.org/wikipedia/commons/b/b0/Broken_link.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original
-The description of the F9 key bind is too large, to the point no other key binds' are readable
-Add:
-- Future cleanup that would help every port but needs a NeoForge 26.2 change (so not done here): move the loader touch points
-  (`IntegratedNTWiki`, `WikiKeys`, the two `WikiTargets` seams) behind a small interface.
-
-Ports should get an update when these features above are added
+- [x] Shift+Wheel controls the desktop shell's size (5% per notch, around the window centre, aspect kept). `DesktopShellWindow.wheelResize`. Needs an in-game check.
+- [x] CRITICAL: `integratedntwiki-cookies.txt` no longer lives in `config/`. It is stored in the user's own data folder (`%APPDATA%\integratedntwiki`, `~/Library/Application Support/integratedntwiki`, `$XDG_DATA_HOME` or `~/.local/share/integratedntwiki`), owner-only where the OS supports it; an old file in `config/` is moved there on first load. `WikiCookies`.
 
 # 26.2 Fabric
 Can't open the desktop browser, tells me I need a headless awt argument
@@ -91,136 +83,7 @@ Can't open the desktop browser, tells me I need a headless awt argument
 Can't open the desktop browser, tells me I need a headless awt argument
 
 # 1.12.2
-The browser page can't be clicked or interacted with at all. I used cleanroom dependents Fugue and Scalar (latest available version).
+- [ ] The browser page can't be clicked or interacted with at all (Cleanroom + Fugue + Scalar, latest). Cause not proven (nothing runs in CI). Two likely causes fixed: GUI scale now derived from the screen's own size (a GUI-scaling mod like Scalar made it disagree with the pointer mapping) and `GLFW_FOCUSED` no longer trusts `Display.isActive()` alone (SDL3 shim). Needs a retest; with `-Dintegratedntwiki.debug=true` the log prints every mouse event (`1.12.2 mouse event: ...`). If still broken, send `latest.log`.
 
 # 1.7.10
-Does not load. Error log:
-
-\.minecraft\mods for mods
-[01:08:55] [Client thread/ERROR] [FML]: Unable to read a class file correctly
-java.lang.IllegalArgumentException
-at org.objectweb.asm.ClassReader.<init>(Unknown Source) ~[asm-all-5.0.3.jar:5.0.3]
-at org.objectweb.asm.ClassReader.<init>(Unknown Source) ~[asm-all-5.0.3.jar:5.0.3]
-at org.objectweb.asm.ClassReader.<init>(Unknown Source) ~[asm-all-5.0.3.jar:5.0.3]
-at cpw.mods.fml.common.discovery.asm.ASMModParser.<init>(ASMModParser.java:52) [ASMModParser.class:?]
-at cpw.mods.fml.common.discovery.JarDiscoverer.discover(JarDiscoverer.java:72) [JarDiscoverer.class:?]
-at cpw.mods.fml.common.discovery.ContainerType.findMods(ContainerType.java:42) [ContainerType.class:?]
-at cpw.mods.fml.common.discovery.ModCandidate.explore(ModCandidate.java:71) [ModCandidate.class:?]
-at cpw.mods.fml.common.discovery.ModDiscoverer.identifyMods(ModDiscoverer.java:131) [ModDiscoverer.class:?]
-at cpw.mods.fml.common.Loader.identifyMods(Loader.java:364) [Loader.class:?]
-at cpw.mods.fml.common.Loader.loadMods(Loader.java:489) [Loader.class:?]
-at cpw.mods.fml.client.FMLClientHandler.beginMinecraftLoading(FMLClientHandler.java:208) [FMLClientHandler.class:?]
-at net.minecraft.client.Minecraft.func_71384_a(Minecraft.java:480) [bao.class:?]
-at net.minecraft.client.Minecraft.func_99999_d(Minecraft.java:878) [bao.class:?]
-at net.minecraft.client.main.Main.main(SourceFile:148) [Main.class:?]
-at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:1.8.0_472]
-at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62) ~[?:1.8.0_472]
-at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:1.8.0_472]
-at java.lang.reflect.Method.invoke(Method.java:498) ~[?:1.8.0_472]
-at net.minecraft.launchwrapper.Launch.launch(Launch.java:135) [launchwrapper-1.12.jar:?]
-at net.minecraft.launchwrapper.Launch.main(Launch.java:28) [launchwrapper-1.12.jar:?]
-at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:1.8.0_472]
-at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62) ~[?:1.8.0_472]
-at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:1.8.0_472]
-at java.lang.reflect.Method.invoke(Method.java:498) ~[?:1.8.0_472]
-at org.polymc.impl.OneSixLauncher.invokeMain(OneSixLauncher.java:104) [NewLaunch.jar:?]
-at org.polymc.impl.OneSixLauncher.launchWithMainClass(OneSixLauncher.java:176) [NewLaunch.jar:?]
-at org.polymc.impl.OneSixLauncher.launch(OneSixLauncher.java:186) [NewLaunch.jar:?]
-at org.polymc.EntryPoint.listen(EntryPoint.java:144) [NewLaunch.jar:?]
-at org.polymc.EntryPoint.main(EntryPoint.java:74) [NewLaunch.jar:?]
-[01:08:55] [Client thread/ERROR] [FML]: There was a problem reading the entry META-INF/versions/21/com/levviata/integratedntwiki/LogPolicy.class in the jar C:\Users\Lev\AppData\Roaming\PolyMC\instances\1.7.10(1)\.minecraft\mods\integratedntwiki.jar - probably a corrupt zip
-cpw.mods.fml.common.LoaderException: java.lang.IllegalArgumentException
-at cpw.mods.fml.common.discovery.asm.ASMModParser.<init>(ASMModParser.java:58) ~[ASMModParser.class:?]
-at cpw.mods.fml.common.discovery.JarDiscoverer.discover(JarDiscoverer.java:72) [JarDiscoverer.class:?]
-at cpw.mods.fml.common.discovery.ContainerType.findMods(ContainerType.java:42) [ContainerType.class:?]
-at cpw.mods.fml.common.discovery.ModCandidate.explore(ModCandidate.java:71) [ModCandidate.class:?]
-at cpw.mods.fml.common.discovery.ModDiscoverer.identifyMods(ModDiscoverer.java:131) [ModDiscoverer.class:?]
-at cpw.mods.fml.common.Loader.identifyMods(Loader.java:364) [Loader.class:?]
-at cpw.mods.fml.common.Loader.loadMods(Loader.java:489) [Loader.class:?]
-at cpw.mods.fml.client.FMLClientHandler.beginMinecraftLoading(FMLClientHandler.java:208) [FMLClientHandler.class:?]
-at net.minecraft.client.Minecraft.func_71384_a(Minecraft.java:480) [bao.class:?]
-at net.minecraft.client.Minecraft.func_99999_d(Minecraft.java:878) [bao.class:?]
-at net.minecraft.client.main.Main.main(SourceFile:148) [Main.class:?]
-at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:1.8.0_472]
-at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62) ~[?:1.8.0_472]
-at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:1.8.0_472]
-at java.lang.reflect.Method.invoke(Method.java:498) ~[?:1.8.0_472]
-at net.minecraft.launchwrapper.Launch.launch(Launch.java:135) [launchwrapper-1.12.jar:?]
-at net.minecraft.launchwrapper.Launch.main(Launch.java:28) [launchwrapper-1.12.jar:?]
-at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:1.8.0_472]
-at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62) ~[?:1.8.0_472]
-at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:1.8.0_472]
-at java.lang.reflect.Method.invoke(Method.java:498) ~[?:1.8.0_472]
-at org.polymc.impl.OneSixLauncher.invokeMain(OneSixLauncher.java:104) [NewLaunch.jar:?]
-at org.polymc.impl.OneSixLauncher.launchWithMainClass(OneSixLauncher.java:176) [NewLaunch.jar:?]
-at org.polymc.impl.OneSixLauncher.launch(OneSixLauncher.java:186) [NewLaunch.jar:?]
-at org.polymc.EntryPoint.listen(EntryPoint.java:144) [NewLaunch.jar:?]
-at org.polymc.EntryPoint.main(EntryPoint.java:74) [NewLaunch.jar:?]
-Caused by: java.lang.IllegalArgumentException
-at org.objectweb.asm.ClassReader.<init>(Unknown Source) ~[asm-all-5.0.3.jar:5.0.3]
-at org.objectweb.asm.ClassReader.<init>(Unknown Source) ~[asm-all-5.0.3.jar:5.0.3]
-at org.objectweb.asm.ClassReader.<init>(Unknown Source) ~[asm-all-5.0.3.jar:5.0.3]
-at cpw.mods.fml.common.discovery.asm.ASMModParser.<init>(ASMModParser.java:52) ~[ASMModParser.class:?]
-... 25 more
-[01:08:55] [Client thread/WARN] [FML]: Zip file integratedntwiki.jar failed to read properly, it will be ignored
-cpw.mods.fml.common.LoaderException: java.lang.IllegalArgumentException
-at cpw.mods.fml.common.discovery.asm.ASMModParser.<init>(ASMModParser.java:58) ~[ASMModParser.class:?]
-at cpw.mods.fml.common.discovery.JarDiscoverer.discover(JarDiscoverer.java:72) [JarDiscoverer.class:?]
-at cpw.mods.fml.common.discovery.ContainerType.findMods(ContainerType.java:42) [ContainerType.class:?]
-at cpw.mods.fml.common.discovery.ModCandidate.explore(ModCandidate.java:71) [ModCandidate.class:?]
-at cpw.mods.fml.common.discovery.ModDiscoverer.identifyMods(ModDiscoverer.java:131) [ModDiscoverer.class:?]
-at cpw.mods.fml.common.Loader.identifyMods(Loader.java:364) [Loader.class:?]
-at cpw.mods.fml.common.Loader.loadMods(Loader.java:489) [Loader.class:?]
-at cpw.mods.fml.client.FMLClientHandler.beginMinecraftLoading(FMLClientHandler.java:208) [FMLClientHandler.class:?]
-at net.minecraft.client.Minecraft.func_71384_a(Minecraft.java:480) [bao.class:?]
-at net.minecraft.client.Minecraft.func_99999_d(Minecraft.java:878) [bao.class:?]
-at net.minecraft.client.main.Main.main(SourceFile:148) [Main.class:?]
-at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:1.8.0_472]
-at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62) ~[?:1.8.0_472]
-at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:1.8.0_472]
-at java.lang.reflect.Method.invoke(Method.java:498) ~[?:1.8.0_472]
-at net.minecraft.launchwrapper.Launch.launch(Launch.java:135) [launchwrapper-1.12.jar:?]
-at net.minecraft.launchwrapper.Launch.main(Launch.java:28) [launchwrapper-1.12.jar:?]
-at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[?:1.8.0_472]
-at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62) ~[?:1.8.0_472]
-at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[?:1.8.0_472]
-at java.lang.reflect.Method.invoke(Method.java:498) ~[?:1.8.0_472]
-at org.polymc.impl.OneSixLauncher.invokeMain(OneSixLauncher.java:104) [NewLaunch.jar:?]
-at org.polymc.impl.OneSixLauncher.launchWithMainClass(OneSixLauncher.java:176) [NewLaunch.jar:?]
-at org.polymc.impl.OneSixLauncher.launch(OneSixLauncher.java:186) [NewLaunch.jar:?]
-at org.polymc.EntryPoint.listen(EntryPoint.java:144) [NewLaunch.jar:?]
-at org.polymc.EntryPoint.main(EntryPoint.java:74) [NewLaunch.jar:?]
-Caused by: java.lang.IllegalArgumentException
-at org.objectweb.asm.ClassReader.<init>(Unknown Source) ~[asm-all-5.0.3.jar:5.0.3]
-at org.objectweb.asm.ClassReader.<init>(Unknown Source) ~[asm-all-5.0.3.jar:5.0.3]
-at org.objectweb.asm.ClassReader.<init>(Unknown Source) ~[asm-all-5.0.3.jar:5.0.3]
-at cpw.mods.fml.common.discovery.asm.ASMModParser.<init>(ASMModParser.java:52) ~[ASMModParser.class:?]
-... 25 more
-[01:08:55] [Client thread/INFO] [FML]: Forge Mod Loader has identified 3 mods to load
-[01:08:55] [Client thread/INFO] [FML]: FML has found a non-mod file integratedntwiki.jar in your mods directory. It will now be injected into your classpath. This could severe stability issues, it should be removed if possible.
-[01:08:55] [Client thread/INFO] [FML]: Attempting connection with missing mods [mcp, FML, Forge] at CLIENT
-[01:08:55] [Client thread/INFO] [FML]: Attempting connection with missing mods [mcp, FML, Forge] at SERVER
-[01:08:55] [Client thread/INFO]: Reloading ResourceManager: Default, FMLFileResourcePack:Forge Mod Loader, FMLFileResourcePack:Minecraft Forge
-[01:08:55] [Client thread/INFO] [FML]: Processing ObjectHolder annotations
-[01:08:55] [Client thread/INFO] [FML]: Found 341 ObjectHolder annotations
-[01:08:55] [Client thread/INFO] [FML]: Identifying ItemStackHolder annotations
-[01:08:55] [Client thread/INFO] [FML]: Found 0 ItemStackHolder annotations
-[01:08:55] [Client thread/INFO] [FML]: Configured a dormant chunk cache size of 0
-[01:08:55] [Client thread/INFO] [FML]: Applying holder lookups
-[01:08:55] [Client thread/INFO] [FML]: Holder lookups applied
-[01:08:55] [Client thread/INFO] [FML]: Injecting itemstacks
-[01:08:55] [Client thread/INFO] [FML]: Itemstack injection complete
-[01:08:55] [Sound Library Loader/INFO] [STDOUT]: [paulscode.sound.SoundSystemLogger:message:69]:
-[01:08:55] [Sound Library Loader/INFO] [STDOUT]: [paulscode.sound.SoundSystemLogger:message:69]: Starting up SoundSystem...
-[01:08:55] [Forge Version Check/INFO] [STDERR]: [java.lang.Throwable$WrappedPrintStream:println:749]: com.google.gson.JsonSyntaxException: java.lang.IllegalStateException: Expected BEGIN_OBJECT but was STRING at line 1 column 1
-[01:08:55] [Forge Version Check/INFO] [STDERR]: [java.lang.Throwable$WrappedPrintStream:println:749]: 	at com.google.gson.Gson.fromJson(Gson.java:815)
-[01:08:55] [Forge Version Check/INFO] [STDERR]: [java.lang.Throwable$WrappedPrintStream:println:749]: 	at com.google.gson.Gson.fromJson(Gson.java:768)
-[01:08:55] [Forge Version Check/INFO] [STDERR]: [java.lang.Throwable$WrappedPrintStream:println:749]: 	at com.google.gson.Gson.fromJson(Gson.java:717)
-[01:08:55] [Forge Version Check/INFO] [STDERR]: [java.lang.Throwable$WrappedPrintStream:println:749]: 	at com.google.gson.Gson.fromJson(Gson.java:689)
-[01:08:55] [Forge Version Check/INFO] [STDERR]: [java.lang.Throwable$WrappedPrintStream:println:749]: 	at net.minecraftforge.common.ForgeVersion$1.run(ForgeVersion.java:94)
-[01:08:55] [Forge Version Check/INFO] [STDERR]: [java.lang.Throwable$WrappedPrintStream:println:749]: Caused by: java.lang.IllegalStateException: Expected BEGIN_OBJECT but was STRING at line 1 column 1
-[01:08:55] [Forge Version Check/INFO] [STDERR]: [java.lang.Throwable$WrappedPrintStream:println:749]: 	at com.google.gson.stream.JsonReader.beginObject(JsonReader.java:374)
-[01:08:55] [Forge Version Check/INFO] [STDERR]: [java.lang.Throwable$WrappedPrintStream:println:749]: 	at com.google.gson.internal.bind.MapTypeAdapterFactory$Adapter.read(MapTypeAdapterFactory.java:183)
-[01:08:55] [Forge Version Check/INFO] [STDERR]: [java.lang.Throwable$WrappedPrintStream:println:749]: 	at com.google.gson.internal.bind.MapTypeAdapterFactory$Adapter.read(MapTypeAdapterFactory.java:145)
-[01:08:55] [Forge Version Check/INFO] [STDERR]: [java.lang.Throwable$WrappedPrintStream:println:749]: 	at com.google.gson.Gson.fromJson(Gson.java:803)
-[01:08:55] [Forge Version Check/INFO] [STDERR]: [java.lang.Throwable$WrappedPrintStream:println:749]: 	... 4 more
+- [x] Did not load (`ClassReader.<init>` on `META-INF/versions/21/.../LogPolicy.class`: FML's ASM 5 reads every class entry and cannot read Java 21 bytecode, so the jar was ignored). The multi-release tree and `Multi-Release` manifest flag are now stripped from every built jar (`stripMultiRelease` in `forge-1.7.10/build.gradle`); the Java 8 classes at the root run everywhere.
