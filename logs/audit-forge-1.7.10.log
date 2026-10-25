@@ -1,19 +1,18 @@
-total 5380
-drwxr-xr-x  2 runner runner    4096 Oct 25 09:40 .
-drwxr-xr-x 15 runner runner    4096 Oct 25 09:40 ..
--rw-r--r--  1 runner runner 1390126 Oct 25 09:40 integratedntwiki-2b3d1e2-master+2b3d1e2150-dirty-dev.jar
--rw-r--r--  1 runner runner 1330319 Oct 25 09:40 integratedntwiki-2b3d1e2-master+2b3d1e2150-dirty-downgraded.jar
--rw-r--r--  1 runner runner  804658 Oct 25 09:40 integratedntwiki-2b3d1e2-master+2b3d1e2150-dirty-predowngrade.jar
--rw-r--r--  1 runner runner  563694 Oct 25 09:40 integratedntwiki-2b3d1e2-master+2b3d1e2150-dirty-sources.jar
--rw-r--r--  1 runner runner 1402630 Oct 25 09:40 integratedntwiki-2b3d1e2-master+2b3d1e2150-dirty.jar
+total 3964
+drwxr-xr-x  2 runner runner   4096 Oct 25 09:49 .
+drwxr-xr-x 15 runner runner   4096 Oct 25 09:49 ..
+-rw-r--r--  1 runner runner 908984 Oct 25 09:49 integratedntwiki-ab24077-git+ab24077c10-dirty-dev.jar
+-rw-r--r--  1 runner runner 847877 Oct 25 09:49 integratedntwiki-ab24077-git+ab24077c10-dirty-downgraded.jar
+-rw-r--r--  1 runner runner 812995 Oct 25 09:49 integratedntwiki-ab24077-git+ab24077c10-dirty-predowngrade.jar
+-rw-r--r--  1 runner runner 565170 Oct 25 09:49 integratedntwiki-ab24077-git+ab24077c10-dirty-sources.jar
+-rw-r--r--  1 runner runner 909131 Oct 25 09:49 integratedntwiki-ab24077-git+ab24077c10-dirty.jar
 
-######## forge-1.7.10/build/libs/integratedntwiki-2b3d1e2-master+2b3d1e2150-dirty-dev.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-2b3d1e2-master+2b3d1e2150-dirty-dev.jar (1.4M)
+######## forge-1.7.10/build/libs/integratedntwiki-ab24077-git+ab24077c10-dirty-dev.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-ab24077-git+ab24077c10-dirty-dev.jar (888K)
 == major versions (count per version, main tree)
       2 51
     427 52
 == multi-release trees
-21
 == classes (main tree) referencing java/net/http
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandler.class
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodySubscribers.class
@@ -124,29 +123,13 @@ Z()Lintegratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClie
 integratedntwiki/xyz/wagyourtail
 integratedntwiki/xyz/wagyourtail/jvmdg
 == multi-release version 21 tree (package counts)
-     51 META-INF/versions/21/com/levviata/integratedntwiki/shell
-     30 META-INF/versions/21/com/levviata/integratedntwiki/shell/desktop
-     25 META-INF/versions/21/com/levviata/integratedntwiki/mcef
-     21 META-INF/versions/21/com/levviata/integratedntwiki/compat
-     16 META-INF/versions/21/com/levviata/integratedntwiki/browser
-     15 META-INF/versions/21/org/cef/handler
-     13 META-INF/versions/21/org/cef
-     12 META-INF/versions/21/org/cef/network
-     12 META-INF/versions/21/org/cef/callback
-      9 META-INF/versions/21/net/neoforged/neoforge/common
-      8 META-INF/versions/21/com/levviata/integratedntwiki/wiki
-      5 META-INF/versions/21/org/cef/misc
-      5 META-INF/versions/21/com/levviata/integratedntwiki/desktop
-      5 META-INF/versions/21/com/levviata/integratedntwiki/client/screen
-      4 META-INF/versions/21/org/cef/browser
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-2b3d1e2-master+2b3d1e2150-dirty-downgraded.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-2b3d1e2-master+2b3d1e2150-dirty-downgraded.jar (1.3M)
+######## forge-1.7.10/build/libs/integratedntwiki-ab24077-git+ab24077c10-dirty-downgraded.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-ab24077-git+ab24077c10-dirty-downgraded.jar (832K)
 == major versions (count per version, main tree)
     382 52
 == multi-release trees
-21
 == classes (main tree) referencing java/net/http
 == classes (main tree) referencing java/lang/foreign
 == classes (main tree) referencing java/lang/invoke/VarHandle
@@ -222,25 +205,10 @@ ULxyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse<Ljava/lang/Str
 Web error: HTTP 
 == any class path containing jvmdg/wagyourtail/stub
 == multi-release version 21 tree (package counts)
-     51 META-INF/versions/21/com/levviata/integratedntwiki/shell
-     30 META-INF/versions/21/com/levviata/integratedntwiki/shell/desktop
-     25 META-INF/versions/21/com/levviata/integratedntwiki/mcef
-     21 META-INF/versions/21/com/levviata/integratedntwiki/compat
-     16 META-INF/versions/21/com/levviata/integratedntwiki/browser
-     15 META-INF/versions/21/org/cef/handler
-     13 META-INF/versions/21/org/cef
-     12 META-INF/versions/21/org/cef/network
-     12 META-INF/versions/21/org/cef/callback
-      9 META-INF/versions/21/net/neoforged/neoforge/common
-      8 META-INF/versions/21/com/levviata/integratedntwiki/wiki
-      5 META-INF/versions/21/org/cef/misc
-      5 META-INF/versions/21/com/levviata/integratedntwiki/desktop
-      5 META-INF/versions/21/com/levviata/integratedntwiki/client/screen
-      4 META-INF/versions/21/org/cef/browser
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-2b3d1e2-master+2b3d1e2150-dirty-predowngrade.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-2b3d1e2-master+2b3d1e2150-dirty-predowngrade.jar (788K)
+######## forge-1.7.10/build/libs/integratedntwiki-ab24077-git+ab24077c10-dirty-predowngrade.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-ab24077-git+ab24077c10-dirty-predowngrade.jar (796K)
 == major versions (count per version, main tree)
     382 69
 == multi-release trees
@@ -382,13 +350,12 @@ Web error: HTTP
 == multi-release version 21 tree (package counts)
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-2b3d1e2-master+2b3d1e2150-dirty.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-2b3d1e2-master+2b3d1e2150-dirty.jar (1.4M)
+######## forge-1.7.10/build/libs/integratedntwiki-ab24077-git+ab24077c10-dirty.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-ab24077-git+ab24077c10-dirty.jar (888K)
 == major versions (count per version, main tree)
       2 51
     427 52
 == multi-release trees
-21
 == classes (main tree) referencing java/net/http
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandler.class
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodySubscribers.class
@@ -499,19 +466,4 @@ Z()Lintegratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClie
 integratedntwiki/xyz/wagyourtail
 integratedntwiki/xyz/wagyourtail/jvmdg
 == multi-release version 21 tree (package counts)
-     51 META-INF/versions/21/com/levviata/integratedntwiki/shell
-     30 META-INF/versions/21/com/levviata/integratedntwiki/shell/desktop
-     25 META-INF/versions/21/com/levviata/integratedntwiki/mcef
-     21 META-INF/versions/21/com/levviata/integratedntwiki/compat
-     16 META-INF/versions/21/com/levviata/integratedntwiki/browser
-     15 META-INF/versions/21/org/cef/handler
-     13 META-INF/versions/21/org/cef
-     12 META-INF/versions/21/org/cef/network
-     12 META-INF/versions/21/org/cef/callback
-      9 META-INF/versions/21/net/neoforged/neoforge/common
-      8 META-INF/versions/21/com/levviata/integratedntwiki/wiki
-      5 META-INF/versions/21/org/cef/misc
-      5 META-INF/versions/21/com/levviata/integratedntwiki/desktop
-      5 META-INF/versions/21/com/levviata/integratedntwiki/client/screen
-      4 META-INF/versions/21/org/cef/browser
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
