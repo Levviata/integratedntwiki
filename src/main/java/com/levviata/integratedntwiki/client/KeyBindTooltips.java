@@ -6,7 +6,6 @@ import java.lang.reflect.Field;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
@@ -38,9 +37,13 @@ public final class KeyBindTooltips {
             Object row = null;
             for (GuiEventListener child : screen.children()) {
                 if (!(child instanceof ContainerObjectSelectionList<?> list) || !list.isMouseOver(mx, my)) continue;
-                for (Object entry : list.children()) {
-                    row = rowAt((ContainerObjectSelectionList.Entry<?>) entry, my);
-                    if (row != null) { mapping = mappingOf(entry); break; }
+                // The entry's own rectangle is kept current for every entry; its buttons only move when it is drawn, so an entry scrolled
+                // out of view keeps the buttons' old positions and would match the wrong row.
+                for (ContainerObjectSelectionList.Entry<?> entry : list.children()) {
+                    if (!entry.isMouseOver(mx, my)) continue;
+                    row = entry;
+                    mapping = mappingOf(entry);
+                    break;
                 }
             }
             if (mapping == null || !mapping.getName().startsWith(ControlList.MOD_PREFIX)) { hoveredRow = null; return; }
@@ -55,14 +58,6 @@ public final class KeyBindTooltips {
             hoveredRow = null; // an unexpected screen layout: no tooltip, never a crash in the render loop
             if (!reported) { reported = true; com.levviata.integratedntwiki.WikiLog.warn("Key Binds tooltips are off: {}", e.toString()); }
         }
-    }
-
-    /** The row's own widget (its key or reset button) when the pointer is in that widget's row, else null. */
-    private static Object rowAt(ContainerObjectSelectionList.Entry<?> entry, int my) {
-        for (GuiEventListener c : entry.children()) {
-            if (c instanceof AbstractWidget w && my >= w.getY() && my < w.getY() + w.getHeight()) return w;
-        }
-        return null;
     }
 
     private static KeyMapping mappingOf(Object entry) throws ReflectiveOperationException {
