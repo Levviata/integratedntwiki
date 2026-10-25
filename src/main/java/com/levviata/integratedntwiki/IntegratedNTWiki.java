@@ -3,6 +3,8 @@ package com.levviata.integratedntwiki;
 import com.levviata.integratedntwiki.client.WikiEvents;
 import com.levviata.integratedntwiki.client.WikiKeys;
 import com.levviata.integratedntwiki.config.WikiConfig;
+import com.levviata.integratedntwiki.shell.desktop.AwtDiagnostics;
+import com.levviata.integratedntwiki.shell.desktop.AwtMonitors;
 import com.mojang.logging.LogUtils;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -21,7 +23,14 @@ public class IntegratedNTWiki {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public IntegratedNTWiki(IEventBus modBus, ModContainer container) {
-        com.levviata.integratedntwiki.shell.desktop.AwtMonitors.allowDesktop(); // before any AWT class is touched (pop-out window needs it)
+        // Read-only facts first (no AWT class is loaded by them), then the override, then AWT's answer: see AwtDiagnostics.
+        String launch = AwtDiagnostics.launchArgument(AwtDiagnostics.jvmArguments());
+        String atConstructor = System.getProperty(AwtDiagnostics.PROPERTY);
+        AwtMonitors.allowDesktop(); // before any AWT class is touched (pop-out window needs it)
+        AwtDiagnostics.Report awt = AwtDiagnostics.report(launch, atConstructor, System.getProperty(AwtDiagnostics.PROPERTY),
+                AwtMonitors.available(), AwtDiagnostics.isMac());
+        if (awt.problem()) WikiLog.warn("{}", awt.text());
+        else WikiLog.info("{}", awt.text());
         container.registerConfig(ModConfig.Type.CLIENT, WikiConfig.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener(WikiKeys::register);
