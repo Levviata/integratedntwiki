@@ -9,7 +9,7 @@
 // Seams for every 1.20.1 target (Minecraft-version common layer). [from, to, expected number of matches over all staged files]
 ext.integratedntwikiCommonSeams = [
     // 26.x input / graphics / identifier types -> 1.20.1 stand-ins in com.levviata.integratedntwiki.compat
-    [from: 'import net.minecraft.client.gui.GuiGraphicsExtractor;', to: 'import com.levviata.integratedntwiki.compat.GuiGraphicsExtractor;', count: 3],
+    [from: 'import net.minecraft.client.gui.GuiGraphicsExtractor;', to: 'import com.levviata.integratedntwiki.compat.GuiGraphicsExtractor;', count: 4],
     [from: 'import net.minecraft.client.input.KeyEvent;',            to: 'import com.levviata.integratedntwiki.compat.KeyEvent;',            count: 3],
     [from: 'import net.minecraft.client.input.MouseButtonEvent;',    to: 'import com.levviata.integratedntwiki.compat.MouseButtonEvent;',    count: 2],
     [from: 'import net.minecraft.client.input.CharacterEvent;',      to: 'import com.levviata.integratedntwiki.compat.CharacterEvent;',      count: 3],
@@ -35,7 +35,6 @@ ext.integratedntwikiCommonSeams = [
 
 // Shared classes replaced for every 1.20.1 target (the replacements live in common-1.20.1/src/main/java).
 ext.integratedntwikiCommonReplaced = [
-    'com/levviata/integratedntwiki/client/KeyBindTooltips.java', // NeoForge-only: needs ScreenEvent.Render (no shim / older API here); nothing replaces it
     'com/levviata/integratedntwiki/mcef/MCEFRenderer.java',
     'com/levviata/integratedntwiki/shell/desktop/GlobalHotkey.java',
 ]
