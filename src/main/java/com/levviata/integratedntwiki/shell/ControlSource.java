@@ -26,9 +26,31 @@ public final class ControlSource {
         return ControlList.build(read(mc), Shortcuts.describe(BrowserSession.maxTabs()), labels());
     }
 
+    /** The one place that reads the game's registered mappings. */
+    private static KeyMapping[] allMappings(Minecraft mc) {
+        return mc.options.keyMappings;
+    }
+
+    /**
+     * Rebinds one of the mod's mappings, like the game's Key Binds screen does (the rules are {@link KeyRebind}'s). Call on the game thread.
+     *
+     * @param id       the mapping's name ({@link ControlList.Line#id()})
+     * @param glfwKey  the new key, or -1 to unbind
+     * @param mods     GLFW modifier bits held with it
+     * @return false when no such mapping is registered
+     */
+    public static boolean rebind(Minecraft mc, String id, int glfwKey, int mods) {
+        for (KeyMapping m : allMappings(mc)) {
+            if (!m.getName().equals(id) || !m.getName().startsWith(ControlList.MOD_PREFIX)) continue;
+            com.levviata.integratedntwiki.client.WikiKeys.rebind(m, glfwKey, mods);
+            return true;
+        }
+        return false;
+    }
+
     public static List<ControlList.Entry> read(Minecraft mc) {
         List<ControlList.Entry> out = new ArrayList<>();
-        KeyMapping[] all = mc.options.keyMappings;
+        KeyMapping[] all = allMappings(mc);
         for (KeyMapping m : all) {
             if (!m.getName().startsWith(ControlList.MOD_PREFIX)) continue;
             List<String> clashes = new ArrayList<>();
@@ -37,7 +59,10 @@ public final class ControlSource {
                     if (o != m && !o.isUnbound() && m.same(o)) clashes.add(Component.translatable(o.getName()).getString());
                 }
             }
-            out.add(new ControlList.Entry(m.getName(), Component.translatable(m.getName()).getString(),
+            // the "(see controls menu)" wording is for the game's Key Binds screen; in this menu itself the plain name reads better
+            String label = m.getName().endsWith(ControlList.CONTROLS_SUFFIX)
+                    ? m.getName().substring(0, m.getName().length() - ControlList.CONTROLS_SUFFIX.length()) : m.getName();
+            out.add(new ControlList.Entry(m.getName(), Component.translatable(label).getString(),
                     com.levviata.integratedntwiki.client.WikiKeys.keyText(m), m.isUnbound(), clashes));
         }
         out.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));

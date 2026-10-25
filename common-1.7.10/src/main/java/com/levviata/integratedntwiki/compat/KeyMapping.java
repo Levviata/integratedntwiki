@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import com.levviata.integratedntwiki.shell.KeyChordStore;
 import net.minecraft.client.settings.KeyBinding;
 import org.lwjgl.input.Keyboard;
 
@@ -16,6 +17,13 @@ import org.lwjgl.input.Keyboard;
 public final class KeyMapping {
     private static final Map<KeyBinding, KeyMapping> CACHE = new WeakHashMap<>();
     private static final List<KeyMapping> CHORDS = new ArrayList<>();
+    /** Chords set from the browser's Controls menu (1.7.10 bindings hold a key only); created on first use. */
+    private static KeyChordStore store;
+
+    private static synchronized KeyChordStore store() {
+        if (store == null) store = new KeyChordStore(net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().resolve("integratedntwiki-keychords.properties"));
+        return store;
+    }
 
     private final KeyBinding binding;
     private final int modifiers;
@@ -50,9 +58,21 @@ public final class KeyMapping {
         return binding.getKeyCode() == 0;
     }
 
-    /** The chord in force: the default one while the key is still the default key, none after a rebind. */
+    /** The chord in force: the one set in the Controls menu for the current key, else the default one while the key is still the default key. */
     public int modifierMask() {
-        return binding.getKeyCode() == binding.getKeyCodeDefault() ? modifiers : 0;
+        if (isUnbound()) return 0;
+        return store().mods(getName(), GLFW.fromLwjgl(binding.getKeyCode()), GLFW.fromLwjgl(binding.getKeyCodeDefault()), modifiers);
+    }
+
+    /**
+     * Rebinds from the browser's Controls menu: the game gets the key (and saves it), the chord is remembered here (1.7.10 key
+     * bindings carry no modifier). Call on the game thread. {@code glfwKey} -1 unbinds.
+     */
+    public void rebind(int glfwKey, int mods) {
+        binding.setKeyCode(glfwKey < 0 ? 0 : GLFW.toLwjgl(glfwKey));
+        KeyBinding.resetKeyBindingArrayAndHash();
+        net.minecraft.client.Minecraft.getMinecraft().gameSettings.saveOptions();
+        if (glfwKey >= 0) store().set(getName(), glfwKey, mods);
     }
 
     /** True when {@code other} is on the same key with the same chord. */

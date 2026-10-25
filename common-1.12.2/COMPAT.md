@@ -61,3 +61,6 @@ The shared code speaks GLFW key codes, so `compat.GLFW` carries the constants it
 
 CI compiles and packages this target; nothing was run in game (no Minecraft here). In particular unverified at runtime: SDL3/LWJGL 2 key translation, the scissor mapping, cursor creation, the Chromium texture upload through
 `DynamicTexture`, JEI hover reads, and the lang conversion.
+
+## java-cef's native GLFW lookup (`org.lwjgl.glfw.GLFW`)
+java-cef's native mouse code looks the class `org.lwjgl.glfw.GLFW` up by name (log: `ClassNotFoundException: org.lwjgl.glfw.GLFW` from `CefBrowser_N.N_SendMouseEvent`), and Cleanroom ships no GLFW. `org/lwjgl/glfw/GLFW.java` is a final subclass of `compat.GLFW` (so it carries the same constants and methods; JNI member lookups search superclasses). Forge 1.7.10 stages the same file.

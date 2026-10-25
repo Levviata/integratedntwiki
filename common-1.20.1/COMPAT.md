@@ -30,7 +30,7 @@ Common: import swaps to `compat.*` (`GuiGraphicsExtractor`, `KeyEvent`, `MouseBu
 `extends Screen` -> `ScreenBridge` (2), `parent.extractRenderState(..)` -> `ScreenBridge.renderParent` (1; phase 11 removed the browser screen's parent redraw), `.gui.screen()` (7) / `.gui.setScreen(` (6) -> `.screen`/`.setScreen(`,
 `addFormatter` -> `setFormatter`, `setPixelABGR` -> `setPixelRGBA`, `DynamicTexture(id::toString, image)` -> `DynamicTexture(image)`, event imports -> `compat.event`.
 Forge: `FMLPaths`/`ModList`/`FluidStack` imports -> `net.minecraftforge`, `ModConfigSpec` -> `ForgeConfigSpec`, two `defineListAllowEmpty` overload seams.
-Fabric: `getSlotUnderMouse()` and `getFluidType()...` -> `FabricCompat`; `ModList`, `FMLPaths`, `ModConfigSpec`, `FluidStack` shims are staged **unchanged from `../fabric-26.2`** (no copy).
+Fabric: `client.WikiLoader` (implements `client.LoaderBridge`: hovered slot, fluid name) -> `FabricCompat`; `ModList`, `FMLPaths`, `ModConfigSpec`, `FluidStack` shims are staged **unchanged from `../fabric-26.2`** (no copy).
 
 ## Documented differences from NeoForge 26.2
 

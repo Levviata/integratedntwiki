@@ -1,17 +1,23 @@
 package com.levviata.integratedntwiki.client;
 
 import com.levviata.integratedntwiki.compat.KeyEvent;
+import com.levviata.integratedntwiki.shell.KeyChordStore;
+import com.levviata.integratedntwiki.shell.KeyRebind;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.neoforged.fml.loading.FMLPaths;
 import org.lwjgl.glfw.GLFW;
 
 /**
  * Fabric 1.20.1 variant of the wiki keybinds (same names, defaults and API as the NeoForge class). Vanilla/Fabric key
  * mappings are a single key, so each mapping is registered on its plain key and remembers its default modifier; while it is
  * on its default key the modifier is required (H, Ctrl+H, Alt+H, Alt+U behave as on NeoForge), after a rebind it is dropped.
+ * The browser's Controls menu can set a key AND a modifier (the modifier is kept in config/integratedntwiki-keychords.properties).
+ * The three "Open wiki article" names end in .controls so their text says "(see controls menu)".
  */
 public final class WikiKeys {
     private enum Modifier {
@@ -27,11 +33,14 @@ public final class WikiKeys {
 
     private static final Map<KeyMapping, Modifier> DEFAULT_MODIFIER = new IdentityHashMap<>();
 
-    public static final KeyMapping OPEN_WIKI = mapping("key.integratedntwiki.openWiki", Modifier.NONE, GLFW.GLFW_KEY_H);
-    public static final KeyMapping OPEN_WIKI_LIQUID = mapping("key.integratedntwiki.openWikiLiquid", Modifier.CONTROL, GLFW.GLFW_KEY_H);
+    /** Chords set from the browser's Controls menu (the game's own key mapping cannot hold a modifier). */
+    private static final KeyChordStore CHORDS = new KeyChordStore(FMLPaths.CONFIGDIR.get().resolve("integratedntwiki-keychords.properties"));
+
+    public static final KeyMapping OPEN_WIKI = mapping("key.integratedntwiki.openWiki.controls", Modifier.NONE, GLFW.GLFW_KEY_H);
+    public static final KeyMapping OPEN_WIKI_LIQUID = mapping("key.integratedntwiki.openWikiLiquid.controls", Modifier.CONTROL, GLFW.GLFW_KEY_H);
 
     /** Alt+H: long-range block/entity search. Ctrl+Alt+H is this same key with Ctrl added (long-range liquid). */
-    public static final KeyMapping OPEN_WIKI_LONG = mapping("key.integratedntwiki.openWikiLong", Modifier.ALT, GLFW.GLFW_KEY_H);
+    public static final KeyMapping OPEN_WIKI_LONG = mapping("key.integratedntwiki.openWikiLong.controls", Modifier.ALT, GLFW.GLFW_KEY_H);
 
     /** Phase 1 only: opens the bare Chromium proof screen. Removed once the real browser exists. */
     public static final KeyMapping OPEN_CHROMIUM_TEST = mapping("key.integratedntwiki.chromiumTest", Modifier.NONE, GLFW.GLFW_KEY_F9);
@@ -53,9 +62,12 @@ public final class WikiKeys {
         return mapping;
     }
 
-    /** The modifier a mapping needs right now: its default one, while it is still on its default key. */
-    private static Modifier modifier(KeyMapping mapping) {
-        return mapping.isDefault() ? DEFAULT_MODIFIER.getOrDefault(mapping, Modifier.NONE) : Modifier.NONE;
+    /** The modifier bits a mapping needs right now: the one set in the Controls menu for its current key, else its default one while it is on its default key. */
+    private static int mask(KeyMapping mapping) {
+        if (mapping.isUnbound()) return 0;
+        int current = InputConstants.getKey(mapping.saveString()).getValue();
+        Modifier base = DEFAULT_MODIFIER.getOrDefault(mapping, Modifier.NONE);
+        return CHORDS.mods(mapping.getName(), current, mapping.getDefaultKey().getValue(), base.mask);
     }
 
     public static void register() {
@@ -70,7 +82,7 @@ public final class WikiKeys {
 
     /** The GLFW modifier bits a mapping needs right now (its default modifier while it is on its default key); 0 when none. */
     public static int modifierMask(KeyMapping mapping) {
-        return modifier(mapping).mask;
+        return mask(mapping);
     }
 
     /**
@@ -78,12 +90,7 @@ public final class WikiKeys {
      * ("Alt + K"), matching what Forge's own text shows.
      */
     public static String keyText(KeyMapping mapping) {
-        String key = mapping.getTranslatedKeyMessage().getString();
-        return switch (modifier(mapping)) {
-            case NONE -> key;
-            case CONTROL -> "Ctrl + " + key;
-            case ALT -> "Alt + " + key;
-        };
+        return KeyRebind.modsText(mask(mapping)) + mapping.getTranslatedKeyMessage().getString();
     }
 
     /** True when the mapping was pressed since the last call and its modifier (if it needs one) was held. */
@@ -117,11 +124,27 @@ public final class WikiKeys {
         boolean clicked = false;
         while (mapping.consumeClick()) clicked = true;
         if (!clicked) return false;
-        return switch (modifier(mapping)) {
-            case NONE -> true;
-            case CONTROL -> ctrl;
-            case ALT -> alt;
-        };
+        int mask = mask(mapping);
+        return ((mask & KeyRebind.MOD_CONTROL) == 0 || ctrl) && ((mask & KeyRebind.MOD_ALT) == 0 || alt)
+                && ((mask & KeyRebind.MOD_SHIFT) == 0 || shiftHeld());
+    }
+
+    private static boolean shiftHeld() {
+        long window = GLFW.glfwGetCurrentContext();
+        return GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+    }
+
+    /**
+     * Rebinds a mapping from the browser's Controls menu: the game gets the key (and saves it), this class remembers the modifier
+     * that goes with it, because vanilla / Fabric key mappings cannot hold one. Call on the game thread. {@code glfwKey} -1 unbinds.
+     */
+    public static void rebind(KeyMapping mapping, int glfwKey, int mods) {
+        Minecraft mc = Minecraft.getInstance();
+        mapping.setKey(glfwKey < 0 ? InputConstants.UNKNOWN : InputConstants.Type.KEYSYM.getOrCreate(glfwKey));
+        KeyMapping.resetMapping();
+        mc.options.save();
+        if (glfwKey >= 0) CHORDS.set(mapping.getName(), glfwKey, mods);
     }
 
     /** Whether a raw key press is exactly this (rebindable) mapping, modifier included. */
@@ -130,6 +153,6 @@ public final class WikiKeys {
     }
 
     private static boolean chord(KeyMapping mapping, KeyEvent event) {
-        return KeyChords.chord(mapping, modifier(mapping).mask, event);
+        return KeyChords.chord(mapping, mask(mapping), event);
     }
 }

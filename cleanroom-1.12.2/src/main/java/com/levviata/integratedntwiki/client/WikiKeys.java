@@ -63,6 +63,23 @@ public final class WikiKeys {
         return mapping.modifierMask();
     }
 
+    /**
+     * Rebinds a mapping from the browser's Controls menu the way Forge's own Key Binds screen does (key + the active modifier).
+     * Call on the game thread. {@code glfwKey} -1 unbinds.
+     */
+    public static void rebind(KeyMapping mapping, int glfwKey, int mods) {
+        KeyBinding binding = mapping.binding();
+        int lwjgl = glfwKey < 0 ? 0 : GLFW.toLwjgl(glfwKey);
+        KeyModifier modifier = glfwKey < 0 ? KeyModifier.NONE
+                : (mods & GLFW.GLFW_MOD_CONTROL) != 0 ? KeyModifier.CONTROL
+                : (mods & GLFW.GLFW_MOD_SHIFT) != 0 ? KeyModifier.SHIFT
+                : (mods & GLFW.GLFW_MOD_ALT) != 0 ? KeyModifier.ALT : KeyModifier.NONE;
+        binding.setKeyModifierAndCode(modifier, lwjgl);
+        net.minecraft.client.Minecraft.getMinecraft().gameSettings.setOptionKeyBinding(binding, lwjgl);
+        KeyBinding.resetKeyBindingArrayAndHash();
+        net.minecraft.client.Minecraft.getMinecraft().gameSettings.saveOptions();
+    }
+
     /** Which search a raw key press inside a screen asks for, or null when it is not a wiki key. Long chords first. */
     static SearchMode press(KeyEvent event) {
         if (chord(OPEN_WIKI_LONG, event))

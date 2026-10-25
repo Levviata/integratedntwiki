@@ -18,8 +18,9 @@ import org.lwjgl.opengl.Display;
  * shapes cannot be created through LWJGL 2's API, so {@link #glfwCreateStandardCursor} answers 0 (the default arrow) and only
  * the custom autoscroll cursor is a real cursor; restoring or focusing the game window is not available (no-ops).
  */
-public final class GLFW {
-    private GLFW() {}
+public class GLFW {
+    /** Not final: {@code org.lwjgl.glfw.GLFW} (the class java-cef's native code looks up by name) extends it. */
+    protected GLFW() {}
 
     public static final int GLFW_TRUE = 1, GLFW_FALSE = 0, GLFW_PRESS = 1, GLFW_RELEASE = 0;
     public static final int GLFW_FOCUSED = 0x20001, GLFW_ICONIFIED = 0x20002, GLFW_HOVERED = 0x2000B;

@@ -42,7 +42,7 @@ rewrites exactly these (build fails if either is not found exactly once):
 
 | NeoForge-only call                                   | Replacement (`fabric/FabricCompat`)                                                  |
 |------------------------------------------------------|--------------------------------------------------------------------------------------|
-| `container.getSlotUnderMouse()`                      | `hoveredSlot(container)` via mixin accessor on `AbstractContainerScreen.hoveredSlot` |
+| `LoaderBridge.slotUnderMouse` (was a text seam)      | `WikiLoader` (Fabric version) -> `hoveredSlot(container)` via mixin accessor on `AbstractContainerScreen.hoveredSlot` |
 | `source.getFluidType().getDescription().getString()` | `fluidName(source)`                                                                  |
 
 ## Documented differences from NeoForge 26.2 (PORTING_GUIDELINE §8)

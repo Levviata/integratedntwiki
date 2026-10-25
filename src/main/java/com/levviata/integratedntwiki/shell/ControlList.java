@@ -25,9 +25,17 @@ public final class ControlList {
     public enum Type { HEADING, ROW, EMPTY }
 
     /** {@code left}: the control; {@code right}: its keys; {@code note}: where it works (and what it clashes with); {@code warn}: unbound or in conflict. */
-    public record Line(Type type, String left, String right, String note, boolean warn) {
+    public record Line(Type type, String left, String right, String note, boolean warn, String id) {
+        public Line(Type type, String left, String right, String note, boolean warn) { this(type, left, right, note, warn, null); }
+
         static Line heading(String text) { return new Line(Type.HEADING, text, "", "", false); }
+
+        /** A key mapping row: clicking its key rebinds it ({@code id} is the mapping's name). */
+        public boolean rebindable() { return type == Type.ROW && id != null; }
     }
+
+    /** Where a key mapping's name ends when the loader cannot hold a modifier in the key (the text then says "see controls menu"). */
+    public static final String CONTROLS_SUFFIX = ".controls";
 
     private ControlList() {}
 
@@ -35,6 +43,7 @@ public final class ControlList {
     public static List<String[]> mouseControls() {
         return List.of(
                 new String[]{"Zoom page", "Ctrl + Wheel"},
+                new String[]{"Browser size", "Ctrl + Wheel on the tabs / toolbar"},
                 new String[]{"Close tab", "Middle click on the tab"},
                 new String[]{"Tab menu", "Right click on the tab"},
                 new String[]{"Move window", "Drag the tab bar"},
@@ -61,7 +70,7 @@ public final class ControlList {
             boolean clash = !e.conflicts().isEmpty();
             String where = browserOnly(e.id()) ? l.inBrowser() : l.anywhere();
             if (clash) where = l.conflictWith() + " " + String.join(", ", e.conflicts()); // the clash is what matters here: it takes the context column
-            out.add(new Line(Type.ROW, e.name(), e.unbound() ? l.unbound() : e.keys(), where, e.unbound() || clash));
+            out.add(new Line(Type.ROW, e.name(), e.unbound() ? l.unbound() : e.keys(), where, e.unbound() || clash, e.id()));
         }
         out.add(Line.heading(l.browserKeys()));
         for (Shortcuts.Described d : browser) out.add(new Line(Type.ROW, actionName(d.action()), d.keys(), "", false)); // the heading says where

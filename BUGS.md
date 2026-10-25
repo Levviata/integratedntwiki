@@ -1,20 +1,17 @@
-# Bugs — status after the first test round
-`[x]` = fixed on branch `fix/bugs-round-1` (CI-built, **not yet tested in game**), `[ ]` = open. Original logs are in git history (`git show 2b3d1e2:BUGS.md`).
+# Bugs — status after the second test round
+`[x]` = fixed on branch `fix/bugs-round-2` (CI-built, **not yet tested in game**), `[ ]` = open. Round 1 is merged (PR #4). Original logs are in git history.
 
 # 26.2 NeoForge (the one and only)
 Bugs AND features in the same category.
 
-1. [x] Shift+Wheel controls the desktop shell's size (5% per notch around the window centre, aspect kept). `DesktopShellWindow.wheelResize`.
-2. [x] CRITICAL: `integratedntwiki-cookies.txt` is no longer in `config/`. It is stored in the user's own data folder (`%APPDATA%\integratedntwiki`, `~/Library/Application Support/integratedntwiki`, `$XDG_DATA_HOME` or `~/.local/share/integratedntwiki`), owner-only where the OS supports it. An old file in `config/` is moved there on first load. `WikiCookies`.
-3. [ ] Future cleanup (needs a NeoForge 26.2 change): move the loader touch points (`IntegratedNTWiki`, `WikiKeys`, the two `WikiTargets` seams) behind a small interface.
-- [x] Broken image in the wiki (`upload.wikimedia.org/.../Broken_link.png`): the URL policy blocked every image host except the wiki, Liberapay and u-group13. Wikimedia's image host is now allowed for images only (not pages, not scripts). `WikiUrls.IMAGE_ONLY_HOSTS` + self-test.
+1. [x] Ctrl+Wheel (not Shift+Wheel) controls the desktop shell's size, like the Minecraft browser shell: 1..8 shell units, remembered (`desktopShellScale`). `DesktopShellWindow.changeShellSize`.
+2. [x] Cookies were still in `config/` because the move only ran at the first login. It now runs when the mod starts (`WikiCookies.relocateLegacyFile`, called from `WikiEvents.register`): the file ends up in `%APPDATA%\integratedntwiki`; a leftover copy in `config/` is removed.
+3. [x] Loader touch points behind a small interface: the two `WikiTargets` text seams (`getSlotUnderMouse`, `getFluidType`) are now `client.LoaderBridge`, implemented by `client.WikiLoader` (NeoForge/Forge) and replaced by the Fabric version. `IntegratedNTWiki` and `WikiKeys` were already per-loader classes (same FQN).
+- [x] Broken image in the wiki (round 1): Wikimedia's image host is allowed for images only.
 
-1. Oops, my error here, I didn't meant to tell you Shift+Wheel to change the desktop shell's size, i meant Ctrl+Wheel (like what the minecraft browser shell has)
-2. My cookies are still in config/ and not in appdata.
-3. Implement it.
-
-Append onto all Open wiki article keybinds "(see controls menu)", so that all descriptions look like "Open wiki article (see controls menu)" for all version that don't support the modifier in the keybind.
-For all version that don't support using a modifier (CTRL, ALT, etc.) in a key binding and all others, copy the rebinding logic of NeoForge 26.2 onto the Controls menu in the browser so that they can use that too.
+Key bindings, all versions:
+4. [x] "Open wiki article" / "(liquid)" / "(long)" read "... (see controls menu)" on Fabric (all four) and Forge 1.7.10, which cannot hold a modifier in the key binding.
+5. [x] NeoForge 26.2's rebinding copied into the browser's Controls menu (both the Minecraft-drawn and the desktop shell), for every version: click a key, press the new one with Ctrl/Alt/Shift held (a modifier alone waits), Esc unbinds. NeoForge/Forge/Cleanroom store the modifier in the game's own key binding; Fabric and 1.7.10 keep it in `config/integratedntwiki-keychords.properties` (valid while the game's key is unchanged). `KeyRebind`, `KeyChordStore`, `WikiKeys.rebind` per loader.
 
 # 26.2 Fabric
 
@@ -31,6 +28,7 @@ For all version that don't support using a modifier (CTRL, ALT, etc.) in a key b
 # 1.20.1 Fabric
 
 # 1.12.2
+[x] Page could not be interacted with: java-cef's native code looks up `org.lwjgl.glfw.GLFW` by name and Cleanroom has none. `org.lwjgl.glfw.GLFW` now exists (extends the `compat.GLFW` stand-in), see `common-1.12.2/COMPAT.md`. Needs a retest; if mouse input still fails the log will name the next missing member.
 You should check out cleanroom's and Kirino's commit history for more context
 Exception in thread "Client thread"
 [11:14:43] [Client thread/INFO] [STDERR]: [org.cef.browser.CefBrowser_N:N_SendMouseEvent:-2]: java.lang.ClassNotFoundException: org.lwjgl.glfw.GLFW
@@ -62,6 +60,7 @@ Exception in thread "Client thread"
 [11:14:43] [Client thread/INFO] [STDERR]: [java.lang.Throwable:printStackTrace:677]: 	... 22 more
 
 # 1.7.10
+[x] HTTP 403 on the checksum download (best guess, host not reachable from CI): the download now sends a `User-Agent` of its own instead of Java 8's `Java/1.8.0_x`, which bot filters commonly refuse (`MCEFDownloader.downloadFile`). The same `org.lwjgl.glfw.GLFW` class as Cleanroom is staged. If the 403 stays, the log line now tells nothing more than the status: tell me and I will look at the response body.
 [11:13:18] [MCEF-Download/ERROR] [MCEF]: Failed to obtain the CEF runtime.
 java.io.IOException: Failed to download https://mcef-download.cinemamod.com/java-cef-builds/eaeb3d4370aa3526ee237ad1981ad59af3de4dd1/windows_amd64.tar.gz.sha256: HTTP 403
 at com.levviata.integratedntwiki.mcef.MCEFDownloader.downloadFile(MCEFDownloader.java:149) ~[MCEFDownloader.class:?]

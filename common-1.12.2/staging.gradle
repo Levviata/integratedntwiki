@@ -41,6 +41,9 @@ ext.integratedntwikiCommonSeams = [
 
 // Shared classes replaced for every 1.12.2 target (the replacements live in common-1.12.2/src/main/java).
 ext.integratedntwikiCommonReplaced = [
+    // the NeoForge/Forge LoaderBridge needs 26.x/1.20 types (Slot, Fluid): these targets replace WikiTargets and do not use it
+    'com/levviata/integratedntwiki/client/LoaderBridge.java',
+    'com/levviata/integratedntwiki/client/WikiLoader.java',
 ]
 
 /**

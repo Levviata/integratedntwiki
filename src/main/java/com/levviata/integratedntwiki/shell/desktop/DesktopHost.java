@@ -37,6 +37,9 @@ public interface DesktopHost {
     void hide();
     /** The [Keys] button or the controls key: asks the game for the current controls, which it hands back through {@code showControls}. */
     void controls();
+
+    /** A key mapping row was rebound in the controls panel ({@code glfwKey} -1: unbound); the game applies it and hands back the new lines. */
+    default void rebindKey(String mappingId, int glfwKey, int glfwMods) {}
     /** Find in page (Chromium does the searching): {@code next} continues the search for the same text. */
     void find(String text, boolean forward, boolean next);
     /** The find bar closed ({@code clear}: drop the highlight and selection; otherwise the current match stays selected). */
@@ -62,4 +65,6 @@ public interface DesktopHost {
     void zoomPercent(int percent);
     /** The window moved or was resized (desktop space), so it can be restored there later. */
     void boundsChanged(Box bounds);
+    /** Ctrl+wheel changed the size of the window's own tabs and toolbar (1..8 pixels per unit): remember it. */
+    default void shellSizeChanged(int unit) {}
 }

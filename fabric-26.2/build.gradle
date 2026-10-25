@@ -44,16 +44,13 @@ def stagedJava = layout.buildDirectory.dir('staged-common-java')
 def replacedByFabric = [
 	'com/levviata/integratedntwiki/IntegratedNTWiki.java',
 	'com/levviata/integratedntwiki/client/WikiKeys.java',
+	'com/levviata/integratedntwiki/client/WikiLoader.java',
 	'com/levviata/integratedntwiki/client/jei/JeiHover.java',
 ]
 
-// The only two NeoForge-only call sites left in the shared code (additions NeoForge patches into vanilla classes).
-// Each must occur exactly once or the build stops, so a change to the NeoForge file can never be silently skipped.
+// Text seams into the shared code (each must occur exactly once or the build stops). None are left.
 def wikiTargets = 'com/levviata/integratedntwiki/client/WikiTargets.java'
-def seams = [
-	'container.getSlotUnderMouse()'                       : 'com.levviata.integratedntwiki.fabric.FabricCompat.hoveredSlot(container)',
-	'source.getFluidType().getDescription().getString()'  : 'com.levviata.integratedntwiki.fabric.FabricCompat.fluidName(source)',
-]
+def seams = [:] // none left: the loader differences sit behind client/LoaderBridge (WikiLoader is replaced above)
 
 tasks.register('stageCommonSources', Sync) {
 	from(commonJava) {
