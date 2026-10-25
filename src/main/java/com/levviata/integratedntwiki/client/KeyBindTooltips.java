@@ -6,18 +6,23 @@ import java.lang.reflect.Field;
 import java.util.List;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.client.event.ScreenEvent;
 
 /**
  * A tooltip on this mod's rows of the game's Key Binds screen: what the key does, which the long names there cannot say. The screen has
  * no tooltips of its own for its rows, so one is drawn over it after a short hover. Only rows of this mod get one (the texts are
- * {@code integratedntwiki.tip.key.*}, the same as in the browser's Controls panel). The row's mapping is found by type, not by name,
- * because the screen's row class is private. Drawn from {@code ScreenEvent.Render.Foreground}: Minecraft 26.x posts only Background and
- * Foreground for a screen (a listener on {@code Render.Post} never runs there); if the screen ever looks different nothing is shown and nothing breaks.
+ * {@code integratedntwiki.tip.key.*}, the same as in the browser's Controls panel).
+ * <p>
+ * Loader-neutral: each loader's glue calls {@link #render} once per frame for the open screen, after it is drawn (NeoForge
+ * {@code ScreenEvent.Render.Foreground} on 26.x / {@code Render.Post} earlier, Forge's {@code Render.Post}, Fabric's {@code afterRender}).
+ * The screen is recognised by its shape, not its name (class names differ per mapping): a selection list whose rows hold a
+ * {@code KeyMapping}. The row's mapping is found by field type because the row class is private; if a screen ever looks different
+ * nothing is shown and nothing breaks. The pointer is matched with the row's own {@code isMouseOver}: a row scrolled out of view keeps
+ * the positions its buttons had when last drawn, so matching on the buttons picks the wrong row.
  */
 public final class KeyBindTooltips {
     private static Field mappingField;
@@ -28,11 +33,8 @@ public final class KeyBindTooltips {
 
     private KeyBindTooltips() {}
 
-    public static void onRender(ScreenEvent.Render.Foreground event) {
-        Screen screen = event.getScreen();
-        if (!screen.getClass().getSimpleName().equals("KeyBindsScreen")) return;
+    public static void render(Screen screen, GuiGraphicsExtractor g, int mx, int my) {
         try {
-            int mx = (int) event.getMouseX(), my = (int) event.getMouseY();
             KeyMapping mapping = null;
             Object row = null;
             for (GuiEventListener child : screen.children()) {
@@ -53,7 +55,7 @@ public final class KeyBindTooltips {
             String key = Tooltips.PREFIX + "key." + mapping.getName().substring(ControlList.MOD_PREFIX.length());
             String text = Component.translatable(key).getString();
             if (text.equals(key)) return;
-            draw(event, text, mx, my, screen);
+            draw(g, text, mx, my, screen);
         } catch (ReflectiveOperationException | RuntimeException e) {
             hoveredRow = null; // an unexpected screen layout: no tooltip, never a crash in the render loop
             if (!reported) { reported = true; com.levviata.integratedntwiki.WikiLog.warn("Key Binds tooltips are off: {}", e.toString()); }
@@ -72,8 +74,7 @@ public final class KeyBindTooltips {
         return mappingField == null ? null : (KeyMapping) mappingField.get(entry);
     }
 
-    private static void draw(ScreenEvent.Render.Foreground event, String text, int mx, int my, Screen screen) {
-        var g = event.getGuiGraphics();
+    private static void draw(GuiGraphicsExtractor g, String text, int mx, int my, Screen screen) {
         g.nextStratum(); // a layer of its own, above the list and its buttons
         var font = Minecraft.getInstance().font;
         List<String> lines = Tooltips.wrap(text, Math.max(80, Math.min(220, screen.width / 2)), font::width);

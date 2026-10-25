@@ -33,5 +33,10 @@ public final class NeoForgeEventBridge {
             com.levviata.integratedntwiki.compat.event.NeoForge.EVENT_BUS.post(mine);
             if (mine.isCanceled()) event.setCanceled(true);
         });
+
+        // The Key Binds screen's tooltips: drawn over the screen after it rendered.
+        NeoForge.EVENT_BUS.addListener((ScreenEvent.Render.Post event) ->
+                com.levviata.integratedntwiki.client.KeyBindTooltips.render(event.getScreen(),
+                        new com.levviata.integratedntwiki.compat.GuiGraphicsExtractor(event.getGuiGraphics()), event.getMouseX(), event.getMouseY()));
     }
 }

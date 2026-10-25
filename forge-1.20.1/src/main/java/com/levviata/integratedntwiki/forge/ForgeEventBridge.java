@@ -33,5 +33,10 @@ public final class ForgeEventBridge {
             NeoForge.EVENT_BUS.post(mine);
             if (mine.isCanceled()) event.setCanceled(true);
         });
+
+        // The Key Binds screen's tooltips: drawn over the screen after it rendered.
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.ScreenEvent.Render.Post event) ->
+                com.levviata.integratedntwiki.client.KeyBindTooltips.render(event.getScreen(),
+                        new com.levviata.integratedntwiki.compat.GuiGraphicsExtractor(event.getGuiGraphics()), event.getMouseX(), event.getMouseY()));
     }
 }

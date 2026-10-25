@@ -47,6 +47,7 @@ public final class WikiEvents {
 
     public static void register() {
         WikiCookies.relocateLegacyFile(); // a cookie file left in config/ moves to the user's data folder now, not at the next login
+        KeyBindTooltips.register(); // tooltips on the Controls screen
         FMLCommonHandler.instance().bus().register(INSTANCE);
     }
 
