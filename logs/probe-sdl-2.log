@@ -1,0 +1,2808 @@
+
+######## classes of com.cleanroommc.client.sdl on the compile classpath
+cleanroom-userdev.jar com/cleanroommc/client/sdl/
+cleanroom-userdev.jar com/cleanroommc/client/sdl/CleanroomWindowBridge$1.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/CleanroomWindowBridge.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/Clipboard.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/Compositor.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/Desktop.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/FileDialogs$Button.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/FileDialogs$Filter.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/FileDialogs.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/FileSystem.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/Folder.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/LegacyInputQueues$PendingKey.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/LegacyInputQueues.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/Lifecycle.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/NativeWindow.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/PathInfo.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/PathKind.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/Power$State.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/Power.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/Pump.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/RuntimeInfo$Version.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/RuntimeInfo.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/SDL.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/SDLException.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/SDLHooks.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/SharedGLContext.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/SystemTheme.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/Tray$Menu.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/Tray.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/Window$Builder.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/Window$Flash.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/Window$GLConfig.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/Window$Progress.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/Window.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/audio/
+cleanroom-userdev.jar com/cleanroommc/client/sdl/audio/AudioDevice$Format.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/audio/AudioDevice.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/audio/AudioDevices.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/audio/AudioInternal.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/camera/
+cleanroom-userdev.jar com/cleanroommc/client/sdl/camera/Camera$Frame.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/camera/Camera.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/camera/CameraInternal.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/camera/CameraPermission.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/camera/CameraPosition.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/camera/CameraSpec.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/camera/Cameras.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/drop/
+cleanroom-userdev.jar com/cleanroommc/client/sdl/drop/DropInternal.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/drop/Drops.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/AudioDeviceEvent$Added.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/AudioDeviceEvent$DefaultChanged.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/AudioDeviceEvent$FormatChanged.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/AudioDeviceEvent$Removed.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/AudioDeviceEvent.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/CameraEvent$Added.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/CameraEvent$Approved.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/CameraEvent$Denied.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/CameraEvent$Removed.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/CameraEvent.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/DropEvent$Begin.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/DropEvent$Complete.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/DropEvent$File.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/DropEvent$Position.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/DropEvent$Text.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/DropEvent.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/GamepadEvent$Added.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/GamepadEvent$Remapped.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/GamepadEvent$Removed.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/GamepadEvent$Sensor.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/GamepadEvent$Touchpad.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/GamepadEvent.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/JoystickEvent$Added.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/JoystickEvent$Battery.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/JoystickEvent$Removed.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/JoystickEvent.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/MouseEvent$Button.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/MouseEvent$Motion.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/MouseEvent$Wheel.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/MouseEvent.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/PenEvent$Axis.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/PenEvent$Button.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/PenEvent$Down.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/PenEvent$Motion.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/PenEvent$Positioned.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/PenEvent$Proximity.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/PenEvent$Up.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/PenEvent.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/SensorEvent$Added.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/SensorEvent$Removed.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/SensorEvent$Updated.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/SensorEvent.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/SystemThemeEvent.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/TouchEvent$Canceled.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/TouchEvent$Down.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/TouchEvent$Finger.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/TouchEvent$Motion.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/TouchEvent$Pinch.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/TouchEvent$PinchBegin.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/TouchEvent$PinchEnd.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/TouchEvent$PinchUpdate.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/TouchEvent$Up.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/TouchEvent.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/WindowEvent$Borderless.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/WindowEvent$CloseRequested.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/WindowEvent$DisplayChanged.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/WindowEvent$Focus.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/WindowEvent$Fullscreen.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/WindowEvent$Resized.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/WindowEvent$ScaleChanged.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/events/WindowEvent.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/hid/
+cleanroom-userdev.jar com/cleanroommc/client/sdl/hid/Hid.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/hid/HidBus.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/hid/HidDevice.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/hid/HidInfo.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/hid/HidInternal.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/Cursor.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/Finger.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/Gamepad.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/GamepadAxis.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/GamepadButton.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/GamepadLabel.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/GamepadType.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/Gamepads.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/Haptic.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/HapticFeature.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/Haptics.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/InputInternal.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/Joystick.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/JoystickConnection.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/JoystickHat.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/JoystickType.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/Joysticks.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/KeyModifier.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/Keyboard.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/Keycode.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/Mouse.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/MouseButton.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/Pen.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/PenAxis.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/PenType.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/Pens.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/Scancode.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/Sensor.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/SensorType.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/Sensors.class
+cleanroom-userdev.jar com/cleanroommc/client/sdl/input/SystemCursor.class
+
+######## files
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/CleanroomWindowBridge.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Clipboard.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Compositor.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Desktop.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/FileDialogs.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/FileSystem.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Folder.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/LegacyInputQueues.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Lifecycle.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/NativeWindow.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/PathInfo.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/PathKind.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Power.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Pump.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/RuntimeInfo.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/SDL.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/SDLException.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/SDLHooks.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/SharedGLContext.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/SystemTheme.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Tray.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Window.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/audio/AudioDevice.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/audio/AudioDevices.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/audio/AudioInternal.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/camera/Camera.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/camera/CameraInternal.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/camera/CameraPermission.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/camera/CameraPosition.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/camera/CameraSpec.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/camera/Cameras.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/drop/DropInternal.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/drop/Drops.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/events/AudioDeviceEvent.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/events/CameraEvent.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/events/DropEvent.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/events/GamepadEvent.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/events/JoystickEvent.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/events/MouseEvent.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/events/PenEvent.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/events/SensorEvent.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/events/SystemThemeEvent.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/events/TouchEvent.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/events/WindowEvent.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/hid/Hid.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/hid/HidBus.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/hid/HidDevice.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/hid/HidInfo.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/hid/HidInternal.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Cursor.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Finger.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Gamepad.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/GamepadAxis.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/GamepadButton.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/GamepadLabel.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/GamepadType.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Gamepads.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Haptic.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/HapticFeature.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Haptics.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/InputInternal.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Joystick.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/JoystickConnection.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/JoystickHat.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/JoystickType.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Joysticks.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/KeyModifier.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Keyboard.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Keycode.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Mouse.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/MouseButton.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Pen.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/PenAxis.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/PenType.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Pens.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Scancode.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Sensor.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/SensorType.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Sensors.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/SystemCursor.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Touch.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/TouchKind.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/Touches.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/virtual/Capitalization.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/virtual/InputCandidates.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/virtual/Text.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/virtual/TextComposition.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/input/virtual/TextInputKind.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/internal/Surfaces.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/video/Display.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/video/DisplayMode.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/video/Displays.java
+cr/module/cleanroom/src/main/java/com/cleanroommc/client/sdl/video/VideoInternal.java
+
+######## Cleanroom version / sdl uses
+dd752ff64c46bc554d388c6f1ef275d774b4fc62 Fri Oct 23 15:29:18 2026 +0100 chore(deps): update kirino
+2:versioning.releaseBranch = main
+3:versioning.stageInVersion = true
+11:asm_version = 9.10.1
+12:cleanmix_version = 0.7.4
+13:mixinextras_version = 0.5.5
+
+######## SOURCE Window.java
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ *
+ * This file is licensed under the CleanroomMC License Version 1.0.
+ * See the applicable LICENSE file in this directory or a parent directory
+ * for the full licence terms.
+ *
+ * This is visible-source software and is not open-source software.
+ */
+
+package com.cleanroommc.client.sdl;
+
+import com.cleanroommc.client.sdl.events.MouseEvent;
+import com.cleanroommc.client.sdl.events.WindowEvent;
+import com.cleanroommc.client.sdl.input.virtual.Text;
+import com.cleanroommc.client.sdl.internal.Surfaces;
+import com.cleanroommc.client.sdl.video.Display;
+import com.cleanroommc.client.sdl.video.DisplayMode;
+import com.cleanroommc.lwjgly.spi.WindowBridge;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import net.minecraftforge.common.ForgeEarlyConfig;
+import org.lwjgl.PointerBuffer;
+import org.lwjgl.opengl.GL;
+import org.lwjgl.sdl.SDLEvents;
+import org.lwjgl.sdl.SDLMouse;
+import org.lwjgl.sdl.SDLProperties;
+import org.lwjgl.sdl.SDLStdinc;
+import org.lwjgl.sdl.SDLSurface;
+import org.lwjgl.sdl.SDLTimer;
+import org.lwjgl.sdl.SDLVideo;
+import org.lwjgl.sdl.SDL_DisplayMode;
+import org.lwjgl.sdl.SDL_KeyboardEvent;
+import org.lwjgl.sdl.SDL_MouseButtonEvent;
+import org.lwjgl.sdl.SDL_MouseMotionEvent;
+import org.lwjgl.sdl.SDL_MouseWheelEvent;
+import org.lwjgl.sdl.SDL_Surface;
+import org.lwjgl.sdl.SDL_TextEditingCandidatesEvent;
+import org.lwjgl.sdl.SDL_TextEditingEvent;
+import org.lwjgl.sdl.SDL_TextInputEvent;
+import org.lwjgl.sdl.SDL_WindowEvent;
+import org.lwjgl.system.MemoryStack;
+import org.lwjgl.system.Platform;
+
+import java.awt.image.BufferedImage;
+import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.function.Consumer;
+
+/** The single SDL window, OpenGL context and event pump owned by Cleanroom. */
+public final class Window implements AutoCloseable {
+
+    private static final int MAX_SCANCODES = 512;
+    private static final int MAX_MOUSE_BUTTONS = 8;
+
+    private static volatile Window main;
+
+    private final long handle;
+    private final long glContext;
+    private final int id;
+    private final LegacyInputQueues legacy = new LegacyInputQueues();
+    private final Text text = new Text(this);
+    private final boolean[] keys = new boolean[MAX_SCANCODES];
+    private final boolean[] buttons = new boolean[MAX_MOUSE_BUTTONS + 1];
+
+    private String title;
+    private int width;
+    private int height;
+    private int pixelWidth;
+    private int pixelHeight;
+    private float mouseX;
+    private float mouseY;
+    private float opacity = 1.0F;
+    private boolean focused = true;
+    private boolean closeRequested;
+    private boolean resized;
+    private boolean exposed;
+    private boolean fullscreen;
+    private boolean covering;
+    private boolean borderless;
+    private boolean minimized;
+    private boolean maximized;
+    private int restoreX;
+    private int restoreY;
+    private int restoreWidth;
+    private int restoreHeight;
+    private boolean hidden;
+    private boolean resizable;
+    private boolean alwaysOnTop;
+    private boolean mouseGrabbed;
+    private boolean mouseWarped;
+    private float grabGlobalX = Float.NaN;
+    private float grabGlobalY = Float.NaN;
+    private boolean mouseInside = true;
+
+    private volatile boolean closed;
+
+    private Window(long handle, long glContext, String title, int width, int height) {
+        this.handle = handle;
+        this.glContext = glContext;
+        this.id = SDLVideo.SDL_GetWindowID(handle);
+        this.title = title;
+        this.width = width;
+        this.height = height;
+        this.pixelWidth = width;
+        this.pixelHeight = height;
+    }
+
+    static Builder builder() {
+        return new Builder();
+    }
+
+    static Window main() {
+        return main;
+    }
+
+    static void closeMain() {
+        Window current = main;
+        if (current != null) {
+            current.close();
+        }
+    }
+
+    public long handle() {
+        this.ensureOpen();
+        return handle;
+    }
+
+    /**
+     * Returns the platform window handle rather than SDL's opaque window pointer.
+     */
+    public long nativeHandle() {
+        return nativeWindow().handle();
+    }
+
+    /**
+     * @return which compositor owns the native handle, and the handle itself
+     */
+    public NativeWindow nativeWindow() {
+        this.ensureOpen();
+        int properties = SDLVideo.SDL_GetWindowProperties(handle);
+        if (properties == 0) {
+            return NativeWindow.UNKNOWN;
+        }
+        for (Compositor compositor : Compositor.values()) {
+            if (compositor == Compositor.UNKNOWN) {
+                continue;
+            }
+            long value = compositor.pointer()
+                ? SDLProperties.SDL_GetPointerProperty(properties, compositor.property(), 0L)
+                : SDLProperties.SDL_GetNumberProperty(properties, compositor.property(), 0L);
+            if (value != 0L) {
+                return new NativeWindow(compositor, value);
+            }
+        }
+        return NativeWindow.UNKNOWN;
+    }
+
+    public synchronized int width() {
+        return width;
+    }
+
+    public synchronized int height() {
+        return height;
+    }
+
+    public synchronized int pixelWidth() {
+        return pixelWidth;
+    }
+
+    public synchronized int pixelHeight() {
+        return pixelHeight;
+    }
+
+    public synchronized String title() {
+        return title;
+    }
+
+    public synchronized boolean focused() {
+        return focused;
+    }
+
+    public synchronized boolean minimized() {
+        return minimized;
+    }
+
+    public synchronized boolean closeRequested() {
+        return closeRequested;
+    }
+
+    public synchronized boolean fullscreen() {
+        return fullscreen || covering;
+    }
+
+    public synchronized boolean borderless() {
+        return borderless;
+    }
+
+    public synchronized boolean maximized() {
+        return maximized;
+    }
+
+    public synchronized boolean hidden() {
+        return hidden;
+    }
+
+    public synchronized boolean resizable() {
+        return resizable;
+    }
+
+    public synchronized boolean alwaysOnTop() {
+        return alwaysOnTop;
+    }
+
+    public synchronized boolean mouseInside() {
+        return mouseInside;
+    }
+
+    public synchronized boolean consumeResized() {
+        boolean value = this.resized;
+        this.resized = false;
+        return value;
+    }
+
+    public synchronized boolean consumeExposed() {
+        boolean value = this.exposed;
+        this.exposed = false;
+        return value;
+    }
+
+    public synchronized Window title(String title) {
+        this.ensureOpen();
+        SDL.check(SDLVideo.SDL_SetWindowTitle(this.handle, title), "SDL_SetWindowTitle");
+        this.title = title;
+        return this;
+    }
+
+    public synchronized Window fullscreen(boolean fullscreen) {
+        this.ensureOpen();
+        if (!fullscreen && this.covering) {
+            return coverDisplay(false, 0);
+        }
+        if (fullscreen && this.covering) {
+            this.coverDisplay(false, 0);
+        }
+        if (SDL.tryCheck(SDLVideo.SDL_SetWindowFullscreen(this.handle, fullscreen), "SDL_SetWindowFullscreen")) {
+            this.fullscreen = fullscreen;
+            this.syncState();
+        }
+        return this;
+    }
+
+    public synchronized Window borderless(boolean borderless) {
+        this.ensureOpen();
+        if (SDL.tryCheck(SDLVideo.SDL_SetWindowBordered(this.handle, !borderless), "SDL_SetWindowBordered")) {
+            this.borderless = borderless;
+            SDL.events().post(new WindowEvent.Borderless(this, SDLTimer.SDL_GetTicksNS(), borderless));
+        }
+        return this;
+    }
+
+    public synchronized Window size(int width, int height) {
+        this.ensureOpen();
+        SDL.check(SDLVideo.SDL_SetWindowSize(this.handle, width, height), "SDL_SetWindowSize");
+        this.refreshSize();
+        return this;
+    }
+
+    public synchronized int[] position() {
+        this.ensureOpen();
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            IntBuffer x = stack.mallocInt(1);
+            IntBuffer y = stack.mallocInt(1);
+            if (!SDL.tryCheck(SDLVideo.SDL_GetWindowPosition(this.handle, x, y), "SDL_GetWindowPosition")) {
+                return new int[] { 0, 0 };
+            }
+            return new int[] { x.get(0), y.get(0) };
+        }
+    }
+
+    public synchronized Window position(int x, int y) {
+        this.ensureOpen();
+        SDL.tryCheck(SDLVideo.SDL_SetWindowPosition(this.handle, x, y), "SDL_SetWindowPosition");
+        return this;
+    }
+
+    public synchronized Window minimumSize(int width, int height) {
+        this.ensureOpen();
+        SDL.tryCheck(SDLVideo.SDL_SetWindowMinimumSize(this.handle, width, height), "SDL_SetWindowMinimumSize");
+        return this;
+    }
+
+    public synchronized Window maximumSize(int width, int height) {
+        this.ensureOpen();
+        SDL.tryCheck(SDLVideo.SDL_SetWindowMaximumSize(this.handle, width, height), "SDL_SetWindowMaximumSize");
+        return this;
+    }
+
+    public synchronized Window resizable(boolean resizable) {
+        this.ensureOpen();
+        if (SDL.tryCheck(SDLVideo.SDL_SetWindowResizable(this.handle, resizable), "SDL_SetWindowResizable")) {
+            this.resizable = resizable;
+        }
+        return this;
+    }
+
+    public synchronized Window alwaysOnTop(boolean alwaysOnTop) {
+        this.ensureOpen();
+        if (SDL.tryCheck(SDLVideo.SDL_SetWindowAlwaysOnTop(this.handle, alwaysOnTop), "SDL_SetWindowAlwaysOnTop")) {
+            this.alwaysOnTop = alwaysOnTop;
+        }
+        return this;
+    }
+
+    public synchronized Window opacity(float opacity) {
+        this.ensureOpen();
+        if (SDL.tryCheck(SDLVideo.SDL_SetWindowOpacity(this.handle, opacity), "SDL_SetWindowOpacity")) {
+            this.opacity = opacity;
+        }
+        return this;
+    }
+
+    public synchronized float opacity() {
+        return opacity;
+    }
+
+    public synchronized Window show() {
+        this.ensureOpen();
+        SDL.check(SDLVideo.SDL_ShowWindow(this.handle), "SDL_ShowWindow");
+        this.hidden = false;
+        return this;
+    }
+
+    public synchronized Window hide() {
+        this.ensureOpen();
+        SDL.check(SDLVideo.SDL_HideWindow(this.handle), "SDL_HideWindow");
+        this.hidden = true;
+        return this;
+    }
+
+    public synchronized Window raise() {
+        this.ensureOpen();
+        SDL.tryCheck(SDLVideo.SDL_RaiseWindow(this.handle), "SDL_RaiseWindow");
+        return this;
+    }
+
+    public synchronized Window minimize() {
+        this.ensureOpen();
+        if (SDL.tryCheck(SDLVideo.SDL_MinimizeWindow(this.handle), "SDL_MinimizeWindow")) {
+            this.minimized = true;
+            this.maximized = false;
+        }
+        return this;
+    }
+
+    public synchronized Window maximize() {
+        this.ensureOpen();
+        if (SDL.tryCheck(SDLVideo.SDL_MaximizeWindow(this.handle), "SDL_MaximizeWindow")) {
+            this.maximized = true;
+            this.minimized = false;
+        }
+        return this;
+    }
+
+    public synchronized Window flash(Flash flash) {
+        this.ensureOpen();
+        if (flash == null) {
+            throw new IllegalArgumentException("Flash cannot be null");
+        }
+        SDL.tryCheck(SDLVideo.SDL_FlashWindow(this.handle, flash.value), "SDL_FlashWindow");
+        return this;
+    }
+
+    public synchronized Window progress(Progress state) {
+        return progress(state, 0.0F);
+    }
+
+    /**
+     * @param state taskbar progress kind
+     * @param value {@code 0..1} when {@code state} is {@link Progress#NORMAL}, {@link Progress#PAUSED} or {@link Progress#ERROR}
+     */
+    public synchronized Window progress(Progress state, float value) {
+        this.ensureOpen();
+        if (state == null) {
+            throw new IllegalArgumentException("Progress cannot be null");
+        }
+        if (SDL.tryCheck(SDLVideo.SDL_SetWindowProgressState(this.handle, state.value), "SDL_SetWindowProgressState") &&
+            state != Progress.NONE &&
+            state != Progress.INDETERMINATE) {
+            SDL.tryCheck(
+                SDLVideo.SDL_SetWindowProgressValue(this.handle, Math.clamp(value, 0.0F, 1.0F)),
+                "SDL_SetWindowProgressValue"
+            );
+        }
+        return this;
+    }
+
+    public synchronized Window icon(BufferedImage... images) {
+        this.ensureOpen();
+        if (images == null || images.length == 0 || images[0] == null) {
+            throw new IllegalArgumentException("At least one icon image is required");
+        }
+        SDL_Surface primary = Surfaces.from(images[0]);
+        try {
+            for (int i = 1; i < images.length; i++) {
+                if (images[i] == null) {
+                    continue;
+                }
+                SDL_Surface extra = Surfaces.from(images[i]);
+                try {
+                    SDL.tryCheck(
+                        SDLSurface.SDL_AddSurfaceAlternateImage(primary, extra), "SDL_AddSurfaceAlternateImage"
+                    );
+                } finally {
+                    SDLSurface.SDL_DestroySurface(extra);
+                }
+            }
+            SDL.tryCheck(SDLVideo.SDL_SetWindowIcon(this.handle, primary), "SDL_SetWindowIcon");
+        } finally {
+            SDLSurface.SDL_DestroySurface(primary);
+        }
+        return this;
+    }
+
+    public synchronized Window icon(Path path) {
+        this.ensureOpen();
+        if (path == null) {
+            throw new IllegalArgumentException("Path cannot be null");
+        }
+        SDL_Surface surface = SDLSurface.SDL_LoadSurface(path.toAbsolutePath().toString());
+        SDL.check(surface != null, "SDL_LoadSurface");
+        try {
+            SDL.tryCheck(SDLVideo.SDL_SetWindowIcon(this.handle, surface), "SDL_SetWindowIcon");
+        } finally {
+            SDLSurface.SDL_DestroySurface(surface);
+        }
+        return this;
+    }
+
+    public Display display() {
+        this.ensureOpen();
+        return SDL.displays().of(SDLVideo.SDL_GetDisplayForWindow(this.handle));
+    }
+
+    public float pixelDensity() {
+        this.ensureOpen();
+        return SDLVideo.SDL_GetWindowPixelDensity(this.handle);
+    }
+
+    public float displayScale() {
+        this.ensureOpen();
+        return SDLVideo.SDL_GetWindowDisplayScale(this.handle);
+    }
+
+    public synchronized Window exclusiveFullscreen() {
+        this.ensureOpen();
+        Display display = this.display();
+        if (display != null) {
+            try (MemoryStack stack = MemoryStack.stackPush()) {
+                SDL_DisplayMode mode = SDLVideo.SDL_GetDesktopDisplayMode(display.id());
+                if (mode != null && mode.pixel_density() != 1.0F) {
+                    int pixelWidth = Math.round(mode.w() * mode.pixel_density());
+                    int pixelHeight = Math.round(mode.h() * mode.pixel_density());
+                    SDL_DisplayMode closest = SDL_DisplayMode.malloc(stack);
+                    if (SDLVideo.SDL_GetClosestFullscreenDisplayMode(
+                            display.id(), pixelWidth, pixelHeight, mode.refresh_rate(), false, closest
+                        ) &&
+                        closest.w() == pixelWidth &&
+                        closest.h() == pixelHeight) {
+                        mode = closest;
+                    }
+                }
+                if (mode == null || !SDLVideo.SDL_SetWindowFullscreenMode(this.handle, mode)) {
+                    SDLVideo.SDL_SetWindowFullscreenMode(this.handle, null);
+                }
+            }
+        }
+        return fullscreen(true);
+    }
+
+    /**
+     * Covers the current display with a borderless window, or restores the previous windowed geometry.
+     * {@code heightAdjust} is added to the display height (the Windows DWM 1-pixel workaround).
+     */
+    public synchronized Window coverDisplay(boolean cover, int heightAdjust) {
+        this.ensureOpen();
+        if (cover) {
+            if (this.fullscreen) {
+                SDL.tryCheck(SDLVid
+######## SOURCE SDL.java
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ *
+ * This file is licensed under the CleanroomMC License Version 1.0.
+ * See the applicable LICENSE file in this directory or a parent directory
+ * for the full licence terms.
+ *
+ * This is visible-source software and is not open-source software.
+ */
+
+package com.cleanroommc.client.sdl;
+
+import com.cleanroommc.client.sdl.audio.AudioDevices;
+import com.cleanroommc.client.sdl.audio.AudioInternal;
+import com.cleanroommc.client.sdl.camera.CameraInternal;
+import com.cleanroommc.client.sdl.camera.Cameras;
+import com.cleanroommc.client.sdl.hid.Hid;
+import com.cleanroommc.client.sdl.hid.HidInternal;
+import com.cleanroommc.client.sdl.input.Gamepads;
+import com.cleanroommc.client.sdl.input.Haptics;
+import com.cleanroommc.client.sdl.input.InputInternal;
+import com.cleanroommc.client.sdl.input.Joysticks;
+import com.cleanroommc.client.sdl.input.Keyboard;
+import com.cleanroommc.client.sdl.input.Mouse;
+import com.cleanroommc.client.sdl.input.Pens;
+import com.cleanroommc.client.sdl.input.Sensors;
+import com.cleanroommc.client.sdl.input.Touches;
+import com.cleanroommc.client.sdl.input.virtual.Text;
+import com.cleanroommc.client.sdl.video.Displays;
+import com.cleanroommc.client.sdl.video.VideoInternal;
+import com.cleanroommc.common.CleanroomVersion;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import net.minecraftforge.fml.common.eventhandler.EventBus;
+import org.lwjgl.sdl.SDLError;
+import org.lwjgl.sdl.SDLHints;
+import org.lwjgl.sdl.SDLInit;
+import org.lwjgl.sdl.SDLLog;
+import org.lwjgl.sdl.SDLVideo;
+import org.lwjgl.sdl.SDL_LogOutputFunction;
+import org.lwjgl.system.JNI;
+import org.lwjgl.system.MemoryUtil;
+import org.lwjgl.system.Platform;
+import org.lwjgl.system.linux.DynamicLinkLoader;
+
+import java.awt.image.BufferedImage;
+
+/**
+ * The way into SDL. Every device, subsystem and lifecycle call is exposed through here.
+ */
+public final class SDL {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("SDL3");
+    /**
+     * Every {@code com.cleanroommc.client.sdl.events} event is posted here, not on Forge's bus.
+     * */
+    private static final EventBus EVENT_BUS = new EventBus();
+
+    private static int initializedBits;
+    private static SDL_LogOutputFunction logOutput;
+
+    private SDL() { }
+
+    public static EventBus events() {
+        return EVENT_BUS;
+    }
+
+    public static Window window() {
+        return Window.main();
+    }
+
+    public static Window.Builder createWindow() {
+        return Window.builder();
+    }
+
+    public static Displays displays() {
+        return VideoInternal.displays();
+    }
+
+    public static Keyboard keyboard() {
+        return InputInternal.keyboard();
+    }
+
+    public static Mouse mouse() {
+        return InputInternal.mouse();
+    }
+
+    public static Text text() {
+        Window window = Window.main();
+        return window == null ? null : window.text();
+    }
+
+    public static Gamepads gamepads() {
+        return InputInternal.gamepads();
+    }
+
+    public static Joysticks joysticks() {
+        return InputInternal.joysticks();
+    }
+
+    public static Haptics haptics() {
+        return InputInternal.haptics();
+    }
+
+    public static Sensors sensors() {
+        return InputInternal.sensors();
+    }
+
+    public static Touches touches() {
+        return InputInternal.touches();
+    }
+
+    public static Pens pens() {
+        return InputInternal.pens();
+    }
+
+    public static Cameras cameras() {
+        return CameraInternal.cameras();
+    }
+
+    public static AudioDevices audio() {
+        return AudioInternal.audio();
+    }
+
+    public static Hid hid() {
+        return HidInternal.hid();
+    }
+
+    public static Clipboard clipboard() {
+        return Clipboard.INSTANCE;
+    }
+
+    public static FileDialogs dialogs() {
+        return FileDialogs.INSTANCE;
+    }
+
+    public static Desktop desktop() {
+        return Desktop.INSTANCE;
+    }
+
+    public static FileSystem files() {
+        return FileSystem.INSTANCE;
+    }
+
+    public static RuntimeInfo runtime() {
+        return RuntimeInfo.INSTANCE;
+    }
+
+    public static Power power() {
+        return Power.query();
+    }
+
+    public static SystemTheme theme() {
+        return SystemTheme.current();
+    }
+
+    public static Tray createTray(BufferedImage icon, String tooltip) {
+        return Tray.create(icon, tooltip);
+    }
+
+    /**
+     * Brings up the video and event subsystems, if they are not already up.
+     */
+    public static void ensureVideo() {
+        ensureSubsystem(SDLInit.SDL_INIT_VIDEO | SDLInit.SDL_INIT_EVENTS);
+    }
+
+    /**
+     * Initializes whichever SDL {@code flags} is passed through the argument.
+     *
+     * <p>SDL delivers nothing for a subsystem that was never initialized.
+     *
+     * @param flags one or more {@code SDL_INIT_*} bits
+     */
+    public static synchronized void ensureSubsystem(int flags) {
+        int missing = flags & ~initializedBits;
+        if (missing == 0) {
+            return;
+        }
+        installLog();
+        prepare(missing);
+        check(SDLInit.SDL_InitSubSystem(missing), "SDL_InitSubSystem");
+        initializedBits |= missing;
+    }
+
+    /**
+     * Sets an SDL hint. Some hints are ignored once the matching subsystem is up.
+     */
+    public static void hint(String name, String value) {
+        if (name == null || value == null) {
+            throw new IllegalArgumentException("Hint name and value cannot be null");
+        }
+        check(SDLHints.SDL_SetHint(name, value), "SDL_SetHint(" + name + ")");
+    }
+
+    /**
+     * @param flags one or more {@code SDL_INIT_*} bits
+     * @return whether every one of them is up
+     */
+    public static synchronized boolean isInitialized(int flags) {
+        return (initializedBits & flags) == flags;
+    }
+
+    /** Closes the host window and tears down every subsystem this class brought up. */
+    public static synchronized void shutdown() {
+        Lifecycle.reset();
+        CleanroomWindowBridge.uninstall();
+        Window.closeMain();
+        if (initializedBits == 0) {
+            return;
+        }
+        boolean wayland = "wayland".equals(SDLVideo.SDL_GetCurrentVideoDriver());
+        SDLInit.SDL_Quit();
+        initializedBits = 0;
+        if (wayland && Platform.get() == Platform.LINUX) {
+            skipNativeExitHandlers();
+        }
+    }
+
+    /**
+     * @param result the {@code boolean} an SDL call returned
+     * @param call the call's name, for the message
+     * @throws SDLException if the call failed
+     */
+    public static void check(boolean result, String call) {
+        if (!result) {
+            throw new SDLException(call + " failed: " + SDLError.SDL_GetError());
+        }
+    }
+
+    /**
+     * Logs a failed optional SDL call at {@code debug} rather than throwing {@link SDLException}.
+     *
+     * @param result the {@code boolean} an SDL call returned
+     * @param call the call's name, for the message
+     * @return {@code result}
+     */
+    public static boolean tryCheck(boolean result, String call) {
+        if (!result) {
+            LOGGER.debug("{} failed: {}", call, SDLError.SDL_GetError());
+        }
+        return result;
+    }
+
+    /**
+     * @param handle a pointer an SDL call returned
+     * @param call the call's name, for the message
+     * @return {@code handle}
+     * @throws SDLException if the call returned null
+     */
+    public static long checkHandle(long handle, String call) {
+        if (handle == 0L) {
+            throw new SDLException(call + " failed: " + SDLError.SDL_GetError());
+        }
+        return handle;
+    }
+
+    /**
+     * Hints that must be set before a subsystem comes up, plus app metadata for the video path.
+     */
+    private static void prepare(int missing) {
+        if ((missing & SDLInit.SDL_INIT_VIDEO) != 0) {
+            Text.implementIME(true, true);
+            check(
+                SDLInit.SDL_SetAppMetadata("Cleanroom", CleanroomVersion.VERSION, "com.cleanroommc.cleanroom"),
+                "SDL_SetAppMetadata"
+            );
+            check(
+                SDLInit.SDL_SetAppMetadataProperty(SDLInit.SDL_PROP_APP_METADATA_TYPE_STRING, "game"),
+                "SDL_SetAppMetadataProperty"
+            );
+        }
+    }
+
+    /*
+     * JVM calls exit() off the main thread. With two or more EGL contexts created, NVIDIA's EGL atexit
+     * teardown races its worker threads and segfaults. Registered last, _exit runs first and ends the
+     * process with the JVM's status once shutdown hooks are done.
+     * on_exit is glibc only.
+     */
+    private static void skipNativeExitHandlers() {
+        long self = DynamicLinkLoader.dlopen((CharSequence) null, DynamicLinkLoader.RTLD_LAZY);
+        long onExit = DynamicLinkLoader.dlsym(self, "on_exit");
+        long exit = DynamicLinkLoader.dlsym(self, "_exit");
+        if (onExit != 0L && exit != 0L) {
+            JNI.invokePPI(exit, 0L, onExit);
+        }
+    }
+
+    private static void installLog() {
+        if (logOutput != null) {
+            return;
+        }
+        logOutput = SDL_LogOutputFunction.create((_, category, priority, message) -> {
+            String text = MemoryUtil.memUTF8(message);
+            if (priority >= SDLLog.SDL_LOG_PRIORITY_ERROR) {
+                LOGGER.error("[{}] {}", category, text);
+            } else if (priority == SDLLog.SDL_LOG_PRIORITY_WARN) {
+                LOGGER.warn("[{}] {}", category, text);
+            } else if (priority == SDLLog.SDL_LOG_PRIORITY_INFO) {
+                LOGGER.info("[{}] {}", category, text);
+            } else {
+                LOGGER.debug("[{}] {}", category, text);
+            }
+        });
+        SDLLog.SDL_SetLogOutputFunction(logOutput, 0L);
+    }
+
+}
+
+######## SOURCE Desktop.java
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ *
+ * This file is licensed under the CleanroomMC License Version 1.0.
+ * See the applicable LICENSE file in this directory or a parent directory
+ * for the full licence terms.
+ *
+ * This is visible-source software and is not open-source software.
+ */
+
+package com.cleanroommc.client.sdl;
+
+import org.lwjgl.sdl.SDLMisc;
+
+import java.io.File;
+import java.net.URI;
+import java.nio.file.Path;
+
+/**
+ * Opens URLs and files with the platform handler ({@code SDL_OpenURL}).
+ */
+public final class Desktop {
+
+    static final Desktop INSTANCE = new Desktop();
+
+    private Desktop() { }
+
+    public void open(URI uri) {
+        if (uri == null) {
+            throw new IllegalArgumentException("URI cannot be null");
+        }
+        open(uri.toString());
+    }
+
+    public void open(Path path) {
+        if (path == null) {
+            throw new IllegalArgumentException("Path cannot be null");
+        }
+        open(path.toAbsolutePath().toUri());
+    }
+
+    public void open(File file) {
+        if (file == null) {
+            throw new IllegalArgumentException("File cannot be null");
+        }
+        open(file.toPath());
+    }
+
+    public void open(String url) {
+        if (url == null || url.isEmpty()) {
+            throw new IllegalArgumentException("URL cannot be empty");
+        }
+        SDL.check(SDLMisc.SDL_OpenURL(url), "SDL_OpenURL");
+    }
+
+}
+
+######## SOURCE Compositor.java
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ *
+ * This file is licensed under the CleanroomMC License Version 1.0.
+ * See the applicable LICENSE file in this directory or a parent directory
+ * for the full licence terms.
+ *
+ * This is visible-source software and is not open-source software.
+ */
+
+package com.cleanroommc.client.sdl;
+
+import org.lwjgl.sdl.SDLVideo;
+
+/**
+ * The platform window system that owns {@link NativeWindow#handle()}.
+ */
+public enum Compositor {
+
+    WIN32(SDLVideo.SDL_PROP_WINDOW_WIN32_HWND_POINTER, true),
+    WAYLAND(SDLVideo.SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, true),
+    X11(SDLVideo.SDL_PROP_WINDOW_X11_WINDOW_NUMBER, false),
+    COCOA(SDLVideo.SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, true),
+    ANDROID(SDLVideo.SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER, true),
+    UIKIT(SDLVideo.SDL_PROP_WINDOW_UIKIT_WINDOW_POINTER, true),
+    VIVANTE(SDLVideo.SDL_PROP_WINDOW_VIVANTE_WINDOW_POINTER, true),
+    UNKNOWN("", false);
+
+    private final String property;
+    private final boolean pointer;
+
+    Compositor(String property, boolean pointer) {
+        this.property = property;
+        this.pointer = pointer;
+    }
+
+    public String property() {
+        return property;
+    }
+
+    public boolean pointer() {
+        return pointer;
+    }
+
+}
+
+######## SOURCE LegacyInputQueues.java
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ *
+ * This file is licensed under the CleanroomMC License Version 1.0.
+ * See the applicable LICENSE file in this directory or a parent directory
+ * for the full licence terms.
+ *
+ * This is visible-source software and is not open-source software.
+ */
+
+package com.cleanroommc.client.sdl;
+
+import com.cleanroommc.lwjgly.spi.WindowBridge;
+
+import org.lwjgl.sdl.SDLKeyboard;
+import org.lwjgl.system.Platform;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+import static org.lwjgl.sdl.SDLKeycode.SDLK_KP_0;
+import static org.lwjgl.sdl.SDLKeycode.SDLK_KP_1;
+import static org.lwjgl.sdl.SDLKeycode.SDLK_KP_9;
+import static org.lwjgl.sdl.SDLKeycode.SDLK_KP_DIVIDE;
+import static org.lwjgl.sdl.SDLKeycode.SDLK_KP_MINUS;
+import static org.lwjgl.sdl.SDLKeycode.SDLK_KP_MULTIPLY;
+import static org.lwjgl.sdl.SDLKeycode.SDLK_KP_PERIOD;
+import static org.lwjgl.sdl.SDLKeycode.SDLK_KP_PLUS;
+import static org.lwjgl.sdl.SDLKeycode.SDLK_SCANCODE_MASK;
+import static org.lwjgl.sdl.SDLKeycode.SDL_KMOD_CTRL;
+import static org.lwjgl.sdl.SDLKeycode.SDL_KMOD_GUI;
+import static org.lwjgl.sdl.SDLKeycode.SDL_KMOD_LALT;
+import static org.lwjgl.sdl.SDLKeycode.SDL_KMOD_MODE;
+import static org.lwjgl.sdl.SDLKeycode.SDL_KMOD_NUM;
+import static org.lwjgl.sdl.SDLKeycode.SDL_KMOD_RALT;
+
+/** The destructive LWJGL 2 keyboard and mouse queues backed by SDL events. */
+final class LegacyInputQueues {
+
+    private static final int CAPACITY = 1024;
+
+    private final Deque<PendingKey> keys = new ArrayDeque<>();
+    private final Deque<WindowBridge.MouseEvent> mice = new ArrayDeque<>();
+
+    private PendingKey pendingCharacter;
+    private double deltaX;
+    private double deltaY;
+    private double wheel;
+
+    /**
+     * Resolves the character LWJGL 2 reported for a key press.
+     *
+     * <p>Shortcuts are resolved even with text input on, as TEXT_INPUT never carries them.
+     * Ctrl gives the ASCII control character, which mods check before clipboard shortcuts.
+     * Otherwise the current layout is used, only while text input is off.
+     * Dead keys and compose sequences need text input, so they type nothing here.
+     *
+     * @return the character, or {@code 0} for keys that type nothing
+     */
+    static char character(int scancode, short mod, boolean textInput) {
+        boolean mac = Platform.get() == Platform.MACOSX;
+        boolean altGr = (mod & (SDL_KMOD_RALT | SDL_KMOD_MODE)) != 0;
+        if ((mod & SDL_KMOD_CTRL) != 0 && !altGr) {
+            // Key event keycodes map non-Latin layouts to Latin letters, like Windows does for Ctrl
+            int key = SDLKeyboard.SDL_GetKeyFromScancode(scancode, (short) 0, true);
+            return key >= 'a' && key <= 'z' || key >= '@' && key <= '_' ? (char) (key & 0x1F) : 0;
+        }
+        if ((mod & SDL_KMOD_GUI) != 0) {
+            return mac ? printable(SDLKeyboard.SDL_GetKeyFromScancode(scancode, mod, false)) : 0;
+        }
+        if (textInput || (mod & SDL_KMOD_LALT) != 0 && !altGr && !mac) {
+            return 0;
+        }
+        int key = SDLKeyboard.SDL_GetKeyFromScancode(scancode, mod, false);
+        if ((key & SDLK_SCANCODE_MASK) != 0) {
+            return keypad(key, (mod & SDL_KMOD_NUM) != 0);
+        }
+        return printable(key);
+    }
+
+    private static <T> void append(Deque<T> queue, T event) {
+        if (queue.size() == CAPACITY) {
+            queue.removeFirst();
+        }
+        queue.addLast(event);
+    }
+
+    private static char printable(int key) {
+        return key < ' ' || key == 0x7F || key > Character.MAX_VALUE ? 0 : (char) key;
+    }
+
+    private static char keypad(int key, boolean numLock) {
+        return switch (key) {
+            case SDLK_KP_DIVIDE -> '/';
+            case SDLK_KP_MULTIPLY -> '*';
+            case SDLK_KP_MINUS -> '-';
+            case SDLK_KP_PLUS -> '+';
+            case SDLK_KP_0 -> numLock ? '0' : 0;
+            case SDLK_KP_PERIOD -> numLock ? '.' : 0;
+            default -> numLock && key >= SDLK_KP_1 && key <= SDLK_KP_9 ? (char) ('1' + key - SDLK_KP_1) : 0;
+        };
+    }
+
+    synchronized void key(int scancode, int key, boolean pressed, boolean repeat, char character, long timestampNs) {
+        this.pendingCharacter = null;
+        PendingKey event = new PendingKey(scancode, key, pressed, repeat, timestampNs);
+        event.character = character;
+        append(this.keys, event);
+        if (pressed) {
+            this.pendingCharacter = event;
+        }
+    }
+
+    synchronized void text(String text, long timestampNs) {
+        if (text == null) {
+            return;
+        }
+        for (int i = 0; i < text.length(); i++) {
+            char character = text.charAt(i);
+            if (this.pendingCharacter != null && this.pendingCharacter.character == 0) {
+                this.pendingCharacter.character = character;
+                this.pendingCharacter = null;
+            } else {
+                PendingKey event = new PendingKey(0, 0, true, false, timestampNs);
+                event.character = character;
+                append(this.keys, event);
+            }
+        }
+    }
+
+    synchronized void motion(float x, float y, float dx, float dy, long timestampNs) {
+        this.deltaX += dx;
+        this.deltaY += dy;
+        append(this.mice, new WindowBridge.MouseEvent(0, false, x, y, dx, dy, 0.0F, timestampNs));
+    }
+
+    synchronized void button(int button, boolean pressed, float x, float y, long timestampNs) {
+        append(this.mice, new WindowBridge.MouseEvent(button, pressed, x, y, 0.0F, 0.0F, 0.0F, timestampNs));
+    }
+
+    synchronized void wheel(float x, float y, float amount, long timestampNs) {
+        this.wheel += amount;
+        append(this.mice, new WindowBridge.MouseEvent(0, false, x, y, 0.0F, 0.0F, amount, timestampNs));
+    }
+
+    synchronized WindowBridge.KeyEvent nextKey() {
+        PendingKey event = keys.pollFirst();
+        if (event == null) {
+            return null;
+        }
+        if (event == this.pendingCharacter) {
+            this.pendingCharacter = null;
+        }
+        return event.freeze();
+    }
+
+    synchronized int queuedKeys() {
+        return this.keys.size();
+    }
+
+    synchronized WindowBridge.MouseEvent nextMouse() {
+        return this.mice.pollFirst();
+    }
+
+    synchronized int queuedMice() {
+        return this.mice.size();
+    }
+
+    synchronized void resetDeltas() {
+        this.deltaX = 0.0;
+        this.deltaY = 0.0;
+    }
+
+    synchronized float takeDeltaX() {
+        float value = (float) this.deltaX;
+        this.deltaX = 0.0;
+        return value;
+    }
+
+    synchronized float takeDeltaY() {
+        float value = (float) this.deltaY;
+        this.deltaY = 0.0;
+        return value;
+    }
+
+    synchronized float takeWheel() {
+        float value = (float) this.wheel;
+        this.wheel = 0.0;
+        return value;
+    }
+
+    private static final class PendingKey {
+
+        private final int scancode;
+        private final int key;
+        private final boolean pressed;
+        private final boolean repeat;
+        private final long timestampNs;
+
+        private char character;
+
+        private PendingKey(int scancode, int key, boolean pressed, boolean repeat, long timestampNs) {
+            this.scancode = scancode;
+            this.key = key;
+            this.pressed = pressed;
+            this.repeat = repeat;
+            this.timestampNs = timestampNs;
+        }
+
+        private WindowBridge.KeyEvent freeze() {
+            return new WindowBridge.KeyEvent(scancode, key, pressed, repeat, character, timestampNs);
+        }
+
+    }
+
+}
+
+######## SOURCE input/Keyboard.java
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ *
+ * This file is licensed under the CleanroomMC License Version 1.0.
+ * See the applicable LICENSE file in this directory or a parent directory
+ * for the full licence terms.
+ *
+ * This is visible-source software and is not open-source software.
+ */
+
+package com.cleanroommc.client.sdl.input;
+
+import com.cleanroommc.client.sdl.SDL;
+import com.cleanroommc.client.sdl.Window;
+
+import org.lwjgl.sdl.SDLKeyboard;
+import org.lwjgl.system.MemoryStack;
+
+import java.nio.ShortBuffer;
+
+/**
+ * Physical and layout-aware key state for the host window.
+ */
+public final class Keyboard {
+
+    Keyboard() { }
+
+    /**
+     * @return whether {@code scancode} is held on the host window
+     */
+    public boolean down(Scancode scancode) {
+        if (scancode == null) {
+            return false;
+        }
+        Window window = SDL.window();
+        return window != null && window.keyDown(scancode.value());
+    }
+
+    /**
+     * @return whether the key that currently produces {@code keycode} is held
+     */
+    public boolean down(Keycode keycode) {
+        if (keycode == null) {
+            return false;
+        }
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            ShortBuffer unused = stack.mallocShort(1);
+            int scancode = SDLKeyboard.SDL_GetScancodeFromKey(keycode.value(), unused);
+            Window window = SDL.window();
+            return window != null && window.keyDown(scancode);
+        }
+    }
+
+    /**
+     * @return the current modifier bits
+     */
+    public KeyModifier mods() {
+        if (SDL.window() == null) {
+            return KeyModifier.none();
+        }
+        return KeyModifier.of(SDLKeyboard.SDL_GetModState() & 0xFFFF);
+    }
+
+    /**
+     * @return SDL's name for {@code scancode}, such as {@code "W"}
+     */
+    public String name(Scancode scancode) {
+        if (scancode == null) {
+            return "";
+        }
+        String name = SDLKeyboard.SDL_GetScancodeName(scancode.value());
+        return name == null ? "" : name;
+    }
+
+    /**
+     * @return SDL's name for {@code keycode}
+     */
+    public String name(Keycode keycode) {
+        if (keycode == null) {
+            return "";
+        }
+        String name = SDLKeyboard.SDL_GetKeyName(keycode.value());
+        return name == null ? "" : name;
+    }
+
+    /**
+     * Asks SDL to release every key. The host window also synthesizes key-ups on focus loss.
+     */
+    public void reset() {
+        SDLKeyboard.SDL_ResetKeyboard();
+    }
+
+}
+
+######## SOURCE input/Mouse.java
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ *
+ * This file is licensed under the CleanroomMC License Version 1.0.
+ * See the applicable LICENSE file in this directory or a parent directory
+ * for the full licence terms.
+ *
+ * This is visible-source software and is not open-source software.
+ */
+
+package com.cleanroommc.client.sdl.input;
+
+import com.cleanroommc.client.sdl.SDL;
+import com.cleanroommc.client.sdl.Window;
+
+import org.lwjgl.sdl.SDLMouse;
+
+/**
+ * Pointer position, buttons, grab and cursor for the host window.
+ *
+ * <p>Coordinates are SDL's, origin at the top-left. LWJGLY still flips Y for {@code org.lwjgl.input.Mouse}.
+ */
+public final class Mouse {
+
+    Mouse() { }
+
+    private static Window required() {
+        Window window = SDL.window();
+        if (window == null) {
+            throw new IllegalStateException("There is no SDL window to point at yet");
+        }
+        return window;
+    }
+
+    public float x() {
+        Window window = SDL.window();
+        return window == null ? 0.0F : window.mouseX();
+    }
+
+    public float y() {
+        Window window = SDL.window();
+        return window == null ? 0.0F : window.mouseY();
+    }
+
+    public boolean button(MouseButton button) {
+        Window window = SDL.window();
+        return button != null && window != null && window.mouseButtonDown(button.value());
+    }
+
+    public boolean grabbed() {
+        Window window = SDL.window();
+        return window != null && window.mouseGrabbed();
+    }
+
+    public Mouse grabbed(boolean grab) {
+        required().grabMouse(grab);
+        return this;
+    }
+
+    public Mouse position(float x, float y) {
+        required().mousePosition(x, y);
+        return this;
+    }
+
+    public boolean visible() {
+        return SDLMouse.SDL_CursorVisible();
+    }
+
+    public Mouse visible(boolean visible) {
+        if (visible) {
+            SDL.check(SDLMouse.SDL_ShowCursor(), "SDL_ShowCursor");
+        } else {
+            SDL.check(SDLMouse.SDL_HideCursor(), "SDL_HideCursor");
+        }
+        return this;
+    }
+
+    public Mouse cursor(SystemCursor cursor) {
+        if (cursor == null) {
+            throw new IllegalArgumentException("Cursor cannot be null");
+        }
+        Cursor.system(cursor).apply();
+        return this;
+    }
+
+    public Mouse cursor(Cursor cursor) {
+        if (cursor == null) {
+            SDL.check(SDLMouse.SDL_SetCursor(SDLMouse.SDL_GetDefaultCursor()), "SDL_SetCursor");
+            return this;
+        }
+        cursor.apply();
+        return this;
+    }
+
+}
+
+######## SOURCE input/SystemCursor.java
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ *
+ * This file is licensed under the CleanroomMC License Version 1.0.
+ * See the applicable LICENSE file in this directory or a parent directory
+ * for the full licence terms.
+ *
+ * This is visible-source software and is not open-source software.
+ */
+
+package com.cleanroommc.client.sdl.input;
+
+import org.lwjgl.sdl.SDLMouse;
+
+/** SDL's stock cursors. */
+public enum SystemCursor {
+
+    DEFAULT(SDLMouse.SDL_SYSTEM_CURSOR_DEFAULT),
+    TEXT(SDLMouse.SDL_SYSTEM_CURSOR_TEXT),
+    WAIT(SDLMouse.SDL_SYSTEM_CURSOR_WAIT),
+    CROSSHAIR(SDLMouse.SDL_SYSTEM_CURSOR_CROSSHAIR),
+    PROGRESS(SDLMouse.SDL_SYSTEM_CURSOR_PROGRESS),
+    POINTER(SDLMouse.SDL_SYSTEM_CURSOR_POINTER),
+    NOT_ALLOWED(SDLMouse.SDL_SYSTEM_CURSOR_NOT_ALLOWED),
+    MOVE(SDLMouse.SDL_SYSTEM_CURSOR_MOVE),
+    NWSE_RESIZE(SDLMouse.SDL_SYSTEM_CURSOR_NWSE_RESIZE),
+    NESW_RESIZE(SDLMouse.SDL_SYSTEM_CURSOR_NESW_RESIZE),
+    EW_RESIZE(SDLMouse.SDL_SYSTEM_CURSOR_EW_RESIZE),
+    NS_RESIZE(SDLMouse.SDL_SYSTEM_CURSOR_NS_RESIZE),
+    NW_RESIZE(SDLMouse.SDL_SYSTEM_CURSOR_NW_RESIZE),
+    N_RESIZE(SDLMouse.SDL_SYSTEM_CURSOR_N_RESIZE),
+    NE_RESIZE(SDLMouse.SDL_SYSTEM_CURSOR_NE_RESIZE),
+    E_RESIZE(SDLMouse.SDL_SYSTEM_CURSOR_E_RESIZE),
+    SE_RESIZE(SDLMouse.SDL_SYSTEM_CURSOR_SE_RESIZE),
+    S_RESIZE(SDLMouse.SDL_SYSTEM_CURSOR_S_RESIZE),
+    SW_RESIZE(SDLMouse.SDL_SYSTEM_CURSOR_SW_RESIZE),
+    W_RESIZE(SDLMouse.SDL_SYSTEM_CURSOR_W_RESIZE);
+
+    private final int value;
+
+    SystemCursor(int value) {
+        this.value = value;
+    }
+
+    int value() {
+        return value;
+    }
+
+}
+
+######## SOURCE input/Scancode.java
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ *
+ * This file is licensed under the CleanroomMC License Version 1.0.
+ * See the applicable LICENSE file in this directory or a parent directory
+ * for the full licence terms.
+ *
+ * This is visible-source software and is not open-source software.
+ */
+
+package com.cleanroommc.client.sdl.input;
+
+import org.lwjgl.sdl.SDLScancode;
+
+/**
+ * SDL scancodes, so callers do not import <code>org.lwjgl.sdl</code>.
+ */
+public enum Scancode {
+
+    UNKNOWN(SDLScancode.SDL_SCANCODE_UNKNOWN),
+    A(SDLScancode.SDL_SCANCODE_A),
+    B(SDLScancode.SDL_SCANCODE_B),
+    C(SDLScancode.SDL_SCANCODE_C),
+    D(SDLScancode.SDL_SCANCODE_D),
+    E(SDLScancode.SDL_SCANCODE_E),
+    F(SDLScancode.SDL_SCANCODE_F),
+    G(SDLScancode.SDL_SCANCODE_G),
+    H(SDLScancode.SDL_SCANCODE_H),
+    I(SDLScancode.SDL_SCANCODE_I),
+    J(SDLScancode.SDL_SCANCODE_J),
+    K(SDLScancode.SDL_SCANCODE_K),
+    L(SDLScancode.SDL_SCANCODE_L),
+    M(SDLScancode.SDL_SCANCODE_M),
+    N(SDLScancode.SDL_SCANCODE_N),
+    O(SDLScancode.SDL_SCANCODE_O),
+    P(SDLScancode.SDL_SCANCODE_P),
+    Q(SDLScancode.SDL_SCANCODE_Q),
+    R(SDLScancode.SDL_SCANCODE_R),
+    S(SDLScancode.SDL_SCANCODE_S),
+    T(SDLScancode.SDL_SCANCODE_T),
+    U(SDLScancode.SDL_SCANCODE_U),
+    V(SDLScancode.SDL_SCANCODE_V),
+    W(SDLScancode.SDL_SCANCODE_W),
+    X(SDLScancode.SDL_SCANCODE_X),
+    Y(SDLScancode.SDL_SCANCODE_Y),
+    Z(SDLScancode.SDL_SCANCODE_Z),
+    DIGIT_1(SDLScancode.SDL_SCANCODE_1),
+    DIGIT_2(SDLScancode.SDL_SCANCODE_2),
+    DIGIT_3(SDLScancode.SDL_SCANCODE_3),
+    DIGIT_4(SDLScancode.SDL_SCANCODE_4),
+    DIGIT_5(SDLScancode.SDL_SCANCODE_5),
+    DIGIT_6(SDLScancode.SDL_SCANCODE_6),
+    DIGIT_7(SDLScancode.SDL_SCANCODE_7),
+    DIGIT_8(SDLScancode.SDL_SCANCODE_8),
+    DIGIT_9(SDLScancode.SDL_SCANCODE_9),
+    DIGIT_0(SDLScancode.SDL_SCANCODE_0),
+    RETURN(SDLScancode.SDL_SCANCODE_RETURN),
+    ESCAPE(SDLScancode.SDL_SCANCODE_ESCAPE),
+    BACKSPACE(SDLScancode.SDL_SCANCODE_BACKSPACE),
+    TAB(SDLScancode.SDL_SCANCODE_TAB),
+    SPACE(SDLScancode.SDL_SCANCODE_SPACE),
+    MINUS(SDLScancode.SDL_SCANCODE_MINUS),
+    EQUALS(SDLScancode.SDL_SCANCODE_EQUALS),
+    LEFTBRACKET(SDLScancode.SDL_SCANCODE_LEFTBRACKET),
+    RIGHTBRACKET(SDLScancode.SDL_SCANCODE_RIGHTBRACKET),
+    BACKSLASH(SDLScancode.SDL_SCANCODE_BACKSLASH),
+    NONUSHASH(SDLScancode.SDL_SCANCODE_NONUSHASH),
+    SEMICOLON(SDLScancode.SDL_SCANCODE_SEMICOLON),
+    APOSTROPHE(SDLScancode.SDL_SCANCODE_APOSTROPHE),
+    GRAVE(SDLScancode.SDL_SCANCODE_GRAVE),
+    COMMA(SDLScancode.SDL_SCANCODE_COMMA),
+    PERIOD(SDLScancode.SDL_SCANCODE_PERIOD),
+    SLASH(SDLScancode.SDL_SCANCODE_SLASH),
+    CAPSLOCK(SDLScancode.SDL_SCANCODE_CAPSLOCK),
+    F1(SDLScancode.SDL_SCANCODE_F1),
+    F2(SDLScancode.SDL_SCANCODE_F2),
+    F3(SDLScancode.SDL_SCANCODE_F3),
+    F4(SDLScancode.SDL_SCANCODE_F4),
+    F5(SDLScancode.SDL_SCANCODE_F5),
+    F6(SDLScancode.SDL_SCANCODE_F6),
+    F7(SDLScancode.SDL_SCANCODE_F7),
+    F8(SDLScancode.SDL_SCANCODE_F8),
+    F9(SDLScancode.SDL_SCANCODE_F9),
+    F10(SDLScancode.SDL_SCANCODE_F10),
+    F11(SDLScancode.SDL_SCANCODE_F11),
+    F12(SDLScancode.SDL_SCANCODE_F12),
+    PRINTSCREEN(SDLScancode.SDL_SCANCODE_PRINTSCREEN),
+    SCROLLLOCK(SDLScancode.SDL_SCANCODE_SCROLLLOCK),
+    PAUSE(SDLScancode.SDL_SCANCODE_PAUSE),
+    INSERT(SDLScancode.SDL_SCANCODE_INSERT),
+    HOME(SDLScancode.SDL_SCANCODE_HOME),
+    PAGEUP(SDLScancode.SDL_SCANCODE_PAGEUP),
+    DELETE(SDLScancode.SDL_SCANCODE_DELETE),
+    END(SDLScancode.SDL_SCANCODE_END),
+    PAGEDOWN(SDLScancode.SDL_SCANCODE_PAGEDOWN),
+    RIGHT(SDLScancode.SDL_SCANCODE_RIGHT),
+    LEFT(SDLScancode.SDL_SCANCODE_LEFT),
+    DOWN(SDLScancode.SDL_SCANCODE_DOWN),
+    UP(SDLScancode.SDL_SCANCODE_UP),
+    NUMLOCKCLEAR(SDLScancode.SDL_SCANCODE_NUMLOCKCLEAR),
+    KP_DIVIDE(SDLScancode.SDL_SCANCODE_KP_DIVIDE),
+    KP_MULTIPLY(SDLScancode.SDL_SCANCODE_KP_MULTIPLY),
+    KP_MINUS(SDLScancode.SDL_SCANCODE_KP_MINUS),
+    KP_PLUS(SDLScancode.SDL_SCANCODE_KP_PLUS),
+    KP_ENTER(SDLScancode.SDL_SCANCODE_KP_ENTER),
+    KP_1(SDLScancode.SDL_SCANCODE_KP_1),
+    KP_2(SDLScancode.SDL_SCANCODE_KP_2),
+    KP_3(SDLScancode.SDL_SCANCODE_KP_3),
+    KP_4(SDLScancode.SDL_SCANCODE_KP_4),
+    KP_5(SDLScancode.SDL_SCANCODE_KP_5),
+    KP_6(SDLScancode.SDL_SCANCODE_KP_6),
+    KP_7(SDLScancode.SDL_SCANCODE_KP_7),
+    KP_8(SDLScancode.SDL_SCANCODE_KP_8),
+    KP_9(SDLScancode.SDL_SCANCODE_KP_9),
+    KP_0(SDLScancode.SDL_SCANCODE_KP_0),
+    KP_PERIOD(SDLScancode.SDL_SCANCODE_KP_PERIOD),
+    NONUSBACKSLASH(SDLScancode.SDL_SCANCODE_NONUSBACKSLASH),
+    APPLICATION(SDLScancode.SDL_SCANCODE_APPLICATION),
+    POWER(SDLScancode.SDL_SCANCODE_POWER),
+    KP_EQUALS(SDLScancode.SDL_SCANCODE_KP_EQUALS),
+    F13(SDLScancode.SDL_SCANCODE_F13),
+    F14(SDLScancode.SDL_SCANCODE_F14),
+    F15(SDLScancode.SDL_SCANCODE_F15),
+    F16(SDLScancode.SDL_SCANCODE_F16),
+    F17(SDLScancode.SDL_SCANCODE_F17),
+    F18(SDLScancode.SDL_SCANCODE_F18),
+    F19(SDLScancode.SDL_SCANCODE_F19),
+    F20(SDLScancode.SDL_SCANCODE_F20),
+    F21(SDLScancode.SDL_SCANCODE_F21),
+    F22(SDLScancode.SDL_SCANCODE_F22),
+    F23(SDLScancode.SDL_SCANCODE_F23),
+    F24(SDLScancode.SDL_SCANCODE_F24),
+    EXECUTE(SDLScancode.SDL_SCANCODE_EXECUTE),
+    HELP(SDLScancode.SDL_SCANCODE_HELP),
+    MENU(SDLScancode.SDL_SCANCODE_MENU),
+    SELECT(SDLScancode.SDL_SCANCODE_SELECT),
+    STOP(SDLScancode.SDL_SCANCODE_STOP),
+    AGAIN(SDLScancode.SDL_SCANCODE_AGAIN),
+    UNDO(SDLScancode.SDL_SCANCODE_UNDO),
+    CUT(SDLScancode.SDL_SCANCODE_CUT),
+    COPY(SDLScancode.SDL_SCANCODE_COPY),
+    PASTE(SDLScancode.SDL_SCANCODE_PASTE),
+    FIND(SDLScancode.SDL_SCANCODE_FIND),
+    MUTE(SDLScancode.SDL_SCANCODE_MUTE),
+    VOLUMEUP(SDLScancode.SDL_SCANCODE_VOLUMEUP),
+    VOLUMEDOWN(SDLScancode.SDL_SCANCODE_VOLUMEDOWN),
+    KP_COMMA(SDLScancode.SDL_SCANCODE_KP_COMMA),
+    KP_EQUALSAS400(SDLScancode.SDL_SCANCODE_KP_EQUALSAS400),
+    INTERNATIONAL1(SDLScancode.SDL_SCANCODE_INTERNATIONAL1),
+    INTERNATIONAL2(SDLScancode.SDL_SCANCODE_INTERNATIONAL2),
+    INTERNATIONAL3(SDLScancode.SDL_SCANCODE_INTERNATIONAL3),
+    INTERNATIONAL4(SDLScancode.SDL_SCANCODE_INTERNATIONAL4),
+    INTERNATIONAL5(SDLScancode.SDL_SCANCODE_INTERNATIONAL5),
+    INTERNATIONAL6(SDLScancode.SDL_SCANCODE_INTERNATIONAL6),
+    INTERNATIONAL7(SDLScancode.SDL_SCANCODE_INTERNATIONAL7),
+    INTERNATIONAL8(SDLScancode.SDL_SCANCODE_INTERNATIONAL8),
+    INTERNATIONAL9(SDLScancode.SDL_SCANCODE_INTERNATIONAL9),
+    LANG1(SDLScancode.SDL_SCANCODE_LANG1),
+    LANG2(SDLScancode.SDL_SCANCODE_LANG2),
+    LANG3(SDLScancode.SDL_SCANCODE_LANG3),
+    LANG4(SDLScancode.SDL_SCANCODE_LANG4),
+    LANG5(SDLScancode.SDL_SCANCODE_LANG5),
+    LANG6(SDLScancode.SDL_SCANCODE_LANG6),
+    LANG7(SDLScancode.SDL_SCANCODE_LANG7),
+    LANG8(SDLScancode.SDL_SCANCODE_LANG8),
+    LANG9(SDLScancode.SDL_SCANCODE_LANG9),
+    ALTERASE(SDLScancode.SDL_SCANCODE_ALTERASE),
+    SYSREQ(SDLScancode.SDL_SCANCODE_SYSREQ),
+    CANCEL(SDLScancode.SDL_SCANCODE_CANCEL),
+    CLEAR(SDLScancode.SDL_SCANCODE_CLEAR),
+    PRIOR(SDLScancode.SDL_SCANCODE_PRIOR),
+    RETURN2(SDLScancode.SDL_SCANCODE_RETURN2),
+    SEPARATOR(SDLScancode.SDL_SCANCODE_SEPARATOR),
+    OUT(SDLScancode.SDL_SCANCODE_OUT),
+    OPER(SDLScancode.SDL_SCANCODE_OPER),
+    CLEARAGAIN(SDLScancode.SDL_SCANCODE_CLEARAGAIN),
+    CRSEL(SDLScancode.SDL_SCANCODE_CRSEL),
+    EXSEL(SDLScancode.SDL_SCANCODE_EXSEL),
+    KP_00(SDLScancode.SDL_SCANCODE_KP_00),
+    KP_000(SDLScancode.SDL_SCANCODE_KP_000),
+    THOUSANDSSEPARATOR(SDLScancode.SDL_SCANCODE_THOUSANDSSEPARATOR),
+    DECIMALSEPARATOR(SDLScancode.SDL_SCANCODE_DECIMALSEPARATOR),
+    CURRENCYUNIT(SDLScancode.SDL_SCANCODE_CURRENCYUNIT),
+    CURRENCYSUBUNIT(SDLScancode.SDL_SCANCODE_CURRENCYSUBUNIT),
+    KP_LEFTPAREN(SDLScancode.SDL_SCANCODE_KP_LEFTPAREN),
+    KP_RIGHTPAREN(SDLScancode.SDL_SCANCODE_KP_RIGHTPAREN),
+    KP_LEFTBRACE(SDLScancode.SDL_SCANCODE_KP_LEFTBRACE),
+    KP_RIGHTBRACE(SDLScancode.SDL_SCANCODE_KP_RIGHTBRACE),
+    KP_TAB(SDLScancode.SDL_SCANCODE_KP_TAB),
+    KP_BACKSPACE(SDLScancode.SDL_SCANCODE_KP_BACKSPACE),
+    KP_A(SDLScancode.SDL_SCANCODE_KP_A),
+    KP_B(SDLScancode.SDL_SCANCODE_KP_B),
+    KP_C(SDLScancode.SDL_SCANCODE_KP_C),
+    KP_D(SDLScancode.SDL_SCANCODE_KP_D),
+    KP_E(SDLScancode.SDL_SCANCODE_KP_E),
+    KP_F(SDLScancode.SDL_SCANCODE_KP_F),
+    KP_XOR(SDLScancode.SDL_SCANCODE_KP_XOR),
+    KP_POWER(SDLScancode.SDL_SCANCODE_KP_POWER),
+    KP_PERCENT(SDLScancode.SDL_SCANCODE_KP_PERCENT),
+    KP_LESS(SDLScancode.SDL_SCANCODE_KP_LESS),
+    KP_GREATER(SDLScancode.SDL_SCANCODE_KP_GREATER),
+    KP_AMPERSAND(SDLScancode.SDL_SCANCODE_KP_AMPERSAND),
+    KP_DBLAMPERSAND(SDLScancode.SDL_SCANCODE_KP_DBLAMPERSAND),
+    KP_VERTICALBAR(SDLScancode.SDL_SCANCODE_KP_VERTICALBAR),
+    KP_DBLVERTICALBAR(SDLScancode.SDL_SCANCODE_KP_DBLVERTICALBAR),
+    KP_COLON(SDLScancode.SDL_SCANCODE_KP_COLON),
+    KP_HASH(SDLScancode.SDL_SCANCODE_KP_HASH),
+    KP_SPACE(SDLScancode.SDL_SCANCODE_KP_SPACE),
+    KP_AT(SDLScancode.SDL_SCANCODE_KP_AT),
+    KP_EXCLAM(SDLScancode.SDL_SCANCODE_KP_EXCLAM),
+    KP_MEMSTORE(SDLScancode.SDL_SCANCODE_KP_MEMSTORE),
+    KP_MEMRECALL(SDLScancode.SDL_SCANCODE_KP_MEMRECALL),
+    KP_MEMCLEAR(SDLScancode.SDL_SCANCODE_KP_MEMCLEAR),
+    KP_MEMADD(SDLScancode.SDL_SCANCODE_KP_MEMADD),
+    KP_MEMSUBTRACT(SDLScancode.SDL_SCANCODE_KP_MEMSUBTRACT),
+    KP_MEMMULTIPLY(SDLScancode.SDL_SCANCODE_KP_MEMMULTIPLY),
+    KP_MEMDIVIDE(SDLScancode.SDL_SCANCODE_KP_MEMDIVIDE),
+    KP_PLUSMINUS(SDLScancode.SDL_SCANCODE_KP_PLUSMINUS),
+    KP_CLEAR(SDLScancode.SDL_SCANCODE_KP_CLEAR),
+    KP_CLEARENTRY(SDLScancode.SDL_SCANCODE_KP_CLEARENTRY),
+    KP_BINARY(SDLScancode.SDL_SCANCODE_KP_BINARY),
+    KP_OCTAL(SDLScancode.SDL_SCANCODE_KP_OCTAL),
+    KP_DECIMAL(SDLScancode.SDL_SCANCODE_KP_DECIMAL),
+    KP_HEXADECIMAL(SDLScancode.SDL_SCANCODE_KP_HEXADECIMAL),
+    LCTRL(SDLScancode.SDL_SCANCODE_LCTRL),
+    LSHIFT(SDLScancode.SDL_SCANCODE_LSHIFT),
+    LALT(SDLScancode.SDL_SCANCODE_LALT),
+    LGUI(SDLScancode.SDL_SCANCODE_LGUI),
+    RCTRL(SDLScancode.SDL_SCANCODE_RCTRL),
+    RSHIFT(SDLScancode.SDL_SCANCODE_RSHIFT),
+    RALT(SDLScancode.SDL_SCANCODE_RALT),
+    RGUI(SDLScancode.SDL_SCANCODE_RGUI),
+    MODE(SDLScancode.SDL_SCANCODE_MODE),
+    SLEEP(SDLScancode.SDL_SCANCODE_SLEEP),
+    WAKE(SDLScancode.SDL_SCANCODE_WAKE),
+    CHANNEL_INCREMENT(SDLScancode.SDL_SCANCODE_CHANNEL_INCREMENT),
+    CHANNEL_DECREMENT(SDLScancode.SDL_SCANCODE_CHANNEL_DECREMENT),
+    MEDIA_PLAY(SDLScancode.SDL_SCANCODE_MEDIA_PLAY),
+    MEDIA_PAUSE(SDLScancode.SDL_SCANCODE_MEDIA_PAUSE),
+    MEDIA_RECORD(SDLScancode.SDL_SCANCODE_MEDIA_RECORD),
+    MEDIA_FAST_FORWARD(SDLScancode.SDL_SCANCODE_MEDIA_FAST_FORWARD),
+    MEDIA_REWIND(SDLScancode.SDL_SCANCODE_MEDIA_REWIND),
+    MEDIA_NEXT_TRACK(SDLScancode.SDL_SCANCODE_MEDIA_NEXT_TRACK),
+    MEDIA_PREVIOUS_TRACK(SDLScancode.SDL_SCANCODE_MEDIA_PREVIOUS_TRACK),
+    MEDIA_STOP(SDLScancode.SDL_SCANCODE_MEDIA_STOP),
+    MEDIA_EJECT(SDLScancode.SDL_SCANCODE_MEDIA_EJECT),
+    MEDIA_PLAY_PAUSE(SDLScancode.SDL_SCANCODE_MEDIA_PLAY_PAUSE),
+    MEDIA_SELECT(SDLScancode.SDL_SCANCODE_MEDIA_SELECT),
+    AC_NEW(SDLScancode.SDL_SCANCODE_AC_NEW),
+    AC_OPEN(SDLScancode.SDL_SCANCODE_AC_OPEN),
+    AC_CLOSE(SDLScancode.SDL_SCANCODE_AC_CLOSE),
+    AC_EXIT(SDLScancode.SDL_SCANCODE_AC_EXIT),
+    AC_SAVE(SDLScancode.SDL_SCANCODE_AC_SAVE),
+    AC_PRINT(SDLScancode.SDL_SCANCODE_AC_PRINT),
+    AC_PROPERTIES(SDLScancode.SDL_SCANCODE_AC_PROPERTIES),
+    AC_SEARCH(SDLScancode.SDL_SCANCODE_AC_SEARCH),
+    AC_HOME(SDLScancode.SDL_SCANCODE_AC_HOME),
+    AC_BACK(SDLScancode.SDL_SCANCODE_AC_BACK),
+    AC_FORWARD(SDLScancode.SDL_SCANCODE_AC_FORWARD),
+    AC_STOP(SDLScancode.SDL_SCANCODE_AC_STOP),
+    AC_REFRESH(SDLScancode.SDL_SCANCODE_AC_REFRESH),
+    AC_BOOKMARKS(SDLScancode.SDL_SCANCODE_AC_BOOKMARKS),
+    SOFTLEFT(SDLScancode.SDL_SCANCODE_SOFTLEFT),
+    SOFTRIGHT(SDLScancode.SDL_SCANCODE_SOFTRIGHT),
+    CALL(SDLScancode.SDL_SCANCODE_CALL),
+    ENDCALL(SDLScancode.SDL_SCANCODE_ENDCALL),
+    RESERVED(SDLScancode.SDL_SCANCODE_RESERVED);
+
+    private final int value;
+
+    Scancode(int value) {
+        this.value = value;
+    }
+
+    /** @return the named scancode, or null when SDL has no name for value */
+    public static Scancode of(int value) {
+        return switch (value) {
+            case SDLScancode.SDL_SCANCODE_UNKNOWN -> UNKNOWN;
+            case SDLScancode.SDL_SCANCODE_A -> A;
+            case SDLScancode.SDL_SCANCODE_B -> B;
+            case SDLScancode.SDL_SCANCODE_C -> C;
+            case SDLScancode.SDL_SCANCODE_D -> D;
+            case SDLScancode.SDL_SCANCODE_E -> E;
+            case SDLScancode.SDL_SCANCODE_F -> F;
+            case SDLScancode.SDL_SCANCODE_G -> G;
+            case SDLScancode.SDL_SCANCODE_H -> H;
+            case SDLScancode.SDL_SCANCODE_I -> I;
+            case SDLScancode.SDL_SCANCODE_J -> J;
+            case SDLScancode.SDL_SCANCODE_K -> K;
+            case SDLScancode.SDL_SCANCODE_L -> L;
+            case SDLScancode.SDL_SCANCODE_M -> M;
+            case SDLScancode.SDL_SCANCODE_N -> N;
+            case SDLScancode.SDL_SCANCODE_O -> O;
+            case SDLScancode.SDL_SCANCODE_P -> P;
+            case SDLScancode.SDL_SCANCODE_Q -> Q;
+            case SDLScancode.SDL_SCANCODE_R -> R;
+            case SDLScancode.SDL_SCANCODE_S -> S;
+            case SDLScancode.SDL_SCANCODE_T -> T;
+            case SDLScancode.SDL_SCANCODE_U -> U;
+            case SDLScancode.SDL_SCANCODE_V -> V;
+            case SDLScancode.SDL_SCANCODE_W -> W;
+            case SDLScancode.SDL_SCANCODE_X -> X;
+            case SDLScancode.SDL_SCANCODE_Y -> Y;
+            case SDLScancode.SDL_SCANCODE_Z -> Z;
+            case SDLScancode.SDL_SCANCODE_1 -> DIGIT_1;
+            case SDLScancode.SDL_SCANCODE_2 -> DIGIT_2;
+            case SDLScancode.SDL_SCANCODE_3 -> DIGIT_3;
+            case SDLScancode.SDL_SCANCODE_4 -> DIGIT_4;
+            case SDLScancode.SDL_SCANCODE_5 -> DIGIT_5;
+            case SDLScancode.SDL_SCANCODE_6 -> DIGIT_6;
+            case SDLScancode.SDL_SCANCODE_7 -> DIGIT_7;
+            case SDLScancode.SDL_SCANCODE_8 -> DIGIT_8;
+            case SDLScancode.SDL_SCANCODE_9 -> DIGIT_9;
+            case SDLScancode.SDL_SCANCODE_0 -> DIGIT_0;
+            case SDLScancode.SDL_SCANCODE_RETURN -> RETURN;
+            case SDLScancode.SDL_SCANCODE_ESCAPE -> ESCAPE;
+            case SDLScancode.SDL_SCANCODE_BACKSPACE -> BACKSPACE;
+            case SDLScancode.SDL_SCANCODE_TAB -> TAB;
+            case SDLScancode.SDL_SCANCODE_SPACE -> SPACE;
+            case SDLScancode.SDL_SCANCODE_MINUS -> MINUS;
+            case SDLScancode.SDL_SCANCODE_EQUALS -> EQUALS;
+            case SDLScancode.SDL_SCANCODE_LEFTBRACKET -> LEFTBRACKET;
+            case SDLScancode.SDL_SCANCODE_RIGHTBRACKET -> RIGHTBRACKET;
+            case SDLScancode.SDL_SCANCODE_BACKSLASH -> BACKSLASH;
+            case SDLScancode.SDL_SCANCODE_NONUSHASH -> NONUSHASH;
+            case SDLScancode.SDL_SCANCODE_SEMICOLON -> SEMICOLON;
+            case SDLScancode.SDL_SCANCODE_APOSTROPHE -> APOSTROPHE;
+            case SDLScancode.SDL_SCANCODE_GRAVE -> GRAVE;
+            case SDLScancode.SDL_SCANCODE_COMMA -> COMMA;
+            case SDLScancode.SDL_SCANCODE_PERIOD -> PERIOD;
+            case SDLScancode.SDL_SCANCODE_SLASH -> SLASH;
+            case SDLScancode.SDL_SCANCODE_CAPSLOCK -> CAPSLOCK;
+            case SDLScancode.SDL_SCANCODE_F1 -> F1;
+            case SDLScancode.SDL_SCANCODE_F2 -> F2;
+            case SDLScancode.SDL_SCANCODE_F3 -> F3;
+            case SDLScancode.SDL_SCANCODE_F4 -> F4;
+            case SDLScancode.SDL_SCANCODE_F5 -> F5;
+            case SDLScancode.SDL_SCANCODE_F6 -> F6;
+            case SDLScancode.SDL_SCANCODE_F7 -> F7;
+            case SDLScancode.SDL_SCANCODE_F8 -> F8;
+            case SDLScancode.SDL_SCANCODE_F9 -> F9;
+            case SDLScancode.SDL_SCANCODE_F10 -> F10;
+            case SDLScancode.SDL_SCANCODE_F11 -> F11;
+            case SDLScancode.SDL_SCANCODE_F12 -> F12;
+            case SDLScancode.SDL_SCANCODE_PRINTSCREEN -> PRINTSCREEN;
+            cas
+######## SOURCE input/KeyModifier.java
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ *
+ * This file is licensed under the CleanroomMC License Version 1.0.
+ * See the applicable LICENSE file in this directory or a parent directory
+ * for the full licence terms.
+ *
+ * This is visible-source software and is not open-source software.
+ */
+
+package com.cleanroommc.client.sdl.input;
+
+import org.lwjgl.sdl.SDLKeycode;
+
+/**
+ * Modifier bits from {@code SDL_GetModState}. Combine with {@link #has(int)}.
+ */
+public final class KeyModifier {
+
+    public static final int NONE = SDLKeycode.SDL_KMOD_NONE;
+    public static final int LSHIFT = SDLKeycode.SDL_KMOD_LSHIFT;
+    public static final int RSHIFT = SDLKeycode.SDL_KMOD_RSHIFT;
+    public static final int SHIFT = SDLKeycode.SDL_KMOD_SHIFT;
+    public static final int LCTRL = SDLKeycode.SDL_KMOD_LCTRL;
+    public static final int RCTRL = SDLKeycode.SDL_KMOD_RCTRL;
+    public static final int CTRL = SDLKeycode.SDL_KMOD_CTRL;
+    public static final int LALT = SDLKeycode.SDL_KMOD_LALT;
+    public static final int RALT = SDLKeycode.SDL_KMOD_RALT;
+    public static final int ALT = SDLKeycode.SDL_KMOD_ALT;
+    public static final int LGUI = SDLKeycode.SDL_KMOD_LGUI;
+    public static final int RGUI = SDLKeycode.SDL_KMOD_RGUI;
+    public static final int GUI = SDLKeycode.SDL_KMOD_GUI;
+    public static final int NUM = SDLKeycode.SDL_KMOD_NUM;
+    public static final int CAPS = SDLKeycode.SDL_KMOD_CAPS;
+    public static final int MODE = SDLKeycode.SDL_KMOD_MODE;
+    public static final int SCROLL = SDLKeycode.SDL_KMOD_SCROLL;
+
+    private final int bits;
+
+    private KeyModifier(int bits) {
+        this.bits = bits;
+    }
+
+    public static KeyModifier none() {
+        return new KeyModifier(NONE);
+    }
+
+    public static KeyModifier of(int bits) {
+        return new KeyModifier(bits);
+    }
+
+    public int value() {
+        return bits;
+    }
+
+    public boolean has(int mask) {
+        return (bits & mask) != 0;
+    }
+
+    public boolean shift() {
+        return has(SHIFT);
+    }
+
+    public boolean ctrl() {
+        return has(CTRL);
+    }
+
+    public boolean alt() {
+        return has(ALT);
+    }
+
+    public boolean gui() {
+        return has(GUI);
+    }
+
+    public boolean capsLock() {
+        return has(CAPS);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof KeyModifier mod && mod.bits == bits;
+    }
+
+    @Override
+    public int hashCode() {
+        return bits;
+    }
+
+    @Override
+    public String toString() {
+        return "KeyMod{0x" + Integer.toHexString(bits) + "}";
+    }
+
+}
+
+######## SOURCE input/MouseButton.java
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ *
+ * This file is licensed under the CleanroomMC License Version 1.0.
+ * See the applicable LICENSE file in this directory or a parent directory
+ * for the full licence terms.
+ *
+ * This is visible-source software and is not open-source software.
+ */
+
+package com.cleanroommc.client.sdl.input;
+
+import org.lwjgl.sdl.SDLMouse;
+
+/** SDL mouse buttons. */
+public enum MouseButton {
+
+    LEFT(SDLMouse.SDL_BUTTON_LEFT),
+    MIDDLE(SDLMouse.SDL_BUTTON_MIDDLE),
+    RIGHT(SDLMouse.SDL_BUTTON_RIGHT),
+    X1(SDLMouse.SDL_BUTTON_X1),
+    X2(SDLMouse.SDL_BUTTON_X2);
+
+    private final int value;
+    private final int mask;
+
+    MouseButton(int value) {
+        this.value = value;
+        this.mask = 1 << value - 1;
+    }
+
+    public static MouseButton of(int value) {
+        return switch (value) {
+            case SDLMouse.SDL_BUTTON_LEFT -> LEFT;
+            case SDLMouse.SDL_BUTTON_MIDDLE -> MIDDLE;
+            case SDLMouse.SDL_BUTTON_RIGHT -> RIGHT;
+            case SDLMouse.SDL_BUTTON_X1 -> X1;
+            case SDLMouse.SDL_BUTTON_X2 -> X2;
+            default -> null;
+        };
+    }
+
+    public int value() {
+        return value;
+    }
+
+    public int mask() {
+        return mask;
+    }
+
+}
+
+######## SOURCE events/MouseEvent.java
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ *
+ * This file is licensed under the CleanroomMC License Version 1.0.
+ * See the applicable LICENSE file in this directory or a parent directory
+ * for the full licence terms.
+ *
+ * This is visible-source software and is not open-source software.
+ */
+
+package com.cleanroommc.client.sdl.events;
+
+import com.cleanroommc.client.sdl.input.MouseButton;
+
+import net.minecraftforge.fml.common.eventhandler.Event;
+import org.lwjgl.sdl.SDLTouch;
+
+/**
+ * Mouse input, posted on {@link com.cleanroommc.client.sdl.SDL#events()} from the SDL event pump.
+ *
+ * <p>These carry what SDL reports, which is more than the LWJGL 2 compatibility path can express:
+ * subpixel float coordinates, the click count behind a double click, the horizontal wheel, which mouse
+ * moved, and whether a touchscreen synthesized the event. Coordinates are SDL's, origin at the
+ * top-left, in window points rather than pixels.
+ *
+ * <p>Only events for the host window are posted, and vanilla's own input still runs off the LWJGL 2
+ * queue. Listening here does not consume anything, so a listener sees the same click the game does.
+ */
+public abstract class MouseEvent extends Event {
+
+    private final int mouse;
+    private final int windowId;
+    private final long timestampNs;
+    private final float x;
+    private final float y;
+
+    protected MouseEvent(int mouse, int windowId, long timestampNs, float x, float y) {
+        this.mouse = mouse;
+        this.windowId = windowId;
+        this.timestampNs = timestampNs;
+        this.x = x;
+        this.y = y;
+    }
+
+    /**
+     * @return SDL's id for the mouse that reported this, or {@code SDL_TOUCH_MOUSEID} for an event a
+     *         touchscreen synthesized
+     */
+    public int mouse() {
+        return this.mouse;
+    }
+
+    /**
+     * @return whether a touchscreen produced this rather than a real mouse.
+     */
+    public boolean fromTouch() {
+        return this.mouse == SDLTouch.SDL_TOUCH_MOUSEID;
+    }
+
+    /** @return the SDL id of the window the mouse reported against */
+    public int windowId() {
+        return this.windowId;
+    }
+
+    public long timestampNs() {
+        return this.timestampNs;
+    }
+
+    /** @return the cursor's X in window points, origin at the left edge */
+    public float x() {
+        return this.x;
+    }
+
+    /** @return the cursor's Y in window points, origin at the <em>top</em> edge */
+    public float y() {
+        return this.y;
+    }
+
+    public static class Motion extends MouseEvent {
+
+        private final float dx;
+        private final float dy;
+        private final int buttons;
+
+        public Motion(int mouse, int windowId, long timestampNs, float x, float y, float dx, float dy, int buttons) {
+            super(mouse, windowId, timestampNs, x, y);
+            this.dx = dx;
+            this.dy = dy;
+            this.buttons = buttons;
+        }
+
+        public float dx() {
+            return this.dx;
+        }
+
+        public float dy() {
+            return this.dy;
+        }
+
+        public int buttons() {
+            return this.buttons;
+        }
+
+        public boolean held(MouseButton button) {
+            return button != null && (this.buttons & button.mask()) != 0;
+        }
+
+    }
+
+    public static class Button extends MouseEvent {
+
+        private final int rawButton;
+        private final boolean pressed;
+        private final int clicks;
+
+        public Button(
+            int mouse, int windowId, long timestampNs, float x, float y, int rawButton, boolean pressed, int clicks) {
+            super(mouse, windowId, timestampNs, x, y);
+            this.rawButton = rawButton;
+            this.pressed = pressed;
+            this.clicks = clicks;
+        }
+
+        /**
+         * @return the button, or {@code null} for one SDL does not name.
+         */
+        public MouseButton button() {
+            return MouseButton.of(this.rawButton);
+        }
+
+        /** @return the raw {@code SDL_BUTTON_*} value, for buttons past X2 that the enum does not cover */
+        public int rawButton() {
+            return this.rawButton;
+        }
+
+        public boolean pressed() {
+            return this.pressed;
+        }
+
+        /**
+         * @return {@code 1} for a single click, {@code 2} for a double, and so on. SDL applies the
+         *         platform's own click interval, so this is not something to reimplement with timestamps.
+         */
+        public int clicks() {
+            return this.clicks;
+        }
+
+    }
+
+    /**
+     * The wheel turned, or a trackpad scrolled.
+     *
+     * <p>Values are in wheel clicks and are fractional on a trackpad. SDL's flipped-direction correction
+     * is already applied, so the sign is the direction the content should move.
+     */
+    public static class Wheel extends MouseEvent {
+
+        private final float horizontal;
+        private final float vertical;
+        private final int integerHorizontal;
+        private final int integerVertical;
+        private final boolean flipped;
+
+        public Wheel(
+            int mouse, int windowId, long timestampNs, float x, float y, float horizontal, float vertical,
+            int integerHorizontal, int integerVertical, boolean flipped) {
+            super(mouse, windowId, timestampNs, x, y);
+            this.horizontal = horizontal;
+            this.vertical = vertical;
+            this.integerHorizontal = integerHorizontal;
+            this.integerVertical = integerVertical;
+            this.flipped = flipped;
+        }
+
+        public float horizontal() {
+            return this.horizontal;
+        }
+
+        public float vertical() {
+            return this.vertical;
+        }
+
+        public int integerHorizontal() {
+            return this.integerHorizontal;
+        }
+
+        public int integerVertical() {
+            return this.integerVertical;
+        }
+
+        public boolean flipped() {
+            return this.flipped;
+        }
+
+    }
+
+}
+
+######## SOURCE input/Keycode.java
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ *
+ * This file is licensed under the CleanroomMC License Version 1.0.
+ * See the applicable LICENSE file in this directory or a parent directory
+ * for the full licence terms.
+ *
+ * This is visible-source software and is not open-source software.
+ */
+
+package com.cleanroommc.client.sdl.input;
+
+import org.lwjgl.sdl.SDLKeycode;
+
+/**
+ * SDL keycodes.
+ */
+public enum Keycode {
+
+    UNKNOWN(SDLKeycode.SDLK_UNKNOWN),
+    RETURN(SDLKeycode.SDLK_RETURN),
+    ESCAPE(SDLKeycode.SDLK_ESCAPE),
+    BACKSPACE(SDLKeycode.SDLK_BACKSPACE),
+    TAB(SDLKeycode.SDLK_TAB),
+    SPACE(SDLKeycode.SDLK_SPACE),
+    EXCLAIM(SDLKeycode.SDLK_EXCLAIM),
+    DBLAPOSTROPHE(SDLKeycode.SDLK_DBLAPOSTROPHE),
+    HASH(SDLKeycode.SDLK_HASH),
+    DOLLAR(SDLKeycode.SDLK_DOLLAR),
+    PERCENT(SDLKeycode.SDLK_PERCENT),
+    AMPERSAND(SDLKeycode.SDLK_AMPERSAND),
+    APOSTROPHE(SDLKeycode.SDLK_APOSTROPHE),
+    LEFTPAREN(SDLKeycode.SDLK_LEFTPAREN),
+    RIGHTPAREN(SDLKeycode.SDLK_RIGHTPAREN),
+    ASTERISK(SDLKeycode.SDLK_ASTERISK),
+    PLUS(SDLKeycode.SDLK_PLUS),
+    COMMA(SDLKeycode.SDLK_COMMA),
+    MINUS(SDLKeycode.SDLK_MINUS),
+    PERIOD(SDLKeycode.SDLK_PERIOD),
+    SLASH(SDLKeycode.SDLK_SLASH),
+    DIGIT_0(SDLKeycode.SDLK_0),
+    DIGIT_1(SDLKeycode.SDLK_1),
+    DIGIT_2(SDLKeycode.SDLK_2),
+    DIGIT_3(SDLKeycode.SDLK_3),
+    DIGIT_4(SDLKeycode.SDLK_4),
+    DIGIT_5(SDLKeycode.SDLK_5),
+    DIGIT_6(SDLKeycode.SDLK_6),
+    DIGIT_7(SDLKeycode.SDLK_7),
+    DIGIT_8(SDLKeycode.SDLK_8),
+    DIGIT_9(SDLKeycode.SDLK_9),
+    COLON(SDLKeycode.SDLK_COLON),
+    SEMICOLON(SDLKeycode.SDLK_SEMICOLON),
+    LESS(SDLKeycode.SDLK_LESS),
+    EQUALS(SDLKeycode.SDLK_EQUALS),
+    GREATER(SDLKeycode.SDLK_GREATER),
+    QUESTION(SDLKeycode.SDLK_QUESTION),
+    AT(SDLKeycode.SDLK_AT),
+    LEFTBRACKET(SDLKeycode.SDLK_LEFTBRACKET),
+    BACKSLASH(SDLKeycode.SDLK_BACKSLASH),
+    RIGHTBRACKET(SDLKeycode.SDLK_RIGHTBRACKET),
+    CARET(SDLKeycode.SDLK_CARET),
+    UNDERSCORE(SDLKeycode.SDLK_UNDERSCORE),
+    GRAVE(SDLKeycode.SDLK_GRAVE),
+    A(SDLKeycode.SDLK_A),
+    B(SDLKeycode.SDLK_B),
+    C(SDLKeycode.SDLK_C),
+    D(SDLKeycode.SDLK_D),
+    E(SDLKeycode.SDLK_E),
+    F(SDLKeycode.SDLK_F),
+    G(SDLKeycode.SDLK_G),
+    H(SDLKeycode.SDLK_H),
+    I(SDLKeycode.SDLK_I),
+    J(SDLKeycode.SDLK_J),
+    K(SDLKeycode.SDLK_K),
+    L(SDLKeycode.SDLK_L),
+    M(SDLKeycode.SDLK_M),
+    N(SDLKeycode.SDLK_N),
+    O(SDLKeycode.SDLK_O),
+    P(SDLKeycode.SDLK_P),
+    Q(SDLKeycode.SDLK_Q),
+    R(SDLKeycode.SDLK_R),
+    S(SDLKeycode.SDLK_S),
+    T(SDLKeycode.SDLK_T),
+    U(SDLKeycode.SDLK_U),
+    V(SDLKeycode.SDLK_V),
+    W(SDLKeycode.SDLK_W),
+    X(SDLKeycode.SDLK_X),
+    Y(SDLKeycode.SDLK_Y),
+    Z(SDLKeycode.SDLK_Z),
+    LEFTBRACE(SDLKeycode.SDLK_LEFTBRACE),
+    PIPE(SDLKeycode.SDLK_PIPE),
+    RIGHTBRACE(SDLKeycode.SDLK_RIGHTBRACE),
+    TILDE(SDLKeycode.SDLK_TILDE),
+    DELETE(SDLKeycode.SDLK_DELETE),
+    PLUSMINUS(SDLKeycode.SDLK_PLUSMINUS),
+    CAPSLOCK(SDLKeycode.SDLK_CAPSLOCK),
+    F1(SDLKeycode.SDLK_F1),
+    F2(SDLKeycode.SDLK_F2),
+    F3(SDLKeycode.SDLK_F3),
+    F4(SDLKeycode.SDLK_F4),
+    F5(SDLKeycode.SDLK_F5),
+    F6(SDLKeycode.SDLK_F6),
+    F7(SDLKeycode.SDLK_F7),
+    F8(SDLKeycode.SDLK_F8),
+    F9(SDLKeycode.SDLK_F9),
+    F10(SDLKeycode.SDLK_F10),
+    F11(SDLKeycode.SDLK_F11),
+    F12(SDLKeycode.SDLK_F12),
+    PRINTSCREEN(SDLKeycode.SDLK_PRINTSCREEN),
+    SCROLLLOCK(SDLKeycode.SDLK_SCROLLLOCK),
+    PAUSE(SDLKeycode.SDLK_PAUSE),
+    INSERT(SDLKeycode.SDLK_INSERT),
+    HOME(SDLKeycode.SDLK_HOME),
+    PAGEUP(SDLKeycode.SDLK_PAGEUP),
+    END(SDLKeycode.SDLK_END),
+    PAGEDOWN(SDLKeycode.SDLK_PAGEDOWN),
+    RIGHT(SDLKeycode.SDLK_RIGHT),
+    LEFT(SDLKeycode.SDLK_LEFT),
+    DOWN(SDLKeycode.SDLK_DOWN),
+    UP(SDLKeycode.SDLK_UP),
+    NUMLOCKCLEAR(SDLKeycode.SDLK_NUMLOCKCLEAR),
+    KP_DIVIDE(SDLKeycode.SDLK_KP_DIVIDE),
+    KP_MULTIPLY(SDLKeycode.SDLK_KP_MULTIPLY),
+    KP_MINUS(SDLKeycode.SDLK_KP_MINUS),
+    KP_PLUS(SDLKeycode.SDLK_KP_PLUS),
+    KP_ENTER(SDLKeycode.SDLK_KP_ENTER),
+    KP_1(SDLKeycode.SDLK_KP_1),
+    KP_2(SDLKeycode.SDLK_KP_2),
+    KP_3(SDLKeycode.SDLK_KP_3),
+    KP_4(SDLKeycode.SDLK_KP_4),
+    KP_5(SDLKeycode.SDLK_KP_5),
+    KP_6(SDLKeycode.SDLK_KP_6),
+    KP_7(SDLKeycode.SDLK_KP_7),
+    KP_8(SDLKeycode.SDLK_KP_8),
+    KP_9(SDLKeycode.SDLK_KP_9),
+    KP_0(SDLKeycode.SDLK_KP_0),
+    KP_PERIOD(SDLKeycode.SDLK_KP_PERIOD),
+    APPLICATION(SDLKeycode.SDLK_APPLICATION),
+    POWER(SDLKeycode.SDLK_POWER),
+    KP_EQUALS(SDLKeycode.SDLK_KP_EQUALS),
+    F13(SDLKeycode.SDLK_F13),
+    F14(SDLKeycode.SDLK_F14),
+    F15(SDLKeycode.SDLK_F15),
+    F16(SDLKeycode.SDLK_F16),
+    F17(SDLKeycode.SDLK_F17),
+    F18(SDLKeycode.SDLK_F18),
+    F19(SDLKeycode.SDLK_F19),
+    F20(SDLKeycode.SDLK_F20),
+    F21(SDLKeycode.SDLK_F21),
+    F22(SDLKeycode.SDLK_F22),
+    F23(SDLKeycode.SDLK_F23),
+    F24(SDLKeycode.SDLK_F24),
+    EXECUTE(SDLKeycode.SDLK_EXECUTE),
+    HELP(SDLKeycode.SDLK_HELP),
+    MENU(SDLKeycode.SDLK_MENU),
+    SELECT(SDLKeycode.SDLK_SELECT),
+    STOP(SDLKeycode.SDLK_STOP),
+    AGAIN(SDLKeycode.SDLK_AGAIN),
+    UNDO(SDLKeycode.SDLK_UNDO),
+    CUT(SDLKeycode.SDLK_CUT),
+    COPY(SDLKeycode.SDLK_COPY),
+    PASTE(SDLKeycode.SDLK_PASTE),
+    FIND(SDLKeycode.SDLK_FIND),
+    MUTE(SDLKeycode.SDLK_MUTE),
+    VOLUMEUP(SDLKeycode.SDLK_VOLUMEUP),
+    VOLUMEDOWN(SDLKeycode.SDLK_VOLUMEDOWN),
+    KP_COMMA(SDLKeycode.SDLK_KP_COMMA),
+    KP_EQUALSAS400(SDLKeycode.SDLK_KP_EQUALSAS400),
+    ALTERASE(SDLKeycode.SDLK_ALTERASE),
+    SYSREQ(SDLKeycode.SDLK_SYSREQ),
+    CANCEL(SDLKeycode.SDLK_CANCEL),
+    CLEAR(SDLKeycode.SDLK_CLEAR),
+    PRIOR(SDLKeycode.SDLK_PRIOR),
+    RETURN2(SDLKeycode.SDLK_RETURN2),
+    SEPARATOR(SDLKeycode.SDLK_SEPARATOR),
+    OUT(SDLKeycode.SDLK_OUT),
+    OPER(SDLKeycode.SDLK_OPER),
+    CLEARAGAIN(SDLKeycode.SDLK_CLEARAGAIN),
+    CRSEL(SDLKeycode.SDLK_CRSEL),
+    EXSEL(SDLKeycode.SDLK_EXSEL),
+    KP_00(SDLKeycode.SDLK_KP_00),
+    KP_000(SDLKeycode.SDLK_KP_000),
+    THOUSANDSSEPARATOR(SDLKeycode.SDLK_THOUSANDSSEPARATOR),
+    DECIMALSEPARATOR(SDLKeycode.SDLK_DECIMALSEPARATOR),
+    CURRENCYUNIT(SDLKeycode.SDLK_CURRENCYUNIT),
+    CURRENCYSUBUNIT(SDLKeycode.SDLK_CURRENCYSUBUNIT),
+    KP_LEFTPAREN(SDLKeycode.SDLK_KP_LEFTPAREN),
+    KP_RIGHTPAREN(SDLKeycode.SDLK_KP_RIGHTPAREN),
+    KP_LEFTBRACE(SDLKeycode.SDLK_KP_LEFTBRACE),
+    KP_RIGHTBRACE(SDLKeycode.SDLK_KP_RIGHTBRACE),
+    KP_TAB(SDLKeycode.SDLK_KP_TAB),
+    KP_BACKSPACE(SDLKeycode.SDLK_KP_BACKSPACE),
+    KP_A(SDLKeycode.SDLK_KP_A),
+    KP_B(SDLKeycode.SDLK_KP_B),
+    KP_C(SDLKeycode.SDLK_KP_C),
+    KP_D(SDLKeycode.SDLK_KP_D),
+    KP_E(SDLKeycode.SDLK_KP_E),
+    KP_F(SDLKeycode.SDLK_KP_F),
+    KP_XOR(SDLKeycode.SDLK_KP_XOR),
+    KP_POWER(SDLKeycode.SDLK_KP_POWER),
+    KP_PERCENT(SDLKeycode.SDLK_KP_PERCENT),
+    KP_LESS(SDLKeycode.SDLK_KP_LESS),
+    KP_GREATER(SDLKeycode.SDLK_KP_GREATER),
+    KP_AMPERSAND(SDLKeycode.SDLK_KP_AMPERSAND),
+    KP_DBLAMPERSAND(SDLKeycode.SDLK_KP_DBLAMPERSAND),
+    KP_VERTICALBAR(SDLKeycode.SDLK_KP_VERTICALBAR),
+    KP_DBLVERTICALBAR(SDLKeycode.SDLK_KP_DBLVERTICALBAR),
+    KP_COLON(SDLKeycode.SDLK_KP_COLON),
+    KP_HASH(SDLKeycode.SDLK_KP_HASH),
+    KP_SPACE(SDLKeycode.SDLK_KP_SPACE),
+    KP_AT(SDLKeycode.SDLK_KP_AT),
+    KP_EXCLAM(SDLKeycode.SDLK_KP_EXCLAM),
+    KP_MEMSTORE(SDLKeycode.SDLK_KP_MEMSTORE),
+    KP_MEMRECALL(SDLKeycode.SDLK_KP_MEMRECALL),
+    KP_MEMCLEAR(SDLKeycode.SDLK_KP_MEMCLEAR),
+    KP_MEMADD(SDLKeycode.SDLK_KP_MEMADD),
+    KP_MEMSUBTRACT(SDLKeycode.SDLK_KP_MEMSUBTRACT),
+    KP_MEMMULTIPLY(SDLKeycode.SDLK_KP_MEMMULTIPLY),
+    KP_MEMDIVIDE(SDLKeycode.SDLK_KP_MEMDIVIDE),
+    KP_PLUSMINUS(SDLKeycode.SDLK_KP_PLUSMINUS),
+    KP_CLEAR(SDLKeycode.SDLK_KP_CLEAR),
+    KP_CLEARENTRY(SDLKeycode.SDLK_KP_CLEARENTRY),
+    KP_BINARY(SDLKeycode.SDLK_KP_BINARY),
+    KP_OCTAL(SDLKeycode.SDLK_KP_OCTAL),
+    KP_DECIMAL(SDLKeycode.SDLK_KP_DECIMAL),
+    KP_HEXADECIMAL(SDLKeycode.SDLK_KP_HEXADECIMAL),
+    LCTRL(SDLKeycode.SDLK_LCTRL),
+    LSHIFT(SDLKeycode.SDLK_LSHIFT),
+    LALT(SDLKeycode.SDLK_LALT),
+    LGUI(SDLKeycode.SDLK_LGUI),
+    RCTRL(SDLKeycode.SDLK_RCTRL),
+    RSHIFT(SDLKeycode.SDLK_RSHIFT),
+    RALT(SDLKeycode.SDLK_RALT),
+    RGUI(SDLKeycode.SDLK_RGUI),
+    MODE(SDLKeycode.SDLK_MODE),
+    SLEEP(SDLKeycode.SDLK_SLEEP),
+    WAKE(SDLKeycode.SDLK_WAKE),
+    CHANNEL_INCREMENT(SDLKeycode.SDLK_CHANNEL_INCREMENT),
+    CHANNEL_DECREMENT(SDLKeycode.SDLK_CHANNEL_DECREMENT),
+    MEDIA_PLAY(SDLKeycode.SDLK_MEDIA_PLAY),
+    MEDIA_PAUSE(SDLKeycode.SDLK_MEDIA_PAUSE),
+    MEDIA_RECORD(SDLKeycode.SDLK_MEDIA_RECORD),
+    MEDIA_FAST_FORWARD(SDLKeycode.SDLK_MEDIA_FAST_FORWARD),
+    MEDIA_REWIND(SDLKeycode.SDLK_MEDIA_REWIND),
+    MEDIA_NEXT_TRACK(SDLKeycode.SDLK_MEDIA_NEXT_TRACK),
+    MEDIA_PREVIOUS_TRACK(SDLKeycode.SDLK_MEDIA_PREVIOUS_TRACK),
+    MEDIA_STOP(SDLKeycode.SDLK_MEDIA_STOP),
+    MEDIA_EJECT(SDLKeycode.SDLK_MEDIA_EJECT),
+    MEDIA_PLAY_PAUSE(SDLKeycode.SDLK_MEDIA_PLAY_PAUSE),
+    MEDIA_SELECT(SDLKeycode.SDLK_MEDIA_SELECT),
+    AC_NEW(SDLKeycode.SDLK_AC_NEW),
+    AC_OPEN(SDLKeycode.SDLK_AC_OPEN),
+    AC_CLOSE(SDLKeycode.SDLK_AC_CLOSE),
+    AC_EXIT(SDLKeycode.SDLK_AC_EXIT),
+    AC_SAVE(SDLKeycode.SDLK_AC_SAVE),
+    AC_PRINT(SDLKeycode.SDLK_AC_PRINT),
+    AC_PROPERTIES(SDLKeycode.SDLK_AC_PROPERTIES),
+    AC_SEARCH(SDLKeycode.SDLK_AC_SEARCH),
+    AC_HOME(SDLKeycode.SDLK_AC_HOME),
+    AC_BACK(SDLKeycode.SDLK_AC_BACK),
+    AC_FORWARD(SDLKeycode.SDLK_AC_FORWARD),
+    AC_STOP(SDLKeycode.SDLK_AC_STOP),
+    AC_REFRESH(SDLKeycode.SDLK_AC_REFRESH),
+    AC_BOOKMARKS(SDLKeycode.SDLK_AC_BOOKMARKS),
+    SOFTLEFT(SDLKeycode.SDLK_SOFTLEFT),
+    SOFTRIGHT(SDLKeycode.SDLK_SOFTRIGHT),
+    CALL(SDLKeycode.SDLK_CALL),
+    ENDCALL(SDLKeycode.SDLK_ENDCALL),
+    LEFT_TAB(SDLKeycode.SDLK_LEFT_TAB),
+    LEVEL5_SHIFT(SDLKeycode.SDLK_LEVEL5_SHIFT),
+    MULTI_KEY_COMPOSE(SDLKeycode.SDLK_MULTI_KEY_COMPOSE),
+    LMETA(SDLKeycode.SDLK_LMETA),
+    RMETA(SDLKeycode.SDLK_RMETA),
+    LHYPER(SDLKeycode.SDLK_LHYPER),
+    RHYPER(SDLKeycode.SDLK_RHYPER);
+
+    private final int value;
+
+    Keycode(int value) {
+        this.value = value;
+    }
+
+    /** @return the named keycode, or null when SDL has no name for value */
+    public static Keycode of(int value) {
+        return switch (value) {
+            case SDLKeycode.SDLK_UNKNOWN -> UNKNOWN;
+            case SDLKeycode.SDLK_RETURN -> RETURN;
+            case SDLKeycode.SDLK_ESCAPE -> ESCAPE;
+            case SDLKeycode.SDLK_BACKSPACE -> BACKSPACE;
+            case SDLKeycode.SDLK_TAB -> TAB;
+            case SDLKeycode.SDLK_SPACE -> SPACE;
+            case SDLKeycode.SDLK_EXCLAIM -> EXCLAIM;
+            case SDLKeycode.SDLK_DBLAPOSTROPHE -> DBLAPOSTROPHE;
+            case SDLKeycode.SDLK_HASH -> HASH;
+            case SDLKeycode.SDLK_DOLLAR -> DOLLAR;
+            case SDLKeycode.SDLK_PERCENT -> PERCENT;
+            case SDLKeycode.SDLK_AMPERSAND -> AMPERSAND;
+            case SDLKeycode.SDLK_APOSTROPHE -> APOSTROPHE;
+            case SDLKeycode.SDLK_LEFTPAREN -> LEFTPAREN;
+            case SDLKeycode.SDLK_RIGHTPAREN -> RIGHTPAREN;
+            case SDLKeycode.SDLK_ASTERISK -> ASTERISK;
+            case SDLKeycode.SDLK_PLUS -> PLUS;
+            case SDLKeycode.SDLK_COMMA -> COMMA;
+            case SDLKeycode.SDLK_MINUS -> MINUS;
+            case SDLKeycode.SDLK_PERIOD -> PERIOD;
+            case SDLKeycode.SDLK_SLASH -> SLASH;
+            case SDLKeycode.SDLK_0 -> DIGIT_0;
+            case SDLKeycode.SDLK_1 -> DIGIT_1;
+            case SDLKeycode.SDLK_2 -> DIGIT_2;
+            case SDLKeycode.SDLK_3 -> DIGIT_3;
+            case SDLKeycode.SDLK_4 -> DIGIT_4;
+            case SDLKeycode.SDLK_5 -> DIGIT_5;
+            case SDLKeycode.SDLK_6 -> DIGIT_6;
+            case SDLKeycode.SDLK_7 -> DIGIT_7;
+            case SDLKeycode.SDLK_8 -> DIGIT_8;
+            case SDLKeycode.SDLK_9 -> DIGIT_9;
+            case SDLKeycode.SDLK_COLON -> COLON;
+            case SDLKeycode.SDLK_SEMICOLON -> SEMICOLON;
+            case SDLKeycode.SDLK_LESS -> LESS;
+            case SDLKeycode.SDLK_EQUALS -> EQUALS;
+            case SDLKeycode.SDLK_GREATER -> GREATER;
+            case SDLKeycode.SDLK_QUESTION -> QUESTION;
+            case SDLKeycode.SDLK_AT -> AT;
+            case SDLKeycode.SDLK_LEFTBRACKET -> LEFTBRACKET;
+            case SDLKeycode.SDLK_BACKSLASH -> BACKSLASH;
+            case SDLKeycode.SDLK_RIGHTBRACKET -> RIGHTBRACKET;
+            case SDLKeycode.SDLK_CARET -> CARET;
+            case SDLKeycode.SDLK_UNDERSCORE -> UNDERSCORE;
+            case SDLKeycode.SDLK_GRAVE -> GRAVE;
+            case SDLKeycode.SDLK_A -> A;
+            case SDLKeycode.SDLK_B -> B;
+            case SDLKeycode.SDLK_C -> C;
+            case SDLKeycode.SDLK_D -> D;
+            case SDLKeycode.SDLK_E -> E;
+            case SDLKeycode.SDLK_F -> F;
+            case SDLKeycode.SDLK_G -> G;
+            case SDLKeycode.SDLK_H -> H;
+            case SDLKeycode.SDLK_I -> I;
+            case SDLKeycode.SDLK_J -> J;
+            case SDLKeycode.SDLK_K -> K;
+            case SDLKeycode.SDLK_L -> L;
+            case SDLKeycode.SDLK_M -> M;
+            case SDLKeycode.SDLK_N -> N;
+            case SDLKeycode.SDLK_O -> O;
+            case SDLKeycode.SDLK_P -> P;
+            case SDLKeycode.SDLK_Q -> Q;
+            case SDLKeycode.SDLK_R -> R;
+            case SDLKeycode.SDLK_S -> S;
+            case SDLKeycode.SDLK_T -> T;
+            case SDLKeycode.SDLK_U -> U;
+            case SDLKeycode.SDLK_V -> V;
+            case SDLKeycode.SDLK_W -> W;
+            case SDLKeycode.SDLK_X -> X;
+            case SDLKeycode.SDLK_Y -> Y;
+            case SDLKeycode.SDLK_Z -> Z;
+            case SDLKeycode.SDLK_LEFTBRACE -> LEFTBRACE;
+            case SDLKeycode.SDLK_PIPE -> PIPE;
+            case SDLKeycode.SDLK_RIGHTBRACE -> RIGHTBRACE;
+            case SDLKeycode.SDLK_TILDE -> TILDE;
+            case SDLKeycode.SDLK_DELETE -> DELETE;
+            case SDLKeycode.SDLK_PLUSMINUS -> PLUSMINUS;
+            case SDLKeycode.SDLK_CAPSLOCK -> CAPSLOCK;
+            case SDLKeycode.SDLK_F1 -> F1;
+            case SDLKeycode.SDLK_F2 -> F2;
+            case SDLKeycode.SDLK_F3 -> F3;
+            case SDLKeycode.SDLK_F4 -> F4;
+            case SDLKeycode.SDLK_F5 -> F5;
+            case SDLKeycode.SDLK_F6 -> F6;
+            case SDLKeycode.SDLK_F7 -> F7;
+            case SDLKeycode.SDLK_F8 -> F8;
+            case SDLKeycode.SDLK_F9 -> F9;
+            case SDLKeycode.SDLK_F10 -> F10;
+            case SDLKeycode.SDLK_F11 -> F11;
+            case SDLKeycode.SDLK_F12 -> F12;
+            case SDLKeycode.SDLK_PRINTSCREEN -> PRINTSCREEN;
+            case SDLKeycode.SDLK_SCROLLLOCK -> SCROLLLOCK;
+            case SDLKeycode.SDLK_PAUSE -> PAUSE;
+            case SDLKeycode.SDLK_INSERT -> INSERT;
+            case SDLKeycode.SDLK_HOME -> HOME;
+            case SDLKeycode.SDLK_PAGEUP -> PAGEUP;
+            case SDLKeycode.SDLK_END -> END;
+            case SDLKeycode.SDLK_PAGEDOWN -> PAGEDOWN;
+            case SDLKeycode.SDLK_RIGHT -> RIGHT;
+            case SDLKeycode.SDLK_LEFT -> LEFT;
+            case SDLKeycode.SDLK_DOWN -> DOWN;
+            case SDLKeycode.SDLK_UP -> UP;
+            case SDLKeycode.SDLK_NUMLOCKCLEAR -> NUMLOCKCLEAR;
+            case SDLKeycode.SDLK_KP_DIVIDE -> KP_DIVIDE;
+            case SDLKeycode.SDLK_KP_MULTIPLY -> KP_MULTIPLY;
+            case SDLKeycode.SDLK_KP_MINUS -> KP_MINUS;
+            case SDLKeycode.SDLK_KP_PLUS -> KP_PLUS;
+            case SDLKeycode.SDLK_KP_ENTER -> KP_ENTER;
+            case SDLKeycode.SDLK_KP_1 -> KP_1;
+            case SDLKeycode.SDLK_KP_2 -> KP_2;
+            case SDLKeycode.SDLK_KP_3 -> KP_3;
+            case SDLKeycode.SDLK_KP_4 -> KP_4;
+            case SDLKeycode.SDLK_KP_5 -> KP_5;
+            case SDLKeycode.SDLK_KP_6 -> KP_6;
+            case SDLKeycode.SDLK_KP_7 -> KP_7;
+            case SDLKeycode.SDLK_KP_8 -> KP_8;
+            case SDLKeycode.SDLK_KP_9 -> KP_9;
+            case SDLKeycode.SDLK_KP_0 -> KP_0;
+            case SDLKeycode.SDLK_KP_PERIOD -> KP_PERIOD;
+            case SDLKeycode.SDLK_APPLICATION -> APPLICATION;
+            case SDLKeycode.SDLK_POWER -> POWER;
+            case
+######## SOURCE RuntimeInfo.java
+/*
+ * Copyright (c) 2026 CleanroomMC contributors
+ *
+ * This file is licensed under the CleanroomMC License Version 1.0.
+ * See the applicable LICENSE file in this directory or a parent directory
+ * for the full licence terms.
+ *
+ * This is visible-source software and is not open-source software.
+ */
+
+package com.cleanroommc.client.sdl;
+
+import org.lwjgl.sdl.SDLPlatform;
+import org.lwjgl.sdl.SDLVersion;
+
+/** SDL version and host facts. Header values do not load natives. */
+public final class RuntimeInfo {
+
+    static final RuntimeInfo INSTANCE = new RuntimeInfo();
+
+    private RuntimeInfo() { }
+
+    /**
+     * Version the bindings were compiled against. Safe without {@code SDL_Init}.
+     */
+    public Version header() {
+        return new Version(SDLVersion.SDL_MAJOR_VERSION, SDLVersion.SDL_MINOR_VERSION, SDLVersion.SDL_MICRO_VERSION);
+    }
+
+    /**
+     * Version of the loaded SDL library.
+     */
+    public Version version() {
+        return Version.ofPacked(SDLVersion.SDL_GetVersion());
+    }
+
+    public String revision() {
+        String revision = SDLVersion.SDL_GetRevision();
+        return revision == null ? "" : revision;
+    }
+
+    public String platform() {
+        String platform = SDLPlatform.SDL_GetPlatform();
+        return platform == null ? "" : platform;
+    }
+
+    public record Version(int major, int minor, int micro) {
+
+        public static Version ofPacked(int packed) {
+            return new Version(
+                SDLVersion.SDL_VERSIONNUM_MAJOR(packed), SDLVersion.SDL_VERSIONNUM_MINOR(packed),
+                SDLVersion.SDL_VERSIONNUM_MICRO(packed)
+            );
+        }
+
+        @Override
+        public String toString() {
+            return major + "." + minor + "." + micro;
+        }
+
+    }
+
+}
+
+######## who initialises SDL / owns the window / event pump
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Window.java:1067:                SDLVideo.SDL_CreateWindow(this.title, this.width, this.height, flags), "SDL_CreateWindow"
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/SharedGLContext.java:46:            SDLVideo.SDL_CreateWindow(
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/SharedGLContext.java:49:            "SDL_CreateWindow"
+./module/cleanroom/src/main/java/com/cleanroommc/client/sdl/Pump.java:35:                while (SDLEvents.SDL_PollEvent(event)) {
+
+######## How mods are meant to reach it (docs)
+./RELICENSING.md
+./RELICENSING.md
+./CHANGELOG.md
+./README.md
