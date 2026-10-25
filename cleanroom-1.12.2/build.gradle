@@ -83,6 +83,7 @@ integratedntwikiStaging(project, [
         'com/levviata/integratedntwiki/client/WikiEvents.java',
         'com/levviata/integratedntwiki/client/WikiTargets.java',
         'com/levviata/integratedntwiki/client/jei/JeiHover.java',
+        'com/levviata/integratedntwiki/client/KeyBindTooltips.java', // NeoForge-only: needs ScreenEvent.Render (no shim / older API here); nothing replaces it
         'com/levviata/integratedntwiki/client/jei/WikiJeiPlugin.java',
 ], [
 ])

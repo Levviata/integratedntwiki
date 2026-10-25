@@ -32,6 +32,16 @@ public class TooltipsSelfTest {
             else check(k == null, "heading with a tooltip key: " + line.left());
         }
         keys.add(Tooltips.REBIND_KEY);
+        // every option of the config screen has a tooltip and a label of its own (not only the ones whose comment happens to read well)
+        String cfg = Files.readString(Path.of("src/main/java/com/levviata/integratedntwiki/config/WikiConfig.java"));
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\.define\\w*\\(\\s*\"(\\w+)\"").matcher(cfg);
+        int options = 0;
+        while (m.find()) {
+            options++;
+            keys.add("integratedntwiki.configuration." + m.group(1));
+            keys.add("integratedntwiki.configuration." + m.group(1) + ".tooltip");
+        }
+        check(options >= 25, "config options found: " + options);
         for (String k : keys) check(k != null && lang.contains("\"" + k + "\""), "no text for " + k);
         System.out.println(keys.size() + " tooltip keys checked");
 

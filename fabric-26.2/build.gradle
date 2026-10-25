@@ -46,6 +46,7 @@ def replacedByFabric = [
 	'com/levviata/integratedntwiki/client/WikiKeys.java',
 	'com/levviata/integratedntwiki/client/WikiLoader.java',
 	'com/levviata/integratedntwiki/client/jei/JeiHover.java',
+	'com/levviata/integratedntwiki/client/KeyBindTooltips.java', // NeoForge-only (ScreenEvent.Render has no Fabric shim); nothing replaces it
 ]
 
 // Text seams into the shared code (each must occur exactly once or the build stops). None are left.

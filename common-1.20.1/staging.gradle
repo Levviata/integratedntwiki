@@ -35,6 +35,7 @@ ext.integratedntwikiCommonSeams = [
 
 // Shared classes replaced for every 1.20.1 target (the replacements live in common-1.20.1/src/main/java).
 ext.integratedntwikiCommonReplaced = [
+    'com/levviata/integratedntwiki/client/KeyBindTooltips.java', // NeoForge-only: needs ScreenEvent.Render (no shim / older API here); nothing replaces it
     'com/levviata/integratedntwiki/mcef/MCEFRenderer.java',
     'com/levviata/integratedntwiki/shell/desktop/GlobalHotkey.java',
 ]
