@@ -1,14 +1,14 @@
 total 4128
-drwxr-xr-x  2 runner runner   4096 Oct 25 17:07 .
-drwxr-xr-x 15 runner runner   4096 Oct 25 17:07 ..
--rw-r--r--  1 runner runner 945939 Oct 25 17:07 integratedntwiki-33ccfa1-git+33ccfa125e-dirty-dev.jar
--rw-r--r--  1 runner runner 884753 Oct 25 17:07 integratedntwiki-33ccfa1-git+33ccfa125e-dirty-downgraded.jar
--rw-r--r--  1 runner runner 847982 Oct 25 17:07 integratedntwiki-33ccfa1-git+33ccfa125e-dirty-predowngrade.jar
--rw-r--r--  1 runner runner 584770 Oct 25 17:07 integratedntwiki-33ccfa1-git+33ccfa125e-dirty-sources.jar
--rw-r--r--  1 runner runner 946129 Oct 25 17:07 integratedntwiki-33ccfa1-git+33ccfa125e-dirty.jar
+drwxr-xr-x  2 runner runner   4096 Oct 25 17:10 .
+drwxr-xr-x 15 runner runner   4096 Oct 25 17:10 ..
+-rw-r--r--  1 runner runner 945948 Oct 25 17:10 integratedntwiki-c061b0c-master+c061b0c379-dirty-dev.jar
+-rw-r--r--  1 runner runner 884762 Oct 25 17:10 integratedntwiki-c061b0c-master+c061b0c379-dirty-downgraded.jar
+-rw-r--r--  1 runner runner 847991 Oct 25 17:10 integratedntwiki-c061b0c-master+c061b0c379-dirty-predowngrade.jar
+-rw-r--r--  1 runner runner 584770 Oct 25 17:10 integratedntwiki-c061b0c-master+c061b0c379-dirty-sources.jar
+-rw-r--r--  1 runner runner 946138 Oct 25 17:10 integratedntwiki-c061b0c-master+c061b0c379-dirty.jar
 
-######## forge-1.7.10/build/libs/integratedntwiki-33ccfa1-git+33ccfa125e-dirty-dev.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-33ccfa1-git+33ccfa125e-dirty-dev.jar (924K)
+######## forge-1.7.10/build/libs/integratedntwiki-c061b0c-master+c061b0c379-dirty-dev.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-c061b0c-master+c061b0c379-dirty-dev.jar (924K)
 == major versions (count per version, main tree)
       2 51
     439 52
@@ -126,8 +126,8 @@ integratedntwiki/xyz/wagyourtail/jvmdg
 == multi-release version 21 tree (package counts)
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-33ccfa1-git+33ccfa125e-dirty-downgraded.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-33ccfa1-git+33ccfa125e-dirty-downgraded.jar (868K)
+######## forge-1.7.10/build/libs/integratedntwiki-c061b0c-master+c061b0c379-dirty-downgraded.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-c061b0c-master+c061b0c379-dirty-downgraded.jar (868K)
 == major versions (count per version, main tree)
     394 52
 == multi-release trees
@@ -209,8 +209,8 @@ Web error: HTTP
 == multi-release version 21 tree (package counts)
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-33ccfa1-git+33ccfa125e-dirty-predowngrade.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-33ccfa1-git+33ccfa125e-dirty-predowngrade.jar (832K)
+######## forge-1.7.10/build/libs/integratedntwiki-c061b0c-master+c061b0c379-dirty-predowngrade.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-c061b0c-master+c061b0c379-dirty-predowngrade.jar (832K)
 == major versions (count per version, main tree)
     394 69
 == multi-release trees
@@ -353,8 +353,8 @@ Web error: HTTP
 == multi-release version 21 tree (package counts)
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-33ccfa1-git+33ccfa125e-dirty.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-33ccfa1-git+33ccfa125e-dirty.jar (924K)
+######## forge-1.7.10/build/libs/integratedntwiki-c061b0c-master+c061b0c379-dirty.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-c061b0c-master+c061b0c379-dirty.jar (924K)
 == major versions (count per version, main tree)
       2 51
     439 52
