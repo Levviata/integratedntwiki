@@ -28,10 +28,15 @@ public final class ControlList {
     public record Line(Type type, String left, String right, String note, boolean warn, String id) {
         public Line(Type type, String left, String right, String note, boolean warn) { this(type, left, right, note, warn, null); }
 
+        /** The id of a browser shortcut row ({@code browser.new_tab}): only names the row (for its tooltip), nothing to rebind. */
+        public static final String BROWSER_ID = "browser.";
+        /** The id of a mouse row ({@code mouse.zoom_page}). */
+        public static final String MOUSE_ID = "mouse.";
+
         static Line heading(String text) { return new Line(Type.HEADING, text, "", "", false); }
 
-        /** A key mapping row: clicking its key rebinds it ({@code id} is the mapping's name). */
-        public boolean rebindable() { return type == Type.ROW && id != null; }
+        /** A mod key mapping row: clicking its key rebinds it ({@code id} is the mapping's name). Browser and mouse rows have ids too, for tooltips only. */
+        public boolean rebindable() { return type == Type.ROW && id != null && id.startsWith(MOD_PREFIX); }
     }
 
     /** Where a key mapping's name ends when the loader cannot hold a modifier in the key (the text then says "see controls menu"). */
@@ -39,16 +44,16 @@ public final class ControlList {
 
     private ControlList() {}
 
-    /** The mouse controls the browser window has (they are not key mappings, so nothing registers them): name and gesture. */
+    /** The mouse controls the browser window has (they are not key mappings, so nothing registers them): name, gesture and a short id. */
     public static List<String[]> mouseControls() {
         return List.of(
-                new String[]{"Zoom page", "Ctrl + Wheel"},
-                new String[]{"Browser size", "Ctrl + Wheel on the tabs / toolbar"},
-                new String[]{"Close tab", "Middle click on the tab"},
-                new String[]{"Tab menu", "Right click on the tab"},
-                new String[]{"Move window", "Drag the tab bar"},
-                new String[]{"Maximize / restore", "Double click the tab bar"},
-                new String[]{"Back / Forward", "Mouse buttons 4 and 5"});
+                new String[]{"Zoom page", "Ctrl + Wheel", "zoom_page"},
+                new String[]{"Browser size", "Ctrl + Wheel on the tabs / toolbar", "browser_size"},
+                new String[]{"Close tab", "Middle click on the tab", "close_tab"},
+                new String[]{"Tab menu", "Right click on the tab", "tab_menu"},
+                new String[]{"Move window", "Drag the tab bar", "move_window"},
+                new String[]{"Maximize / restore", "Double click the tab bar", "maximize"},
+                new String[]{"Back / Forward", "Mouse buttons 4 and 5", "back_forward"});
     }
 
     /** "FOCUS_ADDRESS_BAR" -> "Focus address bar". */
@@ -73,9 +78,9 @@ public final class ControlList {
             out.add(new Line(Type.ROW, e.name(), e.unbound() ? l.unbound() : e.keys(), where, e.unbound() || clash, e.id()));
         }
         out.add(Line.heading(l.browserKeys()));
-        for (Shortcuts.Described d : browser) out.add(new Line(Type.ROW, actionName(d.action()), d.keys(), "", false)); // the heading says where
+        for (Shortcuts.Described d : browser) out.add(new Line(Type.ROW, actionName(d.action()), d.keys(), "", false, Line.BROWSER_ID + d.action().name().toLowerCase(Locale.ROOT))); // the heading says where
         out.add(Line.heading(l.mouse()));
-        for (String[] m : mouseControls()) out.add(new Line(Type.ROW, m[0], m[1], "", false));
+        for (String[] m : mouseControls()) out.add(new Line(Type.ROW, m[0], m[1], "", false, Line.MOUSE_ID + m[2]));
         return out;
     }
 
