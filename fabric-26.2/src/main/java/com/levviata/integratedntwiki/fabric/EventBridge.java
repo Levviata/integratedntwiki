@@ -28,7 +28,7 @@ public final class EventBridge {
 
         // The Key Binds screen's tooltips: drawn over the screen after it rendered.
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) ->
-                ScreenEvents.afterRender(screen).register((s, graphics, mouseX, mouseY, tickDelta) ->
+                ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, tickDelta) ->
                         com.levviata.integratedntwiki.client.KeyBindTooltips.render(s, graphics, mouseX, mouseY)));
     }
 }
