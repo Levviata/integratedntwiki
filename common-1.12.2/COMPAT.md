@@ -36,21 +36,36 @@ Import swaps to `compat.*` for `GuiGraphicsExtractor`, `KeyEvent`, `MouseButtonE
 uses; `InputConstants.getKey(..).getValue()` -> `KeyMapping.glfwKey()`; `options.keyMappings` -> `options.keyMappings()`.
 Language files: the shared JSON language files are converted to `.lang` at build time (`generateLangFiles`), the JSON is not shipped.
 
-## Why a GLFW stand-in
+## SDL 3 pipeline (why `compat.GLFW` still exists)
 
-Cleanroom ships LWJGL 3 with SDL 3 input and an LWJGL 2-shaped layer (`org.lwjgl.input.Keyboard/Mouse`, `Display`, `Cursor`); there is **no GLFW** on the classpath (checked against the real classpath in CI).
-The shared code speaks GLFW key codes, so `compat.GLFW` carries the constants it uses and translates LWJGL 2 key codes to and from GLFW's. `compat.Screen` routes `handleMouseInput` /
-`handleKeyboardInput` into the 26.x-shaped overrides of the shared screens.
+Cleanroom 0.7+ ships LWJGL 3 with an SDL 3 window, input and event pump and an LWJGL 2-shaped layer on top (`org.lwjgl.input.Keyboard/Mouse`, `Display`, `Cursor`); there is **no GLFW** on the classpath (checked against the real classpath in CI).
+Cleanroom also exposes its SDL layer to mods: `com.cleanroommc.client.sdl` (`SDL.window()`, `SDL.keyboard()`, `SDL.mouse()`, `SDL.clipboard()`, `SDL.events()`, `Cursor`, `SystemCursor`, `Scancode`...; in `cleanroom-userdev.jar`, signatures dumped by CI into `api-cleanroom-1.12.2`).
+
+```
+ shared sources / MCEF / java-cef (GLFW vocabulary, unchanged)
+              |  glfw* calls, GLFW_KEY_* numbers
+        compat.GLFW  ---- key tables (GLFW <-> LWJGL 2) ----> compat.Screen  <-- Cleanroom's LWJGL 2-shaped event queues (fed by its SDL pump)
+              |  window / key / button / modifier state, clipboard, cursors
+        compat.SdlBackend  (the only class that touches SDL)
+              |  com.cleanroommc.client.sdl  (+ SDLVideo.SDL_RestoreWindow, SDLKeyboard.SDL_GetKeyboardFocus)
+        Cleanroom's SDL 3 window, event pump and event bus
+```
+
+- **Window ownership.** Cleanroom owns the one SDL window and the one `SDL_PollEvent` loop (run from `Display.update`). `SdlBackend` never creates a window, initialises SDL or polls events; it reads state through Cleanroom's synchronized getters and receives events only from `SDL.events()`.
+- **Threading.** Reads can come from any thread. Changes to the window or the cursor run on the Minecraft thread (the thread that pumps SDL), queued when requested from another one (CEF callbacks).
+- **What is SDL now:** key / mouse-button / modifier state (`SDL.keyboard()`, `SDL.mouse()`), window focus / minimised / hovered, restoring and focusing the window (`SDL_RestoreWindow`, `Window.raise()`), the clipboard (`SDL.clipboard()`), standard cursor shapes and custom cursors (`SystemCursor`, `Cursor`), hiding the cursor, the horizontal wheel (`MouseEvent.Wheel` on `SDL.events()`).
+- **What is still GLFW-shaped, and why:** the numbers and function names (the shared NeoForge 26.2 sources and java-cef's natives use them and cannot be edited from this target; `org.lwjgl.glfw.GLFW` below must exist by name).
+- **What is still LWJGL 2, and why:** the key *translation* tables and the events `compat.Screen` routes (`GuiScreen`, Forge `KeyBinding` and the `GuiScreenEvent`s are LWJGL 2-coded and are fed by Cleanroom's pump), and `Display.getWidth/getHeight` as the window size (the pixel size the game's own GUI maths uses).
 
 ## Documented differences from NeoForge 26.2
 
 | Feature                          | NeoForge 26.2                                   | Cleanroom 1.12.2                                                                         | Reason                                                       | Solvable later?                 |
 |----------------------------------|-------------------------------------------------|------------------------------------------------------------------------------------------|--------------------------------------------------------------|---------------------------------|
-| Horizontal wheel in the browser  | tilt wheel scrolls sideways                     | not delivered                                                                            | LWJGL 2 input has one wheel                                  | Maybe (SDL events)              |
+| Horizontal wheel in the browser  | tilt wheel scrolls sideways                     | delivered from SDL (`MouseEvent.Wheel`), once per frame, to the open screen              | LWJGL 2 input has one wheel; SDL reports both                | done (not tested in game)       |
 | Click count                      | Minecraft's double-click flag is a lower bound  | flag always false; `ClickCounter` alone counts                                           | no flag in 1.12.2                                            | No need                         |
-| Mouse modifiers                  | from the event                                  | read from the keyboard at the event                                                      | LWJGL 2 mouse events carry none                              | n/a                             |
-| Standard cursor shapes           | arrow / hand / I-beam                           | default arrow only; the autoscroll cursor is a real custom cursor                        | LWJGL 2 `Cursor` cannot create OS standard shapes            | Maybe                           |
-| Restore / focus the game window  | `glfwRestoreWindow` / `glfwFocusWindow`         | no-ops                                                                                   | no LWJGL 2 equivalent                                        | Maybe (SDL)                     |
+| Mouse modifiers                  | from the event                                  | SDL's keyboard state when the event is handled                                           | LWJGL 2 mouse events carry none                              | n/a                             |
+| Standard cursor shapes           | arrow / hand / I-beam                           | SDL system cursors (arrow, I-beam, hand, resize, move, not-allowed); autoscroll is a custom SDL cursor | SDL creates them                                  | done (not tested in game)       |
+| Restore / focus the game window  | `glfwRestoreWindow` / `glfwFocusWindow`         | `SDL_RestoreWindow` / `Window.raise()`                                                   | Cleanroom's `Window` has no restore: lwjgl-sdl on its handle | done (not tested in game)       |
 | In-game config screen            | `ConfigurationScreen`                           | none; edit `config/integratedntwiki-client.toml` (same file/keys/defaults)               | no NeoForge config screen API                                | Yes (custom screen)             |
 | Screen background                | dimmed                                          | none (as the shared browser screens already draw none)                                   | 1.12.2 screens draw their own                                | n/a                             |
 | Text fields                      | vanilla `EditBox`                               | `compat.EditBox` (caret, selection, clipboard, password mask)                            | 1.12.2 `GuiTextField` cannot mask text                       | n/a                             |
@@ -59,7 +74,7 @@ The shared code speaks GLFW key codes, so `compat.GLFW` carries the constants it
 
 ## NOT verified
 
-CI compiles and packages this target; nothing was run in game (no Minecraft here). In particular unverified at runtime: SDL3/LWJGL 2 key translation, the scissor mapping, cursor creation, the Chromium texture upload through
+CI compiles and packages this target; nothing was run in game (no Minecraft here). In particular unverified at runtime: the SDL 3 backend (`SdlBackend`: focus, restore, scancode lookups, clipboard, system and custom cursors, the horizontal wheel sign and delivery), SDL3/LWJGL 2 key translation, the scissor mapping, the Chromium texture upload through
 `DynamicTexture`, JEI hover reads, and the lang conversion.
 
 ## java-cef's native GLFW lookup (`org.lwjgl.glfw.GLFW`)

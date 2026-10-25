@@ -16,7 +16,11 @@ import org.lwjgl.input.Mouse;
  * routes 1.12.2's polled input ({@link GuiScreen#handleMouseInput}, {@link GuiScreen#handleKeyboardInput}) into them, so the shared screen
  * code runs unchanged. Mouse positions are GUI units, keys are GLFW key codes (see {@link GLFW}).
  * <p>
- * Limits: no horizontal wheel (LWJGL 2 has one wheel), mouse events carry no modifiers (read from the keyboard), no double-click flag
+ * Input comes from Cleanroom's SDL 3 window through the two channels 1.12.2 has: the LWJGL 2-shaped event queues Cleanroom fills from its
+ * SDL pump ({@code handleMouseInput} / {@code handleKeyboardInput}), and Cleanroom's SDL event bus for what those queues cannot carry
+ * (the horizontal wheel, see {@link SdlBackend#listenForHorizontalWheel}). Modifiers are SDL's. No second SDL event loop runs here.
+ * <p>
+ * Limits: mouse events carry no modifiers of their own (SDL's keyboard state is read when the event is handled), no double-click flag
  * (the shared {@code ClickCounter} counts clicks itself).
  */
 public abstract class Screen extends GuiScreen {
@@ -123,6 +127,8 @@ public abstract class Screen extends GuiScreen {
     public final void initGui() {
         minecraft = Minecraft.getInstance();
         font = minecraft.font();
+        SdlBackend.listenForHorizontalWheel();
+        SdlBackend.discardHorizontalScroll();
         widgets.clear();
         focused = null;
         Keyboard.enableRepeatEvents(true);
@@ -142,6 +148,8 @@ public abstract class Screen extends GuiScreen {
 
     @Override
     public final void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        double sideways = SdlBackend.takeHorizontalScroll();
+        if (sideways != 0.0) mouseScrolled(mouseX, mouseY, sideways, 0.0);
         GuiGraphicsExtractor g = new GuiGraphicsExtractor();
         extractBackground(g, mouseX, mouseY, partialTicks);
         extractRenderState(g, mouseX, mouseY, partialTicks);

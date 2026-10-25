@@ -1,22 +1,25 @@
 package com.levviata.integratedntwiki.compat;
 
-import java.nio.IntBuffer;
 import java.util.HashMap;
 import java.util.Map;
-import org.lwjgl.input.Cursor;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import org.lwjgl.input.Keyboard;
-import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
 
 /**
- * Cleanroom 1.12.2 stand-in for the {@code org.lwjgl.glfw.GLFW} members the shared sources use. Cleanroom ships LWJGL 3 with SDL 3
- * and an LWJGL 2-shaped input layer ({@code org.lwjgl.input}, {@code org.lwjgl.opengl.Display}), but no GLFW, so the shared key
- * codes (which are GLFW's) are translated to and from LWJGL 2's keyboard codes here. Staging rewrites the shared GLFW imports to
- * this class (our own package, no namespace squatting).
+ * The GLFW vocabulary the shared sources speak (key codes, modifier bits, attributes, the {@code glfw*} calls), answered by SDL 3.
+ * Cleanroom 0.7+ ships LWJGL 3 with an SDL 3 window, input and event pump and no GLFW, and the shared (NeoForge 26.2) sources and
+ * java-cef's native code cannot be changed from this target, so the names stay and what stands behind them is {@link SdlBackend}:
+ * window state, key / button / modifier state, the clipboard and the cursors are SDL queries and calls, not LWJGL 2 ones.
  * <p>
- * Limits: there is one window, so {@link #glfwGetCurrentContext} is a constant handle; standard (arrow, hand, I-beam...) cursor
- * shapes cannot be created through LWJGL 2's API, so {@link #glfwCreateStandardCursor} answers 0 (the default arrow) and only
- * the custom autoscroll cursor is a real cursor; restoring or focusing the game window is not available (no-ops).
+ * What is still LWJGL 2: the key code <em>translation</em> ({@link #fromLwjgl}, {@link #toLwjgl}), because Minecraft 1.12.2's
+ * {@code KeyBinding}s and the {@code GuiScreen} keyboard / mouse events are LWJGL 2-coded (Cleanroom feeds them from its SDL pump),
+ * and the window size, which is {@code Display}'s (the pixel size the game's own GUI maths uses).
+ * <p>
+ * Limits: there is one window, so {@link #glfwGetCurrentContext} is a constant opaque token (the SDL window is looked up on every
+ * call, so a window that is recreated is never a stale pointer); there is no per-key scancode from the platform, so
+ * {@link #glfwGetKeyScancode} answers the LWJGL 2 code (the keyboard scan code on Windows).
  */
 public class GLFW {
     /** Not final: {@code org.lwjgl.glfw.GLFW} (the class java-cef's native code looks up by name) extends it. */
@@ -123,14 +126,9 @@ public class GLFW {
         return k == null ? 0 : k;
     }
 
-    /** Ctrl / Shift / Alt (and Super) as GLFW modifier bits, from the keyboard state now. */
+    /** Ctrl / Shift / Alt (and Super) as GLFW modifier bits, from SDL's keyboard state now. */
     public static int heldModifiers() {
-        int mods = 0;
-        if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT) || Keyboard.isKeyDown(Keyboard.KEY_RSHIFT)) mods |= GLFW_MOD_SHIFT;
-        if (Keyboard.isKeyDown(Keyboard.KEY_LCONTROL) || Keyboard.isKeyDown(Keyboard.KEY_RCONTROL)) mods |= GLFW_MOD_CONTROL;
-        if (Keyboard.isKeyDown(Keyboard.KEY_LMENU) || Keyboard.isKeyDown(Keyboard.KEY_RMENU)) mods |= GLFW_MOD_ALT;
-        if (Keyboard.isKeyDown(Keyboard.KEY_LMETA) || Keyboard.isKeyDown(Keyboard.KEY_RMETA)) mods |= GLFW_MOD_SUPER;
-        return mods;
+        return SdlBackend.modifiers();
     }
 
     // ---- the GLFW calls the shared sources make ------------------------------------------------------------------
@@ -145,32 +143,31 @@ public class GLFW {
     static void inputSeen() { lastInputNanos = System.nanoTime(); }
 
     public static int glfwGetKey(long window, int key) {
-        int code = toLwjgl(key);
-        return code != 0 && Keyboard.isKeyDown(code) ? GLFW_PRESS : GLFW_RELEASE;
+        return SdlBackend.keyDown(key) ? GLFW_PRESS : GLFW_RELEASE;
     }
 
     public static int glfwGetKeyScancode(int key) { return toLwjgl(key); }
 
     public static int glfwGetMouseButton(long window, int button) {
-        return Mouse.isButtonDown(button) ? GLFW_PRESS : GLFW_RELEASE;
+        return SdlBackend.mouseButtonDown(button) ? GLFW_PRESS : GLFW_RELEASE;
     }
 
     public static int glfwGetWindowAttrib(long window, int attrib) {
         switch (attrib) {
-            // Cleanroom's SDL3-backed Display.isActive() can report false while the window is plainly in use, which left Chromium
-            // unfocused forever (page ignored input). Input that just arrived proves the window has focus.
-            case GLFW_FOCUSED: return Display.isActive() || System.nanoTime() - lastInputNanos < 2_000_000_000L ? GLFW_TRUE : GLFW_FALSE;
-            case GLFW_ICONIFIED: return Display.isVisible() ? GLFW_FALSE : GLFW_TRUE;
-            case GLFW_HOVERED: return Mouse.isInsideWindow() ? GLFW_TRUE : GLFW_FALSE;
+            // SDL's window focus flag can read false while the window is plainly in use (it left Chromium unfocused forever, so the page
+            // ignored input): SDL's keyboard focus is asked too, and input that just arrived proves the window has the focus.
+            case GLFW_FOCUSED: return SdlBackend.focused() || System.nanoTime() - lastInputNanos < 2_000_000_000L ? GLFW_TRUE : GLFW_FALSE;
+            case GLFW_ICONIFIED: return SdlBackend.iconified() ? GLFW_TRUE : GLFW_FALSE;
+            case GLFW_HOVERED: return SdlBackend.hovered() ? GLFW_TRUE : GLFW_FALSE;
             default: return GLFW_FALSE;
         }
     }
 
-    /** No LWJGL 2 call restores a minimised window: left to the operating system (see COMPAT.md). */
-    public static void glfwRestoreWindow(long window) {}
+    /** {@code SDL_RestoreWindow}: un-minimises the window. */
+    public static void glfwRestoreWindow(long window) { SdlBackend.restore(); }
 
-    /** No LWJGL 2 call focuses the window: left to the operating system (see COMPAT.md). */
-    public static void glfwFocusWindow(long window) {}
+    /** Raises the window and asks the window system to focus it. */
+    public static void glfwFocusWindow(long window) { SdlBackend.focus(); }
 
     public static void glfwGetWindowSize(long window, int[] width, int[] height) {
         width[0] = Math.max(1, Display.getWidth());
@@ -181,70 +178,57 @@ public class GLFW {
         glfwGetWindowSize(window, width, height);
     }
 
+    /** The text on the OS clipboard, or null when there is none. */
     public static String glfwGetClipboardString(long window) {
-        String text = net.minecraft.client.gui.GuiScreen.getClipboardString();
+        String text = SdlBackend.clipboardText();
         return text == null || text.isEmpty() ? null : text;
     }
 
     public static void glfwSetClipboardString(long window, CharSequence text) {
-        net.minecraft.client.gui.GuiScreen.setClipboardString(text.toString());
+        SdlBackend.setClipboardText(text.toString());
     }
 
     // ---- cursors -----------------------------------------------------------------------------------------------
 
-    private static final Map<Long, Cursor> CURSORS = new HashMap<>();
-    private static long nextCursor = 100L;
+    /** Cursor handle -> the SDL cursor behind it (a system cursor or a custom one). Handle 0 is SDL's default arrow. */
+    private static final Map<Long, Object> CURSORS = new ConcurrentHashMap<>();
+    private static final AtomicLong NEXT_CURSOR = new AtomicLong(100L);
     private static boolean cursorHidden;
 
-    /** Standard OS cursor shapes are not creatable through LWJGL 2: 0 is the default arrow. */
-    public static long glfwCreateStandardCursor(int shape) { return 0L; }
+    /** An SDL system cursor for a {@code GLFW_*_CURSOR} shape; 0 (the default arrow) for a shape SDL has no cursor for. */
+    public static long glfwCreateStandardCursor(int shape) {
+        com.cleanroommc.client.sdl.input.SystemCursor system = SdlBackend.systemCursor(shape);
+        if (system == null) return 0L;
+        long handle = NEXT_CURSOR.getAndIncrement();
+        CURSORS.put(handle, system);
+        return handle;
+    }
 
+    /** A colour cursor from the image (top-down RGBA; SDL copies the pixels). 0 when SDL refuses it. */
     public static long glfwCreateCursor(GLFWImage image, int xhot, int yhot) {
         try {
-            int w = image.width(), h = image.height();
-            java.nio.ByteBuffer rgba = image.pixels();
-            IntBuffer argb = org.lwjgl.BufferUtils.createIntBuffer(w * h);
-            // GLFW images are top-down RGBA; LWJGL 2 cursors are bottom-up ARGB
-            for (int y = h - 1; y >= 0; y--) {
-                for (int x = 0; x < w; x++) {
-                    int i = (y * w + x) * 4;
-                    int r = rgba.get(i) & 0xFF, g = rgba.get(i + 1) & 0xFF, b = rgba.get(i + 2) & 0xFF, a = rgba.get(i + 3) & 0xFF;
-                    argb.put((a << 24) | (r << 16) | (g << 8) | b);
-                }
-            }
-            argb.flip();
-            Cursor cursor = new Cursor(w, h, xhot, h - 1 - yhot, 1, argb, null);
-            long handle = nextCursor++;
-            CURSORS.put(handle, cursor);
+            long handle = NEXT_CURSOR.getAndIncrement();
+            CURSORS.put(handle, SdlBackend.createCursor(image.width(), image.height(), image.pixels(), xhot, yhot));
             return handle;
-        } catch (Throwable t) {
+        } catch (RuntimeException refused) {
+            com.levviata.integratedntwiki.WikiLog.debug("SDL could not create the cursor: {}", refused.toString());
             return 0L;
         }
     }
 
     public static void glfwSetCursor(long window, long cursor) {
-        try {
-            Mouse.setNativeCursor(cursor == 0L ? null : CURSORS.get(cursor));
-        } catch (Throwable ignored) {
-            // an unsupported cursor leaves the current one in place
-        }
+        SdlBackend.setCursor(cursor == 0L ? null : CURSORS.get(cursor));
     }
 
     public static void glfwSetInputMode(long window, int mode, int value) {
-        // GLFW_CURSOR_HIDDEN: a fully transparent cursor; GLFW_CURSOR_NORMAL: back to the OS cursor
+        // GLFW_CURSOR_HIDDEN: SDL_HideCursor; GLFW_CURSOR_NORMAL: SDL_ShowCursor
         if (mode != GLFW_CURSOR) return;
-        try {
-            if (value == GLFW_CURSOR_HIDDEN && !cursorHidden) {
-                IntBuffer blank = org.lwjgl.BufferUtils.createIntBuffer(1);
-                blank.put(0).flip();
-                Mouse.setNativeCursor(new Cursor(1, 1, 0, 0, 1, blank, null));
-                cursorHidden = true;
-            } else if (value == GLFW_CURSOR_NORMAL && cursorHidden) {
-                Mouse.setNativeCursor(null);
-                cursorHidden = false;
-            }
-        } catch (Throwable ignored) {
-            // the cursor stays as it is
+        if (value == GLFW_CURSOR_HIDDEN && !cursorHidden) {
+            SdlBackend.setCursorVisible(false);
+            cursorHidden = true;
+        } else if (value == GLFW_CURSOR_NORMAL && cursorHidden) {
+            SdlBackend.setCursorVisible(true);
+            cursorHidden = false;
         }
     }
 }

@@ -71,3 +71,15 @@ mezz.jei.api.IBookmarkOverlay
 mezz.jei.api.IRecipesGui
 mezz.jei.api.recipe.IIngredientType
 mezz.jei.api.ingredients.VanillaTypes
+com.cleanroommc.client.sdl.SDL
+com.cleanroommc.client.sdl.Window
+com.cleanroommc.client.sdl.Clipboard
+com.cleanroommc.client.sdl.input.Keyboard
+com.cleanroommc.client.sdl.input.Mouse
+com.cleanroommc.client.sdl.input.Cursor
+com.cleanroommc.client.sdl.input.SystemCursor
+com.cleanroommc.client.sdl.input.Scancode
+com.cleanroommc.client.sdl.input.KeyModifier
+com.cleanroommc.client.sdl.input.MouseButton
+com.cleanroommc.client.sdl.events.MouseEvent$Wheel
+org.lwjgl.sdl.SDLVideo
