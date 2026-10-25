@@ -41,8 +41,11 @@ public final class KeyBindTooltips {
                 if (!(child instanceof ContainerObjectSelectionList<?> list) || !list.isMouseOver(mx, my)) continue;
                 // The entry's own rectangle is kept current for every entry; its buttons only move when it is drawn, so an entry scrolled
                 // out of view keeps the buttons' old positions and would match the wrong row.
+                // A row is a full-width band: the long key names are drawn to the left of the row's clickable part on 1.20 and older, so the row
+                // is picked by the pointer's height only (tested at the middle of the row), not by where along it the pointer is.
+                int cx = list.getRowLeft() + list.getRowWidth() / 2;
                 for (ContainerObjectSelectionList.Entry<?> entry : list.children()) {
-                    if (!entry.isMouseOver(mx, my)) continue;
+                    if (!entry.isMouseOver(cx, my)) continue;
                     row = entry;
                     mapping = mappingOf(entry);
                     break;

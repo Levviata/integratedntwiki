@@ -53,7 +53,7 @@ public final class KeyBindTooltips {
             KeyBinding binding = null;
             Object row = null;
             if (list != null) {
-                int slot = slotAt(list, mx, my);
+                int slot = bandSlot(list, gui, my);
                 if (slot >= 0) {
                     row = entryAt(list, slot);
                     binding = bindingOf(row);
@@ -109,6 +109,13 @@ public final class KeyBindTooltips {
     private static int slotAt(GuiKeyBindingList list, int mx, int my) throws Exception {
         if (slotMethod == null) slotMethod = find(list.getClass(), new Class<?>[] {int.class, int.class}, "getSlotIndexFromScreenCoords", "func_148124_c");
         return slotMethod == null ? -1 : ((Integer) slotMethod.invoke(list, mx, my)).intValue();
+    }
+
+    /** The row at this height whatever the pointer's x: long key names are drawn left of the row's clickable part, and the list is wider than the screen. */
+    private static int bandSlot(GuiKeyBindingList list, GuiScreen gui, int my) throws Exception {
+        int slot = slotAt(list, gui.width / 2 + 22, my); // the list is 45 wider than the screen, so its middle is a little right of the screen's
+        for (int x = 0; slot < 0 && x <= gui.width + 45; x += 6) slot = slotAt(list, x, my);
+        return slot;
     }
 
     private static Object entryAt(GuiKeyBindingList list, int slot) throws Exception {
