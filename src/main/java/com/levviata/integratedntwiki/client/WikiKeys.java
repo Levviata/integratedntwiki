@@ -94,7 +94,6 @@ public final class WikiKeys {
                 : (mods & GLFW.GLFW_MOD_SHIFT) != 0 ? KeyModifier.SHIFT
                 : (mods & GLFW.GLFW_MOD_ALT) != 0 ? KeyModifier.ALT : KeyModifier.NONE;
         mapping.setKeyModifierAndCode(modifier, key);
-        mc.options.setKey(mapping, key);
         KeyMapping.resetMapping();
         mc.options.save();
     }
