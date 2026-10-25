@@ -1,14 +1,14 @@
 total 5380
-drwxr-xr-x  2 runner runner    4096 Oct 24 23:55 .
-drwxr-xr-x 15 runner runner    4096 Oct 24 23:55 ..
--rw-r--r--  1 runner runner 1390153 Oct 24 23:55 integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-dev.jar
--rw-r--r--  1 runner runner 1330346 Oct 24 23:55 integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-downgraded.jar
--rw-r--r--  1 runner runner  804685 Oct 24 23:55 integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-predowngrade.jar
--rw-r--r--  1 runner runner  563694 Oct 24 23:55 integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-sources.jar
--rw-r--r--  1 runner runner 1402657 Oct 24 23:55 integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty.jar
+drwxr-xr-x  2 runner runner    4096 Oct 25 08:30 .
+drwxr-xr-x 15 runner runner    4096 Oct 25 08:30 ..
+-rw-r--r--  1 runner runner 1390119 Oct 25 08:30 integratedntwiki-d50ffc4-git+d50ffc40d5-dirty-dev.jar
+-rw-r--r--  1 runner runner 1330312 Oct 25 08:30 integratedntwiki-d50ffc4-git+d50ffc40d5-dirty-downgraded.jar
+-rw-r--r--  1 runner runner  804650 Oct 25 08:30 integratedntwiki-d50ffc4-git+d50ffc40d5-dirty-predowngrade.jar
+-rw-r--r--  1 runner runner  563694 Oct 25 08:30 integratedntwiki-d50ffc4-git+d50ffc40d5-dirty-sources.jar
+-rw-r--r--  1 runner runner 1402623 Oct 25 08:30 integratedntwiki-d50ffc4-git+d50ffc40d5-dirty.jar
 
-######## forge-1.7.10/build/libs/integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-dev.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-dev.jar (1.4M)
+######## forge-1.7.10/build/libs/integratedntwiki-d50ffc4-git+d50ffc40d5-dirty-dev.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-d50ffc4-git+d50ffc40d5-dirty-dev.jar (1.4M)
 == major versions (count per version, main tree)
       2 51
     427 52
@@ -141,8 +141,8 @@ integratedntwiki/xyz/wagyourtail/jvmdg
       4 META-INF/versions/21/org/cef/browser
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-downgraded.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-downgraded.jar (1.3M)
+######## forge-1.7.10/build/libs/integratedntwiki-d50ffc4-git+d50ffc40d5-dirty-downgraded.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-d50ffc4-git+d50ffc40d5-dirty-downgraded.jar (1.3M)
 == major versions (count per version, main tree)
     382 52
 == multi-release trees
@@ -239,8 +239,8 @@ Web error: HTTP
       4 META-INF/versions/21/org/cef/browser
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-predowngrade.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty-predowngrade.jar (788K)
+######## forge-1.7.10/build/libs/integratedntwiki-d50ffc4-git+d50ffc40d5-dirty-predowngrade.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-d50ffc4-git+d50ffc40d5-dirty-predowngrade.jar (788K)
 == major versions (count per version, main tree)
     382 69
 == multi-release trees
@@ -382,8 +382,8 @@ Web error: HTTP
 == multi-release version 21 tree (package counts)
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-ce0d863-headless-diagnostics+ce0d863a44-dirty.jar (1.4M)
+######## forge-1.7.10/build/libs/integratedntwiki-d50ffc4-git+d50ffc40d5-dirty.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-d50ffc4-git+d50ffc40d5-dirty.jar (1.4M)
 == major versions (count per version, main tree)
       2 51
     427 52
