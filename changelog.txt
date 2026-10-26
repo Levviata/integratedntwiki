@@ -1,0 +1,73 @@
+# version 1.2.0
+
+### Features
+
+Tweaked
+- Desktop window and Minecraft shell now share one size -> desktopShellScale is removed, both use shellScale (0 follows the GUI scale)
+note: if you changed desktopShellScale, set shellScale instead
+
+### Fixes
+
+- Desktop window breaking on shell resize
+- Forge 1.7.10 -> desktop shell partial repaint after Ctrl+wheel resize, missing tab favicon
+- macOS -> Chromium helpers lost their executable bit on extraction
+- Turkish language systems -> DIV and LI turned into dıv and lı (locale-less toLowerCase, classic)
+- Archive extraction now checks for sketchy paths (../x)
+- Linux and Windows ARM64 -> the runtime archive holds x86-64 binaries, the mod now tells you instead of downloading 128 MB and failing
+
+
+# version 1.1.0
+
+### Ports
+
+!Added ports for every NTM-supported Minecraft version and loader
+
+Added
+- Fabric 26.2
+- NeoForge and Fabric 26.1.2
+- NeoForge and Fabric 1.21.1
+- Forge and Fabric 1.20.1
+- Cleanroom 1.12.2 -> Java 25, LWJGL 3 with a LWJGL 2 input shim
+- Forge 1.7.10 -> Java 8 through JVM Downgrader, NEI instead of JEI
+
+Adapted differences
+- Fabric ports -> no config screen
+- Pre 1.21 ports -> no horizontal wheel
+- 1.7.10 -> no global hotkey (focus-independent F9)
+
+### Features
+
+Added
+- Desktop window (F10) -> opens straight away where you left it
+- Pop out -> right click a tab or page and "Move to desktop window", or drag the browser past the game window's edge
+- Dock -> the desktop window pops back into Minecraft keeping its tabs, no new browser
+- Snapping -> window snaps to edges and corners of the screen and the game window, with a preview rectangle
+- Markers -> save a place inside a page. Ctrl+D to add, Ctrl+Shift+O to list, rename and delete them
+- Controls key map -> Alt+K or the [Keys] button lists every control
+- xmpp: links are handed to the OS instead of the web browser
+- Bundled wiki favicon -> no more fetching it on every page
+- Game controller support (NeoForge 26.2, experimental) -> Logically working, but not tested at all since I don't have a controller
+
+Tweaked
+- Faster browser start -> prewarms the runtime if its already installed
+- Downloads now have timeouts (5s connect, 15s read), an unreachable host no longer stalls startup
+- mailto: links now respect the configured external browser path
+
+### Fixes
+
+- Hard dependency on NTM, the mod loads without it now
+- Screens below the browser broke when it rendered over them, now the in-minecraft browser clears them and the desktop browser can be layered on top.
+- Docking the desktop window un-maximized Minecraft's window
+- macOS -> Chromium helpers lost their executable bit on extraction
+- Turkish language systems -> DIV and LI turned into dıv and lı (locale-less toLowerCase, classic)
+- Archive extraction now checks for sketchy paths (../x)
+- Linux and Windows ARM64 -> the runtime archive holds x86-64 binaries, the mod now tells you instead of downloading 128 MB and failing
+
+### General
+
+Updated lang entries
+
+
+# version 1.0.0
+
+Initial release
