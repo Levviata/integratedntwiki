@@ -1555,9 +1555,9 @@ public final class DesktopShellWindow {
         return p == Part.ZOOM_BUTTON || p == Part.ZOOM_MENU || p == Part.ZOOM_OUT || p == Part.ZOOM_VALUE || p == Part.ZOOM_IN || p == Part.ZOOM_RESET;
     }
 
-    /** Sets the shell size from the saved setting (the game calls this when the window is made). */
+    /** Sets the shell size from the shared setting (the game calls this when the window is made and whenever the setting changes). */
     public void setShellUnit(int value) {
-        SwingUtilities.invokeLater(() -> applyUnit(value));
+        SwingUtilities.invokeLater(() -> { if (Math.max(1, Math.min(MAX_SHELL_UNIT, value)) != unit) applyUnit(value); });
     }
 
     private void changeShellSize(int direction) {

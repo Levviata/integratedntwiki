@@ -257,7 +257,8 @@ public final class DesktopShell {
         }
         window = made[0];
         if (window != null) {
-            window.setShellUnit(WikiConfig.DESKTOP_SHELL_SCALE.get());
+            seenShellUnit = sharedShellUnit();
+            window.setShellUnit(seenShellUnit);
             window.setFindHint(Component.translatable("integratedntwiki.find.hint").getString());
             window.setZoomResetLabel(Component.translatable("integratedntwiki.zoom.reset").getString());
         }
@@ -345,6 +346,23 @@ public final class DesktopShell {
         return com.mojang.blaze3d.platform.InputConstants.getKey(key.saveString()).getValue();
     }
 
+    /** The last shell size (physical pixels per unit) this window was given or reported; only a change of the shared setting moves it. */
+    private static int seenShellUnit;
+
+    /** The one shell size both shells use: setting {@code shellScale} (0 = follow Minecraft's GUI scale), resolved like the Minecraft-drawn shell does. */
+    private static int sharedShellUnit() {
+        Minecraft mc = Minecraft.getInstance();
+        return com.levviata.integratedntwiki.shell.ShellScale.unit(WikiConfig.SHELL_SCALE.get(), mc.getWindow().getGuiScale());
+    }
+
+    /** Gives the window the shared size when the setting (or the GUI scale it follows) changed since it was last looked at. */
+    private static void followSharedShellUnit(DesktopShellWindow w) {
+        int unit = sharedShellUnit();
+        if (unit == seenShellUnit) return;
+        seenShellUnit = unit;
+        w.setShellUnit(unit);
+    }
+
     /** Called from the client tick and every frame. */
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
@@ -357,6 +375,7 @@ public final class DesktopShell {
             try { task.run(); } catch (RuntimeException e) { WikiLog.error("Desktop shell task failed", e); }
         }
         DesktopShellWindow w = window;
+        if (w != null) followSharedShellUnit(w); // the size may have changed in the game's shell (Ctrl+scroll, config) or with the GUI scale
         if (!shown || w == null) return;
         if (mc.gui.screen() instanceof ChromiumProofScreen) return; // that screen pumps and draws for itself
         BrowserSession session = BrowserSession.get();
@@ -546,8 +565,9 @@ public final class DesktopShell {
         @Override public void hide() { inbox.add(DesktopShell::hide); }
         @Override public void shellSizeChanged(int unit) {
             inbox.add(() -> {
-                WikiConfig.DESKTOP_SHELL_SCALE.set(unit);
-                WikiConfig.DESKTOP_SHELL_SCALE.save();
+                WikiConfig.SHELL_SCALE.set(unit); // one size for both shells: the Minecraft-drawn one reads the same setting
+                WikiConfig.SHELL_SCALE.save();
+                seenShellUnit = sharedShellUnit(); // the window already shows this size; do not push it back
             });
         }
         @Override public void boundsChanged(Box b) { inbox.add(() -> BrowserSession.get().setDesktopBounds(b)); }
