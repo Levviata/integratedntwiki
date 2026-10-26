@@ -55,7 +55,7 @@ public final class WikiHtml {
                 if (skipTag == null && m.group(4) != null) addText(decode(m.group(4)), headingColor(bold), links.peek());
                 continue;
             }
-            name = name.toLowerCase();
+            name = name.toLowerCase(java.util.Locale.ROOT); // not the default locale: Turkish turns "DIV" into "dıv"
             boolean close = !m.group(1).isEmpty();
             if (skipTag != null) {
                 if (name.equals(skipTag)) skipDepth += close ? -1 : 1;

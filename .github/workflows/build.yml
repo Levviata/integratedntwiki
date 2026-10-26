@@ -12,18 +12,69 @@ env:
   GRADLE_VERSION: "9.2.0"
 
 jobs:
+  # The same pure-logic tests on every desktop OS and both macOS architectures: this is what checks the OS / architecture decisions
+  # (tools/PlatformSelfTest.java) on a real Windows, Linux and macOS JVM, not only in simulation.
   selftests:
-    name: Pure-logic self-tests
-    runs-on: ubuntu-latest
+    name: Self-tests (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest,   label: "Linux x86_64" }
+          - { os: windows-latest,  label: "Windows x86_64" }
+          - { os: macos-15-intel,  label: "macOS Intel x86_64" }
+          - { os: macos-latest,    label: "macOS Apple Silicon arm64" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "25"
-      - name: Fetch the mcef submodule (AutoscrollCursor is tested)
+      - name: Fetch the mcef submodule (AutoscrollCursor, MCEFPlatform and ArchiveSupport are tested)
         run: git submodule update --init --depth 1 src/main/java/com/levviata/integratedntwiki/mcef
-      - run: bash tools/run-selftests.sh
+      - name: Show the platform the tests run on
+        shell: bash
+        run: |
+          java -XshowSettings:properties -version 2>&1 | grep -E "os\.(name|arch|version)|java\.version |file\.encoding|native\.encoding" || true
+          bash --version | head -1
+      - name: Run the self-tests
+        shell: bash
+        run: bash tools/run-selftests.sh
+
+  # The real Gradle build on the other operating systems (Linux is the "neoforge" job below, which also uploads the jar).
+  neoforge-os:
+    name: NeoForge 26.2 build (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest,  label: "Windows x86_64" }
+          - { os: macos-15-intel,  label: "macOS Intel x86_64" }
+          - { os: macos-latest,    label: "macOS Apple Silicon arm64" }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+      - name: Build
+        shell: bash
+        run: set -o pipefail; gradle build --stacktrace 2>&1 | tee build.log
+      - if: failure()
+        shell: bash
+        run: bash tools/annotate-build-log.sh build.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neoforge-26.2-jar-${{ runner.os }}-${{ runner.arch }}
+          path: build/libs/*.jar
+          if-no-files-found: warn
 
   neoforge:
     name: NeoForge 26.2 (authoritative)
