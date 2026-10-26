@@ -21,7 +21,7 @@ In detail:
 
 _Modpack Usage?_
 
-Feel free to add it to your modpack. That's part of why I made this anyway.
+Feel free to add it to your modpack without worries.
 
 # Disclaimer
 
