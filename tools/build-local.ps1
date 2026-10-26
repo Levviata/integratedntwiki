@@ -3,7 +3,7 @@
   Builds a port of the mod on this computer from any branch (no GitHub Actions needed) and can install the jar into its PolyMC instance.
 
 .DESCRIPTION
-  Steps: switch the repository to -Branch (refuses when you have uncommitted changes), fetch the submodules (java-cef and mcef), find the
+  Steps: switch the repository to -Branch (git itself refuses when local changes would be overwritten), fetch the submodules (java-cef and mcef), find the
   Java and Gradle versions the port needs (Gradle is downloaded once into %LOCALAPPDATA%\integratedntwiki-build), run the build, and copy
   the jar to the repository's "dist" folder. With -Install the old integratedntwiki*.jar of the instance is replaced by the new one.
   Java: set JAVA_HOME or have a matching JDK under ~\.jdks, Program Files\Java, \Eclipse Adoptium, \Microsoft or \Zulu
@@ -50,10 +50,6 @@ function Git { & git -C $Repo @args; if ($LASTEXITCODE -ne 0) { throw "git $($ar
 
 # ---- 1. branch + submodules
 Step 'Branch and submodules'
-Write-Host 'Checking for uncommitted changes ...'
-if (& git -C $Repo status --porcelain --untracked-files=no --ignore-submodules=all) { # tracked files only: much faster than scanning every untracked file
-    throw 'You have uncommitted changes in the repository: commit or stash them first.'
-}
 if ($Branch) {
     Write-Host "Fetching $Branch ..."
     Git fetch --progress origin $Branch
