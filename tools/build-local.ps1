@@ -26,6 +26,7 @@ param(
     [string]$InstanceName = ''
 )
 $ErrorActionPreference = 'Stop'
+$env:GIT_TERMINAL_PROMPT = '0' # fail instead of silently waiting for a password
 $Repo = Split-Path -Parent $PSScriptRoot
 
 # port -> project folder ('.' = the repository root), Gradle version ('current' = newest), Java, instance display name (instance.cfg)
@@ -53,10 +54,12 @@ if (& git -C $Repo status --porcelain) {
     throw 'You have uncommitted changes in the repository: commit or stash them first.'
 }
 if ($Branch) {
-    Git fetch origin $Branch
+    Write-Host "Fetching $Branch ..."
+    Git fetch --progress origin $Branch
     Git switch -C $Branch "origin/$Branch"
 }
-Git submodule update --init --recursive
+Write-Host 'Fetching the submodules (java-cef is large: the first time can take several minutes, progress is shown) ...'
+Git submodule update --init --recursive --progress
 Write-Host ("Building {0} from {1}" -f $Port, (& git -C $Repo rev-parse --abbrev-ref HEAD))
 
 # ---- 2. Java
