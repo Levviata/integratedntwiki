@@ -32,7 +32,15 @@ public class Phase10SelfTest {
         Box second = new Box(1920, 40, 2560, 1360); // other monitor, taskbar on top
         check("left target", SnapEngine.target(second, SnapZone.LEFT, s).equals(new Box(1920, 40, 1280, 1360)));
         check("right target", SnapEngine.target(second, SnapZone.RIGHT, s).equals(new Box(3200, 40, 1280, 1360)));
-        check("top target", SnapEngine.target(second, SnapZone.TOP, s).equals(new Box(1920, 40, 2560, 680)));
+        check("top target maximizes (whole work area)", SnapEngine.target(second, SnapZone.TOP, s).equals(second) && SnapZone.TOP.maximizes() && !SnapZone.LEFT.maximizes());
+        {   // releasing in the TOP zone ends with the whole work area; the free window is what restoring gives back
+            SnapDrag td = new SnapDrag();
+            td.begin(new Box(2500, 300, 800, 500), 2900, 320, null);
+            td.update(3000, 45, second, s, 0);
+            td.update(3000, 41, second, s, 1000);
+            SnapDrag.Result tr = td.end();
+            check("top release: zone TOP, window = work area", tr.zone() == SnapZone.TOP && tr.window().equals(second));
+        }
         check("bottom target", SnapEngine.target(second, SnapZone.BOTTOM, s).equals(new Box(1920, 720, 2560, 680)));
         SnapSettings third = new SnapSettings(true, 24, 1.5, true, 0.33, 1000, 700, 6);
         check("fraction", SnapEngine.target(area, SnapZone.LEFT, third).w() == 634);

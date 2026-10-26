@@ -46,14 +46,17 @@ public final class SnapEngine {
         };
     }
 
-    /** The rectangle a shell takes when snapped to {@code zone} of {@code area}; the whole area for NONE. */
+    /**
+     * The rectangle a shell takes when snapped to {@code zone} of {@code area}; the whole area for NONE. TOP is a
+     * <i>maximize</i> (as on a desktop): it covers the whole area, so its preview shows what releasing will do.
+     */
     public static Box target(Box area, SnapZone zone, SnapSettings s) {
         int w = Math.max(1, (int) Math.round(area.w() * s.fraction()));
         int h = Math.max(1, (int) Math.round(area.h() * s.fraction()));
         return switch (zone) {
             case LEFT -> new Box(area.x(), area.y(), w, area.h());
             case RIGHT -> new Box(area.right() - w, area.y(), w, area.h());
-            case TOP -> new Box(area.x(), area.y(), area.w(), h);
+            case TOP -> area;
             case BOTTOM -> new Box(area.x(), area.bottom() - h, area.w(), h);
             case NONE -> area;
         };
