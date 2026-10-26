@@ -188,6 +188,6 @@ Verification level for every row below: level 1 only for the shared pure core; t
 | Forge 1.7.10 | **none** (LWJGL 2 `Controllers` has no standard layout or identity) | per-frame key polling (the key also reaches the page: no GUI key event to cancel) + overlay | `GlfwPadSource` replaced by an inert stub; `ScreenPadTarget` shared with 1.12.2 |
 
 SDL 3 facts used by `PadRawSdl` / `PadIdentity.identifySdl` (button/axis ids, trigger range 0..32767, face buttons by position, `MISC1` = Xbox Share / PS5 mic / Switch Pro capture,
-`TOUCHPAD`) come from SDL's documentation; the LWJGL method signatures were read from the LWJGL 3 javadoc (`SDLGamepad`, `SDLInit`). Unverified: that Cleanroom's runtime puts `org.lwjgl.sdl` on the
-mod class path, that it already initialised the gamepad subsystem (the reader calls `SDL_InitSubSystem(SDL_INIT_GAMEPAD)` itself), and that its LWJGL 2 `Mouse.setCursorPosition` works
-(if it throws, the pointer still drives the window and the system cursor stays put).
+`TOUCHPAD`) come from SDL's documentation; the LWJGL method signatures were read from the LWJGL 3 javadoc (`SDLGamepad`, `SDLInit`). Read in the Cleanroom and LWJGLY sources: Cleanroom's window code uses `org.lwjgl.sdl.*`, starts the gamepad subsystem on first use of its own `SDL.gamepads()`,
+`Mouse.setCursorPosition` is `SDL_WarpMouseInWindow` and `Display.isActive` is window focus. Still unverified: that a mod's class loader sees `org.lwjgl.sdl`
+(otherwise there is no pad, not a crash), and all real-device behaviour.
