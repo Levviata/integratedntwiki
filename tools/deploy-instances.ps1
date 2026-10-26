@@ -10,7 +10,9 @@
   Needs the GitHub CLI (https://cli.github.com) signed in once: gh auth login (not needed with -Local).
 
   -Local installs the jars the root Gradle build collected in build\targets\<id>\ (see BUILD.md) instead of downloading anything:
-  build first (gradle buildForge1710, gradle buildAll ...) or add -Build to let this script run `gradle buildAll` for the selected targets.
+  build first (gradle buildForge1710, gradle buildAll ...) or add -Build to let this script run `gradle buildAll` for the selected targets
+  (through the root build, which applies tools\targets.gradle). Gradle is looked for in: -Gradle, GRADLE_HOME_9_2_0, GRADLE_HOME, PATH,
+  %GRADLE_USER_HOME% / ~\.gradle\wrapper\dists, and the usual install folders; a JDK 17+ is found the same way when JAVA_HOME is not set.
 
 .EXAMPLE
   .\tools\deploy-instances.ps1                         # latest finished run on master
@@ -19,6 +21,7 @@
   .\tools\deploy-instances.ps1 -DryRun                 # shows what would happen, changes nothing
   .\tools\deploy-instances.ps1 -Local -Only "ntm og 1.7.10"          # installs build\targets\forge-1.7.10\*.jar
   .\tools\deploy-instances.ps1 -Local -Build -Only "ntm og 1.7.10"   # builds it first (gradle buildAll -Ptargets=forge-1.7.10), then installs
+  .\tools\deploy-instances.ps1 -Local -Build -Gradle C:\tools\gradle-9.2.0\bin\gradle.bat   # when gradle is not on PATH and cannot be found
 #>
 [CmdletBinding()]
 param(
@@ -28,7 +31,8 @@ param(
     [string[]]$Only = @(),
     [switch]$DryRun,
     [switch]$Local,
-    [switch]$Build
+    [switch]$Build,
+    [string]$Gradle = ''
 )
 
 # Artifact name (from .github/workflows/build.yml)  ->  instance display name (instance.cfg). Edit here if you rename an instance.
@@ -50,6 +54,62 @@ $ErrorActionPreference = 'Stop'
 if ($Build -and -not $Local) { throw '-Build only makes sense with -Local' }
 if (-not $Local -and -not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'The GitHub CLI (gh) is not installed: https://cli.github.com' }
 if (-not (Test-Path $InstancesDir)) { throw "Instances folder not found: $InstancesDir (use -InstancesDir)" }
+
+# ---- finding Gradle and a JDK for -Build (the root build needs Gradle 9.2.0, see tools/targets.gradle; any JDK 17+ can run it)
+function Find-Gradle {
+    param([string]$Explicit)
+    $exe = if ($IsWindows -or $env:OS -eq 'Windows_NT') { 'gradle.bat' } else { 'gradle' }
+    if ($Explicit) {
+        if (Test-Path $Explicit -PathType Container) { $Explicit = Join-Path $Explicit "bin\$exe" }
+        if (-not (Test-Path $Explicit)) { throw "-Gradle '$Explicit' does not exist" }
+        return (Resolve-Path $Explicit).Path
+    }
+    foreach ($v in 'GRADLE_HOME_9_2_0', 'GRADLE_HOME') {
+        $h = [Environment]::GetEnvironmentVariable($v)
+        if ($h -and (Test-Path (Join-Path $h "bin\$exe"))) { return (Join-Path $h "bin\$exe") }
+    }
+    $cmd = Get-Command gradle -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+    $userHome = if ($env:GRADLE_USER_HOME) { $env:GRADLE_USER_HOME } else { Join-Path $HOME '.gradle' }
+    $dists = Join-Path $userHome 'wrapper\dists'
+    $found = @()
+    if (Test-Path $dists) {
+        $found += Get-ChildItem $dists -Directory -Filter 'gradle-*-bin' -ErrorAction SilentlyContinue | ForEach-Object {
+            Get-ChildItem $_.FullName -Directory | ForEach-Object { Get-ChildItem $_.FullName -Directory -Filter 'gradle-*' } |
+                ForEach-Object { Join-Path $_.FullName "bin\$exe" } | Where-Object { Test-Path $_ }
+        }
+    }
+    foreach ($root in 'C:\Gradle', 'C:\Program Files\Gradle', (Join-Path $HOME 'scoop\apps\gradle\current'), 'C:\ProgramData\chocolatey\lib\gradle\tools', '/opt/gradle', '/usr/local/gradle') {
+        if (Test-Path $root) {
+            $found += Get-ChildItem $root -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName "bin\$exe" } | Where-Object { Test-Path $_ }
+            if (Test-Path (Join-Path $root "bin\$exe")) { $found += (Join-Path $root "bin\$exe") }
+        }
+    }
+    if ($found.Count -eq 0) { return $null }
+    # prefer the version the root build asks for, else the newest installed
+    $want = $found | Where-Object { $_ -match 'gradle-9\.2\.0[\\/]' } | Select-Object -First 1
+    if ($want) { return $want }
+    $pick = $found | Sort-Object { if ($_ -match 'gradle-(\d+(\.\d+)*)') { [version]($Matches[1] -replace '^(\d+)$', '$1.0') } else { [version]'0.0' } } -Descending | Select-Object -First 1
+    Write-Warning "Gradle 9.2.0 was not found; using $pick"
+    return $pick
+}
+
+function Find-Jdk {
+    # JAVA_HOME when it is a JDK 17+, else a JDK from the usual folders (newest first); $null when none
+    function Major($dir) {
+        $rel = Join-Path $dir 'release'
+        $hasJava = (Test-Path (Join-Path $dir 'bin\java.exe')) -or (Test-Path (Join-Path $dir 'bin/java'))
+        if (-not (Test-Path $rel) -or -not $hasJava) { return 0 }
+        $l = Get-Content $rel | Where-Object { $_ -match '^JAVA_VERSION=' } | Select-Object -First 1
+        if ($l -match '"?(\d+)(\.(\d+))?') { if ($Matches[1] -eq '1' -and $Matches[3]) { return [int]$Matches[3] } else { return [int]$Matches[1] } }
+        return 0
+    }
+    if ($env:JAVA_HOME -and (Major $env:JAVA_HOME) -ge 17) { return $env:JAVA_HOME }
+    $roots = @((Join-Path $HOME '.jdks'), (Join-Path $HOME '.gradle\jdks'), 'C:\Program Files\Java', 'C:\Program Files\Eclipse Adoptium', 'C:\Program Files\Microsoft',
+        'C:\Program Files\Zulu', 'C:\Program Files\Amazon Corretto', 'C:\Program Files\BellSoft', '/usr/lib/jvm')
+    $jdks = foreach ($r in $roots) { if (Test-Path $r) { Get-ChildItem $r -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName } } }
+    $jdks | Where-Object { (Major $_) -ge 17 } | Sort-Object { Major $_ } -Descending | Select-Object -First 1
+}
 
 # instance display name -> instance folder
 $instances = @{}
@@ -73,10 +133,20 @@ if ($Local) {
         # artifact name 'forge-1.7.10-jar' -> target id 'forge-1.7.10'
         $ids = @($Targets.Keys | Where-Object { $Only.Count -eq 0 -or ($Only -contains $Targets[$_]) -or ($Only -contains $_) } | ForEach-Object { $_ -replace '-jar$', '' })
         if ($ids.Count -eq 0) { throw 'No target matches -Only' }
-        Write-Host "Building: gradle buildAll -Ptargets=$($ids -join ',')"
+        $gradleCmd = Find-Gradle $Gradle
+        if (-not $gradleCmd) {
+            throw "Gradle was not found (not on PATH, no GRADLE_HOME, nothing in ~\.gradle\wrapper\dists). Pass it explicitly: -Gradle C:\path\to\gradle-9.2.0\bin\gradle.bat"
+        }
+        $jdk = Find-Jdk
+        if (-not $jdk -and -not $env:JAVA_HOME -and -not (Get-Command java -ErrorAction SilentlyContinue)) {
+            throw 'No JDK found for Gradle: set JAVA_HOME to a JDK 17 or newer.'
+        }
+        Write-Host "Building: $gradleCmd buildAll -Ptargets=$($ids -join ',')  (root build -> tools\targets.gradle)"
+        $oldJavaHome = $env:JAVA_HOME
+        if ($jdk) { $env:JAVA_HOME = $jdk; Write-Host "JAVA_HOME for Gradle: $jdk" }
         Push-Location $repoRoot
-        try { & gradle buildAll "-Ptargets=$($ids -join ',')"; if ($LASTEXITCODE -ne 0) { throw "The Gradle build failed (exit $LASTEXITCODE); nothing was installed." } }
-        finally { Pop-Location }
+        try { & $gradleCmd buildAll "-Ptargets=$($ids -join ',')"; if ($LASTEXITCODE -ne 0) { throw "The Gradle build failed (exit $LASTEXITCODE); nothing was installed." } }
+        finally { Pop-Location; $env:JAVA_HOME = $oldJavaHome }
     }
     Write-Host "Using the local build in $(Join-Path $repoRoot 'build\targets')"
 } else {
