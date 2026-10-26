@@ -345,11 +345,17 @@ public final class DesktopShellWindow {
         repaintSoon();
     }
 
+    /** Repaints a rectangle given in shell units: {@code repaint(x, y, w, h)} wants component pixels, and the shell is drawn {@code unit} times larger. */
+    private void repaintUnits(Rect r) {
+        Box b = RepaintRegion.pixels(r.x(), r.y(), r.w(), r.h(), unit, chrome.getWidth(), chrome.getHeight());
+        if (!b.isEmpty()) chrome.repaint(b.x(), b.y(), b.w(), b.h());
+    }
+
     private void repaintSoon() {
         if (repaintQueued.getAndSet(true)) return;
         SwingUtilities.invokeLater(() -> {
             repaintQueued.set(false);
-            chrome.repaint(lastContent.x(), lastContent.y(), lastContent.w(), lastContent.h());
+            repaintUnits(lastContent);
         });
     }
 
@@ -623,7 +629,7 @@ public final class DesktopShellWindow {
         if (!urlBar.visible() && addressField.isFocusOwner()) chrome.requestFocusInWindow();
         applyUrlBar();
         if (urlBar.visible() && !addressField.isFocusOwner() && !addressField.getText().equals(snapshot.url())) addressField.setText(snapshot.url());
-        if (snapshot.loading()) chrome.repaint(lay.toolbar().x(), lay.toolbar().y(), lay.toolbar().w(), lay.toolbar().h()); // the loading bar moves
+        if (snapshot.loading()) repaintUnits(lay.toolbar()); // the loading bar moves
     }
 
     /** Any of the window's own text fields has the keyboard (so the page does not). */
