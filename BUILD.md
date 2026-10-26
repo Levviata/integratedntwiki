@@ -1,0 +1,43 @@
+# Building every target from the root
+
+The root `build.gradle` (the NeoForge 26.2 project) applies `tools/targets.gradle`, which makes it the entry point for all ten targets.
+Each target stays its own Gradle build (own plugins, mappings, Gradle version); the root runs each one in a **separate Gradle process**
+with the Gradle and Java it needs, so nothing is merged and the per-folder commands (`cd forge-1.7.10 && gradle build`) still work.
+
+| Command (from the repository root) | What it does |
+|---|---|
+| `gradle listTargets` | Every target, its task name, required Gradle and Java, and whether this machine can build it (`ready` / `BLOCKED: why`) |
+| `gradle buildAll` | `build` in every target, then a summary. Fails if any target failed **or could not be built here** |
+| `gradle buildAllRelease` | Same as `buildAll`: the targets have no separate release flavour. The jars are collected in `build/targets/<id>/` |
+| `gradle buildAllDebug` | `classes` in every target: compile only, no packaging, no checks |
+| `gradle buildForge1710` | One target. Names: `buildNeoforge262`, `buildFabric262`, `buildNeoforge2612`, `buildFabric2612`, `buildNeoforge1211`, `buildFabric1211`, `buildForge1201`, `buildFabric1201`, `buildCleanroom1122`, `buildForge1710` |
+| `-Ptargets=forge-1.7.10,fabric-26.2` | Restrict an aggregate task to these ids |
+| `-PtargetArgs="--offline"` | Extra arguments for every target's Gradle |
+
+Every target's console output is also written to `build/targets/<id>/<task>.log`. A failure prints the Gradle "What went wrong" text in the
+summary. A target that cannot be built here (missing JDK, Gradle or submodule) is reported as `BLOCKED` with the reason, counts as a failure,
+and never as a success; the other targets still run.
+
+## What each target needs
+
+| Target | Folder | Gradle | Java to run it |
+|---|---|---|---|
+| neoforge-26.2 | `.` | 9.2.0 | 25 |
+| fabric-26.2 | `fabric-26.2` | current | 25 |
+| neoforge-26.1.2 | `neoforge-26.1.2` | own wrapper (9.8.2) | 25 |
+| fabric-26.1.2 | `fabric-26.1.2` | own wrapper (9.8.2) | 25 |
+| neoforge-1.21.1 | `neoforge-1.21.1` | own wrapper (9.8.2) | 21 |
+| fabric-1.21.1 | `fabric-1.21.1` | own wrapper (9.8.2) | 25 |
+| forge-1.20.1 | `forge-1.20.1` | own wrapper (8.8) | 17 |
+| fabric-1.20.1 | `fabric-1.20.1` | own wrapper (9.8.2) | 25 |
+| cleanroom-1.12.2 | `cleanroom-1.12.2` | 9.8.1 | 25 |
+| forge-1.7.10 | `forge-1.7.10` | 9.7.1 | 25 |
+
+* **Gradle.** A target with a wrapper uses it. Targets without one (the repository has no wrapper jar for them) use the required version from
+  `~/.gradle/wrapper/dists`, from the environment variable `GRADLE_HOME_9_7_1` (the version with `_`), or the Gradle running the root build when
+  the requirement is `current` or equals its version. Nothing is downloaded by the root.
+* **Java.** `JAVA_HOME` or `JAVA<n>_HOME` when it is the required major version, else a JDK in the usual folders (`/usr/lib/jvm`, `~/.jdks`,
+  `~/.sdkman`, `C:\Program Files\Java`, `\Eclipse Adoptium`, `\Microsoft`, `\Zulu`...). The child process gets that `JAVA_HOME`; your system-wide Java is
+  not changed. The Gradle that runs the root can be any Java 17+.
+* **Submodules.** `git submodule update --init --recursive` (java-cef and mcef). The forge-1.7.10 build also reads git tags: use a full clone.
+* The root project (neoforge-26.2) is built by a child process with its own `--project-cache-dir`, so it does not fight the running build for locks.
