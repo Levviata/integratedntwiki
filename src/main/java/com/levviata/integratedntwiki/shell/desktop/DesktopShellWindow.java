@@ -494,7 +494,10 @@ public final class DesktopShellWindow {
         Box free = drag.window();
         SnapDrag.Result r = drag.end();
         state.commit();
-        if (r.zone().snapped()) {
+        if (r.zone().maximizes()) {
+            // top edge = the same maximize as the button / double click, on the monitor the zone was measured against
+            maximizeTo(snapArea != null ? snapArea : r.window(), free);
+        } else if (r.zone().snapped()) {
             restoreBox = free;
             frame.setBounds(r.window().x(), r.window().y(), r.window().w(), r.window().h());
         } else if (!monitors.isEmpty()) {
@@ -541,12 +544,19 @@ public final class DesktopShellWindow {
             maximized = false;
             if (restoreBox != null) frame.setBounds(restoreBox.x(), restoreBox.y(), restoreBox.w(), restoreBox.h());
         } else if (!monitors.isEmpty()) {
-            restoreBox = bounds();
-            Box work = Desktop.monitorFor(monitors, restoreBox).work();
-            frame.setBounds(work.x(), work.y(), work.w(), work.h());
-            maximized = true;
+            Box normal = bounds();
+            maximizeTo(Desktop.monitorFor(monitors, normal).work(), normal);
+            return;
         }
         state.freeform();
+    }
+
+    /** The one maximize: the window takes {@code work} (a monitor's work area) and {@code normal} is what restoring gives back. */
+    private void maximizeTo(Box work, Box normal) {
+        restoreBox = normal;
+        frame.setBounds(work.x(), work.y(), work.w(), work.h());
+        maximized = true;
+        state.freeform(); // maximized is not "snapped": picking it up restores through restoreBox like any maximized window
     }
 
     // ---- geometry

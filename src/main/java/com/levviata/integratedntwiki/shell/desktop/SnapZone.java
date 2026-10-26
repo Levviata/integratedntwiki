@@ -9,4 +9,7 @@ public enum SnapZone {
     NONE, LEFT, TOP, RIGHT, BOTTOM;
 
     public boolean snapped() { return this != NONE; }
+
+    /** Releasing in this zone maximizes the window instead of giving it a part of the area. */
+    public boolean maximizes() { return this == TOP; }
 }
