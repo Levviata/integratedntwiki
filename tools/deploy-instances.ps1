@@ -5,7 +5,8 @@
 .DESCRIPTION
   Instances are found by the display name in their instance.cfg (name=...), not by folder name.
   For every artifact: the old integratedntwiki*.jar in the instance's mods folder is removed, then the new main jar is copied
-  (the -dev / -sources / -javadoc / -downgraded / -predowngrade jars are never installed).
+  (the -dev / -sources / -javadoc / -downgraded / -predowngrade jars are never installed). When an artifact holds several jars the newest
+  one (last write time) is installed, not the largest. With -Local a warning is printed when that jar was not built from the checked-out commit.
   Needs the GitHub CLI (https://cli.github.com) signed in once: gh auth login (not needed with -Local).
 
   -Local installs the jars the root Gradle build collected in build\targets\<id>\ (see BUILD.md) instead of downloading anything:
@@ -60,6 +61,12 @@ foreach ($dir in Get-ChildItem $InstancesDir -Directory) {
 }
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
+$headShort = $null; $headBranch = $null
+if ($Local -and (Get-Command git -ErrorAction SilentlyContinue)) {
+    $headShort = (& git -C $repoRoot rev-parse --short HEAD 2>$null)
+    $headBranch = (& git -C $repoRoot rev-parse --abbrev-ref HEAD 2>$null)
+    if ($LASTEXITCODE -ne 0) { $headShort = $null }
+}
 $runId = 'local'
 if ($Local) {
     if ($Build) {
@@ -105,8 +112,13 @@ foreach ($artifact in $Targets.Keys) {
 
     $jars = @(Get-ChildItem $dest -Filter *.jar -Recurse | Where-Object { $_.Name -notmatch $NotInstalled })
     if ($jars.Count -eq 0) { $skipped += "$artifact -> no installable jar in the artifact"; continue }
-    if ($jars.Count -gt 1) { Write-Warning "$artifact has $($jars.Count) candidate jars, installing the largest: $(($jars | Sort-Object Length -Descending)[0].Name)" }
-    $jar = ($jars | Sort-Object Length -Descending)[0]
+    # The newest build wins (last write time), never the largest: an older jar left in build\targets or an artifact must not be installed.
+    $jars = @($jars | Sort-Object LastWriteTime, Name -Descending)
+    $jar = $jars[0]
+    if ($jars.Count -gt 1) { Write-Warning "$artifact has $($jars.Count) candidate jars, installing the newest: $($jar.Name) ($($jar.LastWriteTime))" }
+    if ($Local -and $headShort -and $jar.Name -notmatch [regex]::Escape($headShort)) {
+        Write-Warning "$($jar.Name) was not built from the checked-out commit $headShort (branch '$headBranch'): rebuild (-Build) to get the current code."
+    }
 
     if ($DryRun) {
         Write-Host "[dry run] $name : remove integratedntwiki*.jar, copy $($jar.Name) -> $mods"
