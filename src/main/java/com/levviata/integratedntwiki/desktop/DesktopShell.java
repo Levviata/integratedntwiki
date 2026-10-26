@@ -60,6 +60,7 @@ public final class DesktopShell {
     private static String status = "";
     private static long statusUntil;
     private static MCEFBrowser sinkOn;
+    private static int sizeMismatchTicks;
     /** The open context menu's rows (parallel to what the window shows) and whose it is; a tab or marker menu is not replaced by a page-menu request. */
     private enum MenuKind { NONE, PAGE, TAB, MARKER }
     private static List<Runnable> menuActions = List.of();
@@ -374,6 +375,13 @@ public final class DesktopShell {
             if (tab != null) {
                 tab.resizeIfNeeded(pw, ph);
                 MCEFBrowser b = tab.browser();
+                // Chromium can miss a resize sent while the window is being dragged and keep rendering the old, smaller size:
+                // when the frames stay a different size from the page area for a while, send the size again.
+                int ew = (int) (pw / b.getDeviceScaleFactor()), eh = (int) (ph / b.getDeviceScaleFactor());
+                int fw = w.frameWidth(), fh = w.frameHeight();
+                if (fw > 0 && (Math.abs(fw - ew) > 1 || Math.abs(fh - eh) > 1)) {
+                    if (++sizeMismatchTicks >= 30) { sizeMismatchTicks = 0; tab.resendSize(); }
+                } else sizeMismatchTicks = 0;
                 if (sinkOn != b) {
                     detachSink();
                     b.setFrameSink(w.sink()); // invalidates: the new page is painted in full
