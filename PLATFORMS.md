@@ -6,14 +6,16 @@ checks passed on that OS; **Likely** = code and dependencies look right but noth
 
 ## Matrix (NeoForge 26.2)
 
-| Target | Build | Launch (Minecraft + mod) | Chromium runtime | Status |
-|---|---|---|---|---|
-| Windows x86_64 | Not run in this audit | Not run in this audit | Not run; archive layout checked | **Likely** (your primary platform and the baseline for these changes, but this audit had no shell on the Windows PC, so no Windows build or test was run) |
-| Linux x86_64 | **Verified**: `gradle compileJava`, NeoForge 26.2, JDK 25 (see caveat 1) | Not run (no Minecraft client, no GPU) | **Verified**: the real runtime starts and paints a page (JDK 25, Xvfb) | **Partially verified** |
-| Linux ARM64 | Likely (same Java) | Not run | **Incompatible**: the published `linux_arm64` archive contains x86-64 binaries | **Incompatible** (the mod now says so instead of downloading 128 MB) |
-| macOS Intel x86_64 | Not run (CI job added) | Not run | Archive complete; `x86_64` Mach-O binaries; not started | **Likely** |
-| macOS Apple Silicon arm64 | Not run (CI job added) | Not run | Archive complete; `arm64` Mach-O binaries; extraction tested; not started | **Likely** |
-| Windows ARM64 | Likely | Not run | **Incompatible**: the published `windows_arm64` archive contains x86-64 binaries | **Incompatible** |
+Evidence: GitHub Actions run 40254529434 on branch `ports-platform-audit` (all 17 jobs green) plus the Linux checks listed below.
+
+| Target | Build | Self-tests (real JVM) | Launch (Minecraft + mod) | Chromium runtime | Status |
+|---|---|---|---|---|---|
+| Windows x86_64 | **Verified** (CI, `windows-latest`) | **Verified** (CI) | Not run | Archive layout checked; not started | **Partially verified** |
+| Linux x86_64 | **Verified** (CI and local, JDK 25) | **Verified** (CI and local) | Not run (no client, no GPU) | **Verified**: real runtime started and painted a page (JDK 25, Xvfb) | **Partially verified** |
+| Linux ARM64 | Likely (same Java) | Not run | Not run | **Incompatible**: published archive holds x86-64 binaries | **Incompatible** (the mod now says so instead of downloading 128 MB) |
+| macOS Intel x86_64 | **Verified** (CI, `macos-15-intel`) | **Verified** (CI) | Not run | Archive complete, `x86_64` binaries, not started | **Partially verified** |
+| macOS Apple Silicon arm64 | **Verified** (CI, `macos-latest`) | **Verified** (CI) | Not run | Archive complete, `arm64` binaries, extraction tested; not started | **Partially verified** |
+| Windows ARM64 | Likely | Not run | Not run | **Incompatible**: published archive holds x86-64 binaries | **Incompatible** |
 
 Caveats:
 1. The Linux build used the author's current sources except 7 files in `shell/desktop/` (+ `client/jei`, `client/screen`), which could not be
@@ -68,16 +70,16 @@ Caveats:
 * java-cef: the bundled Java sources compile and run on Linux (JDK 25). Natives are downloaded at run time from `mcef-download.cinemamod.com`; the request needs a non-default `User-Agent` (the code sends one; a bare `curl` got HTTP 403). Each archive is 116-128 MB.
 * ARM64 on Linux/Windows: no working natives exist at this commit (issue 1).
 
-## CI changes (prepared, **not pushed or run**)
+## CI changes (pushed on `ports-platform-audit`; run 40254529434 green)
 
 * `.github/workflows/build.yml`: `selftests` now runs on Ubuntu, Windows, macOS Intel (`macos-15-intel`) and macOS Apple Silicon (`macos-latest`); new `neoforge-os` job builds NeoForge 26.2 on Windows and both macOS architectures. Linux stays in the existing `neoforge` job.
 * `.github/workflows/natives.yml` (new): weekly / manual / on `gradle.properties` change, runs `tools/check-natives.sh` on all six archives.
-* None of this has executed on GitHub. Expected first-run risks: the Windows self-test job runs `run-selftests.sh` in Git Bash; the macOS runner labels are as of this date.
+* Executed on GitHub: all jobs passed, including the self-tests on Windows, both macOS architectures and Linux, and the NeoForge 26.2 build on all of them. Branch runs start with a cold Gradle cache (setup-gradle only saves its cache from the default branch).
 
 ## Still needs a real Linux / macOS / Windows run
 
 * Minecraft + the mod launching with the browser on any non-Windows OS (F9, H, F10, clipboard, cursor shapes, resize, HiDPI).
 * macOS: Chromium start-up inside Minecraft (first-thread rules, Gatekeeper/notarisation quarantine of the downloaded helper apps), Retina scaling, the F10 desktop window.
 * Linux: Wayland vs X11, the Chromium sandbox on distributions that restrict user namespaces, missing system libraries.
-* Windows: a clean build and launch with this audit's changes (extraction and the self-tests were not run on Windows by this audit).
+* Windows: launching Minecraft with this audit's changes (the CI build and self-tests passed on Windows).
 * The other loaders (Fabric, Forge, NeoForge 1.21.1 / 26.1.2, Cleanroom 1.12.2, Forge 1.7.10): only read, not built here.
