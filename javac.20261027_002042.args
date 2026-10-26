@@ -1,0 +1,6 @@
+-proc:none
+-d
+/tmp/claude-0/-home-claude/63b73ce1-a1c1-58d0-ac29-cbc57686922c/scratchpad/cps
+-sourcepath
+src/main/java
+src/main/java/com/levviata/integratedntwiki/mcef/ChromiumProofScreen.java

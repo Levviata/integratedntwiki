@@ -9,7 +9,7 @@ package com.levviata.integratedntwiki.shell;
  * | +-------------------------------------------------------+ |
  * | |                  Chromium view                        | |  content
  * | +-------------------------------------------------------+ |
- * +-----------------------------------------------------------+  3px frame: grab the right/bottom/corner to resize
+ * +-----------------------------------------------------------+  3px frame: grab any edge or corner to resize (see {@link WindowResize})
  * </pre>
  */
 public final class ShellLayout {
@@ -18,7 +18,7 @@ public final class ShellLayout {
     public static final int WIN_BUTTON_W = 22, TOOL_BUTTON = 18, NEW_TAB_SIZE = 16;
     public static final int TAB_MIN_W = 16, TAB_MAX_W = 150, TAB_FULL_CONTROLS_W = 56;
     public static final int MIN_W = 300, MIN_H = 180;
-    /** Length of the resize corner along the frame. */
+    /** Length of the resize corner along the frame (a corner is grabbed from the frame within this distance of it). */
     public static final int CORNER = 9;
     public static final int ZOOM_MENU_W = 150, ZOOM_MENU_H = 24, ZOOM_CELL = 18;
     public static final int FIND_W = 210, FIND_H = 22, FIND_CELL = 16;
@@ -48,7 +48,43 @@ public final class ShellLayout {
         FIND_BAR, FIND_FIELD, FIND_PREVIOUS, FIND_NEXT, FIND_CLOSE,
         /** Empty tab-bar / toolbar / frame area: dragging it moves the window. */
         DRAG,
-        CONTENT, EDGE_RIGHT, EDGE_BOTTOM, CORNER
+        CONTENT, EDGE_RIGHT, EDGE_BOTTOM,
+        /** The bottom-right resize corner (the original one). */
+        CORNER,
+        /** The other three edges and corners; with {@link #EDGE_RIGHT}, {@link #EDGE_BOTTOM} and {@link #CORNER} they are the window's eight resize regions. */
+        EDGE_LEFT, EDGE_TOP, CORNER_TOP_LEFT, CORNER_TOP_RIGHT, CORNER_BOTTOM_LEFT;
+
+        /** The {@link WindowResize} edge set this part resizes (0 for a part that is not a resize region). */
+        public int resizeEdges() {
+            return switch (this) {
+                case EDGE_LEFT -> WindowResize.LEFT;
+                case EDGE_TOP -> WindowResize.TOP;
+                case EDGE_RIGHT -> WindowResize.RIGHT;
+                case EDGE_BOTTOM -> WindowResize.BOTTOM;
+                case CORNER_TOP_LEFT -> WindowResize.LEFT | WindowResize.TOP;
+                case CORNER_TOP_RIGHT -> WindowResize.RIGHT | WindowResize.TOP;
+                case CORNER_BOTTOM_LEFT -> WindowResize.LEFT | WindowResize.BOTTOM;
+                case CORNER -> WindowResize.RIGHT | WindowResize.BOTTOM;
+                default -> WindowResize.NONE;
+            };
+        }
+
+        public boolean isResize() { return resizeEdges() != WindowResize.NONE; }
+
+        /** The part for an edge set (0 or an impossible combination: {@link #DRAG}). */
+        public static Part ofEdges(int mask) {
+            return switch (mask) {
+                case WindowResize.LEFT -> EDGE_LEFT;
+                case WindowResize.TOP -> EDGE_TOP;
+                case WindowResize.RIGHT -> EDGE_RIGHT;
+                case WindowResize.BOTTOM -> EDGE_BOTTOM;
+                case WindowResize.LEFT | WindowResize.TOP -> CORNER_TOP_LEFT;
+                case WindowResize.RIGHT | WindowResize.TOP -> CORNER_TOP_RIGHT;
+                case WindowResize.LEFT | WindowResize.BOTTOM -> CORNER_BOTTOM_LEFT;
+                case WindowResize.RIGHT | WindowResize.BOTTOM -> CORNER;
+                default -> DRAG;
+            };
+        }
     }
 
     public record Hit(Part part, int index) {
@@ -56,6 +92,8 @@ public final class ShellLayout {
     }
 
     private final int x, y, w, h, tabCount;
+    /** Whether the frame resizes the window (not while it is maximized: the frame is then the screen's edge). */
+    private boolean resizable = true;
 
     public ShellLayout(int x, int y, int w, int h, int tabCount) {
         this.x = x;
@@ -63,6 +101,18 @@ public final class ShellLayout {
         this.w = w;
         this.h = h;
         this.tabCount = Math.max(0, tabCount);
+    }
+
+    /** This layout with the frame resizing the window ({@code true}, the default) or not (a maximized window; its frame drags like the rest of the empty bar). */
+    public ShellLayout withResizable(boolean value) {
+        ShellLayout l = new ShellLayout(x, y, w, h, tabCount);
+        l.resizable = value;
+        return l;
+    }
+
+    /** Which edges of the window the point is on ({@link WindowResize} bits; 0 for none, or when the window is not resizable). */
+    public int resizeEdges(double px, double py) {
+        return resizable ? WindowResize.edges(px, py, x, y, w, h, FRAME, CORNER) : WindowResize.NONE;
     }
 
     public Rect window() { return new Rect(x, y, w, h); }
@@ -215,6 +265,9 @@ public final class ShellLayout {
     /** @param keysOpen the controls key map is drawn over the page: it takes the clicks over its area (the toolbar and tab bar stay live) */
     public Hit hit(double px, double py, int activeTab, boolean urlBarVisible, boolean zoomMenuOpen, boolean findOpen, int markerRows, boolean keysOpen) {
         if (!window().contains(px, py)) return Hit.NONE;
+        // The frame comes first so the corners and the top edge work even where the tab bar's buttons reach into it.
+        int edges = resizeEdges(px, py);
+        if (edges != WindowResize.NONE) return new Hit(Part.ofEdges(edges), -1);
         if (closeButton().contains(px, py)) return new Hit(Part.CLOSE, -1);
         if (maximizeButton().contains(px, py)) return new Hit(Part.MAXIMIZE, -1);
         if (minimizeButton().contains(px, py)) return new Hit(Part.MINIMIZE, -1);
@@ -257,10 +310,7 @@ public final class ShellLayout {
             return new Hit(Part.FIND_BAR, -1);
         }
         if (content().contains(px, py)) return new Hit(Part.CONTENT, -1);
-        // What is left of the window is frame, tab bar and toolbar. The right/bottom frame resizes the window.
-        int right = x + w, bottom = y + h;
-        if (px >= right - FRAME) return new Hit(py >= bottom - CORNER ? Part.CORNER : Part.EDGE_RIGHT, -1);
-        if (py >= bottom - FRAME) return new Hit(px >= right - CORNER ? Part.CORNER : Part.EDGE_BOTTOM, -1);
+        // What is left of the window is tab bar, toolbar and (while maximized) frame: dragging it moves the window.
         return new Hit(Part.DRAG, -1);
     }
 }

@@ -6,6 +6,7 @@ import com.levviata.integratedntwiki.shell.KeyRebind;
 import com.levviata.integratedntwiki.shell.IconGlyphs;
 import com.levviata.integratedntwiki.shell.PageKeys;
 import com.levviata.integratedntwiki.shell.ShellLayout;
+import com.levviata.integratedntwiki.shell.WindowResize;
 import com.levviata.integratedntwiki.shell.Tooltips;
 import com.levviata.integratedntwiki.shell.ShellLayout.Hit;
 import com.levviata.integratedntwiki.shell.ShellLayout.Part;
@@ -152,6 +153,8 @@ public final class DesktopShellWindow {
     private int lastClickMods;
     private final Timer barTimer = new Timer(50, e -> barTick());
     private int pageButton = -1, pageClicks = 1, resizeMask;
+    /** The pointer actually moved since the resize began (a plain click on the frame changes nothing). */
+    private boolean resized;
     private Hit pressedHit = Hit.NONE;
     private boolean pressedDock;
     private Hit hover = Hit.NONE;
@@ -565,7 +568,7 @@ public final class DesktopShellWindow {
     private int unitH() { return Math.max(1, chrome.getHeight() / unit); }
 
     private ShellLayout layout() {
-        return new ShellLayout(0, 0, unitW(), unitH(), snapshot.tabs().size());
+        return new ShellLayout(0, 0, unitW(), unitH(), snapshot.tabs().size()).withResizable(!maximized);
     }
 
     private void geometryChanged() {
@@ -1327,15 +1330,17 @@ public final class DesktopShellWindow {
 
     // ---- mouse
 
-    /** Which window edges (bit 1 left, 2 top, 4 right, 8 bottom) the point is on, for resizing; 0 when none or maximized. */
+    /**
+     * Which window edges ({@link WindowResize} bits: 1 left, 2 top, 4 right, 8 bottom) the point (window pixels) is on, for resizing;
+     * 0 when none or maximized. The grab frame is the shell's own frame ({@code ShellLayout.FRAME} units, so it grows with the shell size)
+     * but never thinner than {@link #RESIZE_MARGIN} pixels, and the corners are grabbed along the frame as well as in the corner square.
+     * The Minecraft-drawn shell uses the same rules ({@link ShellLayout#resizeEdges}).
+     */
     private int edgeAt(int x, int y) {
         if (maximized) return 0;
-        int m = 0;
-        if (x < RESIZE_MARGIN) m |= 1;
-        if (y < RESIZE_MARGIN) m |= 2;
-        if (x >= chrome.getWidth() - RESIZE_MARGIN) m |= 4;
-        if (y >= chrome.getHeight() - RESIZE_MARGIN) m |= 8;
-        return m;
+        int band = Math.max(RESIZE_MARGIN, ShellLayout.FRAME * unit);
+        int arm = Math.max(ShellLayout.CORNER * unit, 2 * band);
+        return WindowResize.edges(x, y, 0, 0, chrome.getWidth(), chrome.getHeight(), band, arm);
     }
 
     private static int cursorFor(int mask) {
@@ -1422,6 +1427,7 @@ public final class DesktopShellWindow {
                 int edge = edgeAt(raw.getX(), raw.getY());
                 if (edge != 0) {
                     resizeMask = edge;
+                    resized = false;
                     resizeStart = bounds();
                     pressScreen = e.getLocationOnScreen();
                     return;
@@ -1468,7 +1474,7 @@ public final class DesktopShellWindow {
             pressedHit = h;
             if (pressedDock) return;
             if (h.part() == Part.TAB) { host.selectTab(h.index()); pressedHit = Hit.NONE; dragTab = h.index(); return; } // like Chrome: selected on press, draggable
-            if (h.part() == Part.DRAG || h.part() == Part.EDGE_RIGHT || h.part() == Part.EDGE_BOTTOM || h.part() == Part.CORNER) {
+            if (h.part() == Part.DRAG || h.part().isResize()) { // a resize region that edgeAt did not take (it only misses at the very edge of a hand-sized window): moves the window
                 if (e.getClickCount() == 2 && layout().tabBar().contains(e.getX(), e.getY())) { toggleMaximize(); pressedHit = Hit.NONE; return; }
                 beginWindowDrag(e.getLocationOnScreen());
             }
@@ -1489,7 +1495,12 @@ public final class DesktopShellWindow {
         @Override public void mouseReleased(MouseEvent raw) {
             MouseEvent e = units(raw);
             if (e.getButton() == MouseEvent.BUTTON1 && dragTab >= 0) { dragTab = -1; return; }
-            if (resizeMask != 0 && e.getButton() == MouseEvent.BUTTON1) { resizeMask = 0; state.freeform(); return; }
+            if (resizeMask != 0 && e.getButton() == MouseEvent.BUTTON1) {
+                resizeMask = 0;
+                if (resized) state.freeform(); // a click on the frame that never moved leaves a snapped window snapped
+                resized = false;
+                return;
+            }
             if (pageDragging && AwtKeys.mouseButton(e.getButton()) == pageButton) {
                 host.mouseRelease(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()), pageButton, pageClicks, mods(e));
                 pageButton = -1;
@@ -1592,15 +1603,10 @@ public final class DesktopShellWindow {
     private void resize(Point screen) {
         if (resizeStart == null || pressScreen == null) return;
         int dx = screen.x - pressScreen.x, dy = screen.y - pressScreen.y;
-        int x = resizeStart.x(), y = resizeStart.y(), w = resizeStart.w(), h = resizeStart.h();
-        if ((resizeMask & 4) != 0) w = resizeStart.w() + dx;
-        if ((resizeMask & 8) != 0) h = resizeStart.h() + dy;
-        if ((resizeMask & 1) != 0) { w = resizeStart.w() - dx; x = resizeStart.x() + dx; }
-        if ((resizeMask & 2) != 0) { h = resizeStart.h() - dy; y = resizeStart.y() + dy; }
-        int minW = ShellLayout.MIN_W * unit, minH = ShellLayout.MIN_H * unit;
-        if (w < minW) { if ((resizeMask & 1) != 0) x -= minW - w; w = minW; }
-        if (h < minH) { if ((resizeMask & 2) != 0) y -= minH - h; h = minH; }
-        frame.setBounds(x, y, w, h);
+        if (!resized && dx == 0 && dy == 0) return;
+        Box next = WindowResize.resize(resizeStart, resizeMask, dx, dy, ShellLayout.MIN_W * unit, ShellLayout.MIN_H * unit, null);
+        resized = true;
+        frame.setBounds(next.x(), next.y(), next.w(), next.h());
         maximized = false;
     }
 
