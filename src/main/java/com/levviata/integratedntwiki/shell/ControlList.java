@@ -84,6 +84,25 @@ public final class ControlList {
         return out;
     }
 
+    /**
+     * Phase 7: the controller section, one row per logical input: what it does in the browser window, and the label printed on it for each
+     * platform (DualSense, Xbox, Switch 2; identical labels shown once). Straight from {@link PadBindings} and {@link PadProfile}, so the
+     * list cannot disagree with what the controller does. Rows have no id (no tooltip, nothing to rebind).
+     */
+    public static List<Line> controller(String heading) {
+        List<Line> out = new ArrayList<>();
+        out.add(Line.heading(heading));
+        for (PadControl c : PadControl.values()) {
+            PadBindings.Binding b = PadBindings.of(c);
+            List<String> labels = new ArrayList<>();
+            for (PadProfile p : new PadProfile[]{PadProfile.PLAYSTATION, PadProfile.XBOX, PadProfile.SWITCH2})
+                if (p.has(c) && !labels.contains(p.cell(c))) labels.add(p.cell(c));
+            String note = b.op() == PadBindings.Op.NONE ? "no browser action" : c.specName();
+            out.add(new Line(Type.ROW, b.op() == PadBindings.Op.NONE ? c.specName() : b.operation(), String.join(" / ", labels), note, false));
+        }
+        return out;
+    }
+
     /** How many lines of {@code total} fit {@code rows} rows when scrolled {@code scroll} lines down, and the scroll clamped into range. */
     public static int clampScroll(int scroll, int total, int rows) {
         return Math.max(0, Math.min(scroll, Math.max(0, total - rows)));

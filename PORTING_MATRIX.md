@@ -17,6 +17,8 @@ Targets and priorities are those of `PORTING_GUIDELINE.md` §2. Statuses: §11.
 
 Please read BUGS.md file for bugs list.
 
+**Phase 7 (controller support) exists on NeoForge 26.2 only** (`PHASE7.md`). No other target has the frame hook, the diagnostics wiring or the `ScreenEvent` shims it needs; none was built with it. Hardware-untested everywhere.
+
 ## Reusable compatibility patterns (found while porting Fabric 26.2)
 
 - **Shim, not fork:** where shared code imports a small loader API (paths, mod list, config spec, events), give the other

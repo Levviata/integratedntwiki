@@ -1,0 +1,29 @@
+Control Category,Logical / Generic Input,PlayStation 5 (DualSense),Xbox Controller,Nintendo Switch 2,Typical Web / Game Action,Notes
+Stick,Left Stick,Left Stick,Left Stick,Left Stick,Move / navigate,
+Stick,Left Stick Click,L3,LS Click / L3,L3,Sprint / secondary movement,
+Stick,Right Stick,Right Stick,Right Stick,Right Stick,Camera / aim,
+Stick,Right Stick Click,R3,RS Click / R3,R3,Secondary camera/action,
+D-Pad,D-Pad Up,D-Pad ↑,D-Pad ↑,D-Pad ↑,Menu navigation / quick selection,
+D-Pad,D-Pad Down,D-Pad ↓,D-Pad ↓,D-Pad ↓,Menu navigation / quick selection,
+D-Pad,D-Pad Left,D-Pad ←,D-Pad ←,D-Pad ←,Menu navigation / quick selection,
+D-Pad,D-Pad Right,D-Pad →,D-Pad →,D-Pad →,Menu navigation / quick selection,
+Face Button,Primary / Confirm,× Cross,A,B,Confirm / jump / primary action,Button naming differs by platform
+Face Button,Cancel / Back,○ Circle,B,A,Cancel / back,Button naming differs by platform
+Face Button,Secondary,□ Square,X,Y,Reload / contextual action,Button naming differs by platform
+Face Button,Alternate,△ Triangle,Y,X,Alternate / secondary action,Button naming differs by platform
+Shoulder,Left Shoulder,L1,LB,L,Left shoulder action,
+Trigger,Left Trigger,L2,LT,ZL,Aim / brake / secondary analog input,
+Shoulder,Right Shoulder,R1,RB,R,Right shoulder action,
+Trigger,Right Trigger,R2,RT,ZR,Fire / accelerate / primary analog input,
+Menu,Main Menu / Pause,Options,Menu,+,Pause / options menu,Platform-specific semantics
+Menu,Secondary Menu / Back,Create,View,−,Secondary menu / capture-related or back function,Not universally equivalent
+System,System / Guide,PS,Xbox button,HOME,Open system/console menu,Usually handled outside the game
+Capture,Capture / Share,Create,Share,Capture,Screenshot / video capture / sharing,Platform-specific
+Touch / Special,Touch Surface,Touchpad,—,Touchscreen / mouse-capable Joy-Con 2,Touch / gesture / game-specific input,Availability depends on hardware/game
+Special,Mute,Mute button,—,—,Controller microphone mute,DualSense-specific
+Special,GameChat,—,—,C,GameChat,Nintendo Switch 2
+Special,Joy-Con Side Buttons,—,—,SL / SR,Contextual action when held horizontally,Joy-Con 2
+Generic,Face Bottom,×,A,B,Generic primary action,Recommended abstraction
+Generic,Face Right,○,B,A,Generic cancel / back,Recommended abstraction
+Generic,Face Left,□,X,Y,Generic secondary action,Recommended abstraction
+Generic,Face Top,△,Y,X,Generic alternate action,Recommended abstraction

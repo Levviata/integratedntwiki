@@ -2,6 +2,7 @@ package com.levviata.integratedntwiki.config;
 
 import com.levviata.integratedntwiki.browser.ExternalBrowser;
 import com.levviata.integratedntwiki.client.SearchMode;
+import com.levviata.integratedntwiki.shell.PadSettings;
 import com.levviata.integratedntwiki.shell.desktop.SnapSettings;
 import java.util.List;
 import java.util.Locale;
@@ -167,6 +168,43 @@ public final class WikiConfig {
             BUILDER.comment("How far (GUI units) past the edge of the Minecraft window the pointer must drag the browser window to pull it onto the desktop.")
                     .defineInRange("tearOffDistance", SnapSettings.DEFAULT_TEAR_OFF, 0, 200);
 
+    // ---- controller support (Phase 7)
+
+    public static final ModConfigSpec.BooleanValue CONTROLLER_ENABLED =
+            BUILDER.comment(
+                            "Use a connected game controller (PlayStation, Xbox, Nintendo Switch 2 or any other the system reports as a gamepad)",
+                            "to drive the browser window: left stick = pointer, right stick = scroll. Only while a browser window is open and",
+                            "Minecraft is the active window; mouse and keyboard keep working at all times.")
+                    .define("controllerEnabled", true);
+
+    public static final ModConfigSpec.DoubleValue CONTROLLER_DEADZONE =
+            BUILDER.comment(
+                            "How far a stick must move from centre before it counts (0.05 - 0.9). Raise it if the pointer drifts on its own.")
+                    .defineInRange("controllerDeadzone", 0.20, 0.05, 0.90);
+
+    public static final ModConfigSpec.IntValue CONTROLLER_POINTER_SPEED =
+            BUILDER.comment("Pointer speed at full stick deflection, in GUI units per second.")
+                    .defineInRange("controllerPointerSpeed", 900, 100, 4000);
+
+    public static final ModConfigSpec.IntValue CONTROLLER_SCROLL_SPEED =
+            BUILDER.comment("Scroll speed at full stick deflection, in mouse-wheel notches per second.")
+                    .defineInRange("controllerScrollSpeed", 14, 1, 80);
+
+    public static final ModConfigSpec.BooleanValue CONTROLLER_SWAP_NINTENDO =
+            BUILDER.comment(
+                            "Switch 2 controllers only: swap the A/B and X/Y buttons. The game reads buttons by position, so the button in the",
+                            "bottom position is the primary (click) button. If a driver reports them by printed label instead and A/B feel",
+                            "reversed on your controller, turn this on.")
+                    .define("controllerSwapNintendoFace", false);
+
+    public static final ModConfigSpec.BooleanValue CONTROLLER_DIAGNOSTICS =
+            BUILDER.comment(
+                            "Developer tool, off by default. While a browser window is open, the keyboard simulates a controller (Z X C V = face buttons,",
+                            "W A S D = left stick, I J K L = right stick, arrow keys = D-pad, Q E = shoulders, 1 2 = triggers, 3 4 = stick clicks,",
+                            "Enter / Backspace / Home = menu buttons, H = half deflection, P = next controller type) and an overlay shows what each",
+                            "input resolved to. Typing into the page is disabled while this is on. It exercises the same code a real controller uses.")
+                    .define("controllerDiagnostics", false);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     private WikiConfig() {}
@@ -186,6 +224,13 @@ public final class WikiConfig {
         return new SnapSettings(SNAP_ENABLED.get(), SNAP_ACTIVATION.get(), SnapSettings.DEFAULT_EXIT_FACTOR, SNAP_PREVIEW.get(),
                 SNAP_FRACTION.get(), DESKTOP_WIDTH.get(), DESKTOP_HEIGHT.get(), TEAR_OFF_DISTANCE.get(),
                 SNAP_INTENT_DELAY.get(), SNAP_IDLE_DELAY.get(), SNAP_INTENT_SPEED.get());
+    }
+
+    /** The controller settings as one value (thresholds and repeat timing are fixed at their defaults). */
+    public static PadSettings padSettings() {
+        PadSettings d = PadSettings.defaults();
+        return new PadSettings(CONTROLLER_DEADZONE.get(), d.triggerPress(), d.triggerRelease(), CONTROLLER_POINTER_SPEED.get(), d.pointerFastFactor(),
+                CONTROLLER_SCROLL_SPEED.get(), d.repeatDelayMs(), d.repeatIntervalMs(), d.zoomRepeatIntervalMs(), CONTROLLER_SWAP_NINTENDO.get());
     }
 
     private static boolean validMapping(Object entry) {

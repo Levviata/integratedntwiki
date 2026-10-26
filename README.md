@@ -17,6 +17,7 @@ In detail:
 *   **Chrome-style controls.** Familiar shortcuts such as Ctrl+T/W/L/F/R and Ctrl+1–8, mouse back/forward buttons, middle-click autoscroll, and a URL bar that stays hidden until its hovered (or Alt+U).
 *   **Wiki-only.** Navigation, redirects and page resources are limited to nucleartech.wiki. Links to other sites open in your own browser, never inside the game.
 *   **Personalized layout.** Minimize without losing tabs, maximize, move, resize and scale the browser shell in the config.
+*   **Game controller (NeoForge 26.2, experimental).** With a browser window open, a PlayStation, Xbox or Nintendo Switch 2 controller (or any gamepad the system reports) moves the pointer with the left stick, scrolls with the right stick and clicks with the bottom face button. Mouse and keyboard keep working. It has not been tested on a physical controller yet; see PHASE7.md for the full button list, how to test without a controller and the known limits.
 
 _Modpack Usage?_
 

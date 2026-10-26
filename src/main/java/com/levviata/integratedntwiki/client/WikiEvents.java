@@ -38,6 +38,7 @@ public final class WikiEvents {
     /** Keeps the desktop window's browser running every frame (and the F9 hotkey served) while no Minecraft screen does. */
     private static void onFrame(RenderFrameEvent.Pre event) {
         DesktopShell.tick();
+        PadRuntime.frame(); // Phase 7: controller input for the browser window
     }
 
     private static boolean prewarmed;

@@ -23,7 +23,11 @@ public final class ControlSource {
 
     /** Everything the panel shows, read from the game now. */
     public static List<ControlList.Line> lines(Minecraft mc) {
-        return ControlList.build(read(mc), Shortcuts.describe(BrowserSession.maxTabs()), labels());
+        List<ControlList.Line> lines = new ArrayList<>(ControlList.build(read(mc), Shortcuts.describe(BrowserSession.maxTabs()), labels()));
+        // Phase 7: the controller section, only while controller support is switched on
+        if (com.levviata.integratedntwiki.config.WikiConfig.CONTROLLER_ENABLED.get())
+            lines.addAll(ControlList.controller(Component.translatable("integratedntwiki.keys.controller").getString()));
+        return lines;
     }
 
     /** The one place that reads the game's registered mappings. */

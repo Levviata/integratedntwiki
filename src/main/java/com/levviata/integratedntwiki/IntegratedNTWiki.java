@@ -37,5 +37,14 @@ public class IntegratedNTWiki {
         WikiEvents.register();
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Render.Foreground e) -> // 26.x posts Foreground, not Post, for screens
                 com.levviata.integratedntwiki.client.KeyBindTooltips.render(e.getScreen(), e.getGuiGraphics(), e.getMouseX(), e.getMouseY()));
+        // Phase 7: the opt-in keyboard simulation of a controller and its overlay (only active while the controllerDiagnostics option is on)
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.KeyPressed.Pre e) -> {
+            if (com.levviata.integratedntwiki.client.PadDiagnostics.key(e.getScreen(), e.getKeyEvent().key(), e.getKeyEvent().modifiers(), true)) e.setCanceled(true);
+        });
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.KeyReleased.Pre e) -> {
+            if (com.levviata.integratedntwiki.client.PadDiagnostics.key(e.getScreen(), e.getKeyEvent().key(), e.getKeyEvent().modifiers(), false)) e.setCanceled(true);
+        });
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Render.Foreground e) ->
+                com.levviata.integratedntwiki.client.PadDiagnostics.render(e.getScreen(), e.getGuiGraphics()));
     }
 }
