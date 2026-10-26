@@ -20,7 +20,7 @@ import java.util.Locale;
  * The product ids come from SDL's controller sources and public USB id lists; none was checked against hardware by the author.
  */
 public final class PadIdentity {
-    public enum Basis { PRODUCT_ID, VENDOR_ID, XINPUT_DRIVER, NAME, NONE }
+    public enum Basis { PRODUCT_ID, VENDOR_ID, XINPUT_DRIVER, SDL_TYPE, NAME, NONE }
 
     /** @param model a model name, only when {@code basis} is PRODUCT_ID (or "XInput device"); otherwise null */
     public record Result(PadProfile profile, String model, Basis basis, int vendorId, int productId) {
@@ -33,6 +33,7 @@ public final class PadIdentity {
                 case PRODUCT_ID -> String.format("matched by USB id %04x:%04x", vendorId, productId);
                 case VENDOR_ID -> String.format("matched by vendor id %04x only; model not confirmed", vendorId);
                 case XINPUT_DRIVER -> "behind XInput: no vendor id available";
+                case SDL_TYPE -> "matched by SDL's gamepad type only; model not confirmed";
                 case NAME -> "matched by its name only";
                 case NONE -> "not recognised, generic layout";
             } + ")";
@@ -50,40 +51,73 @@ public final class PadIdentity {
         if (g.startsWith(XINPUT_GUID_PREFIX)) return new Result(PadProfile.XBOX, "XInput device", Basis.XINPUT_DRIVER, 0, 0);
         int[] ids = usbIds(g);
         if (ids != null) {
-            int vendor = ids[0], product = ids[1];
-            switch (vendor) {
-                case VENDOR_SONY -> {
-                    String m = switch (product) {
-                        case 0x0CE6 -> "DualSense";
-                        case 0x0DF2 -> "DualSense Edge";
-                        default -> null;
-                    };
-                    return new Result(PadProfile.PLAYSTATION, m, m != null ? Basis.PRODUCT_ID : Basis.VENDOR_ID, vendor, product);
-                }
-                case VENDOR_MICROSOFT -> {
-                    String m = switch (product) {
-                        case 0x0B12 -> "Xbox Series controller (USB)";
-                        case 0x0B13 -> "Xbox Series controller (Bluetooth)";
-                        case 0x02EA -> "Xbox One controller";
-                        case 0x028E -> "Xbox 360 controller";
-                        default -> null;
-                    };
-                    return new Result(PadProfile.XBOX, m, m != null ? Basis.PRODUCT_ID : Basis.VENDOR_ID, vendor, product);
-                }
-                case VENDOR_NINTENDO -> {
-                    // only the Switch 2 products are named as such; a Switch 1 pad has the same face layout but is not "Switch 2"
-                    String m = switch (product) {
-                        case 0x2069 -> "Switch 2 Pro Controller";
-                        case 0x2066 -> "Joy-Con 2 (right)";
-                        case 0x2067 -> "Joy-Con 2 (left)";
-                        case 0x2009 -> "Switch Pro Controller (Switch 1)";
-                        default -> null;
-                    };
-                    return new Result(PadProfile.SWITCH2, m, m != null ? Basis.PRODUCT_ID : Basis.VENDOR_ID, vendor, product);
-                }
-                default -> { /* another maker: fall through to the name */ }
-            }
+            Result byIds = byUsbIds(ids[0], ids[1]);
+            if (byIds != null) return byIds;
         }
+        return byName(gamepadName, ids);
+    }
+
+    /** The family (and the model, when the product is listed) of a USB vendor / product id, or null for another maker. */
+    private static Result byUsbIds(int vendor, int product) {
+        switch (vendor) {
+            case VENDOR_SONY -> {
+                String m = switch (product) {
+                    case 0x0CE6 -> "DualSense";
+                    case 0x0DF2 -> "DualSense Edge";
+                    default -> null;
+                };
+                return new Result(PadProfile.PLAYSTATION, m, m != null ? Basis.PRODUCT_ID : Basis.VENDOR_ID, vendor, product);
+            }
+            case VENDOR_MICROSOFT -> {
+                String m = switch (product) {
+                    case 0x0B12 -> "Xbox Series controller (USB)";
+                    case 0x0B13 -> "Xbox Series controller (Bluetooth)";
+                    case 0x02EA -> "Xbox One controller";
+                    case 0x028E -> "Xbox 360 controller";
+                    default -> null;
+                };
+                return new Result(PadProfile.XBOX, m, m != null ? Basis.PRODUCT_ID : Basis.VENDOR_ID, vendor, product);
+            }
+            case VENDOR_NINTENDO -> {
+                // only the Switch 2 products are named as such; a Switch 1 pad has the same face layout but is not "Switch 2"
+                String m = switch (product) {
+                    case 0x2069 -> "Switch 2 Pro Controller";
+                    case 0x2066 -> "Joy-Con 2 (right)";
+                    case 0x2067 -> "Joy-Con 2 (left)";
+                    case 0x2009 -> "Switch Pro Controller (Switch 1)";
+                    default -> null;
+                };
+                return new Result(PadProfile.SWITCH2, m, m != null ? Basis.PRODUCT_ID : Basis.VENDOR_ID, vendor, product);
+            }
+            default -> { return null; }
+        }
+    }
+
+    /**
+     * SDL 3 (Cleanroom 1.12.2): SDL gives the vendor and product id directly and its own {@code SDL_GamepadType}, which SDL derives from
+     * its device tables. The ids are used first (same evidence as the GUID path); the SDL type is the fallback and says which family but
+     * never names a model.
+     *
+     * @param sdlType an {@code SDL_GamepadType} value (see {@link PadRawSdl})
+     * @param vendor  {@code SDL_GetGamepadVendor} (0 if unknown), as an unsigned 16-bit value
+     * @param product {@code SDL_GetGamepadProduct} (0 if unknown)
+     */
+    public static Result identifySdl(int sdlType, int vendor, int product, String gamepadName) {
+        if (vendor != 0) {
+            Result byIds = byUsbIds(vendor, product);
+            if (byIds != null) return byIds;
+        }
+        PadProfile fromType = switch (sdlType) {
+            case PadRawSdl.TYPE_XBOX360, PadRawSdl.TYPE_XBOXONE -> PadProfile.XBOX;
+            case PadRawSdl.TYPE_PS3, PadRawSdl.TYPE_PS4, PadRawSdl.TYPE_PS5 -> PadProfile.PLAYSTATION;
+            case PadRawSdl.TYPE_SWITCH_PRO, PadRawSdl.TYPE_SWITCH_JOYCON_LEFT, PadRawSdl.TYPE_SWITCH_JOYCON_RIGHT, PadRawSdl.TYPE_SWITCH_JOYCON_PAIR -> PadProfile.SWITCH2;
+            default -> null;
+        };
+        if (fromType != null) return new Result(fromType, null, Basis.SDL_TYPE, vendor, product);
+        return byName(gamepadName, vendor == 0 ? null : new int[]{vendor, product});
+    }
+
+    private static Result byName(String gamepadName, int[] ids) {
         if (gamepadName != null) {
             String n = gamepadName.toLowerCase(Locale.ROOT);
             if (n.contains("dualsense") || n.contains("ps5")) return new Result(PadProfile.PLAYSTATION, null, Basis.NAME, 0, 0);

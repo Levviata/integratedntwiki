@@ -24,7 +24,9 @@ integratedntwikiStaging(project, [
 def legacyCompat = [
         'Component', 'GLFW', 'KeyEvent', 'CharacterEvent', 'MouseButtonEvent', 'Style', 'FormattedCharSequence', 'RenderPipelines',
         'NativeImage', 'AbstractWidget', 'Button', 'EditBox', 'Identifier', 'Font', 'TextureManager', 'DynamicTexture',
-].collect { "com/levviata/integratedntwiki/compat/${it}.java".toString() }
+].collect { "com/levviata/integratedntwiki/compat/${it}.java".toString() } + [
+        'com/levviata/integratedntwiki/client/ScreenPadTarget.java', // Phase 7: LWJGL 2 pointer target, identical on both
+]
 def legacyDir = layout.buildDirectory.dir('staged-legacy-compat')
 tasks.register('stageLegacyCompat', Sync) {
     from('../common-1.12.2/src/main/java') { include legacyCompat }

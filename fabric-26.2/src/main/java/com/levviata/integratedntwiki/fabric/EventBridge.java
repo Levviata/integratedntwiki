@@ -23,12 +23,20 @@ public final class EventBridge {
                 ScreenKeyboardEvents.allowKeyPress(screen).register((s, keyEvent) -> {
                     ScreenEvent.KeyPressed.Pre event = new ScreenEvent.KeyPressed.Pre(s, keyEvent);
                     NeoForge.EVENT_BUS.post(event);
-                    return !event.isCanceled();
+                    if (event.isCanceled()) return false;
+                    // Phase 7: the opt-in keyboard simulation of a controller (NeoForge: ScreenEvent.KeyPressed.Pre in the mod entry point)
+                    return !com.levviata.integratedntwiki.client.PadDiagnostics.key(s, keyEvent.key(), keyEvent.modifiers(), true);
                 }));
+        ScreenEvents.BEFORE_INIT.register((client, screen, scaledWidth, scaledHeight) ->
+                ScreenKeyboardEvents.allowKeyRelease(screen).register((s, keyEvent) ->
+                        !com.levviata.integratedntwiki.client.PadDiagnostics.key(s, keyEvent.key(), keyEvent.modifiers(), false)));
 
         // The Key Binds screen's tooltips: drawn over the screen after it rendered.
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) ->
                 ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, tickDelta) ->
-                        com.levviata.integratedntwiki.client.KeyBindTooltips.render(s, graphics, mouseX, mouseY)));
+                {
+                    com.levviata.integratedntwiki.client.KeyBindTooltips.render(s, graphics, mouseX, mouseY);
+                    com.levviata.integratedntwiki.client.PadDiagnostics.render(s, graphics); // Phase 7 overlay (only while controllerDiagnostics is on)
+                }));
     }
 }

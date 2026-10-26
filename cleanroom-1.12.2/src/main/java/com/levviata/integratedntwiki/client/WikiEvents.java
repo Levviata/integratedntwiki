@@ -51,7 +51,15 @@ public final class WikiEvents {
     /** Keeps the desktop window's browser running every frame (and the F9 hotkey served) while no Minecraft screen does. */
     @SubscribeEvent
     public void onFrame(TickEvent.RenderTickEvent event) {
-        if (event.phase == TickEvent.Phase.START) DesktopShell.tick();
+        if (event.phase != TickEvent.Phase.START) return;
+        DesktopShell.tick();
+        PadRuntime.frame(); // Phase 7: the controller driver, once per rendered frame
+    }
+
+    /** Phase 7: the opt-in keyboard simulation of a controller's overlay, drawn over the browser window (NeoForge: ScreenEvent.Render.Foreground). */
+    @SubscribeEvent
+    public void onScreenDrawn(GuiScreenEvent.DrawScreenEvent.Post event) {
+        PadDiagnostics.render(Screen.wrap(event.getGui()), new com.levviata.integratedntwiki.compat.GuiGraphicsExtractor());
     }
 
     private static boolean prewarmed;
@@ -76,8 +84,13 @@ public final class WikiEvents {
 
     @SubscribeEvent
     public void onScreenKey(GuiScreenEvent.KeyboardInputEvent.Pre event) {
-        if (!Keyboard.getEventKeyState()) return;
         GuiScreen gui = event.getGui();
+        // Phase 7: the keyboard simulation of a controller (only while controllerDiagnostics is on and a browser window is open); releases matter too
+        if (PadDiagnostics.key(Screen.wrap(gui), GLFW.fromLwjgl(Keyboard.getEventKey()), GLFW.heldModifiers(), Keyboard.getEventKeyState())) {
+            event.setCanceled(true);
+            return;
+        }
+        if (!Keyboard.getEventKeyState()) return;
         if (gui instanceof WikiScreen || gui instanceof ChromiumProofScreen || typing(gui)) return;
         Screen screen = Screen.wrap(gui);
         KeyEvent key = new KeyEvent(GLFW.fromLwjgl(Keyboard.getEventKey()), Keyboard.getEventKey(), GLFW.heldModifiers());

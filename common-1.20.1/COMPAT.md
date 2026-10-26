@@ -70,3 +70,13 @@ Still to confirm by building and playing:
 - Minecraft 1.20.1 ships commons-compress, commons-io, JNA (used by `MCEFDownloader`, `GlobalHotkey`) and `java.net.http` is present in its bundled runtime.
 - JEI version `15.20.0.112` and the template/MDK Loom/Fabric API versions are copied or assumed, not resolved.
 - java-cef natives: the downloader targets the same `jcef_commit`; the 1.20.1 runs have not exercised it.
+
+## Phase 7 (controller support)
+
+Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, no hardware.
+- `client/ScreenPadTarget` is replaced here (and staged by `common-1.21.1`): same behaviour as the 26.2 class, over the compat `KeyEvent` / `MouseButtonEvent`; the pointer reads `mouseHandler.xpos()/ypos()`
+  and moves the cursor with `glfwSetCursorPos(window.getWindow(), ...)`. Not verified: `Window.getWindow()` on 1.21.1 (it is `getWindow()` on 1.20.1; 1.21.1 was not read).
+- Seam counts changed because of the new shared sources: `GuiGraphicsExtractor` 4 -> 5, Forge `FMLPaths` 2 -> 3, Forge `ModConfigSpec` 32 -> 38.
+- Diagnostics: `ForgeEventBridge` / `FabricEventBridge` / NeoForge 1.21.1's `NeoForgeEventBridge` call `PadDiagnostics.key` for press and release and `PadDiagnostics.render` after the screen (under the same z-lift as the tooltips).
+  Fabric API 0.92's `allowKeyRelease(screen, key, scancode, modifiers)` was written from memory, not read.
+- LWJGL 3.3.1 (1.20.1) has `glfwGetGamepadState`; if a platform's GLFW build is older, the reader reports the pad as unusable instead of failing.

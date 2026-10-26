@@ -9,7 +9,7 @@
 // Seams for every 1.20.1 target (Minecraft-version common layer). [from, to, expected number of matches over all staged files]
 ext.integratedntwikiCommonSeams = [
     // 26.x input / graphics / identifier types -> 1.20.1 stand-ins in com.levviata.integratedntwiki.compat
-    [from: 'import net.minecraft.client.gui.GuiGraphicsExtractor;', to: 'import com.levviata.integratedntwiki.compat.GuiGraphicsExtractor;', count: 4],
+    [from: 'import net.minecraft.client.gui.GuiGraphicsExtractor;', to: 'import com.levviata.integratedntwiki.compat.GuiGraphicsExtractor;', count: 5], // 4 + client/PadDiagnostics (Phase 7)
     [from: 'import net.minecraft.client.input.KeyEvent;',            to: 'import com.levviata.integratedntwiki.compat.KeyEvent;',            count: 3],
     [from: 'import net.minecraft.client.input.MouseButtonEvent;',    to: 'import com.levviata.integratedntwiki.compat.MouseButtonEvent;',    count: 2],
     [from: 'import net.minecraft.client.input.CharacterEvent;',      to: 'import com.levviata.integratedntwiki.compat.CharacterEvent;',      count: 3],
@@ -37,6 +37,7 @@ ext.integratedntwikiCommonSeams = [
 ext.integratedntwikiCommonReplaced = [
     'com/levviata/integratedntwiki/mcef/MCEFRenderer.java',
     'com/levviata/integratedntwiki/shell/desktop/GlobalHotkey.java',
+    'com/levviata/integratedntwiki/client/ScreenPadTarget.java', // Phase 7: same class over the compat input types (common-1.20.1/src)
 ]
 
 /**

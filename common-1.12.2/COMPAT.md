@@ -64,3 +64,16 @@ CI compiles and packages this target; nothing was run in game (no Minecraft here
 
 ## java-cef's native GLFW lookup (`org.lwjgl.glfw.GLFW`)
 java-cef's native mouse code looks the class `org.lwjgl.glfw.GLFW` up by name (log: `ClassNotFoundException: org.lwjgl.glfw.GLFW` from `CefBrowser_N.N_SendMouseEvent`), and Cleanroom ships no GLFW. `org/lwjgl/glfw/GLFW.java` is a final subclass of `compat.GLFW` (so it carries the same constants and methods; JNI member lookups search superclasses). Forge 1.7.10 has its own constants-only `org.lwjgl.glfw.GLFW` in `common-1.7.10`, because LaunchWrapper never loads `org.lwjgl.*` from a mod jar (the lookup failed with `URLClassLoader.findClass`): `compat.SystemClasspath.addModJar()` (called in `preInit`) adds the mod jar to the system class path so the system loader finds it.
+
+## Phase 7 (controller support)
+
+Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, no hardware.
+- **Cleanroom has no GLFW, so the controller is read through SDL 3.** `client/GlfwPadSource` is replaced here by an SDL reader (the class keeps its name so `PadRuntime` is shared). It reaches `org.lwjgl.sdl.SDLInit` /
+  `SDLGamepad` by reflection (a runtime without them just has no pad), calls `SDL_InitSubSystem(SDL_INIT_GAMEPAD)`, then `SDL_UpdateGamepads`, `SDL_GetGamepads` (rescanned once a second while no pad is open),
+  `SDL_OpenGamepad`, `SDL_GetGamepadButton/Axis` and names the family with `PadIdentity.identifySdl` (SDL gamepad type, then USB ids). `PadRawSdl` maps SDL's positions to the shared snapshot, including `MISC1`
+  (Xbox Share / PS5 mic / Switch Pro capture) and the touchpad. The array returned by `SDL_GetGamepads` is not freed (a few bytes per scan while connecting).
+- `client/ScreenPadTarget` is replaced by an LWJGL 2 version (the same file serves Forge 1.7.10): `Mouse.getX/Y` (bottom-left origin) converted with the screen's own `displayWidth / width`; `Mouse.setCursorPosition`
+  to move the cursor, disabled after its first failure; `Display.isActive()` for focus (a runtime that cannot say counts as focused).
+- Diagnostics: `WikiEvents` handles `KeyboardInputEvent.Pre` (press and release, cancelled when it is a simulated key) and `DrawScreenEvent.Post` for the overlay; `PadRuntime.frame()` runs from `onFrame`.
+- Seams: `GuiGraphicsExtractor` 3 -> 4, `Screen` 2 -> 3, `Minecraft` 6 -> 7, new `Minecraft.getInstance().font;` -> `font();` (the facade's font is a method).
+- Not verified: that Cleanroom 0.7.0 exposes `org.lwjgl.sdl` to mods, that it left the gamepad subsystem un-initialised or initialised (both are handled), and its LWJGL 2 `Mouse.setCursorPosition` / `Display.isActive`.

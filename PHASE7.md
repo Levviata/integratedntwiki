@@ -6,7 +6,7 @@ Target: NeoForge 26.2 (the authoritative, protected target). The other loaders a
 
 | Level | What it is | State |
 |---|---|---|
-| 1. Automated | `tools/Phase7Pad*SelfTest.java`, run by `tools/run-selftests.sh`. Pure JDK, no game, no device. | **Done**: spec 1203 checks, mapper 77, dispatch 277, all passing. |
+| 1. Automated | `tools/Phase7Pad*SelfTest.java`, run by `tools/run-selftests.sh`. Pure JDK, no game, no device. | **Done**: spec 1203 checks, mapper 77, dispatch 392, all passing. |
 | 2. Simulated end-to-end | The opt-in keyboard diagnostics (`controllerDiagnostics`): the keyboard drives the real in-game pipeline and browser window. | **Implemented, not run in game.** Procedure below. |
 | 3. Virtual device | A virtual gamepad on Windows seen by GLFW as a real one. | **Not done.** Investigation and procedure below. |
 | 4. Physical hardware | A real DualSense / Xbox / Switch 2 controller. | **Not done** (the author has none). Checklist below. |
@@ -176,6 +176,18 @@ then, in the browser window, press every control the sheet lists for that pad an
 
 ## Other targets
 
-Fabric 26.2/26.1.2, NeoForge 26.1.2, Forge/Fabric 1.20.1, NeoForge/Fabric 1.21.1, Cleanroom 1.12.2 and Forge 1.7.10 were **not** updated and not built. The new shared sources compile against MC types only
-(`PadDiagnostics` is loader-neutral on purpose), but `IntegratedNTWiki` and `WikiEvents` are where NeoForge-specific wiring lives: other loaders need their own frame hook calling
-`PadRuntime.frame()` and, for the diagnostics, the key/render calls. The Fabric shims lack `ScreenEvent.KeyReleased` and `Render.Foreground`. Until that is done controller support is NeoForge 26.2 only.
+Ported in source, **none built or run here** (no Gradle, Minecraft, Fabric or Forge jars in the authoring environment; the first real compile is your CI).
+Verification level for every row below: level 1 only for the shared pure core; the glue is unbuilt, unrun, and no hardware was ever attached.
+
+| Target | Controller input | Diagnostics (keyboard simulation + overlay) | How |
+|---|---|---|---|
+| NeoForge 26.1.2 | GLFW, shared classes unchanged | same as 26.2 | `common-26.1.2/staging.gradle`: `.gui.screen()` seam count 7 -> 10 (the new `ScreenPadTarget` uses it) |
+| Fabric 26.2 / 26.1.2 | GLFW, shared classes | `EventBridge`: `allowKeyPress` + new `allowKeyRelease` + `afterExtract` | key-release signature read from Fabric API 26.1 `ScreenKeyboardEvents` (`allowKeyRelease(Screen, KeyEvent)`) |
+| NeoForge 1.21.1, Forge/Fabric 1.20.1, Fabric 1.21.1 | GLFW (LWJGL 3.3.x) | loader bridges call `PadDiagnostics.key/render` | replaced `ScreenPadTarget` over the compat `KeyEvent`/`MouseButtonEvent` (`common-1.20.1/.../ScreenPadTarget.java`, also staged by 1.21.1); seam counts updated |
+| Cleanroom 1.12.2 | **SDL 3** (`org.lwjgl.sdl.SDLGamepad`), by reflection, so a runtime without it simply has no pad | `WikiEvents`: `KeyboardInputEvent.Pre` (press and release) + `DrawScreenEvent.Post` | `GlfwPadSource` replaced by an SDL reader; `ScreenPadTarget` replaced by an LWJGL 2 version; 4 seam counts |
+| Forge 1.7.10 | **none** (LWJGL 2 `Controllers` has no standard layout or identity) | per-frame key polling (the key also reaches the page: no GUI key event to cancel) + overlay | `GlfwPadSource` replaced by an inert stub; `ScreenPadTarget` shared with 1.12.2 |
+
+SDL 3 facts used by `PadRawSdl` / `PadIdentity.identifySdl` (button/axis ids, trigger range 0..32767, face buttons by position, `MISC1` = Xbox Share / PS5 mic / Switch Pro capture,
+`TOUCHPAD`) come from SDL's documentation; the LWJGL method signatures were read from the LWJGL 3 javadoc (`SDLGamepad`, `SDLInit`). Unverified: that Cleanroom's runtime puts `org.lwjgl.sdl` on the
+mod class path, that it already initialised the gamepad subsystem (the reader calls `SDL_InitSubSystem(SDL_INIT_GAMEPAD)` itself), and that its LWJGL 2 `Mouse.setCursorPosition` works
+(if it throws, the pointer still drives the window and the system cursor stays put).

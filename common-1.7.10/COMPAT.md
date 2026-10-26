@@ -61,3 +61,12 @@ The same import swaps as Cleanroom 1.12.2 (`GuiGraphicsExtractor`, events, `Iden
 
 CI compiles, downgrades and reobfuscates this target (all 10 jobs green); nothing was run in game. Unverified at runtime: the stub shading (see the audit), the per-frame key polling, the NEI reflection hooks
 (`LayoutManager.searchField`, `GuiContainerManager.getStackMouseOver`), JCEF startup on a Java 8 game, and the Chromium texture upload.
+
+## Phase 7 (controller support)
+
+Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, no hardware.
+- **No controller reader.** LWJGL 2's `Controllers` reports raw buttons and axes with no standard layout and no device identity; mapping it to PlayStation / Xbox / Switch 2 would need per-device tables that cannot be
+  checked without hardware. `client/GlfwPadSource` is replaced by an inert stub (status says so).
+- The pure core, `PadRuntime`, the pointer target (`ScreenPadTarget`, staged from `common-1.12.2`) and the opt-in keyboard diagnostics all run: `WikiEvents` polls the simulated-controller keys once per frame
+  (edges only) and draws the overlay from `DrawScreenEvent.Post`. **Difference:** the simulated keys also reach the page, because 1.7.10 has no GUI keyboard event to cancel.
+- Seams as common-1.12.2: `GuiGraphicsExtractor` 3 -> 4, `Screen` 2 -> 3, `Minecraft` 6 -> 7, and `Minecraft.getInstance().font;`.

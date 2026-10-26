@@ -32,6 +32,11 @@ public final class ForgeEventBridge {
                             new KeyEvent(event.getKeyCode(), event.getScanCode(), event.getModifiers()));
             NeoForge.EVENT_BUS.post(mine);
             if (mine.isCanceled()) event.setCanceled(true);
+            // Phase 7: the opt-in keyboard simulation of a controller (only active while controllerDiagnostics is on)
+            else if (com.levviata.integratedntwiki.client.PadDiagnostics.key(event.getScreen(), event.getKeyCode(), event.getModifiers(), true)) event.setCanceled(true);
+        });
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.client.event.ScreenEvent.KeyReleased.Pre event) -> {
+            if (com.levviata.integratedntwiki.client.PadDiagnostics.key(event.getScreen(), event.getKeyCode(), event.getModifiers(), false)) event.setCanceled(true);
         });
 
         // The Key Binds screen's tooltips: drawn over the screen after it rendered.
@@ -41,8 +46,9 @@ public final class ForgeEventBridge {
             pose.pushPose();
             pose.translate(0, 0, 400);
             try {
-                com.levviata.integratedntwiki.client.KeyBindTooltips.render(event.getScreen(),
-                        new com.levviata.integratedntwiki.compat.GuiGraphicsExtractor(event.getGuiGraphics()), event.getMouseX(), event.getMouseY());
+                var extractor = new com.levviata.integratedntwiki.compat.GuiGraphicsExtractor(event.getGuiGraphics());
+                com.levviata.integratedntwiki.client.KeyBindTooltips.render(event.getScreen(), extractor, event.getMouseX(), event.getMouseY());
+                com.levviata.integratedntwiki.client.PadDiagnostics.render(event.getScreen(), extractor); // Phase 7 overlay
             } finally { pose.popPose(); }
         });
     }

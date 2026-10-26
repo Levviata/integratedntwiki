@@ -64,13 +64,13 @@ integratedntwikiStaging(project, [
         'com/levviata/integratedntwiki/client/WikiKeys.java',
 ], [
         // FML paths / mod list: same member names under net.minecraftforge
-        [from: 'import net.neoforged.fml.loading.FMLPaths;', to: 'import net.minecraftforge.fml.loading.FMLPaths;', count: 2],
+        [from: 'import net.neoforged.fml.loading.FMLPaths;', to: 'import net.minecraftforge.fml.loading.FMLPaths;', count: 3],
         [from: 'import net.neoforged.fml.ModList;',          to: 'import net.minecraftforge.fml.ModList;',          count: 2],
         // JEI's platform fluid type on Forge is Forge's FluidStack (the shared WikiTargets only reads isEmpty / getFluid)
         [from: 'import net.neoforged.neoforge.fluids.FluidStack;', to: 'import net.minecraftforge.fluids.FluidStack;', count: 1],
         // Config: ModConfigSpec (NeoForge) -> ForgeConfigSpec (same Builder / ConfigValue / BooleanValue / IntValue / DoubleValue API)
         [from: 'import net.neoforged.neoforge.common.ModConfigSpec;', to: 'import net.minecraftforge.common.ForgeConfigSpec;', count: 1],
-        [from: 'ModConfigSpec', to: 'ForgeConfigSpec', count: 32],
+        [from: 'ModConfigSpec', to: 'ForgeConfigSpec', count: 38],
         // ForgeConfigSpec has no "new element supplier" overload of defineListAllowEmpty (NeoForge added it after 1.20.1)
         [from: '"mappedObjects", List.of(), () -> "hbm:example=Main Page", WikiConfig::validMapping', to: '"mappedObjects", List.of(), WikiConfig::validMapping', count: 1],
         [from: '"markers", List.of(), () -> "", o -> o instanceof String', to: '"markers", List.of(), o -> o instanceof String', count: 1],

@@ -43,7 +43,7 @@ public class Phase7PadDispatchSelfTest {
     }
 
     public static void main(String[] a) {
-        gating(); mouse(); pointer(); scroll(); duplicates(); samePerPlatform(); identity(); raw(); diagnostics(); simulated(); log(); controlsPanel();
+        gating(); mouse(); pointer(); scroll(); duplicates(); samePerPlatform(); identity(); raw(); diagnostics(); simulated(); log(); controlsPanel(); sdl();
         System.out.println("Phase7PadDispatchSelfTest: " + checks + " checks, " + failed + " failed");
         if (failed > 0) System.exit(1);
     }
@@ -280,6 +280,60 @@ public class Phase7PadDispatchSelfTest {
         }
         com.levviata.integratedntwiki.shell.ControlList.Line prim = lines.stream().filter(l -> l.left().equals("Left click")).findFirst().orElseThrow();
         check(prim.right().equals("× Cross / A / B"), "Primary row shows each platform's label: " + prim.right());
+    }
+
+    static void sdl() {
+        boolean[] b = new boolean[PadRawSdl.BUTTON_COUNT];
+        short[] rest = new short[PadRawSdl.AXIS_COUNT];
+        PadSnapshot neutral = PadRawSdl.snapshot(PadProfile.XBOX, b, rest, false);
+        check(!anyDown(neutral), "SDL: released pad is neutral (triggers rest at 0)");
+        b[PadRawSdl.BTN_SOUTH] = true;
+        for (PadProfile p : new PadProfile[]{PadProfile.PLAYSTATION, PadProfile.XBOX, PadProfile.SWITCH2, PadProfile.GENERIC})
+            check(PadRawSdl.snapshot(p, b, rest, false).down(PadControl.PRIMARY), "SDL: SOUTH is Primary on " + p);
+        check(PadRawSdl.snapshot(PadProfile.SWITCH2, b, rest, true).down(PadControl.CANCEL), "SDL: swapNintendoFace moves SOUTH to Cancel on Switch 2");
+        check(PadRawSdl.snapshot(PadProfile.PLAYSTATION, b, rest, true).down(PadControl.PRIMARY), "SDL: the swap leaves other platforms alone");
+        // the extras SDL reports and GLFW cannot
+        b = new boolean[PadRawSdl.BUTTON_COUNT];
+        b[PadRawSdl.BTN_MISC1] = true;
+        check(PadRawSdl.snapshot(PadProfile.PLAYSTATION, b, rest, false).down(PadControl.MUTE), "SDL: MISC1 is Mute on PlayStation");
+        check(PadRawSdl.snapshot(PadProfile.XBOX, b, rest, false).down(PadControl.CAPTURE), "SDL: MISC1 is Share (Capture) on Xbox");
+        check(PadRawSdl.snapshot(PadProfile.SWITCH2, b, rest, false).down(PadControl.CAPTURE), "SDL: MISC1 is Capture on Switch 2");
+        check(!anyDown(PadRawSdl.snapshot(PadProfile.GENERIC, b, rest, false)), "SDL: MISC1 means nothing on a generic pad");
+        b = new boolean[PadRawSdl.BUTTON_COUNT];
+        b[PadRawSdl.BTN_TOUCHPAD] = true;
+        check(PadRawSdl.snapshot(PadProfile.PLAYSTATION, b, rest, false).down(PadControl.TOUCH_SURFACE), "SDL: TOUCHPAD is the PlayStation touch surface");
+        check(!anyDown(PadRawSdl.snapshot(PadProfile.XBOX, b, rest, false)), "SDL: TOUCHPAD means nothing on Xbox");
+        b = new boolean[PadRawSdl.BUTTON_COUNT];
+        b[PadRawSdl.BTN_BACK] = true;
+        check(PadRawSdl.snapshot(PadProfile.PLAYSTATION, b, rest, false).down(PadControl.SECONDARY_MENU), "SDL: PS5 Create arrives as BACK = Secondary Menu (one event)");
+        // axes
+        check(PadRawSdl.stick((short) -32768) == -1.0 && PadRawSdl.stick((short) 32767) == 1.0 && PadRawSdl.stick((short) 0) == 0, "SDL: stick range maps to -1..1");
+        check(PadRawSdl.trigger((short) 32767) == 1.0 && PadRawSdl.trigger((short) 0) == 0 && PadRawSdl.trigger((short) -5) == 0, "SDL: trigger 0..32767 maps to 0..1, negative is released");
+        short[] pulled = new short[PadRawSdl.AXIS_COUNT];
+        pulled[PadRawSdl.AXIS_RIGHT_TRIGGER] = 32767;
+        pulled[PadRawSdl.AXIS_LEFT_Y] = (short) -32768;
+        PadSnapshot ps = PadRawSdl.snapshot(PadProfile.XBOX, new boolean[PadRawSdl.BUTTON_COUNT], pulled, false);
+        check(ps.rightTrigger() == 1.0 && ps.leftY() == -1.0, "SDL: axes land in the snapshot");
+        // every SDL-readable control is exactly one slot, no two controls share one on the same platform
+        for (PadProfile p : PadProfile.values()) {
+            java.util.Map<Integer, PadControl> seen = new java.util.HashMap<>();
+            for (PadControl c : PadControl.values()) {
+                int s = PadRawSdl.slot(p, c, false);
+                if (s < 0 || !p.has(c)) continue;
+                PadControl other = seen.put(s, c);
+                check(other == null || p.canonical(other) == p.canonical(c), p + ": SDL slot " + s + " shared by " + other + " and " + c);
+            }
+        }
+        // identification: ids first, then SDL's type; a model only when the product id matched
+        PadIdentity.Result ds = PadIdentity.identifySdl(PadRawSdl.TYPE_PS5, 0x054C, 0x0CE6, "PS5 Controller");
+        check(ds.profile() == PadProfile.PLAYSTATION && ds.exactModel() && ds.model().equals("DualSense"), "SDL: DualSense by product id");
+        PadIdentity.Result t = PadIdentity.identifySdl(PadRawSdl.TYPE_XBOXONE, 0, 0, "x");
+        check(t.profile() == PadProfile.XBOX && t.basis() == PadIdentity.Basis.SDL_TYPE && !t.exactModel() && t.model() == null, "SDL: type only -> family, no model");
+        check(PadIdentity.identifySdl(PadRawSdl.TYPE_SWITCH_PRO, 0x1234, 0x1, "pad").profile() == PadProfile.SWITCH2, "SDL: Switch type with another maker's id -> Switch layout");
+        check(PadIdentity.identifySdl(PadRawSdl.TYPE_SWITCH_JOYCON_PAIR, 0, 0, null).profile() == PadProfile.SWITCH2, "SDL: Joy-Con pair is the Switch profile");
+        check(PadIdentity.identifySdl(PadRawSdl.TYPE_PS4, 0, 0, null).profile() == PadProfile.PLAYSTATION, "SDL: DualShock 4 is the PlayStation family");
+        check(PadIdentity.identifySdl(PadRawSdl.TYPE_STANDARD, 0x2DC8, 6, "8BitDo").profile() == PadProfile.GENERIC, "SDL: standard type, unknown maker -> generic");
+        check(PadIdentity.identifySdl(PadRawSdl.TYPE_UNKNOWN, 0, 0, "Xbox 360 Controller").basis() == PadIdentity.Basis.NAME, "SDL: name is the last resort");
     }
 
     static void log() {

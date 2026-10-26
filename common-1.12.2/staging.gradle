@@ -9,14 +9,14 @@
 // Seams for every 1.12.2 target (Minecraft-version common layer). [from, to, expected number of matches over all staged files]
 ext.integratedntwikiCommonSeams = [
     // 26.x input / graphics / text / widget types -> 1.12.2 stand-ins in com.levviata.integratedntwiki.compat (our own package, no namespace squatting)
-    [from: 'import net.minecraft.client.gui.GuiGraphicsExtractor;', to: 'import com.levviata.integratedntwiki.compat.GuiGraphicsExtractor;', count: 3],
+    [from: 'import net.minecraft.client.gui.GuiGraphicsExtractor;', to: 'import com.levviata.integratedntwiki.compat.GuiGraphicsExtractor;', count: 4],
     [from: 'import net.minecraft.client.input.KeyEvent;', to: 'import com.levviata.integratedntwiki.compat.KeyEvent;', count: 3],
     [from: 'import net.minecraft.client.input.MouseButtonEvent;', to: 'import com.levviata.integratedntwiki.compat.MouseButtonEvent;', count: 2],
     [from: 'import net.minecraft.client.input.CharacterEvent;', to: 'import com.levviata.integratedntwiki.compat.CharacterEvent;', count: 3],
     [from: 'import net.minecraft.resources.Identifier;', to: 'import com.levviata.integratedntwiki.compat.Identifier;', count: 3],
     [from: 'import net.minecraft.client.renderer.RenderPipelines;', to: 'import com.levviata.integratedntwiki.compat.RenderPipelines;', count: 1],
-    [from: 'import net.minecraft.client.gui.screens.Screen;', to: 'import com.levviata.integratedntwiki.compat.Screen;', count: 2],
-    [from: 'import net.minecraft.client.Minecraft;', to: 'import com.levviata.integratedntwiki.compat.Minecraft;', count: 6],
+    [from: 'import net.minecraft.client.gui.screens.Screen;', to: 'import com.levviata.integratedntwiki.compat.Screen;', count: 3],
+    [from: 'import net.minecraft.client.Minecraft;', to: 'import com.levviata.integratedntwiki.compat.Minecraft;', count: 7],
     [from: 'import net.minecraft.network.chat.Component;', to: 'import com.levviata.integratedntwiki.compat.Component;', count: 6],
     [from: 'import net.minecraft.network.chat.Style;', to: 'import com.levviata.integratedntwiki.compat.Style;', count: 1],
     [from: 'import net.minecraft.util.FormattedCharSequence;', to: 'import com.levviata.integratedntwiki.compat.FormattedCharSequence;', count: 1],
@@ -37,6 +37,8 @@ ext.integratedntwikiCommonSeams = [
     [from: 'com.mojang.blaze3d.platform.InputConstants.getKey(key.saveString()).getValue()', to: 'key.glfwKey()', count: 1],
     // the key mappings registered right now (a method here: 1.12.2 keeps them in GameSettings)
     [from: 'mc.options.keyMappings;', to: 'mc.options.keyMappings();', count: 1],
+    // Phase 7 diagnostics overlay: the font is a method on the facade (a field in 26.x)
+    [from: 'Minecraft.getInstance().font;', to: 'Minecraft.getInstance().font();', count: 1],
 ]
 
 // Shared classes replaced for every 1.12.2 target (the replacements live in common-1.12.2/src/main/java).
@@ -44,6 +46,9 @@ ext.integratedntwikiCommonReplaced = [
     // the NeoForge/Forge LoaderBridge needs 26.x/1.20 types (Slot, Fluid): these targets replace WikiTargets and do not use it
     'com/levviata/integratedntwiki/client/LoaderBridge.java',
     'com/levviata/integratedntwiki/client/WikiLoader.java',
+    // Phase 7: the controller input and the pointer target are LWJGL 2 / SDL 3 versions in common-1.12.2/src (the 26.x ones read GLFW)
+    'com/levviata/integratedntwiki/client/GlfwPadSource.java',
+    'com/levviata/integratedntwiki/client/ScreenPadTarget.java',
 ]
 
 /**

@@ -59,3 +59,10 @@ Read in the primers: `ResourceLocation` final since 1.21 (primers/1.21). Seam co
 - Fabric: Fabric API signatures (`ScreenKeyboardEvents.allowKeyPress`, `KeyBindingHelper`), the `Minecraft#runTick(Z)V` mixin target and the `hoveredSlot` accessor on 1.21.1, `IIngredientHelper#getResourceLocation` in JEI 19.
 - Versions: NeoForge `21.1.235` and `net.neoforged.moddev 2.0.148` (from the MDK / the 26.2 build), Fabric `loom 1.18-SNAPSHOT`, loader `0.19.5`, Fabric API `0.116.17+1.21.1` (from the Fabric example mod `1.21.1` branch), JEI `19.69.0.457` (newest on maven.blamejared.com).
 - The bundled `commons-compress`, `commons-io`, JNA (used by `MCEFDownloader`, `GlobalHotkey`) in 1.21.1's runtime, as for 1.20.1.
+
+## Phase 7 (controller support)
+
+Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, no hardware.
+- Shares the 1.20.1 `ScreenPadTarget` variant (listed in `integratedntwikiFrom1201`); `GuiGraphicsExtractor` seam count 4 -> 5.
+- `NeoForgeEventBridge` (1.21.1) and the shared Fabric 1.20.1 bridge call `PadDiagnostics.key` / `render`; `ScreenEvent.KeyReleased.Pre` exposes `getKeyCode()` and `getModifiers()` on NeoForge 1.21.1 (assumed from `KeyPressed.Pre`, not read).
+- See `common-1.20.1/COMPAT.md` for the rest.

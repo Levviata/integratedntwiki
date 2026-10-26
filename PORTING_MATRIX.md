@@ -17,7 +17,7 @@ Targets and priorities are those of `PORTING_GUIDELINE.md` §2. Statuses: §11.
 
 Please read BUGS.md file for bugs list.
 
-**Phase 7 (controller support) exists on NeoForge 26.2 only** (`PHASE7.md`). No other target has the frame hook, the diagnostics wiring or the `ScreenEvent` shims it needs; none was built with it. Hardware-untested everywhere.
+**Phase 7 (controller support)** (`PHASE7.md`): authoritative on NeoForge 26.2; ported in source to every other target (GLFW pad on the 26.x / 1.20.1 / 1.21.1 targets, **SDL 3** pad on Cleanroom 1.12.2, keyboard diagnostics only on Forge 1.7.10). The ports are unbuilt and unrun, and hardware-untested everywhere; see "Other targets" in `PHASE7.md`.
 
 ## Reusable compatibility patterns (found while porting Fabric 26.2)
 

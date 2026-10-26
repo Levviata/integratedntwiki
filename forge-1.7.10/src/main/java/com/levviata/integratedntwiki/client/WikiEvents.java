@@ -13,6 +13,7 @@ import com.levviata.integratedntwiki.config.WikiConfig;
 import com.levviata.integratedntwiki.desktop.DesktopShell;
 import com.levviata.integratedntwiki.mcef.ChromiumProofScreen;
 import com.levviata.integratedntwiki.mcef.MCEF;
+import com.levviata.integratedntwiki.shell.PadDiagnosticKeys;
 import com.levviata.integratedntwiki.wiki.WikiSession;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -31,6 +32,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.resources.I18n;
+import net.minecraftforge.client.event.GuiScreenEvent;
+import net.minecraftforge.common.MinecraftForge;
 import org.lwjgl.input.Keyboard;
 
 /**
@@ -49,6 +52,7 @@ public final class WikiEvents {
         WikiCookies.relocateLegacyFile(); // a cookie file left in config/ moves to the user's data folder now, not at the next login
         KeyBindTooltips.register(); // tooltips on the Controls screen
         FMLCommonHandler.instance().bus().register(INSTANCE);
+        MinecraftForge.EVENT_BUS.register(new Overlay()); // Phase 7 diagnostics overlay
     }
 
     private static boolean prewarmed;
@@ -60,6 +64,51 @@ public final class WikiEvents {
         Minecraft.drain();
         DesktopShell.tick();
         pollScreenKeys();
+        pollDiagnosticKeys();
+        PadRuntime.frame(); // Phase 7: the controller driver, once per rendered frame
+    }
+
+    /** Phase 7: the overlay of the opt-in keyboard simulation of a controller (NeoForge: ScreenEvent.Render.Foreground). Forge's GUI events are on its own bus. */
+    public static final class Overlay {
+        @SubscribeEvent
+        public void onDraw(GuiScreenEvent.DrawScreenEvent.Post event) {
+            PadDiagnostics.render(Screen.wrap(event.gui), new com.levviata.integratedntwiki.compat.GuiGraphicsExtractor());
+        }
+    }
+
+    private static final int[] DIAGNOSTIC_KEYS = diagnosticKeys();
+    private final Set<Integer> diagDown = new HashSet<>();
+
+    private static int[] diagnosticKeys() {
+        Set<Integer> keys = new java.util.LinkedHashSet<>(PadDiagnosticKeys.BUTTONS.keySet());
+        for (int k : new int[]{PadDiagnosticKeys.K_W, PadDiagnosticKeys.K_A, PadDiagnosticKeys.K_S, PadDiagnosticKeys.K_D, PadDiagnosticKeys.K_I,
+                PadDiagnosticKeys.K_J, PadDiagnosticKeys.K_K, PadDiagnosticKeys.K_L, PadDiagnosticKeys.K_H, PadDiagnosticKeys.K_P}) keys.add(k);
+        int[] out = new int[keys.size()];
+        int i = 0;
+        for (int k : keys) out[i++] = k;
+        return out;
+    }
+
+    /**
+     * Phase 7 diagnostics: 1.7.10 has no keyboard event for screens, so the simulated controller's keys are polled once per frame
+     * (edges only), like the chord keys above. Unlike the other targets the key also reaches the page, since nothing can swallow it here.
+     */
+    private void pollDiagnosticKeys() {
+        GuiScreen gui = net.minecraft.client.Minecraft.getMinecraft().currentScreen;
+        if (!(gui instanceof ChromiumProofScreen)) {
+            for (int glfw : diagDown) PadRuntime.keys().key(glfw, false); // the window closed with keys held: let go of them
+            diagDown.clear();
+            return;
+        }
+        Screen screen = Screen.wrap(gui);
+        int mods = GLFW.heldModifiers();
+        for (int glfw : DIAGNOSTIC_KEYS) {
+            int code = GLFW.toLwjgl(glfw);
+            if (code == 0) continue;
+            boolean now = Keyboard.isKeyDown(code);
+            if (now && diagDown.add(glfw)) PadDiagnostics.key(screen, glfw, mods, true);
+            else if (!now && diagDown.remove(glfw)) PadDiagnostics.key(screen, glfw, mods, false);
+        }
     }
 
     /** In-game key presses (1.7.10 posts this only while no screen is open). */

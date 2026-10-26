@@ -67,6 +67,14 @@ Still to confirm by building: JEI artifact `jei-26.2-fabric-api:30.39.0.233`, th
 used by the shared screens (a scan of the NeoForge patches found only the two seams and `WikiKeys`), and
 that the `renderFrame` hook runs every frame.
 
+## Phase 7 (controller support)
+
+Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, no hardware.
+- Controller input and the frame hook: shared classes, unchanged (`WikiEvents` already runs from `renderFrame`).
+- Diagnostics: `EventBridge` also calls `PadDiagnostics.key` from `allowKeyPress`, registers `allowKeyRelease`, and `PadDiagnostics.render` from `afterExtract`.
+  `allowKeyRelease(Screen, KeyEvent)` was checked against Fabric API 26.1 `ScreenKeyboardEvents`; the 26.2 branch was not read.
+- Fabric 26.1.2 reuses this loader layer, so it gets the same hooks.
+
 ## Levviata
 
 These comments take authority over any other "verification" or "test" comment. I have partially tested the mod, and it seems to work fine.

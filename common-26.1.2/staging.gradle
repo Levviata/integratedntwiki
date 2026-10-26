@@ -10,7 +10,7 @@
 // Everything else the shared code imports (GuiGraphicsExtractor, KeyEvent & co, Identifier, RenderPipelines, KeyMapping.Category,
 // NativeImage/DynamicTexture, EditBox#addFormatter) is already in its 26.x shape in 26.1.
 ext.integratedntwikiCommonSeams = [
-    [from: '.gui.screen()',   to: '.screen',      count: 7],
+    [from: '.gui.screen()',   to: '.screen',      count: 10], // 7 + the 3 in client/ScreenPadTarget (Phase 7)
     [from: '.gui.setScreen(', to: '.setScreen(',  count: 6],
 ]
 
