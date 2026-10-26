@@ -1,0 +1,23 @@
+name: natives
+
+# Checks that the Chromium runtime the mod downloads at run time exists and is built for the right architecture on every platform
+# (tools/check-natives.sh). It downloads about 700 MB, so it does not run on every push: weekly, by hand, and when the
+# jcef commit or the script changes.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+  push:
+    paths:
+      - gradle.properties
+      - tools/check-natives.sh
+      - .github/workflows/natives.yml
+
+jobs:
+  natives:
+    name: java-cef natives for all six platforms
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the archives (linux_arm64 and windows_arm64 are known to hold x86-64 binaries and are only reported)
+        run: bash tools/check-natives.sh

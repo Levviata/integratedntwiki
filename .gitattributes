@@ -3,3 +3,10 @@
 # are changed when only line endings change.
 src/generated/**/.cache/* text eol=lf
 src/generated/**/*.json text eol=lf
+
+# Scripts that run on Linux and macOS must keep LF endings even when they are checked out on Windows
+# (a CRLF in the first line makes "#!/usr/bin/env bash\r" fail with "bad interpreter" / "env: bash\r: No such file").
+*.sh text eol=lf
+gradlew text eol=lf
+# Windows batch files keep CRLF
+*.bat text eol=crlf
