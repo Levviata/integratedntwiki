@@ -70,7 +70,7 @@ integratedntwikiStaging(project, [
         [from: 'import net.neoforged.neoforge.fluids.FluidStack;', to: 'import net.minecraftforge.fluids.FluidStack;', count: 1],
         // Config: ModConfigSpec (NeoForge) -> ForgeConfigSpec (same Builder / ConfigValue / BooleanValue / IntValue / DoubleValue API)
         [from: 'import net.neoforged.neoforge.common.ModConfigSpec;', to: 'import net.minecraftforge.common.ForgeConfigSpec;', count: 1],
-        [from: 'ModConfigSpec', to: 'ForgeConfigSpec', count: 38],
+        [from: 'ModConfigSpec', to: 'ForgeConfigSpec', count: 37],
         // ForgeConfigSpec has no "new element supplier" overload of defineListAllowEmpty (NeoForge added it after 1.20.1)
         [from: '"mappedObjects", List.of(), () -> "hbm:example=Main Page", WikiConfig::validMapping', to: '"mappedObjects", List.of(), WikiConfig::validMapping', count: 1],
         [from: '"markers", List.of(), () -> "", o -> o instanceof String', to: '"markers", List.of(), o -> o instanceof String', count: 1],
