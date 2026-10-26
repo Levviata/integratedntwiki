@@ -224,11 +224,6 @@ public final class DesktopShellWindow {
             @Override public void componentResized(ComponentEvent e) { geometryChanged(); }
             @Override public void componentMoved(ComponentEvent e) { geometryChanged(); }
         });
-        // The frame's resize event arrives before Swing has laid the chrome out, so the page size computed there can be the old one
-        // (a small top-left page in a big window); the chrome's own resize comes after the layout and sets the final size.
-        chrome.addComponentListener(new ComponentAdapter() {
-            @Override public void componentResized(ComponentEvent e) { geometryChanged(); }
-        });
 
         preview.setFocusableWindowState(false);
         preview.setAutoRequestFocus(false);
@@ -330,15 +325,7 @@ public final class DesktopShellWindow {
     public boolean pageKeyboard() { return pageHasKeyboard && frame.isActive(); }
     public boolean isShown() { return frame.isVisible(); }
 
-    private volatile int frameW, frameH;
-
-    /** Size in pixels of the last page frame received (0 before the first). */
-    public int frameWidth() { return frameW; }
-    public int frameHeight() { return frameH; }
-
     private void onFrame(ByteBuffer buffer, int w, int h, java.awt.Rectangle[] rects) {
-        frameW = w;
-        frameH = h;
         BufferedImage img = image;
         if (img == null || img.getWidth() != w || img.getHeight() != h) {
             img = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);

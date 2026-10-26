@@ -1,23 +1,18 @@
 <#
 .SYNOPSIS
-  Installs the jars into their PolyMC instances: from the latest GitHub Actions "build" run, or (-Local) from your own Gradle build.
+  Downloads the jars built by the GitHub Actions "build" workflow and installs each one into its PolyMC instance.
 
 .DESCRIPTION
   Instances are found by the display name in their instance.cfg (name=...), not by folder name.
   For every artifact: the old integratedntwiki*.jar in the instance's mods folder is removed, then the new main jar is copied
   (the -dev / -sources / -javadoc / -downgraded / -predowngrade jars are never installed).
-  Needs the GitHub CLI (https://cli.github.com) signed in once: gh auth login (not needed with -Local).
-
-  -Local installs the jars the root Gradle build collected in build\targets\<id>\ (see BUILD.md) instead of downloading anything:
-  build first (gradle buildForge1710, gradle buildAll ...) or add -Build to let this script run `gradle buildAll` for the selected targets.
+  Needs the GitHub CLI (https://cli.github.com) signed in once: gh auth login
 
 .EXAMPLE
   .\tools\deploy-instances.ps1                         # latest finished run on master
   .\tools\deploy-instances.ps1 -Branch fix/bugs-round-1
   .\tools\deploy-instances.ps1 -Only "NTM NEXT 26.2","ntm og 1.7.10"
   .\tools\deploy-instances.ps1 -DryRun                 # shows what would happen, changes nothing
-  .\tools\deploy-instances.ps1 -Local -Only "ntm og 1.7.10"          # installs build\targets\forge-1.7.10\*.jar
-  .\tools\deploy-instances.ps1 -Local -Build -Only "ntm og 1.7.10"   # builds it first (gradle buildAll -Ptargets=forge-1.7.10), then installs
 #>
 [CmdletBinding()]
 param(
@@ -25,9 +20,7 @@ param(
     [string]$Repo = 'Levviata/integratedntwiki',
     [string]$InstancesDir = (Join-Path $env:APPDATA 'PolyMC\instances'),
     [string[]]$Only = @(),
-    [switch]$DryRun,
-    [switch]$Local,
-    [switch]$Build
+    [switch]$DryRun
 )
 
 # Artifact name (from .github/workflows/build.yml)  ->  instance display name (instance.cfg). Edit here if you rename an instance.
@@ -46,8 +39,7 @@ $Targets = [ordered]@{
 $NotInstalled = '-(dev|sources|javadoc|downgraded|predowngrade)\.jar$'
 
 $ErrorActionPreference = 'Stop'
-if ($Build -and -not $Local) { throw '-Build only makes sense with -Local' }
-if (-not $Local -and -not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'The GitHub CLI (gh) is not installed: https://cli.github.com' }
+if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'The GitHub CLI (gh) is not installed: https://cli.github.com' }
 if (-not (Test-Path $InstancesDir)) { throw "Instances folder not found: $InstancesDir (use -InstancesDir)" }
 
 # instance display name -> instance folder
@@ -59,24 +51,9 @@ foreach ($dir in Get-ChildItem $InstancesDir -Directory) {
     if ($line) { $instances[($line -replace '^name=', '').Trim().ToLowerInvariant()] = $dir.FullName }
 }
 
-$repoRoot = Split-Path -Parent $PSScriptRoot
-$runId = 'local'
-if ($Local) {
-    if ($Build) {
-        # artifact name 'forge-1.7.10-jar' -> target id 'forge-1.7.10'
-        $ids = @($Targets.Keys | Where-Object { $Only.Count -eq 0 -or ($Only -contains $Targets[$_]) -or ($Only -contains $_) } | ForEach-Object { $_ -replace '-jar$', '' })
-        if ($ids.Count -eq 0) { throw 'No target matches -Only' }
-        Write-Host "Building: gradle buildAll -Ptargets=$($ids -join ',')"
-        Push-Location $repoRoot
-        try { & gradle buildAll "-Ptargets=$($ids -join ',')"; if ($LASTEXITCODE -ne 0) { throw "The Gradle build failed (exit $LASTEXITCODE); nothing was installed." } }
-        finally { Pop-Location }
-    }
-    Write-Host "Using the local build in $(Join-Path $repoRoot 'build\targets')"
-} else {
-    $runId = gh run list -R $Repo -b $Branch -w build --status completed -L 1 --json databaseId --jq '.[0].databaseId'
-    if (-not $runId) { throw "No finished 'build' run found on branch '$Branch' of $Repo" }
-    Write-Host "Using run $runId on '$Branch'  (https://github.com/$Repo/actions/runs/$runId)"
-}
+$runId = gh run list -R $Repo -b $Branch -w build --status completed -L 1 --json databaseId --jq '.[0].databaseId'
+if (-not $runId) { throw "No finished 'build' run found on branch '$Branch' of $Repo" }
+Write-Host "Using run $runId on '$Branch'  (https://github.com/$Repo/actions/runs/$runId)"
 
 $tmp = Join-Path ([IO.Path]::GetTempPath()) "integratedntwiki-deploy-$runId"
 if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }
@@ -94,14 +71,9 @@ foreach ($artifact in $Targets.Keys) {
     if (-not $game) { $game = Join-Path $folder '.minecraft' }
     $mods = Join-Path $game 'mods'
 
-    if ($Local) {
-        $dest = Join-Path $repoRoot ('build\targets\' + ($artifact -replace '-jar$', ''))
-        if (-not (Test-Path $dest)) { $skipped += "$artifact -> not built yet (no $dest; run gradle build$(($artifact -replace '-jar$','')) or use -Build)"; continue }
-    } else {
-        $dest = Join-Path $tmp $artifact
-        gh run download $runId -R $Repo -n $artifact -D $dest 2>$null
-        if ($LASTEXITCODE -ne 0 -or -not (Test-Path $dest)) { $skipped += "$artifact -> not in this run (that job failed or was skipped)"; continue }
-    }
+    $dest = Join-Path $tmp $artifact
+    gh run download $runId -R $Repo -n $artifact -D $dest 2>$null
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $dest)) { $skipped += "$artifact -> not in this run (that job failed or was skipped)"; continue }
 
     $jars = @(Get-ChildItem $dest -Filter *.jar -Recurse | Where-Object { $_.Name -notmatch $NotInstalled })
     if ($jars.Count -eq 0) { $skipped += "$artifact -> no installable jar in the artifact"; continue }

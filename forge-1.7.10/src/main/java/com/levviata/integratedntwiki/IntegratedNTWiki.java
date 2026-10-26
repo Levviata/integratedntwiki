@@ -33,20 +33,6 @@ public class IntegratedNTWiki {
         com.levviata.integratedntwiki.compat.SystemClasspath.addModJar(); // java-cef's native finds org.lwjgl.glfw.GLFW (inside this jar) from the system class loader
     }
 
-    /**
-     * Chromium's start-up takes seconds on the thread that renders: here it happens behind the loading bar, where a pause is not
-     * noticed, instead of freezing the title screen after it (or the first F9). Skipped when prewarming is off in the config.
-     */
-    @Mod.EventHandler
-    public void postInit(cpw.mods.fml.common.event.FMLPostInitializationEvent event) {
-        if (!event.getSide().isClient() || !WikiConfig.PREWARM.get()) return;
-        try {
-            com.levviata.integratedntwiki.mcef.MCEF.prewarmNow(8000);
-        } catch (RuntimeException | LinkageError e) {
-            LOGGER.warn("Chromium could not be started during loading (it starts when the browser is opened): " + e);
-        }
-    }
-
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
         if (!event.getSide().isClient()) return;

@@ -210,6 +210,3 @@ idea {
         downloadJavadoc = true
     }
 }
-
-// One entry point for every Minecraft version / loader target (buildAll, buildAllRelease, buildAllDebug, listTargets, buildForge1710, ...).
-apply from: 'tools/targets.gradle'
