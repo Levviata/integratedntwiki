@@ -78,7 +78,10 @@ final class GlfwPadSource {
         Path file = FMLPaths.CONFIGDIR.get().resolve("integratedntwiki").resolve("gamecontrollerdb.txt");
         if (!Files.isRegularFile(file)) return;
         try {
-            boolean ok = GLFW.glfwUpdateGamepadMappings(Files.readString(file));
+            boolean ok;
+            try (MemoryStack stack = MemoryStack.stackPush()) { // the ByteBuffer overload: the String overload is not in every LWJGL
+                ok = GLFW.glfwUpdateGamepadMappings(stack.UTF8(Files.readString(file)));
+            }
             WikiLog.info("Controller mappings from {}: {}", file, ok ? "loaded" : "rejected by GLFW");
         } catch (Exception e) {
             WikiLog.warn("Could not read {}: {}", file, e.toString());
