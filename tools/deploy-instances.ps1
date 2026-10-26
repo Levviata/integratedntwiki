@@ -13,6 +13,9 @@
   build first (gradle buildForge1710, gradle buildAll ...) or add -Build to let this script run `gradle buildAll` for the selected targets
   (through the root build, which applies tools\targets.gradle). Gradle is looked for in: -Gradle, GRADLE_HOME_9_2_0, GRADLE_HOME, PATH,
   %GRADLE_USER_HOME% / ~\.gradle\wrapper\dists, and the usual install folders; a JDK 17+ is found the same way when JAVA_HOME is not set.
+  Every target also names the Gradle version it needs in tools\targets.gradle (forge-1.7.10: 9.7.1 ...). -Build finds each one the same way and passes it
+  on as GRADLE_HOME_<version>; a missing one stops the build with the exact fix, or with -InstallGradle is downloaded from services.gradle.org
+  (checksum verified) into C:\gradle\gradle-<version> (or ~\.gradle\manual when C:\gradle does not exist).
 
 .EXAMPLE
   .\tools\deploy-instances.ps1                         # latest finished run on master
@@ -32,7 +35,8 @@ param(
     [switch]$DryRun,
     [switch]$Local,
     [switch]$Build,
-    [string]$Gradle = ''
+    [string]$Gradle = '',
+    [switch]$InstallGradle
 )
 
 # Artifact name (from .github/workflows/build.yml)  ->  instance display name (instance.cfg). Edit here if you rename an instance.
@@ -70,21 +74,7 @@ function Find-Gradle {
     }
     $cmd = Get-Command gradle -ErrorAction SilentlyContinue
     if ($cmd) { return $cmd.Source }
-    $userHome = if ($env:GRADLE_USER_HOME) { $env:GRADLE_USER_HOME } else { Join-Path $HOME '.gradle' }
-    $dists = Join-Path $userHome 'wrapper\dists'
-    $found = @()
-    if (Test-Path $dists) {
-        $found += Get-ChildItem $dists -Directory -Filter 'gradle-*-bin' -ErrorAction SilentlyContinue | ForEach-Object {
-            Get-ChildItem $_.FullName -Directory | ForEach-Object { Get-ChildItem $_.FullName -Directory -Filter 'gradle-*' } |
-                ForEach-Object { Join-Path $_.FullName "bin\$exe" } | Where-Object { Test-Path $_ }
-        }
-    }
-    foreach ($root in 'C:\Gradle', 'C:\Program Files\Gradle', (Join-Path $HOME 'scoop\apps\gradle\current'), 'C:\ProgramData\chocolatey\lib\gradle\tools', '/opt/gradle', '/usr/local/gradle') {
-        if (Test-Path $root) {
-            $found += Get-ChildItem $root -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName "bin\$exe" } | Where-Object { Test-Path $_ }
-            if (Test-Path (Join-Path $root "bin\$exe")) { $found += (Join-Path $root "bin\$exe") }
-        }
-    }
+    $found = @(Get-GradleInstalls)
     if ($found.Count -eq 0) { return $null }
     # prefer the version the root build asks for, else the newest installed
     $want = $found | Where-Object { $_ -match 'gradle-9\.2\.0[\\/]' } | Select-Object -First 1
@@ -92,6 +82,62 @@ function Find-Gradle {
     $pick = $found | Sort-Object { if ($_ -match 'gradle-(\d+(\.\d+)*)') { [version]($Matches[1] -replace '^(\d+)$', '$1.0') } else { [version]'0.0' } } -Descending | Select-Object -First 1
     Write-Warning "Gradle 9.2.0 was not found; using $pick"
     return $pick
+}
+
+# Every installed Gradle launcher this script can see (bin\gradle.bat), whatever the version.
+function Get-GradleInstalls {
+    $exe = if ($IsWindows -or $env:OS -eq 'Windows_NT') { 'gradle.bat' } else { 'gradle' }
+    $found = @()
+    $userHome = if ($env:GRADLE_USER_HOME) { $env:GRADLE_USER_HOME } else { Join-Path $HOME '.gradle' }
+    $dists = Join-Path $userHome 'wrapper\dists'
+    if (Test-Path $dists) {
+        $found += Get-ChildItem $dists -Directory -Filter 'gradle-*-bin' -ErrorAction SilentlyContinue | ForEach-Object {
+            Get-ChildItem $_.FullName -Directory | ForEach-Object { Get-ChildItem $_.FullName -Directory -Filter 'gradle-*' } |
+                ForEach-Object { Join-Path $_.FullName "bin\$exe" } | Where-Object { Test-Path $_ }
+        }
+    }
+    foreach ($root in 'C:\Gradle', (Join-Path $HOME '.gradle\manual'), 'C:\Program Files\Gradle', (Join-Path $HOME 'scoop\apps\gradle\current'),
+                      'C:\ProgramData\chocolatey\lib\gradle\tools', '/opt/gradle', '/usr/local/gradle') {
+        if (Test-Path $root) {
+            $found += Get-ChildItem $root -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName "bin\$exe" } | Where-Object { Test-Path $_ }
+            if (Test-Path (Join-Path $root "bin\$exe")) { $found += (Join-Path $root "bin\$exe") }
+        }
+    }
+    foreach ($v in (Get-ChildItem env: -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'GRADLE_HOME*' })) {
+        if ($v.Value -and (Test-Path (Join-Path $v.Value "bin\$exe"))) { $found += (Join-Path $v.Value "bin\$exe") }
+    }
+    $found | Select-Object -Unique
+}
+
+# The Gradle versions the selected targets need (numeric ones only; 'wrapper' and 'current' need nothing installed), read from tools\targets.gradle.
+function Get-RequiredGradleVersions {
+    param([string]$TargetsFile, [string[]]$Ids)
+    $text = Get-Content $TargetsFile -Raw
+    $versions = @()
+    foreach ($id in $Ids) {
+        if ($text -match "id:\s*'$([regex]::Escape($id))'[^\]]*?gradle:\s*'(\d+(\.\d+)+)'") { $versions += $Matches[1] }
+    }
+    $versions | Select-Object -Unique
+}
+
+# Download one Gradle distribution (official, checksum verified) next to the others. Returns the folder that holds bin\.
+function Install-GradleVersion {
+    param([string]$Version)
+    $dest = if (Test-Path 'C:\Gradle') { 'C:\Gradle' } else { Join-Path $HOME '.gradle\manual' }
+    $name = "gradle-$Version-bin.zip"
+    $url = "https://services.gradle.org/distributions/$name"
+    $zip = Join-Path ([IO.Path]::GetTempPath()) $name
+    Write-Host "Downloading Gradle $Version from $url"
+    $ProgressPreference = 'SilentlyContinue'
+    Invoke-WebRequest $url -OutFile $zip -UseBasicParsing
+    $want = ((Invoke-WebRequest "$url.sha256" -UseBasicParsing).Content | Out-String).Trim().Split()[0].ToLowerInvariant()
+    $have = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($want -ne $have) { Remove-Item $zip -Force; throw "Checksum of $name does not match ($have, expected $want); nothing was installed." }
+    New-Item $dest -ItemType Directory -Force | Out-Null
+    Expand-Archive $zip -DestinationPath $dest -Force
+    Remove-Item $zip -Force
+    Write-Host "Installed Gradle $Version -> $(Join-Path $dest "gradle-$Version")"
+    Join-Path $dest "gradle-$Version"
 }
 
 function Find-Jdk {
@@ -142,11 +188,30 @@ if ($Local) {
             throw 'No JDK found for Gradle: set JAVA_HOME to a JDK 17 or newer.'
         }
         Write-Host "Building: $gradleCmd buildAll -Ptargets=$($ids -join ',')  (root build -> tools\targets.gradle)"
+        # the Gradle version every selected target needs (child builds use GRADLE_HOME_<version>, see tools\targets.gradle)
+        $savedHomes = @{}
+        $installs = @(Get-GradleInstalls)
+        foreach ($v in @(Get-RequiredGradleVersions (Join-Path $repoRoot 'tools\targets.gradle') $ids)) {
+            $envName = 'GRADLE_HOME_' + ($v -replace '\.', '_')
+            $launcher = $installs | Where-Object { $_ -match ('gradle-' + [regex]::Escape($v) + '[\\/]') } | Select-Object -First 1
+            if (-not $launcher -and [Environment]::GetEnvironmentVariable($envName)) { $launcher = Join-Path ([Environment]::GetEnvironmentVariable($envName)) 'bin\gradle.bat' }
+            if (-not $launcher) {
+                if (-not $InstallGradle) {
+                    throw "Gradle $v is needed by $(@($ids | Where-Object { (Get-RequiredGradleVersions (Join-Path $repoRoot 'tools\targets.gradle') @($_)) -contains $v }) -join ', ') and is not installed. Re-run with -InstallGradle to download it into C:\gradle, or unpack gradle-$v-bin.zip (https://services.gradle.org/distributions/gradle-$v-bin.zip) there yourself."
+                }
+                $homeDir = Install-GradleVersion $v
+            } else {
+                $homeDir = Split-Path -Parent (Split-Path -Parent $launcher)
+            }
+            $savedHomes[$envName] = [Environment]::GetEnvironmentVariable($envName)
+            [Environment]::SetEnvironmentVariable($envName, $homeDir)
+            Write-Host "$envName = $homeDir"
+        }
         $oldJavaHome = $env:JAVA_HOME
         if ($jdk) { $env:JAVA_HOME = $jdk; Write-Host "JAVA_HOME for Gradle: $jdk" }
         Push-Location $repoRoot
         try { & $gradleCmd buildAll "-Ptargets=$($ids -join ',')"; if ($LASTEXITCODE -ne 0) { throw "The Gradle build failed (exit $LASTEXITCODE); nothing was installed." } }
-        finally { Pop-Location; $env:JAVA_HOME = $oldJavaHome }
+        finally { Pop-Location; $env:JAVA_HOME = $oldJavaHome; foreach ($k in $savedHomes.Keys) { [Environment]::SetEnvironmentVariable($k, $savedHomes[$k]) } }
     }
     Write-Host "Using the local build in $(Join-Path $repoRoot 'build\targets')"
 } else {
