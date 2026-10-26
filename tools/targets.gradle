@@ -1,0 +1,324 @@
+// Root entry point for every Minecraft version / loader target of the mod. Applied from the root build.gradle.
+//
+// Each target is its OWN Gradle build (own plugins, mappings, toolchain, often its own Gradle version), so the root does not merge them:
+// it runs each one in a separate Gradle process with the Gradle and Java that target needs, collects the jar, and reports per target.
+//
+//   gradle listTargets                  what exists and whether this machine can build it
+//   gradle buildAll                     `build` of every target (jar + checks), then a summary; fails if any target failed
+//   gradle buildAllRelease              the same as buildAll (the distributable jars are collected in build/targets/<id>/)
+//   gradle buildAllDebug                `classes` of every target: compile only, no packaging and no checks
+//   gradle buildForge1710 (etc.)        one target, same rules (see listTargets for the task names)
+//   -Ptargets=forge-1.7.10,fabric-26.2  restrict an aggregate task to these targets
+//   -PtargetArgs="--offline"            extra arguments for every target's Gradle
+//
+// Gradle: the target's own wrapper when it has one; otherwise the required version from ~/.gradle/wrapper/dists, from the environment
+// variable GRADLE_HOME_<version with _> (e.g. GRADLE_HOME_9_7_1), or the Gradle running this build when it satisfies the requirement.
+// Java: JAVA_HOME or JAVA<n>_HOME when they are the required major version, else a JDK found in the usual install folders.
+
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
+
+// ---- the targets
+
+// id: folder, loader, minecraft, gradle ('wrapper' = use the target's own; else the version that must be used), java major to run
+// it with, task name. Order = build order of the aggregates.
+ext.integratedntwikiTargets = [
+        [id: 'neoforge-26.2',    dir: '.',                loader: 'NeoForge',  mc: '26.2',   gradle: '9.2.0',   java: 25, task: 'buildNeoforge262',
+         note: 'the root project; authoritative'],
+        [id: 'fabric-26.2',      dir: 'fabric-26.2',      loader: 'Fabric',    mc: '26.2',   gradle: 'current', java: 25, task: 'buildFabric262',
+         note: 'Loom needs a newer Gradle than 9.2.0'],
+        [id: 'neoforge-26.1.2',  dir: 'neoforge-26.1.2',  loader: 'NeoForge',  mc: '26.1.2', gradle: 'wrapper', java: 25, task: 'buildNeoforge2612'],
+        [id: 'fabric-26.1.2',    dir: 'fabric-26.1.2',    loader: 'Fabric',    mc: '26.1.2', gradle: 'wrapper', java: 25, task: 'buildFabric2612'],
+        [id: 'neoforge-1.21.1',  dir: 'neoforge-1.21.1',  loader: 'NeoForge',  mc: '1.21.1', gradle: 'wrapper', java: 21, task: 'buildNeoforge1211'],
+        [id: 'fabric-1.21.1',    dir: 'fabric-1.21.1',    loader: 'Fabric',    mc: '1.21.1', gradle: 'wrapper', java: 25, task: 'buildFabric1211',
+         note: 'Loom itself needs Java 25; the mod still compiles for 21'],
+        [id: 'forge-1.20.1',     dir: 'forge-1.20.1',     loader: 'Forge',     mc: '1.20.1', gradle: 'wrapper', java: 17, task: 'buildForge1201',
+         note: 'wrapper pins Gradle 8.8, which cannot run on Java 25'],
+        [id: 'fabric-1.20.1',    dir: 'fabric-1.20.1',    loader: 'Fabric',    mc: '1.20.1', gradle: 'wrapper', java: 25, task: 'buildFabric1201',
+         note: 'Loom itself needs Java 25; the mod still compiles for 17'],
+        [id: 'cleanroom-1.12.2', dir: 'cleanroom-1.12.2', loader: 'Cleanroom', mc: '1.12.2', gradle: '9.8.1',   java: 25, task: 'buildCleanroom1122',
+         note: 'no wrapper in the repository (CleanroomModTemplate uses 9.8.1)'],
+        [id: 'forge-1.7.10',     dir: 'forge-1.7.10',     loader: 'Forge',     mc: '1.7.10', gradle: '9.7.1',   java: 25, task: 'buildForge1710',
+         note: 'GTNH convention plugin; no wrapper in the repository (ExampleMod1.7.10 uses 9.7.1); reads git tags, so use a full clone'],
+]
+
+// ---- locating Gradle and Java
+
+class TargetEnv {
+    static boolean windows() { System.getProperty('os.name').toLowerCase().contains('win') }
+
+    /** Major Java version of a JDK folder, read from its `release` file (no process is started); -1 when it is not a JDK. */
+    static int jdkMajor(File home) {
+        File rel = new File(home, 'release')
+        File java = new File(home, windows() ? 'bin/java.exe' : 'bin/java')
+        if (!rel.isFile() || !java.isFile()) return -1
+        String v = rel.readLines().find { it.startsWith('JAVA_VERSION=') }
+        if (v == null) return -1
+        v = v.substring(v.indexOf('=') + 1).replace('"', '')
+        String[] p = v.split('[._-]')
+        return (p[0] == '1' && p.length > 1) ? Integer.parseInt(p[1]) : Integer.parseInt(p[0].replaceAll('[^0-9]', ''))
+    }
+
+    static File findJdk(int major) {
+        List<File> candidates = []
+        for (String name : ['JAVA_HOME', "JAVA${major}_HOME".toString(), "JAVA_HOME_${major}_X64".toString(), "JAVA_HOME_${major}_ARM64".toString()]) {
+            String v = System.getenv(name)
+            if (v) candidates << new File(v)
+        }
+        String home = System.getProperty('user.home')
+        List<String> roots = ['/usr/lib/jvm', '/usr/java', '/opt/java', '/opt/jdk', "${home}/.jdks", "${home}/.sdkman/candidates/java", "${home}/.gradle/jdks",
+                "${home}/.jabba/jdk", '/Library/Java/JavaVirtualMachines', 'C:\\Program Files\\Java', 'C:\\Program Files\\Eclipse Adoptium',
+                'C:\\Program Files\\Microsoft', 'C:\\Program Files\\Zulu', 'C:\\Program Files\\Amazon Corretto', 'C:\\Program Files\\BellSoft']
+        for (String r : roots) {
+            File[] kids = new File(r).listFiles()
+            if (kids == null) continue
+            for (File k : kids) { candidates << k; candidates << new File(k, 'Contents/Home') }
+        }
+        return candidates.find { jdkMajor(it) == major }
+    }
+
+    /** The gradle launcher for a version, or null. {@code runningHome}/{@code runningVersion}: the Gradle executing this build. */
+    static File findGradle(String version, File runningHome, String runningVersion) {
+        String bin = windows() ? 'bin/gradle.bat' : 'bin/gradle'
+        String env = System.getenv('GRADLE_HOME_' + version.replace('.', '_'))
+        if (env && new File(env, bin).isFile()) return new File(env, bin)
+        File dists = new File(System.getProperty('user.home'), ".gradle/wrapper/dists/gradle-${version}-bin")
+        File[] hashes = dists.listFiles()
+        if (hashes != null) for (File h : hashes) { File g = new File(h, "gradle-${version}/${bin}"); if (g.isFile()) return g }
+        if (runningHome != null && (version == 'current' || version == runningVersion)) return new File(runningHome, bin)
+        return null
+    }
+
+    /**
+     * Everything one target needs on THIS machine: the Gradle launcher, the JDK, and what blocks it. Called when a task runs (never at
+     * configuration time), so a Gradle or JDK installed since the last run is noticed even when the configuration cache is reused.
+     */
+    static Map resolve(Map t, File root, File runningHome, String runningVersion) {
+        File dir = new File(root, t.dir as String).canonicalFile
+        Map d = new LinkedHashMap(t)
+        d.dirPath = dir.path
+        d.problems = []
+        File wrapperJar = new File(dir, 'gradle/wrapper/gradle-wrapper.jar')
+        File wrapper = new File(dir, windows() ? 'gradlew.bat' : 'gradlew')
+        String how = null
+        List<String> launcher = null
+        if (t.gradle == 'wrapper') {
+            if (wrapper.isFile() && wrapperJar.isFile()) { launcher = windows() ? [wrapper.path] : ['sh', wrapper.path]; how = 'own wrapper' } // sh: the exec bit is not always set (CI runs chmod +x)
+            else d.problems << "its Gradle wrapper (gradlew + gradle/wrapper/gradle-wrapper.jar) is missing from ${t.dir}".toString()
+        } else {
+            File g = findGradle(t.gradle.toString(), runningHome, runningVersion)
+            if (g != null) { launcher = [g.path]; how = "Gradle ${t.gradle} (${g.path})".toString() }
+            else d.problems << "Gradle ${t.gradle} is not installed (put it in ~/.gradle/wrapper/dists or set GRADLE_HOME_${t.gradle.toString().replace('.', '_')})".toString()
+        }
+        d.launcher = launcher
+        d.gradleHow = how ?: '-'
+        File jdk = findJdk(t.java as int)
+        d.javaHome = jdk?.path
+        if (jdk == null) d.problems << "no JDK ${t.java} found (set JAVA_HOME or JAVA${t.java}_HOME to one)".toString()
+        if (!new File(dir, 'build.gradle').isFile()) d.problems << "${t.dir}/build.gradle is missing".toString()
+        if (!new File(root, 'java-cef/java/org/cef/CefApp.java').isFile()) d.problems << 'the java-cef submodule is not checked out (git submodule update --init --recursive)'
+        File mcef = new File(root, 'src/main/java/com/levviata/integratedntwiki/mcef')
+        if (!mcef.isDirectory() || mcef.list().length == 0) d.problems << 'the mcef submodule is not checked out (git submodule update --init --recursive)'
+        d.outputDir = new File(root, "build/targets/${t.id}").path
+        return d
+    }
+}
+
+// ---- running a target
+
+/** Copies bytes to the console and to the target's log file. */
+class Tee extends OutputStream {
+    final OutputStream a, b
+    Tee(OutputStream a, OutputStream b) { this.a = a; this.b = b }
+    void write(int x) { a.write(x); b.write(x) }
+    void write(byte[] x, int off, int len) { a.write(x, off, len); b.write(x, off, len) }
+    void flush() { a.flush(); b.flush() }
+}
+
+abstract class TargetBuildTask extends DefaultTask {
+    @Inject abstract ExecOperations getExecOps()
+
+    /** The targets to run (maps from describeTarget). */
+    @Input List<Map> targets = []
+    @Input String rootDirPath = ''
+    @Input String runningGradleHome = ''
+    @Input String runningGradleVersion = ''
+    /** Gradle tasks to run in each target, and the mode used in messages. */
+    @Input List<String> gradleTasks = ['build']
+    @Input String mode = 'build'
+    @Input List<String> extraArgs = []
+    @Input boolean collectJars = true
+    /** Never up to date: the child Gradle decides what to rebuild (and it reuses its own valid outputs). */
+    TargetBuildTask() { outputs.upToDateWhen { false } }
+
+    private static String failureReason(File log) {
+        if (!log.isFile()) return 'no log'
+        List<String> lines = log.readLines('UTF-8')
+        int i = lines.findLastIndexOf { it.startsWith('* What went wrong:') }
+        if (i >= 0) {
+            List<String> out = []
+            for (int j = i + 1; j < lines.size() && out.size() < 8; j++) {
+                if (lines[j].startsWith('* Try:') || lines[j].startsWith('BUILD FAILED')) break
+                if (lines[j].trim()) out << lines[j].trim()
+            }
+            if (out) return out.join(' | ')
+        }
+        String err = lines.reverse().find { it.contains('error:') || it.contains('Exception') || it.contains('FAILED') }
+        return err ? err.trim() : 'see the log'
+    }
+
+    @TaskAction
+    void run() {
+        List<Map> results = []
+        for (Map plain : targets) {
+            Map t = TargetEnv.resolve(plain, new File(rootDirPath), runningGradleHome ? new File(runningGradleHome) : null, runningGradleVersion)
+            Map r = [id: t.id, status: 'PASSED', detail: '', seconds: 0L, jars: []]
+            File out = new File(t.outputDir as String)
+            File log = new File(out, "${mode}.log")
+            if (t.problems) {
+                r.status = 'BLOCKED'
+                r.detail = (t.problems as List).join('; ')
+                logger.error("[${t.id}] BLOCKED: ${r.detail}")
+            } else {
+                out.mkdirs()
+                logger.lifecycle("\n>>> [${t.id}] ${gradleTasks.join(' ')}  (Gradle: ${t.gradleHow}, Java ${t.java})")
+                long start = System.nanoTime()
+                List<String> cmd = (t.launcher as List<String>) + gradleTasks + ['--console=plain', '--stacktrace'] + extraArgs
+                if (t.dir == '.') cmd += ['--project-cache-dir', new File(out, 'project-cache').path] // do not share the running build's cache folder
+                int exit
+                log.withOutputStream { fileOut ->
+                    def tee = new Tee(System.out, fileOut)
+                    try {
+                    exit = execOps.exec { spec ->
+                        spec.workingDir = new File(t.dirPath as String)
+                        spec.commandLine cmd
+                        spec.environment('JAVA_HOME', t.javaHome as String)
+                        String sep = File.pathSeparator
+                        spec.environment('PATH', new File(t.javaHome as String, 'bin').path + sep + System.getenv('PATH'))
+                        spec.standardOutput = tee
+                        spec.errorOutput = tee
+                        spec.ignoreExitValue = true
+                    }.exitValue
+                    } catch (Exception e) { // the process could not even be started
+                        exit = -1
+                        tee.write(("Could not start the build: " + e.message + "\n").getBytes('UTF-8'))
+                    }
+                }
+                r.seconds = (System.nanoTime() - start).intdiv(1_000_000_000L)
+                if (exit != 0) {
+                    r.status = 'FAILED'
+                    r.detail = "exit ${exit}: ${failureReason(log)} (log: ${log})".toString()
+                } else if (collectJars) {
+                    File libs = new File(new File(t.dirPath as String), 'build/libs')
+                    List<File> jars = (libs.listFiles() ?: new File[0]).findAll {
+                        it.name.endsWith('.jar') && !(it.name =~ /-(dev|sources|javadoc|downgraded|predowngrade)\.jar$/)
+                    }.sort { -it.lastModified() }
+                    if (jars.isEmpty()) {
+                        r.status = 'FAILED'
+                        r.detail = "the build succeeded but build/libs has no distributable jar (${libs})".toString()
+                    } else {
+                        // Only the newest jar of this build: older leftovers of other versions stay out of the collected folder.
+                        File jar = jars.first()
+                        File dest = new File(out, jar.name.contains(t.id as String) ? jar.name : jar.name.replaceFirst(/\.jar$/, "-${t.id}.jar"))
+                        out.listFiles()?.findAll { it.name.endsWith('.jar') }?.each { it.delete() }
+                        Files.copy(jar.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                        r.jars << dest.path
+                    }
+                }
+            }
+            results << r
+            logger.lifecycle("<<< [${t.id}] ${r.status}" + (r.detail ? " - ${r.detail}" : ''))
+        }
+        // ---- summary
+        logger.lifecycle("\n==== ${mode}: summary ====")
+        results.each { r ->
+            logger.lifecycle(String.format('%-17s %-8s %5ss  %s', r.id, r.status, r.seconds, r.jars ? r.jars.join(', ') : r.detail))
+        }
+        List bad = results.findAll { it.status != 'PASSED' }
+        logger.lifecycle("${results.size() - bad.size()} of ${results.size()} targets passed")
+        if (!bad.isEmpty()) {
+            throw new GradleException("${bad.size()} of ${results.size()} targets did not ${mode}: " +
+                    bad.collect { "${it.id} (${it.status}: ${it.detail})" }.join('; '))
+        }
+    }
+}
+
+// ---- the tasks
+
+def selected = { ->
+    String only = findProperty('targets')
+    if (only == null) return integratedntwikiTargets
+    List<String> ids = only.split(',').collect { it.trim() }.findAll { it }
+    List<String> unknown = ids.findAll { id -> !integratedntwikiTargets.any { it.id == id } }
+    if (unknown) throw new GradleException("Unknown target(s) in -Ptargets: ${unknown.join(', ')}. Known: ${integratedntwikiTargets*.id.join(', ')}")
+    return integratedntwikiTargets.findAll { it.id in ids }
+}
+def runner = { TargetBuildTask task ->
+    task.rootDirPath = rootProject.projectDir.path
+    task.runningGradleHome = gradle.gradleHomeDir?.path ?: ''
+    task.runningGradleVersion = gradle.gradleVersion
+}
+def extra = (findProperty('targetArgs') ?: '').toString().split(/\s+/).findAll { it }.toList()
+
+tasks.register('buildAll', TargetBuildTask) {
+    group = 'build'
+    description = 'Builds every target (`build` in each, in its own Gradle/Java) and prints a summary; fails if any target failed or cannot be built here'
+    runner(it)
+    targets = selected()
+    gradleTasks = ['build']
+    mode = 'buildAll'
+    extraArgs = extra
+}
+tasks.register('buildAllRelease', TargetBuildTask) {
+    group = 'build'
+    description = 'The distributable jars of every target (`build`: jar + checks); collected in build/targets/<id>/. Same as buildAll: the targets have no separate release flavour'
+    runner(it)
+    targets = selected()
+    gradleTasks = ['build']
+    mode = 'buildAllRelease'
+    extraArgs = extra
+}
+tasks.register('buildAllDebug', TargetBuildTask) {
+    group = 'build'
+    description = 'Compiles every target (`classes`): no packaging, no checks, no jars'
+    runner(it)
+    targets = selected()
+    gradleTasks = ['classes']
+    mode = 'buildAllDebug'
+    extraArgs = extra
+    collectJars = false
+}
+integratedntwikiTargets.each { Map t ->
+    tasks.register(t.task as String, TargetBuildTask) {
+        group = 'build'
+        description = "Builds ${t.loader} ${t.mc} only (${t.id})"
+        runner(it)
+        targets = [t]
+        gradleTasks = ['build']
+        mode = t.task as String
+        extraArgs = extra
+    }
+}
+
+tasks.register('listTargets') {
+    group = 'help'
+    description = 'Lists every target, its task, the Gradle and Java it needs, and whether this machine can build it'
+    def declared = integratedntwikiTargets
+    def rootDirFile = rootProject.projectDir
+    def home = gradle.gradleHomeDir
+    def version = gradle.gradleVersion
+    notCompatibleWithConfigurationCache('listTargets looks at the installed JDKs and Gradle distributions each time it runs')
+    doLast {
+        def info = declared.collect { TargetEnv.resolve(it, rootDirFile, home, version) }
+        logger.lifecycle(String.format('%-17s %-10s %-7s %-19s %-8s %-3s %s', 'target', 'loader', 'mc', 'task', 'gradle', 'jdk', 'status'))
+        info.each { t ->
+            String status = t.problems ? 'BLOCKED: ' + (t.problems as List).join('; ') : 'ready'
+            logger.lifecycle(String.format('%-17s %-10s %-7s %-19s %-8s %-3s %s', t.id, t.loader, t.mc, t.task, t.gradle, t.java, status))
+            logger.lifecycle("                  Gradle: ${t.gradleHow}; Java: ${t.javaHome ?: '-'}" + (t.note ? "; ${t.note}" : ''))
+        }
+        int blocked = info.count { it.problems }
+        logger.lifecycle("\n${info.size()} targets, ${info.size() - blocked} buildable on this machine, ${blocked} blocked. Blocked targets make buildAll fail; they are never skipped silently.")
+    }
+}
