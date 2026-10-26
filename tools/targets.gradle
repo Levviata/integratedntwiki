@@ -169,6 +169,23 @@ abstract class TargetBuildTask extends DefaultTask {
         return err ? err.trim() : 'see the log'
     }
 
+    /** The checked-out commit of the repository (full hash), or null when git is missing or this is not a repository. */
+    private String headCommit() {
+        try {
+            def buf = new ByteArrayOutputStream()
+            int code = execOps.exec { spec ->
+                spec.workingDir = new File(rootDirPath)
+                spec.commandLine 'git', 'rev-parse', 'HEAD'
+                spec.standardOutput = buf
+                spec.errorOutput = new ByteArrayOutputStream()
+                spec.ignoreExitValue = true
+            }.exitValue
+            return code == 0 ? buf.toString('UTF-8').trim() : null
+        } catch (Exception ignored) {
+            return null
+        }
+    }
+
     @TaskAction
     void run() {
         List<Map> results = []
@@ -219,12 +236,30 @@ abstract class TargetBuildTask extends DefaultTask {
                         r.status = 'FAILED'
                         r.detail = "the build succeeded but build/libs has no distributable jar (${libs})".toString()
                     } else {
-                        // Only the newest jar of this build: older leftovers of other versions stay out of the collected folder.
-                        File jar = jars.first()
-                        File dest = new File(out, jar.name.contains(t.id as String) ? jar.name : jar.name.replaceFirst(/\.jar$/, "-${t.id}.jar"))
-                        out.listFiles()?.findAll { it.name.endsWith('.jar') }?.each { it.delete() }
-                        Files.copy(jar.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING)
-                        r.jars << dest.path
+                        // build/libs keeps the jars of every earlier build, and some plugins (stripMultiRelease) rewrite all of them on each
+                        // build, so the modification time cannot tell which one this build made. The one that carries the checked-out commit can.
+                        String head = headCommit()
+                        String head7 = head ? head.take(7) : null
+                        List<File> fromHead = head7 ? jars.findAll { it.name.contains(head7) } : []
+                        boolean namesCarryCommits = jars.any { it.name =~ /[0-9a-f]{7,}/ }
+                        File jar
+                        if (!fromHead.isEmpty()) {
+                            jar = fromHead.first() // newest among those of this commit (a dirty tree has a differently named jar of the same commit)
+                        } else if (head7 && namesCarryCommits) {
+                            r.status = 'FAILED'
+                            r.detail = ("build/libs has no jar built from the checked-out commit ${head7} (found: ${jars*.name.join(', ')}); " +
+                                    "the target's version does not follow HEAD, so nothing was collected rather than a stale jar").toString()
+                            jar = null
+                            out.listFiles()?.findAll { it.name.endsWith('.jar') }?.each { it.delete() } // never leave an older jar to be installed
+                        } else {
+                            jar = jars.first() // names do not carry a commit (or no git): the newest one
+                        }
+                        if (jar != null) {
+                            File dest = new File(out, jar.name.contains(t.id as String) ? jar.name : jar.name.replaceFirst(/\.jar$/, "-${t.id}.jar"))
+                            out.listFiles()?.findAll { it.name.endsWith('.jar') }?.each { it.delete() }
+                            Files.copy(jar.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                            r.jars << dest.path
+                        }
                     }
                 }
             }
