@@ -224,6 +224,11 @@ public final class DesktopShellWindow {
             @Override public void componentResized(ComponentEvent e) { geometryChanged(); }
             @Override public void componentMoved(ComponentEvent e) { geometryChanged(); }
         });
+        // The frame's resize event arrives before Swing has laid the chrome out, so the page size computed there can be the old one
+        // (a small top-left page in a big window); the chrome's own resize comes after the layout and sets the final size.
+        chrome.addComponentListener(new ComponentAdapter() {
+            @Override public void componentResized(ComponentEvent e) { geometryChanged(); }
+        });
 
         preview.setFocusableWindowState(false);
         preview.setAutoRequestFocus(false);
