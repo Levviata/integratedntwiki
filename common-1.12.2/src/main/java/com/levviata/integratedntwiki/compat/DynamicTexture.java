@@ -9,7 +9,11 @@ public final class DynamicTexture extends net.minecraft.client.renderer.texture.
     public DynamicTexture(NativeImage image) {
         super(image.getWidth(), image.getHeight());
         this.image = image;
-        image.data = getTextureData(); // writes go straight into the texture's own array
+        int[] own = getTextureData();
+        int[] written = image.data;
+        // keep pixels written before the texture was made (the bundled tab icon fills the image first and wraps it afterwards)
+        if (written != null && written != own) System.arraycopy(written, 0, own, 0, Math.min(written.length, own.length));
+        image.data = own; // writes go straight into the texture's own array from here on
     }
 
     public DynamicTexture(Supplier<String> label, NativeImage image) {

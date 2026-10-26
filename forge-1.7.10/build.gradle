@@ -23,7 +23,7 @@ integratedntwikiStaging(project, [
 // common-1.12.2 instead of being copied; a missing file stops the build.
 def legacyCompat = [
         'Component', 'GLFW', 'KeyEvent', 'CharacterEvent', 'MouseButtonEvent', 'Style', 'FormattedCharSequence', 'RenderPipelines',
-        'NativeImage', 'AbstractWidget', 'Button', 'EditBox', 'Identifier', 'Font', 'TextureManager', 'DynamicTexture',
+        'NativeImage', 'AbstractWidget', 'Button', 'EditBox', 'Identifier', 'Font', 'TextureManager', // DynamicTexture is 1.7.10's own (common-1.7.10): it keeps pixels written before the texture is made
 ].collect { "com/levviata/integratedntwiki/compat/${it}.java".toString() } + [
         'com/levviata/integratedntwiki/client/ScreenPadTarget.java', // Phase 7: LWJGL 2 pointer target, identical on both
 ]
