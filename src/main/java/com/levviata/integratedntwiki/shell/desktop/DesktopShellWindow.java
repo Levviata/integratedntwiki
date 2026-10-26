@@ -330,7 +330,15 @@ public final class DesktopShellWindow {
     public boolean pageKeyboard() { return pageHasKeyboard && frame.isActive(); }
     public boolean isShown() { return frame.isVisible(); }
 
+    private volatile int frameW, frameH;
+
+    /** Size in pixels of the last page frame received (0 before the first). */
+    public int frameWidth() { return frameW; }
+    public int frameHeight() { return frameH; }
+
     private void onFrame(ByteBuffer buffer, int w, int h, java.awt.Rectangle[] rects) {
+        frameW = w;
+        frameH = h;
         BufferedImage img = image;
         if (img == null || img.getWidth() != w || img.getHeight() != h) {
             img = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);

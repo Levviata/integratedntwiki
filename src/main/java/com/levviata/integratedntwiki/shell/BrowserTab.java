@@ -90,6 +90,11 @@ public final class BrowserTab {
         browser.resize(width, height);
     }
 
+    /** Sends the current size to Chromium again (it can miss a resize that arrives while the window is being dragged). */
+    public void resendSize() {
+        if (pixelWidth > 0 && pixelHeight > 0) browser.resize(pixelWidth, pixelHeight);
+    }
+
     void close() {
         browser.setFocus(false);
         browser.close();
