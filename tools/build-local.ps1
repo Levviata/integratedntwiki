@@ -50,7 +50,8 @@ function Git { & git -C $Repo @args; if ($LASTEXITCODE -ne 0) { throw "git $($ar
 
 # ---- 1. branch + submodules
 Step 'Branch and submodules'
-if (& git -C $Repo status --porcelain) {
+Write-Host 'Checking for uncommitted changes ...'
+if (& git -C $Repo status --porcelain --untracked-files=no --ignore-submodules=all) { # tracked files only: much faster than scanning every untracked file
     throw 'You have uncommitted changes in the repository: commit or stash them first.'
 }
 if ($Branch) {
