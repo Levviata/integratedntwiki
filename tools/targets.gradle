@@ -153,7 +153,7 @@ abstract class TargetBuildTask extends DefaultTask {
     /** Never up to date: the child Gradle decides what to rebuild (and it reuses its own valid outputs). */
     TargetBuildTask() { outputs.upToDateWhen { false } }
 
-    private static String failureReason(File log) {
+    static String failureReason(File log) {
         if (!log.isFile()) return 'no log'
         List<String> lines = log.readLines('UTF-8')
         int i = lines.findLastIndexOf { it.startsWith('* What went wrong:') }
@@ -170,7 +170,7 @@ abstract class TargetBuildTask extends DefaultTask {
     }
 
     /** The checked-out commit of the repository (full hash), or null when git is missing or this is not a repository. */
-    private String headCommit() {
+    String headCommit() {
         try {
             def buf = new ByteArrayOutputStream()
             int code = execOps.exec { spec ->

@@ -2,6 +2,8 @@ package com.levviata.integratedntwiki.client.screen;
 
 import com.levviata.integratedntwiki.client.WikiTarget;
 import com.levviata.integratedntwiki.config.WikiConfig;
+import com.levviata.integratedntwiki.shell.WindowResize;
+import com.levviata.integratedntwiki.shell.desktop.Box;
 import com.levviata.integratedntwiki.wiki.Article;
 import com.levviata.integratedntwiki.wiki.WikiException;
 import com.levviata.integratedntwiki.wiki.WikiHtml;
@@ -27,10 +29,13 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * The integrated wiki browser: a movable, resizable, modal window drawn over the previous screen.
- * Drag the toolbar to move, drag the bottom-right corner to resize.
+ * Drag the toolbar to move; drag any edge or corner to resize (the opposite edge or corner stays where it is).
  */
 public final class WikiScreen extends Screen {
-    private static final int TOOLBAR = 16, GRIP = 10, MIN_W = 180, MIN_H = 110;
+    private static final int TOOLBAR = 16, GRIP = 10, BAND = 3, MIN_W = 180, MIN_H = 110;
+    /** GLFW's standard resize cursors (GLFW 3.4: RESIZE_EW, RESIZE_NS, RESIZE_NWSE, RESIZE_NESW), created once. */
+    private static final int CURSOR_EW = 0x36005, CURSOR_NS = 0x36006, CURSOR_NWSE = 0x36007, CURSOR_NESW = 0x36008;
+    private static final java.util.Map<Integer, Long> CURSORS = new java.util.HashMap<>();
     private static final int ERROR_COLOR = 0xFFFF5555, FILL = 0xE6101418, BAR = 0xFF1C2026, EDGE = 0xFF3A3F47;
 
     // Browser state survives minimizing: the window, current article and history.
@@ -51,6 +56,9 @@ public final class WikiScreen extends Screen {
     private String error = "";
     private boolean loginOpen, loading;
     private Drag drag = Drag.NONE;
+    /** A resize in progress: the edges that follow the pointer ({@link WindowResize}), the window and the pointer when the button went down. */
+    private int resizeEdges, pressX, pressY, cursorEdges;
+    private Box resizeStart;
 
     private WikiScreen(Screen parent) {
         super(Component.translatable("integratedntwiki.title"));
@@ -284,8 +292,13 @@ public final class WikiScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double x = event.x(), y = event.y();
         if (event.button() != 0 || x < fx || x >= fx + fw || y < fy || y >= fy + fh) return true; // modal
-        if (x >= fx + fw - GRIP && y >= fy + fh - GRIP) {
+        int edges = edgesAt(x, y);
+        if (edges != WindowResize.NONE) {
             drag = Drag.RESIZE;
+            resizeEdges = edges;
+            resizeStart = new Box(fx, fy, fw, fh);
+            pressX = (int) x;
+            pressY = (int) y;
             return true;
         }
         if (super.mouseClicked(event, doubleClick)) return true;
@@ -313,8 +326,12 @@ public final class WikiScreen extends Screen {
                 fy += (int) dy;
             }
             case RESIZE -> {
-                fw = (int) event.x() - fx;
-                fh = (int) event.y() - fy;
+                Box next = WindowResize.resize(resizeStart, resizeEdges, (int) event.x() - pressX, (int) event.y() - pressY,
+                        MIN_W, MIN_H, new Box(0, 0, width, height));
+                fx = next.x();
+                fy = next.y();
+                fw = next.w();
+                fh = next.h();
             }
             default -> {
                 return super.mouseDragged(event, dx, dy);
@@ -322,6 +339,39 @@ public final class WikiScreen extends Screen {
         }
         updateLayout();
         return true;
+    }
+
+    /** The edges of the window the point is on: the whole frame (3 units), with corners within {@link #GRIP} of the corner, and the original square grip at the bottom right. */
+    private int edgesAt(double x, double y) {
+        if (x >= fx + fw - GRIP && y >= fy + fh - GRIP && x < fx + fw && y < fy + fh) return WindowResize.RIGHT | WindowResize.BOTTOM;
+        return WindowResize.edges(x, y, fx, fy, fw, fh, BAND, GRIP);
+    }
+
+    @Override
+    public void mouseMoved(double mouseX, double mouseY) {
+        super.mouseMoved(mouseX, mouseY);
+        if (drag != Drag.NONE) return;
+        showResizeCursor(edgesAt(mouseX, mouseY));
+    }
+
+    private void showResizeCursor(int edges) {
+        if (edges == cursorEdges) return;
+        cursorEdges = edges;
+        long window = GLFW.glfwGetCurrentContext();
+        int shape = switch (WindowResize.shape(edges)) {
+            case HORIZONTAL -> CURSOR_EW;
+            case VERTICAL -> CURSOR_NS;
+            case DIAGONAL_NW_SE -> CURSOR_NWSE;
+            case DIAGONAL_NE_SW -> CURSOR_NESW;
+            default -> 0;
+        };
+        GLFW.glfwSetCursor(window, shape == 0 ? 0L : CURSORS.computeIfAbsent(shape, GLFW::glfwCreateStandardCursor));
+    }
+
+    @Override
+    public void removed() {
+        showResizeCursor(WindowResize.NONE); // the resize cursor must not outlive the screen
+        super.removed();
     }
 
     @Override

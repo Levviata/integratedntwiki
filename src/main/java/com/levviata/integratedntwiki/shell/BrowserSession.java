@@ -188,6 +188,29 @@ public final class BrowserSession {
         clamp(screenW, screenH);
     }
 
+    /**
+     * Resizing from an edge or corner: the pointer moved by ({@code dx}, {@code dy}) since the resize began with the window at
+     * {@code start}. The edges in {@code mask} ({@link WindowResize} bits) follow it, the others stay, and the window keeps its
+     * minimum size and the screen. Nothing changes (a snapped window stays snapped) while the result is the window as it is.
+     */
+    public void resizeFrom(com.levviata.integratedntwiki.shell.desktop.Box start, int mask, int dx, int dy, int screenW, int screenH) {
+        com.levviata.integratedntwiki.shell.desktop.Box next = WindowResize.resize(start, mask, dx, dy, ShellLayout.MIN_W, ShellLayout.MIN_H,
+                new com.levviata.integratedntwiki.shell.desktop.Box(0, 0, screenW, screenH));
+        if (next.x() == x && next.y() == y && next.w() == w && next.h() == h) return;
+        forgetSnap();
+        maximized = false;
+        x = next.x();
+        y = next.y();
+        w = next.w();
+        h = next.h();
+        clamp(screenW, screenH);
+    }
+
+    /** The window's rectangle (shell units). */
+    public com.levviata.integratedntwiki.shell.desktop.Box windowBox() {
+        return new com.levviata.integratedntwiki.shell.desktop.Box(x, y, w, h);
+    }
+
     public void resizeTo(int nw, int nh, int screenW, int screenH) {
         forgetSnap();
         maximized = false;
@@ -204,7 +227,7 @@ public final class BrowserSession {
     }
 
     public ShellLayout layout() {
-        return new ShellLayout(x, y, w, h, tabs.size());
+        return new ShellLayout(x, y, w, h, tabs.size()).withResizable(!maximized);
     }
 
     public int windowX() { return x; }
