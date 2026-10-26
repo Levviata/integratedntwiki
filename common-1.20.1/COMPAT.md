@@ -80,3 +80,7 @@ Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, 
 - Diagnostics: `ForgeEventBridge` / `FabricEventBridge` / NeoForge 1.21.1's `NeoForgeEventBridge` call `PadDiagnostics.key` for press and release and `PadDiagnostics.render` after the screen (under the same z-lift as the tooltips).
   Fabric API 0.92's `allowKeyRelease(screen, key, scancode, modifiers)` was written from memory, not read.
 - LWJGL 3.3.1 (1.20.1) has `glfwGetGamepadState`; if a platform's GLFW build is older, the reader reports the pad as unusable instead of failing.
+
+## Seam count after the shared shell size (`desktopShellScale` removed)
+
+Forge `ModConfigSpec` 38 -> 37: the shared `WikiConfig` lost its `desktopShellScale` value (the desktop window now reads `shellScale`).
