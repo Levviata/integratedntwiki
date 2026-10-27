@@ -1,5 +1,6 @@
 # 26.2 NeoForge (the one and only)
 I wasn't automatically logged in when opening the browser, and i have a cookie in my appdata
+changed, awaiting test: Chromium dropped session cookies (persist_session_cookies was off) and the cookie hand-over from appdata ignored failures. Check the log for "Handed N of M cached wiki login cookies to Chromium".
 
 # 26.2 Fabric
 
