@@ -6,6 +6,7 @@ import com.levviata.integratedntwiki.shell.ControlList;
 import com.levviata.integratedntwiki.shell.KeyRebind;
 import com.levviata.integratedntwiki.shell.IconGlyphs;
 import com.levviata.integratedntwiki.shell.PageKeys;
+import com.levviata.integratedntwiki.shell.ScrollBar;
 import com.levviata.integratedntwiki.shell.ShellLayout;
 import com.levviata.integratedntwiki.shell.WindowResize;
 import com.levviata.integratedntwiki.shell.Tooltips;
@@ -149,6 +150,12 @@ public final class DesktopShellWindow {
     private List<MarkerRow> markerRows = List.of();
     private int markerScroll, menuHover = -1, dragTab = -1, shownActive = -1;
     private List<ContextMenu.Item> menuItems = List.of();
+    /** First row and number of rows shown of a menu longer than the window (the tab list). */
+    private int menuScroll, menuRows;
+    /** A scroll bar being dragged with the left button, and where on its thumb it was grabbed. */
+    private enum BarDrag { NONE, MENU, MARKERS, KEYS }
+    private BarDrag barDrag = BarDrag.NONE;
+    private int barGrab;
     private Rect menuBox = new Rect(0, 0, 0, 0);
     /** Where the last right-click went down (window units): menus opened by it appear there. */
     private Point lastRight = new Point(0, 0);
@@ -851,7 +858,11 @@ public final class DesktopShellWindow {
                 w = Math.max(w, fm.stringWidth(it.label()) + (it.shortcut().isEmpty() ? 0 : 14 + fm.stringWidth(it.shortcut())));
             }
             menuItems = items;
-            menuBox = ContextMenu.place(items.size(), w, lastRight.x, lastRight.y, unitW(), unitH());
+            menuRows = ContextMenu.visibleRows(items.size(), unitH());
+            menuScroll = 0;
+            barDrag = BarDrag.NONE;
+            if (menuRows < items.size()) w += ScrollBar.HIT_W; // room for the scroll bar beside the rows
+            menuBox = ContextMenu.place(menuRows, w, lastRight.x, lastRight.y, unitW(), unitH());
             menuOpen = true;
             menuHover = -1;
             zoomOpen = false;
@@ -859,6 +870,69 @@ public final class DesktopShellWindow {
             layoutFields();
             chrome.repaint();
         });
+    }
+
+    private ScrollBar menuBar() {
+        return new ScrollBar(menuBox.right() - ScrollBar.HIT_W - 1, menuBox.y() + ContextMenu.PAD_TOP, menuRows * ContextMenu.ITEM_H, menuItems.size(), menuRows);
+    }
+
+    /** The menu row (index into all rows) at the point, or -1; the scroll bar is not a row. */
+    private int menuItemAt(double x, double y) {
+        if (menuBar().contains(x, y)) return -1;
+        int r = ContextMenu.itemAt(menuBox, menuRows, x, y);
+        return r < 0 ? -1 : menuScroll + r;
+    }
+
+    private ScrollBar barOf(BarDrag which) {
+        return switch (which) {
+            case MENU -> menuBar();
+            case MARKERS -> layout().markerBar(markerRows.size());
+            case KEYS -> {
+                FontMetrics fm = chrome.getFontMetrics(chrome.getFont().deriveFont(Font.PLAIN, 12f));
+                ShellLayout lay = layout();
+                int rows = keysVisibleRows(lay, fm);
+                yield new ScrollBar(lay.keysPanel().right() - ScrollBar.HIT_W - 1, lay.keysBody().y(), rows * keysRowH(fm), keysLines.size(), rows);
+            }
+            case NONE -> new ScrollBar(0, 0, 0, 0, 0);
+        };
+    }
+
+    private int barOffset(BarDrag which) {
+        return switch (which) { case MENU -> menuScroll; case MARKERS -> markerScroll; case KEYS -> keysScroll; case NONE -> 0; };
+    }
+
+    private void setBarOffset(BarDrag which, int offset) {
+        switch (which) {
+            case MENU -> menuScroll = Math.max(0, Math.min(offset, Math.max(0, menuItems.size() - menuRows)));
+            case MARKERS -> { markerScroll = offset; clampMarkerScroll(); layoutFields(); }
+            case KEYS -> {
+                FontMetrics fm = chrome.getFontMetrics(chrome.getFont().deriveFont(Font.PLAIN, 12f));
+                keysScroll = ControlList.clampScroll(offset, keysLines.size(), keysVisibleRows(layout(), fm));
+            }
+            case NONE -> { }
+        }
+        chrome.repaint();
+    }
+
+    /** A left press on a scroll bar's strip: jumps there (or grabs the thumb) and starts following the pointer. */
+    private boolean pressBar(BarDrag which, double y) {
+        ScrollBar bar = barOf(which);
+        barGrab = bar.grab(y, barOffset(which));
+        barDrag = which;
+        setBarOffset(which, bar.offsetAt(y, barGrab));
+        return true;
+    }
+
+    private BarDrag barAt(double x, double y) {
+        if (keysOpen && barOf(BarDrag.KEYS).contains(x, y)) return BarDrag.KEYS;
+        if (markerOpen && barOf(BarDrag.MARKERS).contains(x, y)) return BarDrag.MARKERS;
+        return BarDrag.NONE;
+    }
+
+    private void paintBar(Graphics2D g, ScrollBar bar, int offset, BarDrag which) {
+        if (!bar.scrollable()) return;
+        g.setColor(barDrag == which ? TEXT : TEXT_DIM);
+        g.fillRect(bar.x() + (ScrollBar.HIT_W - ScrollBar.DRAW_W) / 2, bar.thumbTop(offset), ScrollBar.DRAW_W, bar.thumbLength());
     }
 
     /** @param tell the menu was dismissed without a choice (the game drops what it kept for it) */
@@ -996,6 +1070,22 @@ public final class DesktopShellWindow {
                 g.dispose();
             }
         }
+
+        /** The open menu is painted after the child fields, so the address bar and the other fields cannot draw over it. */
+        @Override
+        protected void paintChildren(Graphics g0) {
+            super.paintChildren(g0);
+            if (!menuOpen) return;
+            Graphics2D g = (Graphics2D) g0.create();
+            try {
+                g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                g.setFont(getFont().deriveFont(Font.PLAIN, 12f));
+                g.scale(unit, unit);
+                paintMenu(g, g.getFontMetrics());
+            } finally {
+                g.dispose();
+            }
+        }
     }
 
     private void paintShell(Graphics2D g) {
@@ -1089,7 +1179,6 @@ public final class DesktopShellWindow {
         if (zoomOpen) paintZoomMenu(g, lay, s);
         if (markerOpen) paintMarkers(g, lay, fm);
         if (keysOpen) paintKeys(g, lay, fm);
-        if (menuOpen) paintMenu(g, fm);
     }
 
     /** The page could not load: the error replaces the page area (same wording and layout as the Minecraft-drawn shell). */
@@ -1182,12 +1271,7 @@ public final class DesktopShellWindow {
             if (hover.part() == Part.MARKER_DELETE && hover.index() == i) { g.setColor(CLOSE_HOVER); g.fillRect(del.x(), del.y(), del.w(), del.h()); }
             drawPixels(g, IconGlyphs.CLOSE, del, over ? TEXT : TEXT_DIM);
         }
-        if (markerRows.size() > rows) {
-            int track = rows * ShellLayout.MARKER_ROW, thumb = Math.max(8, track * rows / markerRows.size());
-            int y = p.y() + ShellLayout.MARKER_HEADER + (track - thumb) * markerScroll / Math.max(1, markerRows.size() - rows);
-            g.setColor(TEXT_DIM);
-            g.fillRect(p.right() - 3, y, 2, thumb);
-        }
+        paintBar(g, lay.markerBar(markerRows.size()), markerScroll, BarDrag.MARKERS);
     }
 
     private void paintMenu(Graphics2D g, FontMetrics fm) {
@@ -1196,9 +1280,10 @@ public final class DesktopShellWindow {
         g.fillRect(b.x(), b.y(), b.w(), b.h());
         g.setColor(TAB_ACTIVE);
         g.fillRect(b.x() + 1, b.y() + 1, b.w() - 2, b.h() - 2);
-        for (int i = 0; i < menuItems.size(); i++) {
+        for (int r = 0; r < menuRows && menuScroll + r < menuItems.size(); r++) {
+            int i = menuScroll + r;
             ContextMenu.Item it = menuItems.get(i);
-            Rect row = ContextMenu.row(b, i);
+            Rect row = ContextMenu.row(b, r);
             if (it.isSeparator()) {
                 g.setColor(EDGE);
                 g.fillRect(b.x() + 4, row.y() + row.h() / 2, b.w() - 8, 1);
@@ -1209,6 +1294,7 @@ public final class DesktopShellWindow {
             drawText(g, fm, it.label(), b.x() + ContextMenu.SIDE, row.y(), b.w(), row.h(), color);
             if (!it.shortcut().isEmpty()) drawText(g, fm, it.shortcut(), b.right() - ContextMenu.SIDE - fm.stringWidth(it.shortcut()), row.y(), b.w(), row.h(), TEXT_DIM);
         }
+        paintBar(g, menuBar(), menuScroll, BarDrag.MENU);
     }
 
     private void drawIcon(Graphics2D g, String[] glyph, Rect r, boolean hovered, boolean danger, boolean enabled) {
@@ -1282,12 +1368,7 @@ public final class DesktopShellWindow {
                 }
             }
         }
-        if (lines.size() > rows) { // thin scroll thumb at the panel's right edge
-            int track = rows * rowH, thumb = Math.max(8, track * rows / lines.size());
-            int ty = body.y() + (track - thumb) * keysScroll / Math.max(1, lines.size() - rows);
-            g.setColor(TEXT_DIM);
-            g.fillRect(p.right() - 3, ty, 2, thumb);
-        }
+        paintBar(g, new ScrollBar(p.right() - ScrollBar.HIT_W - 1, body.y(), rows * rowH, lines.size(), rows), keysScroll, BarDrag.KEYS);
     }
 
     private void drawGlyph(Graphics2D g, Rect r, String glyph, boolean hovered, boolean danger) {
@@ -1417,7 +1498,7 @@ public final class DesktopShellWindow {
             MouseEvent e = units(raw);
             pointer = e.getPoint();
             if (menuOpen) {
-                int item = ContextMenu.itemAt(menuBox, menuItems.size(), e.getX(), e.getY());
+                int item = menuItemAt(e.getX(), e.getY());
                 if (item != menuHover) { menuHover = item; chrome.repaint(); }
             }
             Hit h = hitAt(e);
@@ -1451,7 +1532,8 @@ public final class DesktopShellWindow {
             chrome.requestFocusInWindow();
             if (menuOpen) { // the menu takes the click: a row runs on left click, anything else only closes it
                 boolean inside = menuBox.contains(e.getX(), e.getY());
-                int item = ContextMenu.itemAt(menuBox, menuItems.size(), e.getX(), e.getY());
+                if (e.getButton() == MouseEvent.BUTTON1 && menuBar().contains(e.getX(), e.getY())) { pressBar(BarDrag.MENU, e.getY()); return; } // its scroll bar scrolls, the menu stays
+                int item = menuItemAt(e.getX(), e.getY());
                 if (inside && item < 0) return;
                 if (inside && menuItems.get(item).isSeparator()) return; // a separator line is not a choice: the menu stays
                 boolean choose = e.getButton() == MouseEvent.BUTTON1 && ContextMenu.choosable(menuItems, item);
@@ -1461,6 +1543,10 @@ public final class DesktopShellWindow {
                 chrome.repaint();
                 if (choose) host.menuChoose(item); else host.menuClosed();
                 if (e.getButton() != MouseEvent.BUTTON3 || inside) return; // a right-click elsewhere goes on: it opens the new menu
+            }
+            if (e.getButton() == MouseEvent.BUTTON1) { // the key map's and the marker list's scroll bars
+                BarDrag bar = barAt(e.getX(), e.getY());
+                if (bar != BarDrag.NONE) { pressBar(bar, e.getY()); return; }
             }
             if (e.getButton() == MouseEvent.BUTTON1) {
                 int edge = edgeAt(raw.getX(), raw.getY());
@@ -1527,6 +1613,7 @@ public final class DesktopShellWindow {
         @Override public void mouseDragged(MouseEvent raw) {
             MouseEvent e = units(raw);
             pointer = e.getPoint();
+            if (barDrag != BarDrag.NONE) { setBarOffset(barDrag, barOf(barDrag).offsetAt(e.getY(), barGrab)); return; }
             if (dragTab >= 0) { dragTabTo(e.getX()); return; }
             if (resizeMask != 0) { resize(e.getLocationOnScreen()); return; }
             if (pageDragging) { host.mouseMove(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()), mods(e)); return; }
@@ -1538,6 +1625,7 @@ public final class DesktopShellWindow {
 
         @Override public void mouseReleased(MouseEvent raw) {
             MouseEvent e = units(raw);
+            if (e.getButton() == MouseEvent.BUTTON1 && barDrag != BarDrag.NONE) { barDrag = BarDrag.NONE; chrome.repaint(); return; }
             if (e.getButton() == MouseEvent.BUTTON1 && dragTab >= 0) { dragTab = -1; return; }
             if (resizeMask != 0 && e.getButton() == MouseEvent.BUTTON1) {
                 resizeMask = 0;
@@ -1563,7 +1651,11 @@ public final class DesktopShellWindow {
 
         @Override public void mouseWheelMoved(MouseWheelEvent rawWheel) {
             MouseWheelEvent e = (MouseWheelEvent) units(rawWheel);
-            if (menuOpen) { closeMenu(true); return; } // the wheel closes an open menu, like the Minecraft-drawn shell
+            if (menuOpen) { // the wheel scrolls a long menu (the tab list) and closes a short one, like the Minecraft-drawn shell
+                if (menuRows < menuItems.size()) setBarOffset(BarDrag.MENU, menuScroll + (int) Math.signum(e.getPreciseWheelRotation()) * 3);
+                else closeMenu(true);
+                return;
+            }
             Part over = hitAt(e).part();
             if (isMarkerPart(over)) { // the marker panel scrolls its list
                 markerScroll += (int) Math.signum(e.getPreciseWheelRotation());

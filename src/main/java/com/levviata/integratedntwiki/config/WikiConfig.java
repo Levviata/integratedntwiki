@@ -72,10 +72,11 @@ public final class WikiConfig {
 
     public static final ModConfigSpec.BooleanValue THREADED_CHROMIUM_LOOP =
             BUILDER.comment(
-                            "EXPERIMENTAL, Windows only, needs MCEF's Chromium build: Chromium runs on its own thread instead of being driven by the game's",
-                            "frame loop, so the browser keeps working while the game stalls (dragging the game window, loading screens). Untested in the game:",
-                            "if the browser misbehaves or the game crashes with this on, turn it off. Takes effect the next time the game starts.")
-                    .define("threadedChromiumLoop", false);
+                            "Windows only, needs MCEF's Chromium build: Chromium runs on its own thread instead of being driven by the game's",
+                            "frame loop, so the browser keeps working while the game stalls (dragging the game window, loading screens).",
+                            "On by default on Windows; off by default on Linux and macOS, where it is not supported (the setting is ignored there).",
+                            "If the browser misbehaves or the game crashes with this on, turn it off. Takes effect the next time the game starts.")
+                    .define("threadedChromiumLoop", System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win"));
 
     public static final ModConfigSpec.IntValue SHELL_SCALE =
             BUILDER.comment(
@@ -97,7 +98,7 @@ public final class WikiConfig {
             BUILDER.comment(
                             "Most tabs the browser window may have open at once (new tabs and links stop opening at the limit).",
                             "Ctrl+1..Ctrl+N switch to tab N and only exist up to this number; Ctrl+9 (last tab) needs 9 or more.")
-                    .defineInRange("maxTabs", 8, 1, 24);
+                    .defineInRange("maxTabs", 24, 1, 48);
 
     public static final ModConfigSpec.DoubleValue RANGE_SEARCH =
             BUILDER.comment("Reach in blocks of the normal block/entity search (H). Independent of the other three ranges.")
