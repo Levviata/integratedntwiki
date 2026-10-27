@@ -7,6 +7,7 @@ import org.lwjgl.input.Cursor;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
+import org.lwjgl.opengl.GL11;
 
 /**
  * Cleanroom 1.12.2 stand-in for the {@code org.lwjgl.glfw.GLFW} members the shared sources use. Cleanroom ships LWJGL 3 with SDL 3
@@ -216,30 +217,62 @@ public class GLFW {
             STANDARD.put(shape, handle);
             return handle;
         }
-        try {
-            handle = systemCursor(shape); // the user's own pointer scheme, where the OS can tell (Windows)
-        } catch (Throwable ignored) {
-            // not supported here, or the window system refused the size: the drawn one below
-        }
-        if (handle == 0L) {
-            if (!loggedFallback && SystemCursors.idcFor(shape) != 0) {
-                loggedFallback = true;
-                String why = SystemCursors.reason();
-                if (!why.isEmpty()) com.levviata.integratedntwiki.WikiLog.info("Using drawn cursors instead of the system ones: {}", why);
-            }
-            try {
-                handle = drawStandardCursor(shape);
-            } catch (Throwable ignored) {
-                // no drawable cursor (headless AWT, no cursor support): the default arrow stays
-            }
+        handle = makeCursor(shape, false, true);
+        if (shape == 0x36002 && handle != 0L) {
+            // the text cursor of Windows inverts what is under it; an image cursor cannot, so there are two (light, dark) and glfwSetCursor picks by the page under the pointer
+            long dark = makeCursor(shape, true, false);
+            if (dark != 0L) ADAPTIVE.put(handle, dark);
         }
         STANDARD.put(shape, handle);
         return handle;
     }
 
+    private static final Map<Long, Long> ADAPTIVE = new HashMap<>(); // light cursor handle -> its dark twin
+
+    /** One image cursor for {@code shape}: the system's own if it can be read, else the drawn one; 0 for none. */
+    private static long makeCursor(int shape, boolean dark, boolean log) {
+        long handle = 0L;
+        try {
+            handle = systemCursor(shape, dark); // the user's own pointer scheme, where the OS can tell (Windows)
+        } catch (Throwable ignored) {
+            // not supported here, or the window system refused the size: the drawn one below
+        }
+        if (handle == 0L) {
+            if (log && !loggedFallback && SystemCursors.idcFor(shape) != 0) {
+                loggedFallback = true;
+                String why = SystemCursors.reason();
+                if (!why.isEmpty()) com.levviata.integratedntwiki.WikiLog.info("Using drawn cursors instead of the system ones: {}", why);
+            }
+            try {
+                handle = drawStandardCursor(shape, dark);
+            } catch (Throwable ignored) {
+                // no drawable cursor (headless AWT, no cursor support): the default arrow stays
+            }
+        }
+        return handle;
+    }
+
+    /** Whether the page under the pointer is light, read from the last frame shown (5 x 5 pixels). False when it cannot be read. */
+    private static boolean backgroundIsLight() {
+        try {
+            int x = Math.max(2, Mouse.getX()), y = Math.max(2, Mouse.getY());
+            java.nio.ByteBuffer px = org.lwjgl.BufferUtils.createByteBuffer(5 * 5 * 4);
+            int previous = GL11.glGetInteger(GL11.GL_READ_BUFFER);
+            GL11.glReadBuffer(GL11.GL_FRONT);
+            GL11.glReadPixels(x - 2, y - 2, 5, 5, GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, px);
+            GL11.glReadBuffer(previous);
+            GL11.glGetError(); // a failed read must not show up as someone else's error
+            long sum = 0;
+            for (int i = 0; i < 25; i++) sum += (px.get(i * 4) & 0xFF) * 3 + (px.get(i * 4 + 1) & 0xFF) * 6 + (px.get(i * 4 + 2) & 0xFF); // ~ luma * 10
+            return sum / 25 > 1400; // above ~55% brightness
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     /** The operating system's current cursor for {@code shape} (see {@link SystemCursors}), or 0 when it cannot be had. */
-    private static long systemCursor(int shape) throws Exception {
-        SystemCursors.Image image = SystemCursors.pixels(shape);
+    private static long systemCursor(int shape, boolean dark) throws Exception {
+        SystemCursors.Image image = SystemCursors.pixels(shape, !dark);
         if (image == null) return 0L;
         IntBuffer argb = SystemCursors.bottomUp(image, org.lwjgl.BufferUtils.createIntBuffer(image.width() * image.height()));
         Cursor cursor = new Cursor(image.width(), image.height(), image.hotX(), image.height() - 1 - image.hotY(), 1, argb, null);
@@ -248,8 +281,8 @@ public class GLFW {
         return handle;
     }
 
-    private static long drawStandardCursor(int shape) throws Exception {
-        DrawnCursors.Drawn d = DrawnCursors.of(shape);
+    private static long drawStandardCursor(int shape, boolean dark) throws Exception {
+        DrawnCursors.Drawn d = DrawnCursors.of(shape, dark);
         if (d == null) return 0L; // the arrow, and anything not drawn
         int size = DrawnCursors.SIZE;
         IntBuffer argb = org.lwjgl.BufferUtils.createIntBuffer(size * size);
@@ -306,6 +339,8 @@ public class GLFW {
     public static void glfwSetCursor(long window, long cursor) {
         if (CursorBackend.apply(cursor)) return; // one of the backend's own cursors, set
         try {
+            Long dark = cursor == 0L ? null : ADAPTIVE.get(cursor);
+            if (dark != null && backgroundIsLight()) cursor = dark; // over a light page the text cursor is the dark one
             Mouse.setNativeCursor(cursor == 0L ? null : CURSORS.get(cursor));
         } catch (Throwable ignored) {
             // an unsupported cursor leaves the current one in place

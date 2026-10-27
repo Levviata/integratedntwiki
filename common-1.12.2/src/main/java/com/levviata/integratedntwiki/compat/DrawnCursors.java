@@ -32,7 +32,10 @@ final class DrawnCursors {
     }
 
     /** The drawn cursor for a GLFW standard shape id, or null for the shapes that are not drawn (the arrow, wait, progress, help). */
-    static Drawn of(int shape) {
+    static Drawn of(int shape) { return of(shape, false); }
+
+    /** As {@link #of(int)}; {@code dark} swaps the colours (black shape, white edge) for use over a light page. */
+    static Drawn of(int shape, boolean dark) {
         Shape body;
         float outline = 1.6f; // the dark edge's width; the thin text cursor gets a thinner one so it reads as white
         int hx = 16, hy = 16;
@@ -48,7 +51,7 @@ final class DrawnCursors {
             case 0x3600A: body = notAllowed(); break;
             default: return null;
         }
-        return new Drawn(render(body, outline), hx, hy);
+        return new Drawn(render(body, outline, dark), hx, hy);
     }
 
     // ---- shapes, in a 32 x 32 grid (y down)
@@ -134,7 +137,7 @@ final class DrawnCursors {
     // ---- rendering
 
     /** White fill, dark outline, soft shadow: drawn at SUPER times the size and averaged down. */
-    private static BufferedImage render(Shape body, float outline) {
+    private static BufferedImage render(Shape body, float outline, boolean dark) {
         int n = SIZE * SUPER;
         BufferedImage big = new BufferedImage(n, n, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = big.createGraphics();
@@ -142,10 +145,10 @@ final class DrawnCursors {
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         g.scale(SUPER, SUPER);
         g.setStroke(new BasicStroke(outline, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g.setColor(Color.BLACK);
+        g.setColor(dark ? Color.WHITE : Color.BLACK);
         g.draw(body);
         g.fill(body);
-        g.setColor(Color.WHITE);
+        g.setColor(dark ? Color.BLACK : Color.WHITE);
         g.fill(body);
         g.dispose();
         BufferedImage small = average(big);

@@ -84,11 +84,14 @@ final class SystemCursors {
     }
 
     /** The user's current cursor for the GLFW standard shape, or null when this system cannot say (the caller falls back to a drawn one). */
-    static synchronized Image pixels(int glfwShape) {
+    static synchronized Image pixels(int glfwShape) { return pixels(glfwShape, true); }
+
+    /** As {@link #pixels(int)}; {@code invertWhite} says what colour the classic "invert" pixels (the text cursor) get: white or black. */
+    static synchronized Image pixels(int glfwShape, boolean invertWhite) {
         int idc = idcFor(glfwShape);
         if (idc == 0 || !supported()) return null;
         try {
-            return render(idc);
+            return render(idc, invertWhite);
         } catch (Throwable t) {
             lastError = "rendering the cursor failed: " + t;
             return null;
@@ -127,7 +130,7 @@ final class SystemCursors {
         return ok;
     }
 
-    private static Image render(int idc) throws Throwable {
+    private static Image render(int idc, boolean invertWhite) throws Throwable {
         long hCursor = calls.loadCursor(0L, (long) idc);
         if (hCursor == 0L) return null;
         int w = calls.getSystemMetrics(SM_CXCURSOR), h = calls.getSystemMetrics(SM_CYCURSOR);
@@ -162,7 +165,7 @@ final class SystemCursors {
                 for (int i = 0; i < n; i++) target[i] = unsafe.getInt(bits + 4L * i);
             }
             int[] argb = new int[n];
-            for (int i = 0; i < n; i++) argb[i] = combine(onBlack[i], onWhite[i]);
+            for (int i = 0; i < n; i++) argb[i] = combine(onBlack[i], onWhite[i], invertWhite);
             return new Image(w, h, argb, Math.max(0, Math.min(w - 1, hotX)), Math.max(0, Math.min(h - 1, hotY)));
         } finally {
             if (dib != 0L) calls.deleteObject(dib);
@@ -177,11 +180,11 @@ final class SystemCursors {
     }
 
     /** One pixel from its rendering on black and on white (0xAARRGGBB with the top byte unused). Pure: see {@code combine} in the self-test. */
-    static int combine(int onBlack, int onWhite) {
+    static int combine(int onBlack, int onWhite, boolean invertWhite) {
         int br = (onBlack >> 16) & 0xFF, bg = (onBlack >> 8) & 0xFF, bb = onBlack & 0xFF;
         int wr = (onWhite >> 16) & 0xFF, wg = (onWhite >> 8) & 0xFF, wb = onWhite & 0xFF;
         int diff = ((wr - br) + (wg - bg) + (wb - bb)) / 3; // 255 where nothing was drawn, 0 where the pixel is opaque
-        if (diff < 0) return 0xFFFFFFFF; // an invert pixel (the classic text cursor): white on black, black on white; shown white, which also reads on dark pages
+        if (diff < 0) return invertWhite ? 0xFFFFFFFF : 0xFF000000; // an invert pixel (the classic text cursor): white on black, black on white; shown white, which also reads on dark pages
         int alpha = 255 - Math.min(255, diff);
         if (alpha == 0) return 0;
         int r = Math.min(255, br * 255 / alpha), g = Math.min(255, bg * 255 / alpha), b = Math.min(255, bb * 255 / alpha);

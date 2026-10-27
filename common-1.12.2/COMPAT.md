@@ -95,3 +95,9 @@ Cleanroom creates, caches and destroys the native system cursors itself, so the 
 Handle 0 (the arrow) and image cursors take the LWJGL 2 path; if one of ours was set, SDL's default cursor is restored first (LWJGLY's own state could believe nothing changed). Any exception turns the backend off for the session (logged once).
 1.7.10 has its own no-op `CursorBackend` (common-1.7.10) so `GLFW.java` stays shared.
 Not built here (no Cleanroom toolchain offline) beyond a stub compile; if `cleanroom-1.12.2` fails with "package com.cleanroommc.client.sdl does not exist", add the Cleanroom jar as `compileOnly` in `cleanroom-1.12.2/build.gradle`.
+
+## Text cursor over light and dark pages (image-cursor path)
+
+Windows' own I-beam inverts what is under it, which an image cursor cannot. On the image-cursor path (1.7.10, and the fallbacks) `GLFW.glfwCreateStandardCursor(0x36002)` therefore makes two cursors, a white one and a black one (classic "invert" pixels coloured accordingly; the drawn version swaps fill and edge),
+and `glfwSetCursor` picks one when the cursor is set: the average of 5x5 pixels of the last frame shown (`glReadPixels` from `GL_FRONT` at the pointer) decides; unreadable = white. It is evaluated when Chromium changes the cursor, not while the pointer moves inside one text area.
+Cleanroom's SDL text cursor is the OS's own, so it inverts natively (not verified). Unbuilt and untested in game.
