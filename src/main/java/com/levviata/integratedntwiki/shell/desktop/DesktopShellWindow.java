@@ -118,6 +118,8 @@ public final class DesktopShellWindow {
     private volatile double scale = 1.0;
     /** Pixels per shell unit (1..8): the size of the tabs and toolbar, not the page. Ctrl+wheel over the shell changes it, like the Minecraft-drawn shell. */
     private volatile int unit = 1;
+    /** Width in screen pixels of the strip along each edge that resizes the window (config {@code resizeGrabSize}). */
+    private volatile int resizeGrab = WindowResize.DEFAULT_GRAB;
     private volatile SnapSettings settings = SnapSettings.DEFAULTS;
     private volatile boolean onTop;
     /** The key (GLFW code) of the open/close hotkey, so it also hides the window when the global hotkey is not in use. */
@@ -568,7 +570,8 @@ public final class DesktopShellWindow {
     private int unitH() { return Math.max(1, chrome.getHeight() / unit); }
 
     private ShellLayout layout() {
-        return new ShellLayout(0, 0, unitW(), unitH(), snapshot.tabs().size()).withResizable(!maximized);
+        return new ShellLayout(0, 0, unitW(), unitH(), snapshot.tabs().size()).withResizable(!maximized)
+                .withGrab(WindowResize.units(resizeGrab, unit));
     }
 
     private void geometryChanged() {
@@ -1333,7 +1336,7 @@ public final class DesktopShellWindow {
     /**
      * Which window edges ({@link WindowResize} bits: 1 left, 2 top, 4 right, 8 bottom) the point (window pixels) is on, for resizing;
      * 0 when none or maximized. The grab frame is the shell's own frame ({@code ShellLayout.FRAME} units, so it grows with the shell size)
-     * but never thinner than {@link #RESIZE_MARGIN} pixels, and the corners are grabbed along the frame as well as in the corner square.
+     * but never thinner than {@link #RESIZE_MARGIN} pixels (the configurable wider strip is the layout's, see {@link ShellLayout#withGrab}), and the corners are grabbed along the frame as well as in the corner square.
      * The Minecraft-drawn shell uses the same rules ({@link ShellLayout#resizeEdges}).
      */
     private int edgeAt(int x, int y) {
@@ -1393,7 +1396,9 @@ public final class DesktopShellWindow {
                 chrome.repaint();
             }
             updateTip(e, h, dock);
-            chrome.setCursor(Cursor.getPredefinedCursor(cursorFor(edgeAt(raw.getX(), raw.getY()))));
+            int edges = edgeAt(raw.getX(), raw.getY());
+            if (edges == 0 && !menuOpen && h.part().isResize()) edges = h.part().resizeEdges(); // the wider strip, where no control is
+            chrome.setCursor(Cursor.getPredefinedCursor(cursorFor(edges)));
             if (h.part() == Part.CONTENT && !menuOpen) host.mouseMove(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()), mods(e));
         }
 
@@ -1425,6 +1430,10 @@ public final class DesktopShellWindow {
             }
             if (e.getButton() == MouseEvent.BUTTON1) {
                 int edge = edgeAt(raw.getX(), raw.getY());
+                if (edge == 0) { // beyond the frame the strip is as wide as the config says, but a tab, button or panel there still gets the click
+                    Hit strip = hitAt(e);
+                    if (strip.part().isResize()) edge = strip.part().resizeEdges();
+                }
                 if (edge != 0) {
                     resizeMask = edge;
                     resized = false;
@@ -1577,6 +1586,10 @@ public final class DesktopShellWindow {
     }
 
     /** Sets the shell size from the shared setting (the game calls this when the window is made and whenever the setting changes). */
+    public void setResizeGrab(int pixels) {
+        resizeGrab = Math.max(WindowResize.MIN_GRAB, Math.min(WindowResize.MAX_GRAB, pixels));
+    }
+
     public void setShellUnit(int value) {
         SwingUtilities.invokeLater(() -> { if (Math.max(1, Math.min(MAX_SHELL_UNIT, value)) != unit) applyUnit(value); });
     }

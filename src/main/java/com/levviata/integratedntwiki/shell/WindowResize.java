@@ -17,7 +17,15 @@ public final class WindowResize {
     /** What a resize cursor looks like; each windowing system maps these to its own pointer shapes. */
     public enum Shape { DEFAULT, HORIZONTAL, VERTICAL, DIAGONAL_NW_SE, DIAGONAL_NE_SW }
 
+    /** The default and smallest width of the resize strip along each edge, in screen pixels (config {@code resizeGrabSize}). */
+    public static final int DEFAULT_GRAB = 8, MIN_GRAB = 2, MAX_GRAB = 32;
+
     private WindowResize() {}
+
+    /** A length of {@code pixels} screen pixels in units of {@code pixelsPerUnit} pixels each, rounded up (a strip is never thinner than asked). */
+    public static int units(int pixels, int pixelsPerUnit) {
+        return (Math.max(0, pixels) + Math.max(1, pixelsPerUnit) - 1) / Math.max(1, pixelsPerUnit);
+    }
 
     /**
      * Which edges of the window {@code (x, y, w, h)} the point is on, 0 for none. The grab area is a frame {@code band} thick

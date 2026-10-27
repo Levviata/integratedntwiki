@@ -344,7 +344,8 @@ public final class WikiScreen extends Screen {
     /** The edges of the window the point is on: the whole frame (3 units), with corners within {@link #GRIP} of the corner, and the original square grip at the bottom right. */
     private int edgesAt(double x, double y) {
         if (x >= fx + fw - GRIP && y >= fy + fh - GRIP && x < fx + fw && y < fy + fh) return WindowResize.RIGHT | WindowResize.BOTTOM;
-        return WindowResize.edges(x, y, fx, fy, fw, fh, BAND, GRIP);
+        int band = Math.max(BAND, WindowResize.units(WikiConfig.RESIZE_GRAB.get(), (int) Math.max(1, Math.round(minecraft.getWindow().getGuiScale()))));
+        return WindowResize.edges(x, y, fx, fy, fw, fh, band, Math.max(GRIP, 2 * band));
     }
 
     @Override

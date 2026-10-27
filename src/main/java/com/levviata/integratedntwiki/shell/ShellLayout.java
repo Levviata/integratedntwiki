@@ -94,6 +94,8 @@ public final class ShellLayout {
     private final int x, y, w, h, tabCount;
     /** Whether the frame resizes the window (not while it is maximized: the frame is then the screen's edge). */
     private boolean resizable = true;
+    /** Width of the resize strip in shell units (at least {@link #FRAME}); the part beyond the frame only takes what no control covers. */
+    private int grab = FRAME;
 
     public ShellLayout(int x, int y, int w, int h, int tabCount) {
         this.x = x;
@@ -107,7 +109,25 @@ public final class ShellLayout {
     public ShellLayout withResizable(boolean value) {
         ShellLayout l = new ShellLayout(x, y, w, h, tabCount);
         l.resizable = value;
+        l.grab = grab;
         return l;
+    }
+
+    /**
+     * This layout with a resize strip {@code units} shell units wide along every edge (never thinner than the {@link #FRAME}). The first
+     * {@link #FRAME} units are the frame and always resize; the rest lies over the page and the empty tab strip, but never over a tab,
+     * button, field or open panel, so a wide strip does not make the controls harder to click.
+     */
+    public ShellLayout withGrab(int units) {
+        ShellLayout l = new ShellLayout(x, y, w, h, tabCount);
+        l.resizable = resizable;
+        l.grab = Math.max(FRAME, units);
+        return l;
+    }
+
+    /** Which edges the point is in the (possibly wider) resize strip, ignoring what lies over it; {@link #hit} lets the controls win. */
+    public int grabEdges(double px, double py) {
+        return resizable ? WindowResize.edges(px, py, x, y, w, h, grab, Math.max(CORNER, 2 * grab)) : WindowResize.NONE;
     }
 
     /** Which edges of the window the point is on ({@link WindowResize} bits; 0 for none, or when the window is not resizable). */
@@ -267,7 +287,7 @@ public final class ShellLayout {
         if (!window().contains(px, py)) return Hit.NONE;
         // The frame comes first so the corners and the top edge work even where the tab bar's buttons reach into it.
         int edges = resizeEdges(px, py);
-        if (edges != WindowResize.NONE) return new Hit(Part.ofEdges(edges), -1);
+        if (edges != WindowResize.NONE) return new Hit(Part.ofEdges(grabEdges(px, py)), -1); // the strip is at least the frame, so this is never none
         if (closeButton().contains(px, py)) return new Hit(Part.CLOSE, -1);
         if (maximizeButton().contains(px, py)) return new Hit(Part.MAXIMIZE, -1);
         if (minimizeButton().contains(px, py)) return new Hit(Part.MINIMIZE, -1);
@@ -309,6 +329,8 @@ public final class ShellLayout {
             if (findField().contains(px, py)) return new Hit(Part.FIND_FIELD, -1);
             return new Hit(Part.FIND_BAR, -1);
         }
+        int wide = grabEdges(px, py);
+        if (wide != WindowResize.NONE) return new Hit(Part.ofEdges(wide), -1);
         if (content().contains(px, py)) return new Hit(Part.CONTENT, -1);
         // What is left of the window is tab bar, toolbar and (while maximized) frame: dragging it moves the window.
         return new Hit(Part.DRAG, -1);

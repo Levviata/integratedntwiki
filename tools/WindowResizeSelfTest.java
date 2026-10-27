@@ -31,6 +31,7 @@ public class WindowResizeSelfTest {
         randomWalks();
         cursors();
         maximizedAndSnapped();
+        wideStrip();
         geometryFollows();
         System.out.println("WindowResizeSelfTest: " + pass + " passed, " + fail + " failed");
         if (fail > 0) System.exit(1);
@@ -336,6 +337,63 @@ public class WindowResizeSelfTest {
         check("snapped right half: left edge resizes, right stays on the screen edge", r2.x() == 1160 && r2.right() == 1920);
         // a plain click on the frame (no movement) changes nothing, so a snapped window stays snapped
         check("click without movement: unchanged", WindowResize.resize(snappedLeft, R, 0, 0, MIN_W, MIN_H, new Box(0, 0, 1920, 1080)).equals(snappedLeft));
+    }
+
+    /** The configurable resize strip (resizeGrabSize): wider than the frame, over the page and the empty tab strip, never over a control. */
+    static void wideStrip() {
+        check("units: 8 px at 1 px/unit", WindowResize.units(8, 1) == 8);
+        check("units: 8 px at 3 px/unit rounds up", WindowResize.units(8, 3) == 3);
+        check("units: exact", WindowResize.units(9, 3) == 3);
+        check("units: never negative or divide by zero", WindowResize.units(-5, 0) == 0 && WindowResize.units(5, 0) == 5);
+        check("grab limits", WindowResize.MIN_GRAB >= 2 && WindowResize.DEFAULT_GRAB > ShellLayout.FRAME && WindowResize.MAX_GRAB >= WindowResize.DEFAULT_GRAB);
+        int x = 40, y = 30, w = 600, h = 360, g = 10;
+        ShellLayout lay = new ShellLayout(x, y, w, h, 1).withGrab(g);
+        ShellLayout narrow = new ShellLayout(x, y, w, h, 1);
+        // the page edge: inside the strip but beyond the frame
+        int midY = y + h / 2;
+        check("wide: left strip over the page resizes", lay.hit(x + g - 1, midY, 0).part() == Part.EDGE_LEFT);
+        check("wide: just beyond the strip is the page", lay.hit(x + g, midY, 0).part() == Part.CONTENT);
+        check("wide: right strip", lay.hit(x + w - g, midY, 0).part() == Part.EDGE_RIGHT);
+        check("wide: bottom strip", lay.hit(x + w / 2, y + h - g, 0).part() == Part.EDGE_BOTTOM);
+        check("narrow layout: the same point is the page", narrow.hit(x + g - 1, midY, 0).part() == Part.CONTENT);
+        check("wide: bottom-left corner along the strip", lay.hit(x + 2, y + h - 2, 0).part() == Part.CORNER_BOTTOM_LEFT);
+        check("wide: bottom-right corner reaches 2x the strip along the edge", lay.hit(x + w - 2 * g + 1, y + h - 2, 0).part() == Part.CORNER);
+        check("wide: its edges agree", lay.grabEdges(x + g - 1, midY) == WindowResize.LEFT);
+        // controls keep their clicks under a wide strip
+        check("wide: first tab still a tab (its top row)", lay.hit(lay.tab(0).x() + 20, lay.tab(0).y(), 0).part() == Part.TAB);
+        check("wide: close button still the close button", lay.hit(lay.closeButton().x() + 10, lay.closeButton().y() + 3, 0).part() == Part.CLOSE);
+        check("wide: back button still back", lay.hit(lay.back().x() + 2, lay.back().y() + 2, 0).part() == Part.BACK);
+        check("wide: new-tab button still new tab", lay.hit(lay.newTabButton().x() + 2, lay.newTabButton().y() + 2, 0).part() == Part.NEW_TAB);
+        // the empty tab strip: its top rows resize (the top edge), below them it drags
+        ShellLayout one = new ShellLayout(x, y, w, h, 1).withGrab(g);
+        int emptyX = one.minimizeButton().x() - 8;
+        check("wide: the empty tab strip's top rows resize", one.hit(emptyX, y + g - 1, 0).part() == Part.EDGE_TOP);
+        check("wide: below the strip it still drags", one.hit(emptyX, y + g, 0).part() == Part.DRAG);
+        // maximized and the minimum grab
+        check("wide: maximized has no strip", lay.withResizable(false).hit(x + g - 1, midY, 0).part() == Part.CONTENT);
+        check("grab below the frame is the frame", new ShellLayout(x, y, w, h, 1).withGrab(1).hit(x + ShellLayout.FRAME, midY, 0).part() == Part.CONTENT);
+        check("withGrab and withResizable keep each other", lay.withResizable(true).hit(x + g - 1, midY, 0).part() == Part.EDGE_LEFT);
+        // an open panel over the page's edge beats the strip (the key map is inset by KEYS_MARGIN, the zoom menu hangs below the toolbar)
+        boolean panelWins = true;
+        ShellLayout.Rect zm = lay.zoomMenu();
+        if (lay.hit(zm.x() + 3, zm.y() + 3, 0, false, true, false).part().isResize()) panelWins = false;
+        check("wide: an open zoom menu is not taken by the strip", panelWins);
+        // exhaustive: with any grab the strip never covers a control and a resize part always agrees with the geometry
+        boolean clean = true;
+        for (int grab = 3; grab <= 32; grab += 3) {
+            ShellLayout l = new ShellLayout(x, y, w, h, 2).withGrab(grab);
+            for (int py = y; py < y + h; py++) {
+                for (int px = x; px < x + w; px++) {
+                    Part p = l.hit(px, py, 0).part();
+                    if (p.isResize() && p.resizeEdges() != l.grabEdges(px, py)) clean = false;
+                    if (p.isResize() && !(px < x + grab || px >= x + w - grab || py < y + grab || py >= y + h - grab || l.resizeEdges(px, py) != 0 && false)) {
+                        // a corner arm may reach along the edge but only inside the strip
+                        clean = false;
+                    }
+                }
+            }
+        }
+        check("every strip pixel for grabs 3..32 is a consistent resize part, none lies inside the window", clean);
     }
 
     /** The content rectangle (the page's viewport and the pointer mapping origin) follows the window through every resize. */

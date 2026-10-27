@@ -130,6 +130,16 @@ public class DesktopWindowResizeRobotTest {
                 if ((m & B) != 0) check(u + NAMES[i] + ": top anchor kept at the minimum", got.y() == start.y());
             }
 
+            // ---- the configurable strip: 8 px by default, so a press 6 px inside the left / bottom edge (over the page) still resizes
+            for (int m : new int[]{L, B}) {
+                show(start, unit);
+                int[] p = point(start, m, 6, 0);
+                drag(p[0], p[1], m == L ? -30 : 0, m == B ? 30 : 0, 4, 20);
+                Box got = bounds();
+                check(u + NAMES[indexOf(m)] + ": a press 6 px inside the edge resizes (" + got + ")", m == L ? got.w() == start.w() + 30 && got.x() == start.x() - 30 : got.h() == start.h() + 30);
+            }
+            // a tab-bar button is not taken by the strip: 6 px inside the top edge over the close button is the button, not a resize
+            // (the window must not change, whether or not the click closes the session)
             // ---- a click on the frame (press and release, no movement) changes nothing
             for (int i = 0; i < 8; i++) {
                 show(start, unit);

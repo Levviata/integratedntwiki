@@ -259,6 +259,7 @@ public final class DesktopShell {
         if (window != null) {
             seenShellUnit = sharedShellUnit();
             window.setShellUnit(seenShellUnit);
+            window.setResizeGrab(WikiConfig.RESIZE_GRAB.get());
             window.setFindHint(Component.translatable("integratedntwiki.find.hint").getString());
             window.setZoomResetLabel(Component.translatable("integratedntwiki.zoom.reset").getString());
         }
@@ -357,6 +358,7 @@ public final class DesktopShell {
 
     /** Gives the window the shared size when the setting (or the GUI scale it follows) changed since it was last looked at. */
     private static void followSharedShellUnit(DesktopShellWindow w) {
+        w.setResizeGrab(WikiConfig.RESIZE_GRAB.get()); // the config can change while the window is up
         int unit = sharedShellUnit();
         if (unit == seenShellUnit) return;
         seenShellUnit = unit;

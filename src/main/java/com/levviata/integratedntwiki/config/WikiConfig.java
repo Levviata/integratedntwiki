@@ -49,6 +49,14 @@ public final class WikiConfig {
                             "Ctrl+scroll over the window frame or toolbar changes it while the browser is open.")
                     .defineInRange("shellScale", 0, 0, 8);
 
+    public static final ModConfigSpec.IntValue RESIZE_GRAB =
+            BUILDER.comment(
+                            "Width, in screen pixels, of the strip along every edge and corner of the browser window that resizes it when dragged.",
+                            "Bigger is easier to grab but covers more of the page's edge (and of the empty tab bar). Never thinner than the window frame.",
+                            "Used by the window inside Minecraft, the desktop window and the article window.")
+                    .defineInRange("resizeGrabSize", com.levviata.integratedntwiki.shell.WindowResize.DEFAULT_GRAB,
+                            com.levviata.integratedntwiki.shell.WindowResize.MIN_GRAB, com.levviata.integratedntwiki.shell.WindowResize.MAX_GRAB);
+
     public static final ModConfigSpec.IntValue MAX_TABS =
             BUILDER.comment(
                             "Most tabs the browser window may have open at once (new tabs and links stop opening at the limit).",

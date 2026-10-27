@@ -2,6 +2,9 @@
 
 ### Features
 
+Added
+- resizeGrabSize config option -> how wide the resize strip along every window edge is, in screen pixels (default 8, range 2-32). The strip sits on the window's outer rim; buttons and open panels keep their clicks
+
 Tweaked
 - Desktop window and Minecraft shell now share one size -> desktopShellScale is removed, both use shellScale (0 follows the GUI scale)
 note: if you changed desktopShellScale, set shellScale instead
