@@ -171,8 +171,8 @@ public final class WikiConfig {
 
     public static final ModConfigSpec.ConfigValue<String> DESKTOP_SESSION =
             BUILDER.comment(
-                            "Written by the mod: where the desktop browser window was and the page it showed, as \"x,y,w,h|url\".",
-                            "The 'Open desktop browser window' key reopens it there. Cookies and logins are not stored here (they are Chromium's own).",
+                            "Written by the mod: where the desktop browser window was and the last page either browser showed, as \"x,y,w,h|url\" (\"|url\" before the desktop window was used).",
+                            "The 'Open desktop browser window' key reopens it there, and the browser inside Minecraft starts on the same page. Cookies and logins are not stored here (they are Chromium's own).",
                             "Empty it to forget the place and page.")
                     .define("desktopLastSession", "");
 

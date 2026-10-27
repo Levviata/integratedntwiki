@@ -168,6 +168,12 @@ public class Phase11SelfTest {
         check("no page is fine", DesktopSessionState.decode("0,0,800,600", u -> true).map(x -> x.url().isEmpty()).orElse(false));
         check("no bounds -> nothing to save", DesktopSessionState.of(null, "https://nucleartech.wiki/").isEmpty());
         check("bad bounds -> nothing to save", DesktopSessionState.of(new Box(0, 0, 5, 5), "x").isEmpty());
+        check("page-only state encodes with an empty place", DesktopSessionState.withPage(null, "https://nucleartech.wiki/wiki/A").map(x -> x.encode().equals("|https://nucleartech.wiki/wiki/A")).orElse(false));
+        check("page-only state round-trips", DesktopSessionState.decode("|https://nucleartech.wiki/wiki/A", WikiUrls::isTopLevelAllowed).map(x -> x.bounds() == null && x.url().endsWith("/wiki/A")).orElse(false));
+        check("page-only state with a disallowed page -> nothing", DesktopSessionState.decode("|javascript:alert(1)", WikiUrls::isTopLevelAllowed).isEmpty());
+        check("no place and no page -> nothing to save", DesktopSessionState.withPage(null, "").isEmpty() && DesktopSessionState.withPage(null, null).isEmpty());
+        check("a bad place is dropped, the page kept", DesktopSessionState.withPage(new Box(0, 0, 5, 5), "https://nucleartech.wiki/").map(x -> x.bounds() == null).orElse(false));
+        check("the place is kept with the page", DesktopSessionState.withPage(b, "https://nucleartech.wiki/").map(x -> x.encode().startsWith("120,-40,1280,720|")).orElse(false));
         check("null url saved as empty", DesktopSessionState.of(b, null).map(x -> x.encode().endsWith("|")).orElse(false));
     }
 

@@ -131,26 +131,36 @@ public final class DesktopShell {
      * The first time the desktop window opens in a run, the place and page of the last run's window are loaded (only where this run
      * has none yet: a window already moved, or tabs already open, win). Cookies and logins are Chromium's, not part of this.
      */
-    private static void restoreSession() {
+    public static void restoreSession() {
         if (sessionRestored) return;
         sessionRestored = true;
         BrowserSession session = BrowserSession.get();
         DesktopSessionState.decode(WikiConfig.DESKTOP_SESSION.get(), WikiUrls::isTopLevelAllowed).ifPresent(state -> {
-            if (session.desktopBounds() == null) session.setDesktopBounds(state.bounds());
+            if (session.desktopBounds() == null && state.bounds() != null) session.setDesktopBounds(state.bounds());
             if (session.tabCount() == 0) session.setStartUrl(state.url());
         });
     }
 
-    /** Writes where the window is and which page it shows, so the next run (or the next opening) continues there. Only when it changed. */
-    private static void saveSession() {
+    /**
+     * Writes where the desktop window is and which page the active tab shows, so the next run continues there. The Minecraft-drawn shell
+     * shares the page (and keeps the window's place that was stored, if it never opened the desktop window this run). Only when it changed.
+     */
+    public static void rememberSession() {
         BrowserSession session = BrowserSession.get();
         BrowserTab tab = session.active();
-        DesktopSessionState.of(session.desktopBounds(), tab == null ? null : tab.url()).ifPresent(state -> {
+        com.levviata.integratedntwiki.shell.desktop.Box bounds = session.desktopBounds();
+        if (bounds == null) bounds = DesktopSessionState.decode(WikiConfig.DESKTOP_SESSION.get(), u -> true).map(DesktopSessionState::bounds).orElse(null);
+        String url = tab == null || tab.url() == null || !WikiUrls.isTopLevelAllowed(tab.url()) ? "" : tab.url();
+        DesktopSessionState.withPage(bounds, url).ifPresent(state -> {
             String text = state.encode();
             if (text.equals(WikiConfig.DESKTOP_SESSION.get())) return;
             WikiConfig.DESKTOP_SESSION.set(text);
             WikiConfig.DESKTOP_SESSION.save();
         });
+    }
+
+    private static void saveSession() {
+        rememberSession();
     }
 
     /**
@@ -317,7 +327,7 @@ public final class DesktopShell {
 
     public static void shutdown() {
         GlobalHotkey.shutdown();
-        if (shown) saveSession();
+        try { if (BrowserSession.get().tabCount() > 0) rememberSession(); } catch (RuntimeException e) { WikiLog.warn("Could not save the last page: {}", e.toString()); }
         DesktopShellWindow w = window;
         window = null;
         shown = false;
