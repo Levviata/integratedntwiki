@@ -4,8 +4,21 @@
 
 Added
 - resizeGrabSize config option -> how wide the resize strip along every window edge is, in screen pixels (default 8, range 2-32). The strip sits on the window's outer rim; buttons and open panels keep their clicks
+- Snapping a window to the top edge now maximizes it, dragging it away restores the previous size
+- Smooth wheel scrolling (smoothScrolling config option, on by default)
+- Scroll bars you can click and drag in menus, markers and the key map
+- Compact tabs -> when they don't fit, an all-tabs list button (chevron) opens a list of every tab, in both shells
+- Max tabs raised to 48 (default 24)
+- Native fps config option
+- Threaded Chromium loop, on by default on Windows
+- Desktop browser stays above a fullscreen game (Windows)
+- The desktop window shows the page's own cursor (pointer, text, resize...)
 
 Tweaked
+- Desktop window and Minecraft shell now remember the same page (desktopLastSession is shared), the window place stays the desktop window's
+- Background tabs are hidden
+- Menus paint over the URL field
+- Images from thumb.wikimedia.org are allowed
 - Desktop window and Minecraft shell now share one size -> desktopShellScale is removed, both use shellScale (0 follows the GUI scale)
 note: if you changed desktopShellScale, set shellScale instead
 
@@ -19,6 +32,14 @@ note: if you changed desktopShellScale, set shellScale instead
 - Turkish language systems -> DIV and LI turned into dıv and lı (locale-less toLowerCase, classic)
 - Archive extraction now checks for sketchy paths (../x)
 - Linux and Windows ARM64 -> the runtime archive holds x86-64 binaries, the mod now tells you instead of downloading 128 MB and failing
+- Crash with the desktop browser when the game window was minimized
+- Desktop browser froze while the game was unfocused or minimized, it now stays pumped and keeps title, address and loading state up to date
+- Desktop cursor lagging behind
+- Desktop window frames tearing
+- Desktop window and Chromium now close when the client stops, an open window kept the game process alive
+- Commons thumbnails (like Broken_link.png on Category:Fluids) were blocked
+- Natives download failing on Windows because of a stale checksum
+- Tab list thread-safety
 
 
 # version 1.1.0
