@@ -41,6 +41,42 @@ public final class WikiConfig {
                             "Empty or missing file: the system default browser / mail program. Default: Microsoft Edge when installed (Windows).")
                     .define("externalBrowserPath", ExternalBrowser.defaultBrowserPath());
 
+    public static final ModConfigSpec.IntValue BROWSER_FPS_MINECRAFT =
+            BUILDER.comment(
+                            "Most frames per second Chromium may produce for the browser window inside Minecraft (1 to 60; Chromium's own default is 30).",
+                            "Each frame costs the game a few milliseconds on its main thread, so a higher value can lower the game's frame rate.",
+                            "Only works with MCEF's Chromium build (see nativesSource); the upstream build always uses 30. The wiki is read, not played, so 30 is plenty.")
+                    .defineInRange("browserFpsMinecraft", 30, 1, 60);
+
+    public static final ModConfigSpec.IntValue BROWSER_FPS_DESKTOP =
+            BUILDER.comment(
+                            "Most frames per second Chromium may produce for the browser in its own desktop window (1 to 60; Chromium's own default is 30).",
+                            "Cheap compared with the in-game window: the frame is copied by the window system, not the game's renderer.",
+                            "Only works with MCEF's Chromium build (see nativesSource). 60 is the most Chromium's off-screen mode allows.")
+                    .defineInRange("browserFpsDesktop", 60, 1, 60);
+
+    public static final ModConfigSpec.BooleanValue SMOOTH_SCROLLING =
+            BUILDER.comment(
+                            "Spread each mouse-wheel notch over several small steps, like Chrome's smooth scrolling.",
+                            "Off: one jump per notch, so the page only repaints as often as the wheel turns (about 20 times a second).",
+                            "Not used on macOS, whose own wheel events are already smooth.")
+                    .define("smoothScrolling", true);
+
+    public static final ModConfigSpec.ConfigValue<String> NATIVES_SOURCE =
+            BUILDER.comment(
+                            "Which Chromium runtime is downloaded: 'auto' (MCEF's own build of the same java-cef; if it is not published or cannot be reached,",
+                            "the upstream CinemaMod build is used and the log says so), 'mcef' (only MCEF's build; stop if it is missing) or 'upstream'.",
+                            "MCEF's build adds the frame rate settings above and the experimental threaded loop; everything else is identical.",
+                            "Takes effect the next time the game starts. The log line 'Chromium runtime:' tells which build is running.")
+                    .define("nativesSource", "auto", v -> v instanceof String s && (s.equals("auto") || s.equals("mcef") || s.equals("upstream")));
+
+    public static final ModConfigSpec.BooleanValue THREADED_CHROMIUM_LOOP =
+            BUILDER.comment(
+                            "EXPERIMENTAL, Windows only, needs MCEF's Chromium build: Chromium runs on its own thread instead of being driven by the game's",
+                            "frame loop, so the browser keeps working while the game stalls (dragging the game window, loading screens). Untested in the game:",
+                            "if the browser misbehaves or the game crashes with this on, turn it off. Takes effect the next time the game starts.")
+                    .define("threadedChromiumLoop", false);
+
     public static final ModConfigSpec.IntValue SHELL_SCALE =
             BUILDER.comment(
                             "Size of the browser window's own tabs and toolbar (not the web page), in screen pixels per unit.",

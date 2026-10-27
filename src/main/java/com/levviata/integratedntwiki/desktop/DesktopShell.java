@@ -365,6 +365,14 @@ public final class DesktopShell {
         w.setShellUnit(unit);
     }
 
+    /** The Chromium settings from the config into the mcef layer (which does not read the config itself); cheap, and before Chromium starts. */
+    private static void pushChromiumSettings() {
+        MCEF.setFrameRates(WikiConfig.BROWSER_FPS_MINECRAFT.get(), WikiConfig.BROWSER_FPS_DESKTOP.get());
+        MCEF.setSmoothScrolling(WikiConfig.SMOOTH_SCROLLING.get());
+        MCEF.setThreadedLoopRequested(WikiConfig.THREADED_CHROMIUM_LOOP.get());
+        MCEF.setNativesSource(WikiConfig.NATIVES_SOURCE.get());
+    }
+
     private static void drainInbox() {
         Runnable task;
         while ((task = inbox.poll()) != null) {
@@ -409,6 +417,7 @@ public final class DesktopShell {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null) return;
         GlobalHotkey.setLogger(m -> WikiLog.warn(m));
+        pushChromiumSettings();
         hotkey(mc);
         com.levviata.integratedntwiki.mcef.MCEF.warmTick(); // Chromium starts now (after the prewarm), not at the first key press
         if (shown && com.levviata.integratedntwiki.shell.FrameProbe.ON) com.levviata.integratedntwiki.shell.FrameProbe.queue(inbox.size());

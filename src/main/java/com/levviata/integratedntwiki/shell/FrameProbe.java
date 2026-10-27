@@ -90,6 +90,7 @@ public final class FrameProbe {
             }
             long stamp = inputAt.getAndSet(0L);
             if (stamp != 0L && now - stamp < STALE_INPUT_NANOS) LATENCY.add(now - stamp);
+            if (now - windowStart >= REPORT_NANOS) report(now); // the threaded Chromium loop has no pump() calls to report from
         }
     }
 
