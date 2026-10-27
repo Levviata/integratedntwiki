@@ -53,7 +53,7 @@ The same import swaps as Cleanroom 1.12.2 (`GuiGraphicsExtractor`, events, `Iden
 | Global hotkey (F9 outside MC)              | Windows, FFM              | none                                                                                              | no FFM, no JNA                        | Yes (bundle JNA) |
 | Desktop browser above a fullscreen game    | Windows, GLFW + FFM       | with lwjgl3ify on Java 22+ (21 unverified); none on plain LWJGL 2 / Java 8                        | no GLFW window / no FFM on Java 8     | Partly (bundle JNA) |
 | Horizontal wheel / mouse mods / click flag | see Cleanroom             | same as Cleanroom 1.12.2 (LWJGL 2)                                                                | LWJGL 2 input                         | Maybe            |
-| Standard cursor shapes                     | arrow / hand / I-beam     | default arrow only; autoscroll cursor is real                                                     | LWJGL 2 `Cursor`                      | Maybe            |
+| Standard cursor shapes                     | arrow / hand / I-beam     | Windows x64: the user's own cursors (`compat.SystemCursors`, user32 / gdi32 through **JNA bundled in this jar** because Java 8 has no foreign-function API); drawn bitmaps elsewhere or on failure (the log says why once) | LWJGL 2 `Cursor` has no OS shapes | Maybe            |
 | Config screen                              | `ConfigurationScreen`     | none; edit `config/integratedntwiki-client.toml`                                                  | -                                     | Yes              |
 | Fluid lookup                               | `FluidType` + registry id | fluid block's registry name                                                                       | Forge fluids carry no mod id          | depends on NTM   |
 | Dedicated server                           | client-only               | loads and does nothing                                                                            | no client-only `@Mod` flag            | -                |
@@ -78,3 +78,9 @@ Replaced for 1.7.10 (`common-1.7.10/src/main/java/.../desktop/GameWindowLayering
 (GTNH and most 1.7.10 setups on Java 17+): the 26.2 logic (auto-iconify off, fullscreen game out of the topmost band) through reflection on `org.lwjgl.glfw.GLFW` / `GLFWNativeWin32`, and user32 through reflective
 `java.lang.foreign` (final in Java 22+; on 21 it is a preview API whose reflective use is **not verified**). On plain LWJGL 2 + Java 8 it does nothing (no GLFW window, no foreign-function API, no JNA) and the log says why once.
 Caveat: the mod jar ships a constants-only `org.lwjgl.glfw.GLFW` for java-cef; if that is the class found by name the GLFW methods are missing and the same message is logged. **Unbuilt and untested in game.**
+
+## Bundled JNA (system cursors)
+
+Minecraft 1.7.10 ships only `jna-platform` (no `com.sun.jna.Native`), and a Java 8 game has no `java.lang.foreign`, so `forge-1.7.10/build.gradle` copies `net.java.dev.jna:jna:5.14.0` into the mod jar (configuration `bundledJna`, not relocated: JNA's JNI part is bound to the class name `com.sun.jna.Native`; signatures, `module-info` and `META-INF/versions` left out).
+`compat.JnaWin32` (this folder) implements `SystemCursors.Calls` with it; `SystemCursors` loads it by name only after the foreign-function route failed, so no other target sees it. Where JNA cannot be loaded the log has one line, "Using drawn cursors instead of the system ones: <reason>".
+**Unbuilt and untested in game**: the Gradle copy under the GTNH convention plugin (jvmDowngrader / reobf ordering), JNA's native extraction from inside a Forge 1.7.10 mod jar, and a clash with another mod's JNA.

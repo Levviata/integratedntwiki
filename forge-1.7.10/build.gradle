@@ -117,3 +117,22 @@ tasks.register('stripMultiRelease') {
 }
 tasks.matching { it.name in ['jar', 'reobfJar', 'shadowJar', 'devJar'] }.configureEach { finalizedBy 'stripMultiRelease' }
 tasks.named('build') { finalizedBy 'stripMultiRelease' }
+
+// ---- JNA, bundled into this jar (1.7.10 only)
+// The system cursors (compat.SystemCursors) need user32 / gdi32. A Java 8 game has no java.lang.foreign and Minecraft 1.7.10 ships no JNA core jar (only
+// jna-platform, which has none of com.sun.jna.Native), so compat.JnaWin32 uses a JNA bundled here. Copied in unchanged and NOT relocated: JNA's native
+// part (jnidispatch) is bound to the class name com.sun.jna.Native. Signatures, module-info and the multi-release tree are left out (stripMultiRelease
+// also removes META-INF/versions). If another mod already provides JNA the first one on the classpath wins, which is fine: nothing here depends on the version.
+configurations {
+    bundledJna
+    compileOnly.extendsFrom bundledJna
+}
+dependencies {
+    bundledJna 'net.java.dev.jna:jna:5.14.0'
+}
+tasks.named('jar') {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from({ configurations.bundledJna.collect { zipTree(it) } }) {
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'META-INF/versions/**', 'module-info.class'
+    }
+}

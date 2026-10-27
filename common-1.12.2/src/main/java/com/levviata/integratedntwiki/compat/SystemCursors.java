@@ -37,10 +37,32 @@ final class SystemCursors {
 
     private static final int DIB_RGB_COLORS = 0, DI_NORMAL = 3, SM_CXCURSOR = 13, SM_CYCURSOR = 14;
 
+    /**
+     * The nine user32 / gdi32 calls, with pointers and handles as {@code long} (64-bit Windows). Two implementations: {@code java.lang.foreign}
+     * by reflection (below, Java 22+), and JNA ({@code JnaWin32}, only in the 1.7.10 jar, which bundles JNA because a Java 8 game has neither).
+     */
+    interface Calls {
+        long loadCursor(long hInstance, long name) throws Throwable;
+        int getIconInfo(long hIcon, long info) throws Throwable;
+        long getDC(long hwnd) throws Throwable;
+        int releaseDC(long hwnd, long hdc) throws Throwable;
+        long createCompatibleDC(long hdc) throws Throwable;
+        int deleteDC(long hdc) throws Throwable;
+        long createDIBSection(long hdc, long bmi, int usage, long bitsOut, long section, int offset) throws Throwable;
+        long selectObject(long hdc, long object) throws Throwable;
+        int deleteObject(long object) throws Throwable;
+        int drawIconEx(long hdc, int x, int y, long hIcon, int w, int h, int step, long brush, int flags) throws Throwable;
+        int getSystemMetrics(int index) throws Throwable;
+    }
+
     private static boolean tried, ok;
+    private static String reason = "not tried";
     private static sun.misc.Unsafe unsafe;
-    private static MethodHandle loadCursor, getIconInfo, getDC, releaseDC, createCompatibleDC, deleteDC, createDIBSection, selectObject, deleteObject,
-            drawIconEx, getSystemMetrics;
+    private static Calls calls;
+
+    /** Why {@link #pixels} answers null, for the log: empty while it works. */
+    static synchronized String reason() { return ok ? lastError : reason; }
+    private static String lastError = "";
 
     /** The Windows IDC_* id for a GLFW standard cursor shape, or 0 when there is none (the arrow is the window's own default). */
     static int idcFor(int glfwShape) {
@@ -68,6 +90,7 @@ final class SystemCursors {
         try {
             return render(idc);
         } catch (Throwable t) {
+            lastError = "rendering the cursor failed: " + t;
             return null;
         }
     }
@@ -76,27 +99,44 @@ final class SystemCursors {
         if (!tried) {
             tried = true;
             try {
-                if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win") && System.getProperty("os.arch", "").contains("64")) {
-                    init();
-                    ok = true;
+                if (!System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win") || !System.getProperty("os.arch", "").contains("64")) {
+                    reason = "not 64-bit Windows";
+                } else {
+                    Field f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+                    f.setAccessible(true);
+                    unsafe = (sun.misc.Unsafe) f.get(null);
+                    String why = "";
+                    try {
+                        calls = new Foreign();
+                    } catch (Throwable t) {
+                        why = "no java.lang.foreign (" + t + ")";
+                    }
+                    if (calls == null) {
+                        try {
+                            calls = (Calls) Class.forName("com.levviata.integratedntwiki.compat.JnaWin32").getDeclaredConstructor().newInstance();
+                        } catch (Throwable t) {
+                            reason = why + "; no JNA either (" + t + ")";
+                        }
+                    }
+                    ok = calls != null;
                 }
             } catch (Throwable t) {
-                ok = false;
+                reason = t.toString();
             }
         }
         return ok;
     }
 
     private static Image render(int idc) throws Throwable {
-        long hCursor = (long) loadCursor.invoke(0L, (long) idc);
+        long hCursor = calls.loadCursor(0L, (long) idc);
         if (hCursor == 0L) return null;
-        int w = (int) getSystemMetrics.invoke(SM_CXCURSOR), h = (int) getSystemMetrics.invoke(SM_CYCURSOR);
+        int w = calls.getSystemMetrics(SM_CXCURSOR), h = calls.getSystemMetrics(SM_CYCURSOR);
         if (w <= 0 || h <= 0 || w > 256 || h > 256) w = h = 32;
         long info = unsafe.allocateMemory(32), bmi = unsafe.allocateMemory(48), bitsOut = unsafe.allocateMemory(8);
         long screen = 0L, memDc = 0L, dib = 0L, maskBmp = 0L, colorBmp = 0L;
         try {
             unsafe.setMemory(info, 32, (byte) 0);
-            if ((int) getIconInfo.invoke(hCursor, info) == 0) return null;
+            if (calls.getIconInfo(hCursor, info) == 0) return null;
             int hotX = unsafe.getInt(info + 4), hotY = unsafe.getInt(info + 8); // ICONINFO (x64): fIcon 0, xHotspot 4, yHotspot 8, hbmMask 16, hbmColor 24
             maskBmp = unsafe.getLong(info + 16);
             colorBmp = unsafe.getLong(info + 24);
@@ -106,18 +146,18 @@ final class SystemCursors {
             unsafe.putInt(bmi + 8, -h);
             unsafe.putShort(bmi + 12, (short) 1);
             unsafe.putShort(bmi + 14, (short) 32);
-            screen = (long) getDC.invoke(0L);
-            memDc = (long) createCompatibleDC.invoke(screen);
+            screen = calls.getDC(0L);
+            memDc = calls.createCompatibleDC(screen);
             unsafe.putLong(bitsOut, 0L);
-            dib = (long) createDIBSection.invoke(memDc, bmi, DIB_RGB_COLORS, bitsOut, 0L, 0);
+            dib = calls.createDIBSection(memDc, bmi, DIB_RGB_COLORS, bitsOut, 0L, 0);
             long bits = unsafe.getLong(bitsOut);
             if (memDc == 0L || dib == 0L || bits == 0L) return null;
-            selectObject.invoke(memDc, dib);
+            calls.selectObject(memDc, dib);
             int n = w * h;
             int[] onBlack = new int[n], onWhite = new int[n];
             for (int pass = 0; pass < 2; pass++) {
                 for (int i = 0; i < n; i++) unsafe.putInt(bits + 4L * i, pass == 0 ? 0 : 0x00FFFFFF);
-                if ((int) drawIconEx.invoke(memDc, 0, 0, hCursor, w, h, 0, 0L, DI_NORMAL) == 0) return null;
+                if (calls.drawIconEx(memDc, 0, 0, hCursor, w, h, 0, 0L, DI_NORMAL) == 0) return null;
                 int[] target = pass == 0 ? onBlack : onWhite;
                 for (int i = 0; i < n; i++) target[i] = unsafe.getInt(bits + 4L * i);
             }
@@ -125,11 +165,11 @@ final class SystemCursors {
             for (int i = 0; i < n; i++) argb[i] = combine(onBlack[i], onWhite[i]);
             return new Image(w, h, argb, Math.max(0, Math.min(w - 1, hotX)), Math.max(0, Math.min(h - 1, hotY)));
         } finally {
-            if (dib != 0L) deleteObject.invoke(dib);
-            if (memDc != 0L) deleteDC.invoke(memDc);
-            if (screen != 0L) releaseDC.invoke(0L, screen);
-            if (maskBmp != 0L) deleteObject.invoke(maskBmp); // GetIconInfo hands out copies the caller must free
-            if (colorBmp != 0L) deleteObject.invoke(colorBmp);
+            if (dib != 0L) calls.deleteObject(dib);
+            if (memDc != 0L) calls.deleteDC(memDc);
+            if (screen != 0L) calls.releaseDC(0L, screen);
+            if (maskBmp != 0L) calls.deleteObject(maskBmp); // GetIconInfo hands out copies the caller must free
+            if (colorBmp != 0L) calls.deleteObject(colorBmp);
             unsafe.freeMemory(info);
             unsafe.freeMemory(bmi);
             unsafe.freeMemory(bitsOut);
@@ -155,45 +195,64 @@ final class SystemCursors {
         return into;
     }
 
-    private static void init() throws Throwable {
-        Field f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
-        f.setAccessible(true);
-        unsafe = (sun.misc.Unsafe) f.get(null);
-        Class<?> linkerC = Class.forName("java.lang.foreign.Linker");
-        Class<?> arenaC = Class.forName("java.lang.foreign.Arena");
-        Class<?> lookupC = Class.forName("java.lang.foreign.SymbolLookup");
-        Class<?> layoutC = Class.forName("java.lang.foreign.MemoryLayout");
-        Class<?> valueC = Class.forName("java.lang.foreign.ValueLayout");
-        Class<?> descC = Class.forName("java.lang.foreign.FunctionDescriptor");
-        Class<?> segC = Class.forName("java.lang.foreign.MemorySegment");
-        Class<?> optC = Class.forName("java.lang.foreign.Linker$Option");
-        Object linker = linkerC.getMethod("nativeLinker").invoke(null);
-        Object global = arenaC.getMethod("global").invoke(null);
-        Object user32 = lookupC.getMethod("libraryLookup", String.class, arenaC).invoke(null, "user32", global);
-        Object gdi32 = lookupC.getMethod("libraryLookup", String.class, arenaC).invoke(null, "gdi32", global);
-        Object I = valueC.getField("JAVA_INT").get(null), J = valueC.getField("JAVA_LONG").get(null);
-        Object none = Array.newInstance(optC, 0);
-        // pointers and handles are passed as long (64-bit Windows), so no foreign memory types are needed
-        loadCursor = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "LoadCursorW", J, J, J);
-        getIconInfo = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "GetIconInfo", I, J, J);
-        getDC = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "GetDC", J, J);
-        releaseDC = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "ReleaseDC", I, J, J);
-        drawIconEx = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "DrawIconEx", I, J, I, I, J, I, I, J, I);
-        getSystemMetrics = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "GetSystemMetrics", I, I);
-        createCompatibleDC = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, gdi32, "CreateCompatibleDC", J, J);
-        deleteDC = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, gdi32, "DeleteDC", I, J);
-        createDIBSection = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, gdi32, "CreateDIBSection", J, J, J, I, J, J, I);
-        selectObject = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, gdi32, "SelectObject", J, J, J);
-        deleteObject = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, gdi32, "DeleteObject", I, J);
-    }
+    /** The calls through {@code java.lang.foreign}, by reflection (no foreign symbol in the bytecode: Java 8 / 17 just fail to build it). */
+    private static final class Foreign implements Calls {
+        private final MethodHandle loadCursor, getIconInfo, getDC, releaseDC, createCompatibleDC, deleteDC, createDIBSection, selectObject, deleteObject,
+                drawIconEx, getSystemMetrics;
 
-    /** A downcall handle for {@code name} in {@code library}; {@code layouts[0]} is the return layout, the rest the parameters. */
-    private static MethodHandle handle(Class<?> linkerC, Class<?> lookupC, Class<?> layoutC, Class<?> descC, Class<?> segC, Object none, Object linker,
-                                       Object library, String name, Object... layouts) throws Throwable {
-        Object symbol = ((Optional<?>) lookupC.getMethod("find", String.class).invoke(library, name)).orElseThrow();
-        Object params = Array.newInstance(layoutC, layouts.length - 1);
-        for (int i = 1; i < layouts.length; i++) Array.set(params, i - 1, layouts[i]);
-        Object descriptor = descC.getMethod("of", layoutC, params.getClass()).invoke(null, layouts[0], params);
-        return (MethodHandle) linkerC.getMethod("downcallHandle", segC, descC, none.getClass()).invoke(linker, symbol, descriptor, none);
+        Foreign() throws Throwable {
+            Class<?> linkerC = Class.forName("java.lang.foreign.Linker");
+            Class<?> arenaC = Class.forName("java.lang.foreign.Arena");
+            Class<?> lookupC = Class.forName("java.lang.foreign.SymbolLookup");
+            Class<?> layoutC = Class.forName("java.lang.foreign.MemoryLayout");
+            Class<?> valueC = Class.forName("java.lang.foreign.ValueLayout");
+            Class<?> descC = Class.forName("java.lang.foreign.FunctionDescriptor");
+            Class<?> segC = Class.forName("java.lang.foreign.MemorySegment");
+            Class<?> optC = Class.forName("java.lang.foreign.Linker$Option");
+            Object linker = linkerC.getMethod("nativeLinker").invoke(null);
+            Object global = arenaC.getMethod("global").invoke(null);
+            Object user32 = lookupC.getMethod("libraryLookup", String.class, arenaC).invoke(null, "user32", global);
+            Object gdi32 = lookupC.getMethod("libraryLookup", String.class, arenaC).invoke(null, "gdi32", global);
+            Object I = valueC.getField("JAVA_INT").get(null), J = valueC.getField("JAVA_LONG").get(null);
+            Object none = Array.newInstance(optC, 0);
+            // pointers and handles are passed as long (64-bit Windows), so no foreign memory types are needed
+            loadCursor = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "LoadCursorW", J, J, J);
+            getIconInfo = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "GetIconInfo", I, J, J);
+            getDC = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "GetDC", J, J);
+            releaseDC = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "ReleaseDC", I, J, J);
+            drawIconEx = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "DrawIconEx", I, J, I, I, J, I, I, J, I);
+            getSystemMetrics = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "GetSystemMetrics", I, I);
+            createCompatibleDC = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, gdi32, "CreateCompatibleDC", J, J);
+            deleteDC = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, gdi32, "DeleteDC", I, J);
+            createDIBSection = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, gdi32, "CreateDIBSection", J, J, J, I, J, J, I);
+            selectObject = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, gdi32, "SelectObject", J, J, J);
+            deleteObject = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, gdi32, "DeleteObject", I, J);
+        }
+
+        @Override public long loadCursor(long hInstance, long name) throws Throwable { return (long) loadCursor.invoke(hInstance, name); }
+        @Override public int getIconInfo(long hIcon, long info) throws Throwable { return (int) getIconInfo.invoke(hIcon, info); }
+        @Override public long getDC(long hwnd) throws Throwable { return (long) getDC.invoke(hwnd); }
+        @Override public int releaseDC(long hwnd, long hdc) throws Throwable { return (int) releaseDC.invoke(hwnd, hdc); }
+        @Override public long createCompatibleDC(long hdc) throws Throwable { return (long) createCompatibleDC.invoke(hdc); }
+        @Override public int deleteDC(long hdc) throws Throwable { return (int) deleteDC.invoke(hdc); }
+        @Override public long createDIBSection(long hdc, long bmi, int usage, long bitsOut, long section, int offset) throws Throwable {
+            return (long) createDIBSection.invoke(hdc, bmi, usage, bitsOut, section, offset);
+        }
+        @Override public long selectObject(long hdc, long object) throws Throwable { return (long) selectObject.invoke(hdc, object); }
+        @Override public int deleteObject(long object) throws Throwable { return (int) deleteObject.invoke(object); }
+        @Override public int drawIconEx(long hdc, int x, int y, long hIcon, int w, int h, int step, long brush, int flags) throws Throwable {
+            return (int) drawIconEx.invoke(hdc, x, y, hIcon, w, h, step, brush, flags);
+        }
+        @Override public int getSystemMetrics(int index) throws Throwable { return (int) getSystemMetrics.invoke(index); }
+
+        /** A downcall handle for {@code name} in {@code library}; {@code layouts[0]} is the return layout, the rest the parameters. */
+        private static MethodHandle handle(Class<?> linkerC, Class<?> lookupC, Class<?> layoutC, Class<?> descC, Class<?> segC, Object none, Object linker,
+                                           Object library, String name, Object... layouts) throws Throwable {
+            Object symbol = ((Optional<?>) lookupC.getMethod("find", String.class).invoke(library, name)).orElseThrow();
+            Object params = Array.newInstance(layoutC, layouts.length - 1);
+            for (int i = 1; i < layouts.length; i++) Array.set(params, i - 1, layouts[i]);
+            Object descriptor = descC.getMethod("of", layoutC, params.getClass()).invoke(null, layouts[0], params);
+            return (MethodHandle) linkerC.getMethod("downcallHandle", segC, descC, none.getClass()).invoke(linker, symbol, descriptor, none);
+        }
     }
 }

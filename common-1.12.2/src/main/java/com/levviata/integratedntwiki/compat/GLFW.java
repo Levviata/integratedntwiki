@@ -196,6 +196,7 @@ public class GLFW {
     private static boolean cursorHidden;
 
     private static final Map<Integer, Long> STANDARD = new HashMap<>();
+    private static boolean loggedFallback;
 
     /**
      * Windows: the user's own cursors (their theme or pointer pack). Elsewhere LWJGL 2 cannot ask the OS for its cursor shapes, so the standard ones are drawn here (outlined, 32x32) and handed to
@@ -221,6 +222,11 @@ public class GLFW {
             // not supported here, or the window system refused the size: the drawn one below
         }
         if (handle == 0L) {
+            if (!loggedFallback && SystemCursors.idcFor(shape) != 0) {
+                loggedFallback = true;
+                String why = SystemCursors.reason();
+                if (!why.isEmpty()) com.levviata.integratedntwiki.WikiLog.info("Using drawn cursors instead of the system ones: {}", why);
+            }
             try {
                 handle = drawStandardCursor(shape);
             } catch (Throwable ignored) {
