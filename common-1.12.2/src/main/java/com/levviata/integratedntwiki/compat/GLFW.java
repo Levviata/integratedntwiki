@@ -215,7 +215,7 @@ public class GLFW {
         return handle;
     }
 
-    private static long drawStandardCursor(int shape) {
+    private static long drawStandardCursor(int shape) throws Exception {
         final int size = 32;
         java.awt.geom.Path2D.Float p = new java.awt.geom.Path2D.Float();
         int hx = 16, hy = 16;
