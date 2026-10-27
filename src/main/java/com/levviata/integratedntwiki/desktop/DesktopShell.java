@@ -374,6 +374,7 @@ public final class DesktopShell {
     }
 
     private static void drainInbox() {
+        MCEF.drainRenderTasks(); // what Chromium's threads queued for the render thread (title, address, loading state), without waiting for the game's next frame
         Runnable task;
         while ((task = inbox.poll()) != null) {
             try { task.run(); } catch (RuntimeException e) { WikiLog.error("Desktop shell task failed", e); }
@@ -398,8 +399,13 @@ public final class DesktopShell {
         if (!com.levviata.integratedntwiki.shell.PumpBoost.wanted(ms, shown, focused, minimized)) return;
         boost.run(ms, System.nanoTime(), System::nanoTime, () -> {
             drainInbox();
-            if (!shown || window == null || !MCEF.isInitialized()) return false;
+            MCEF.drainRenderTasks(); // what Chromium's callbacks queued for the game's thread (title, address, loading state) ...
+            DesktopShellWindow bw = window;
+            if (!shown || bw == null || !MCEF.isInitialized()) return false;
+            BrowserSession bs = BrowserSession.get();
+            syncBrowser(bw, bs); // ... and the window's size and focus, which otherwise wait for the game's next (slow, in the background) frame
             DesktopPump.frame();
+            republish(bw, bs);
             return true;
         }, ns -> {
             try {
@@ -433,21 +439,7 @@ public final class DesktopShell {
             MCEFDownloadListener d = MCEFDownloadListener.INSTANCE;
             message = Component.translatable("integratedntwiki.chromium.downloading", String.valueOf(d.getTask()), Math.round(d.getProgress() * 100)).getString();
         } else if (MCEF.initialize()) {
-            session.ensureHandlers();
-            int pw = w.contentPixelsW(), ph = w.contentPixelsH();
-            session.ensureFirstTab(pw, ph);
-            session.openPending(pw, ph);
-            BrowserTab tab = session.active();
-            if (tab != null) {
-                tab.resizeIfNeeded(pw, ph);
-                MCEFBrowser b = tab.browser();
-                if (sinkOn != b) {
-                    detachSink();
-                    b.setFrameSink(w.sink()); // invalidates: the new page is painted in full
-                    sinkOn = b;
-                }
-                b.setFocus(w.pageKeyboard());
-            }
+            syncBrowser(w, session);
             DesktopPump.frame();
             boostPump();
             pollPageMenu(session, w);
@@ -463,6 +455,30 @@ public final class DesktopShell {
         if (controls.isUnbound()) w.setControlsKey(-1, 0);
         else w.setControlsKey(keyCode(controls), WikiKeys.modifierMask(controls));
         w.publish(snapshot(session, message));
+    }
+
+    /** Keeps the browser in step with the window: first tab, size, which browser feeds the window, keyboard focus. Render thread, Chromium running. */
+    private static void syncBrowser(DesktopShellWindow w, BrowserSession session) {
+            session.ensureHandlers();
+            int pw = w.contentPixelsW(), ph = w.contentPixelsH();
+            session.ensureFirstTab(pw, ph);
+            session.openPending(pw, ph);
+            BrowserTab tab = session.active();
+            if (tab != null) {
+                tab.resizeIfNeeded(pw, ph);
+                MCEFBrowser b = tab.browser();
+                if (sinkOn != b) {
+                    detachSink();
+                    b.setFrameSink(w.sink()); // invalidates: the new page is painted in full
+                    sinkOn = b;
+                }
+                b.setFocus(w.pageKeyboard());
+            }
+    }
+
+    /** Pushes the tabs, title, address and loading state to the window now (it ignores a snapshot equal to the last one). */
+    private static void republish(DesktopShellWindow w, BrowserSession session) {
+        w.publish(snapshot(session, System.currentTimeMillis() < statusUntil ? status : ""));
     }
 
     private static int toggleKeyCode() {
