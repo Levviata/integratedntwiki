@@ -117,6 +117,14 @@ public final class WikiConfig {
                             "Clicking Minecraft does not hide it. Needs Minecraft in windowed or borderless mode (an exclusive fullscreen game draws over every window).")
                     .define("desktopWindowOnTop", true);
 
+    public static final ModConfigSpec.IntValue DESKTOP_PUMP_BOOST_MS =
+            BUILDER.comment(
+                            "Keeps the desktop browser window smooth while Minecraft is not the active window or is minimized.",
+                            "Minecraft slows itself down then (to a few frames per second) and the browser can only move when the game does, so the",
+                            "window turned choppy. This is how many milliseconds of each game frame are spent keeping the browser moving instead.",
+                            "0 turns it off (the window then follows the game's slowed-down rate). Does nothing while Minecraft is the active window.")
+                    .defineInRange("desktopPumpBoostMs", 90, 0, 500);
+
     public static final ModConfigSpec.BooleanValue GLOBAL_HOTKEY =
             BUILDER.comment(
                             "Windows only: F9 (the key bound to 'Open browser window') also works while Minecraft is not the active window.",

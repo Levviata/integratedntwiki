@@ -365,6 +365,45 @@ public final class DesktopShell {
         w.setShellUnit(unit);
     }
 
+    private static void drainInbox() {
+        Runnable task;
+        while ((task = inbox.poll()) != null) {
+            try { task.run(); } catch (RuntimeException e) { WikiLog.error("Desktop shell task failed", e); }
+        }
+    }
+
+    private static final com.levviata.integratedntwiki.shell.PumpBoost boost = new com.levviata.integratedntwiki.shell.PumpBoost();
+
+    /**
+     * While the game window is unfocused or minimized Minecraft slows its loop down (a few frames a second), and Chromium only advances
+     * when that loop pumps it, so the desktop window turned choppy. This keeps pumping (and answering the window's input) for a few
+     * milliseconds each frame instead of letting the frame limiter sleep. Still the render thread, so Chromium's threading is untouched.
+     * Config {@code desktopPumpBoostMs}; 0 turns it off.
+     */
+    private static void boostPump() {
+        int ms = WikiConfig.DESKTOP_PUMP_BOOST_MS.get();
+        if (ms <= 0) return;
+        long handle = org.lwjgl.glfw.GLFW.glfwGetCurrentContext();
+        if (handle == 0L) return;
+        boolean focused = org.lwjgl.glfw.GLFW.glfwGetWindowAttrib(handle, org.lwjgl.glfw.GLFW.GLFW_FOCUSED) != 0;
+        boolean minimized = org.lwjgl.glfw.GLFW.glfwGetWindowAttrib(handle, org.lwjgl.glfw.GLFW.GLFW_ICONIFIED) != 0;
+        if (!com.levviata.integratedntwiki.shell.PumpBoost.wanted(ms, shown, focused, minimized)) return;
+        boost.run(ms, System.nanoTime(), System::nanoTime, () -> {
+            drainInbox();
+            if (!shown || window == null || !MCEF.isInitialized()) return false;
+            DesktopPump.frame();
+            return true;
+        }, ns -> {
+            try {
+                Thread.sleep(ns / 1_000_000L, (int) (ns % 1_000_000L));
+                return true;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+        });
+    }
+
     /** Called from the client tick and every frame. */
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
@@ -373,10 +412,7 @@ public final class DesktopShell {
         hotkey(mc);
         com.levviata.integratedntwiki.mcef.MCEF.warmTick(); // Chromium starts now (after the prewarm), not at the first key press
         if (shown && com.levviata.integratedntwiki.shell.FrameProbe.ON) com.levviata.integratedntwiki.shell.FrameProbe.queue(inbox.size());
-        Runnable task;
-        while ((task = inbox.poll()) != null) {
-            try { task.run(); } catch (RuntimeException e) { WikiLog.error("Desktop shell task failed", e); }
-        }
+        drainInbox();
         DesktopShellWindow w = window;
         if (w != null) followSharedShellUnit(w); // the size may have changed in the game's shell (Ctrl+scroll, config) or with the GUI scale
         if (!shown || w == null) return;
@@ -404,6 +440,7 @@ public final class DesktopShell {
                 b.setFocus(w.pageKeyboard());
             }
             DesktopPump.frame();
+            boostPump();
             pollPageMenu(session, w);
         }
         String notice = BrowserSession.get().takeNotice(); // the outcome of a marker navigation (restored approximately, page failed ...)
