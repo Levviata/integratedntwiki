@@ -35,12 +35,13 @@ public final class BrowserSession {
         return instance;
     }
 
-    private final List<BrowserTab> tabs = new ArrayList<>();
+    // Concurrent: with the opt-in threaded Chromium loop the page callbacks look tabs up from Chromium's thread while the render thread edits them.
+    private final List<BrowserTab> tabs = new java.util.concurrent.CopyOnWriteArrayList<>();
     /** A link Chromium wants in a new tab; {@code activate} for Ctrl+Shift+click (open and switch to it). */
     private record Pending(String url, boolean activate) {}
 
     private static final int MAX_CLOSED = 10;
-    private final Deque<Pending> pending = new ArrayDeque<>();
+    private final Deque<Pending> pending = new java.util.concurrent.ConcurrentLinkedDeque<>();
     /** Addresses of closed tabs, most recent first (Ctrl+Shift+T reopens them). */
     private static final Deque<String> closed = new ArrayDeque<>();
     private int active;
@@ -264,10 +265,10 @@ public final class BrowserSession {
         if (tabs.size() + pending.size() >= maxTabs()) return false;
         // Ctrl+click and middle-click open a background tab; Ctrl+Shift+click opens it and switches to it. Chromium's
         // callback does not say which, but the keys are still down while it runs inside the click.
-        long window = GLFW.glfwGetCurrentContext();
-        boolean ctrl = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS;
-        boolean shift = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
-        pending.add(new Pending(url, ctrl && shift));
+        // The window library's key state belongs to the render thread. From Chromium's own thread (threaded loop) the state the render
+        // thread last saw is used: it is sampled every frame, and the click that caused this is a few milliseconds old at most.
+        if (MCEF.isRenderThread()) sampleModifiers();
+        pending.add(new Pending(url, ctrlDown && shiftDown));
         return true;
     }
 
@@ -502,24 +503,40 @@ public final class BrowserSession {
         return null;
     }
 
+    private volatile boolean ctrlDown, shiftDown;
+
+    /** Render thread: remembers whether Ctrl and Shift are held (for {@link #queueTab} when Chromium calls from another thread). */
+    private void sampleModifiers() {
+        long window = GLFW.glfwGetCurrentContext();
+        if (window == 0L) return;
+        ctrlDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS;
+        shiftDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+    }
+
     /** Registers the load/title/address handlers once per Chromium client. Call each frame after MCEF initialised. */
     public void ensureHandlers() {
+        if (MCEF.isRenderThread()) sampleModifiers();
         MCEFClient client = MCEF.getClient();
         if (handlersOn == client) return;
         handlersOn = client;
         client.addLoadHandler(new CefLoadHandlerAdapter() {
             @Override
             public void onLoadingStateChange(CefBrowser browser, boolean isLoading, boolean canGoBack, boolean canGoForward) {
-                BrowserTab tab = tabFor(browser);
-                if (tab != null) tab.setLoadingState(isLoading, canGoBack, canGoForward);
+                MCEF.onRenderThread(() -> {
+                    BrowserTab tab = tabFor(browser);
+                    if (tab != null) tab.setLoadingState(isLoading, canGoBack, canGoForward);
+                });
             }
 
             @Override
             public void onLoadStart(CefBrowser browser, CefFrame frame, org.cef.network.CefRequest.TransitionType transitionType) {
-                BrowserTab tab = tabFor(browser);
-                if (tab == null || !frame.isMain()) return;
-                tab.clearLoadError();
-                markerLoadStarted(tab);
+                final boolean main = frame.isMain();
+                MCEF.onRenderThread(() -> {
+                    BrowserTab tab = tabFor(browser);
+                    if (tab == null || !main) return;
+                    tab.clearLoadError();
+                    markerLoadStarted(tab);
+                });
             }
 
             /**
@@ -529,36 +546,48 @@ public final class BrowserSession {
              */
             @Override
             public void onLoadError(CefBrowser browser, CefFrame frame, CefLoadHandler.ErrorCode errorCode, String errorText, String failedUrl) {
-                BrowserTab tab = tabFor(browser);
-                if (tab == null || !frame.isMain()) return;
-                markerLoadFailed(tab, errorCode, failedUrl);
-                if (errorCode == CefLoadHandler.ErrorCode.ERR_ABORTED || errorCode == CefLoadHandler.ErrorCode.ERR_BLOCKED_BY_CLIENT) return;
-                WikiLog.info("Page failed to load: {} ({} {})", failedUrl, errorCode, errorText);
-                tab.setLoadError(String.valueOf(errorCode), failedUrl); // the code name; the shell explains it (LoadErrors)
+                final boolean main = frame.isMain();
+                MCEF.onRenderThread(() -> {
+                    BrowserTab tab = tabFor(browser);
+                    if (tab == null || !main) return;
+                    markerLoadFailed(tab, errorCode, failedUrl);
+                    if (errorCode == CefLoadHandler.ErrorCode.ERR_ABORTED || errorCode == CefLoadHandler.ErrorCode.ERR_BLOCKED_BY_CLIENT) return;
+                    WikiLog.info("Page failed to load: {} ({} {})", failedUrl, errorCode, errorText);
+                    tab.setLoadError(String.valueOf(errorCode), failedUrl); // the code name; the shell explains it (LoadErrors)
+                });
             }
 
             @Override
             public void onLoadEnd(CefBrowser browser, CefFrame frame, int httpStatusCode) {
-                BrowserTab tab = tabFor(browser);
-                if (tab == null || !frame.isMain()) return;
-                tab.reapplyZoom(); // a new page may have brought another tab's zoom for the same site
-                // Phase 8.5: remember what is right-clicked (for "Add marker here"), and go to the saved place if a marker sent us here
-                frame.executeJavaScript(MarkerScripts.CONTEXT_HOOK, frame.getURL(), 0);
-                markerLoadFinished(tab, httpStatusCode);
-                // No icon lookup here: the tab icon is the wiki's bundled one (see Favicons), so the page's HTML is not read per load.
+                final boolean main = frame.isMain();
+                final String frameUrl = frame.getURL();
+                MCEF.onRenderThread(() -> {
+                    BrowserTab tab = tabFor(browser);
+                    if (tab == null || !main) return;
+                    tab.reapplyZoom(); // a new page may have brought another tab's zoom for the same site
+                    // Phase 8.5: remember what is right-clicked (for "Add marker here"), and go to the saved place if a marker sent us here
+                    frame.executeJavaScript(MarkerScripts.CONTEXT_HOOK, frameUrl, 0);
+                    markerLoadFinished(tab, httpStatusCode);
+                    // No icon lookup here: the tab icon is the wiki's bundled one (see Favicons), so the page's HTML is not read per load.
+                });
             }
         });
         client.addDisplayHandler(new CefDisplayHandlerAdapter() {
             @Override
             public void onTitleChange(CefBrowser browser, String title) {
-                BrowserTab tab = tabFor(browser);
-                if (tab != null) tab.setTitle(title);
+                MCEF.onRenderThread(() -> {
+                    BrowserTab tab = tabFor(browser);
+                    if (tab != null) tab.setTitle(title);
+                });
             }
 
             @Override
             public void onAddressChange(CefBrowser browser, CefFrame frame, String url) {
-                BrowserTab tab = tabFor(browser);
-                if (tab != null && frame.isMain()) tab.setUrl(url);
+                final boolean main = frame.isMain();
+                MCEF.onRenderThread(() -> {
+                    BrowserTab tab = tabFor(browser);
+                    if (tab != null && main) tab.setUrl(url);
+                });
             }
         });
         WikiBrowserSecurity.setNewTabHandler((source, url) -> {

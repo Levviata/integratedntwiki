@@ -36,7 +36,12 @@ It comes "AS IS" with no warranty. The MCEF code in `src/main/java/com/levviata/
 
 | Date | Files | What and why | Tested |
 |------|-------|--------------|--------|
-| 2026-10-27 | none | No JCEF source has been changed. See "Frame rate" and "Threading" for what was considered. | n/a |
+| 2026-10-27 | none in `java-cef/` (the submodule is untouched, its Java is compiled as is) | The native additions are patches applied at build time, kept in the MCEF repository: `src/main/java/com/levviata/integratedntwiki/mcef/jcef-patches/` (README there). Java side: `mcef/NativeExt.java`. | Built and run on Linux x86-64 only; see that README's table |
+
+Summary of the three patches (details, license and build steps in `jcef-patches/README.md`): `native/mcef_ext.cpp` (build id + per-browser
+`SetWindowlessFrameRate`), `native/context.cpp` (opt-in CEF multi-threaded message loop for off-screen browsers, chosen by the Java system
+property `mcef.multiThreadedMessageLoop`), and a build-only CMake fix. They need MCEF's own `libjcef`: the mod downloads it from the release
+`natives-mcef1-eaeb3d4` of `Levviata/MCEF-26.2` (config `nativesSource`); with the upstream natives everything below degrades to the old behaviour.
 
 ## Findings that decided this (from a real run, `latest.log` with `-Dintegratedntwiki.probe=true`, GTX 1650, 144 Hz)
 
@@ -48,30 +53,28 @@ It comes "AS IS" with no warranty. The MCEF code in `src/main/java/com/levviata/
   35 seconds and another of 11 seconds (probably the game window being dragged, resized or minimized; not confirmed).
 - Desktop window: its input queue (`queue depth`) reached 98 events while the game loop was slow. That is the choppiness.
 
-## Frame rate (the 30 fps cap): NOT changed, needs a native rebuild
+## Frame rate (the 30 fps cap): implemented in MCEF's libjcef
 
-`windowless_frame_rate` lives in `CefBrowserSettings`, not in `CefSettings`. `grep -ri windowless_frame_rate java-cef` finds nothing, so
-the pinned JCEF never sets it. In `native/CefBrowser_N.cpp` (about line 1007) the browser is created with a default
-`CefBrowserSettings settings;`, so Chromium uses 30. `CefBrowserHost::SetWindowlessFrameRate` is not exposed to Java either.
+`windowless_frame_rate` is a `CefBrowserSettings`/`CefBrowserHost` property, not a `CefSettings` one, and the pinned JCEF never sets it, so
+Chromium paints off-screen pages at 30 fps (measured: 30.0 paints per second whenever the host pumps at 60 Hz or more). The patch exports
+`NativeExt.setWindowlessFrameRate(browser, fps)` (1 to 60: CEF's own maximum, so the 144 Hz display cannot be matched this way). Config:
+`browserFpsMinecraft` (default 30: every in-game frame costs the render thread about 7 ms of pixel copying, so 60 would cost the game a lot),
+`browserFpsDesktop` (default 60: the desktop window's copy costs about 0.1 to 0.8 ms). It limits frame production only; the pump, input and
+JavaScript are not limited. Measured on Linux: requests of 10, 15, 24, 45, 60 gave 10.0, 15.0, 24.0, 44.9, 60.0 paints per second with the
+host pumping at 250 Hz. Needs MCEF's libjcef; the upstream one ignores the request (the log says which runtime is loaded).
+Beyond 60 would need `external_begin_frame_enabled` and `SendExternalBeginFrame` driven from the display's refresh: not done.
 
-A design that would work (not written, because natives cannot be built or tested in the environment this was written in):
+## Threading: opt-in threaded loop (config `threadedChromiumLoop`, default off, Windows only)
 
-1. `java/org/cef/CefSettings.java`: add `public int windowless_frame_rate = 0;`.
-2. `native/context.cpp`: read it with `GetJNIFieldInt` next to `windowless_rendering_enabled` and keep it in a static.
-3. `native/CefBrowser_N.cpp`: after `CefBrowserSettings settings;` set `settings.windowless_frame_rate = <that value>` when it is above 0.
-4. MCEF: a config option (for example `windowlessFrameRate`, 0 = Chromium default, up to 60) copied into the settings before `CefApp` starts.
-5. Rebuild natives for all six platforms from the fork and make `MCEFDownloader` fetch them. Until step 5, steps 1 and 4 alone do nothing.
-
-## Threading: NOT changed
-
-Chromium can only be pumped (`N_DoMessageLoopWork`) from the thread that called `CefInitialize`, which here is the Minecraft render thread.
-A separate pump thread therefore needs Chromium started on that thread too, and every handler callback (load, title, popups, downloads, the
-context menu, `onPaint`) then arrives on it instead of the render thread, while `MCEFRenderer.onPaint` uploads to a GL texture. That is a
-rewrite of the callback plumbing that could not be built or run where it was written. What was done instead is `shell/PumpBoost.java`:
-while the game window is unfocused or minimized and the desktop window is up, the render thread keeps pumping Chromium (and answering the
-window's input queue) every 4 ms for up to `desktopPumpBoostMs` of each game frame, instead of the game's frame limiter sleeping.
-Config `desktopPumpBoostMs` (default 90, 0 = off). It cannot help when the game loop itself is blocked (for example while Windows runs the
-move/resize loop of the game window).
+Chromium can only be pumped from the thread that called `CefInitialize`, so a separate Java pump thread is not possible; the supported
+alternative is CEF's own multi-threaded message loop (`multi_threaded_message_loop`), which the upstream JNI layer only enabled for windowed
+browsers. The patch allows it for off-screen browsers. Callbacks (`onPaint`, handlers) then arrive on a CEF thread, so: `MCEFRenderer.offerFrame`
+keeps the changed rows and `getTexture()` shows them on the render thread, `MCEF.onRenderThread` moves the shell's tab/state updates and the
+cursor calls to the render thread, `MCEFClient` handler lists and the tab list are concurrent, and `queueTab` uses sampled modifier keys instead of
+the window library's key state. **Never run on Windows or in the game.** Linux is excluded (Xlib needs `XInitThreads` first, which the window
+library does not call) and macOS has no such mode. Measured on Linux with the harness: under a 1.5 s host stall every 1.5 s the host-pumped loop
+paints 30 per second with a 1516 ms gap and the threaded loop 60 per second with a 24 ms gap.
+The earlier `shell/PumpBoost` (config `desktopPumpBoostMs`) stays: it is the safe improvement for the host-pumped loop.
 
 ## Other changes made on 2026-10-27 outside java-cef (for context)
 
