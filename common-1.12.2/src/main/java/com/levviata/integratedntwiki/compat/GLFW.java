@@ -15,7 +15,7 @@ import org.lwjgl.opengl.Display;
  * this class (our own package, no namespace squatting).
  * <p>
  * Limits: there is one window, so {@link #glfwGetCurrentContext} is a constant handle; LWJGL 2 cannot ask the OS for its cursor
- * shapes, so {@link #glfwCreateStandardCursor} draws its own (hand, I-beam, crosshair, resize, move, not-allowed; the arrow is the OS one); restoring or focusing the game window is not available (no-ops).
+ * shapes, so {@link #glfwCreateStandardCursor} takes the user's own from Windows ({@link SystemCursors}) and elsewhere draws its own (hand, I-beam, crosshair, resize, move, not-allowed; the arrow is the OS one); restoring or focusing the game window is not available (no-ops).
  */
 public class GLFW {
     /** Not final: {@code org.lwjgl.glfw.GLFW} (the class java-cef's native code looks up by name) extends it. */
@@ -198,7 +198,7 @@ public class GLFW {
     private static final Map<Integer, Long> STANDARD = new HashMap<>();
 
     /**
-     * LWJGL 2 cannot ask the OS for its cursor shapes, so the standard ones are drawn here (outlined, 32x32) and handed to
+     * Windows: the user's own cursors (their theme or pointer pack). Elsewhere LWJGL 2 cannot ask the OS for its cursor shapes, so the standard ones are drawn here (outlined, 32x32) and handed to
      * {@code Mouse.setNativeCursor} like any custom cursor: I-beam, crosshair, hand, the four resize shapes, move, not-allowed.
      * The arrow (and any shape not drawn) is 0: the OS default.
      */
@@ -207,11 +207,29 @@ public class GLFW {
         if (known != null) return known;
         long handle = 0L;
         try {
-            handle = drawStandardCursor(shape);
+            handle = systemCursor(shape); // the user's own pointer scheme, where the OS can tell (Windows)
         } catch (Throwable ignored) {
-            // no drawable cursor (headless AWT, no cursor support): the default arrow stays
+            // not supported here, or the window system refused the size: the drawn one below
+        }
+        if (handle == 0L) {
+            try {
+                handle = drawStandardCursor(shape);
+            } catch (Throwable ignored) {
+                // no drawable cursor (headless AWT, no cursor support): the default arrow stays
+            }
         }
         STANDARD.put(shape, handle);
+        return handle;
+    }
+
+    /** The operating system's current cursor for {@code shape} (see {@link SystemCursors}), or 0 when it cannot be had. */
+    private static long systemCursor(int shape) throws Exception {
+        SystemCursors.Image image = SystemCursors.pixels(shape);
+        if (image == null) return 0L;
+        IntBuffer argb = SystemCursors.bottomUp(image, org.lwjgl.BufferUtils.createIntBuffer(image.width() * image.height()));
+        Cursor cursor = new Cursor(image.width(), image.height(), image.hotX(), image.height() - 1 - image.hotY(), 1, argb, null);
+        long handle = nextCursor++;
+        CURSORS.put(handle, cursor);
         return handle;
     }
 

@@ -1,0 +1,196 @@
+package com.levviata.integratedntwiki.compat;
+
+import java.lang.invoke.MethodHandle;
+import java.lang.reflect.Array;
+import java.lang.reflect.Field;
+import java.nio.IntBuffer;
+import java.util.Optional;
+
+/**
+ * The cursors the user's operating system is actually showing (their theme, a custom pointer pack, the accessibility size), as pixels, so
+ * the game window can show the same ones when Chromium asks for a hand, an I-beam or a resize arrow. LWJGL 2 cannot ask the OS for its
+ * shapes, only accept an image.
+ *
+ * <p>Windows (64-bit) only: {@code LoadCursorW} gives the current scheme's cursor for a standard id, {@code GetIconInfo} its hotspot, and
+ * {@code DrawIconEx} onto a 32-bit bitmap renders it. It is rendered twice, on black and on white, and the alpha channel and colour are
+ * recovered from the two, which is exact for alpha cursors and for the classic one-bit-mask ones; a classic "invert" pixel (text cursors in
+ * the old schemes) has no fixed colour and is drawn opaque black. An animated cursor gives its first frame.
+ *
+ * <p>No JNA or LWJGL needed and nothing the legacy targets lack: the user32 / gdi32 calls go through reflection on {@code java.lang.foreign}
+ * (absent on Java 8 / 17: then {@link #pixels} answers null and the caller draws its own shape), and native memory is read and written with
+ * {@code sun.misc.Unsafe}. Every failure is a null answer, never an exception.
+ */
+final class SystemCursors {
+    private SystemCursors() {}
+
+    /** An ARGB image, top-down, and the hotspot measured from its top-left corner. */
+    static final class Image {
+        final int width, height, hotX, hotY;
+        final int[] argb;
+        Image(int width, int height, int[] argb, int hotX, int hotY) { this.width = width; this.height = height; this.argb = argb; this.hotX = hotX; this.hotY = hotY; }
+        int width() { return width; }
+        int height() { return height; }
+        int[] argb() { return argb; }
+        int hotX() { return hotX; }
+        int hotY() { return hotY; }
+    }
+
+    private static final int DIB_RGB_COLORS = 0, DI_NORMAL = 3, SM_CXCURSOR = 13, SM_CYCURSOR = 14;
+
+    private static boolean tried, ok;
+    private static sun.misc.Unsafe unsafe;
+    private static MethodHandle loadCursor, getIconInfo, getDC, releaseDC, createCompatibleDC, deleteDC, createDIBSection, selectObject, deleteObject,
+            drawIconEx, getSystemMetrics;
+
+    /** The Windows IDC_* id for a GLFW standard cursor shape, or 0 when there is none (the arrow is the window's own default). */
+    static int idcFor(int glfwShape) {
+        switch (glfwShape) {
+            case 0x36002: return 32513; // I-beam
+            case 0x36003: return 32515; // crosshair
+            case 0x36004: return 32649; // hand
+            case 0x36005: return 32644; // size west-east
+            case 0x36006: return 32645; // size north-south
+            case 0x36007: return 32642; // size northwest-southeast
+            case 0x36008: return 32643; // size northeast-southwest
+            case 0x36009: return 32646; // size all
+            case 0x3600A: return 32648; // not allowed
+            default: return 0;
+        }
+    }
+
+    /** The user's current cursor for the GLFW standard shape, or null when this system cannot say (the caller falls back to a drawn one). */
+    static synchronized Image pixels(int glfwShape) {
+        int idc = idcFor(glfwShape);
+        if (idc == 0 || !supported()) return null;
+        try {
+            return render(idc);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static boolean supported() {
+        if (!tried) {
+            tried = true;
+            try {
+                if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("win") && System.getProperty("os.arch", "").contains("64")) {
+                    init();
+                    ok = true;
+                }
+            } catch (Throwable t) {
+                ok = false;
+            }
+        }
+        return ok;
+    }
+
+    private static Image render(int idc) throws Throwable {
+        long hCursor = (long) loadCursor.invoke(0L, (long) idc);
+        if (hCursor == 0L) return null;
+        int w = (int) getSystemMetrics.invoke(SM_CXCURSOR), h = (int) getSystemMetrics.invoke(SM_CYCURSOR);
+        if (w <= 0 || h <= 0 || w > 256 || h > 256) w = h = 32;
+        long info = unsafe.allocateMemory(32), bmi = unsafe.allocateMemory(48), bitsOut = unsafe.allocateMemory(8);
+        long screen = 0L, memDc = 0L, dib = 0L, maskBmp = 0L, colorBmp = 0L;
+        try {
+            unsafe.setMemory(info, 32, (byte) 0);
+            if ((int) getIconInfo.invoke(hCursor, info) == 0) return null;
+            int hotX = unsafe.getInt(info + 4), hotY = unsafe.getInt(info + 8); // ICONINFO (x64): fIcon 0, xHotspot 4, yHotspot 8, hbmMask 16, hbmColor 24
+            maskBmp = unsafe.getLong(info + 16);
+            colorBmp = unsafe.getLong(info + 24);
+            unsafe.setMemory(bmi, 48, (byte) 0); // BITMAPINFOHEADER: top-down (negative height), 32 bits per pixel, uncompressed
+            unsafe.putInt(bmi, 40);
+            unsafe.putInt(bmi + 4, w);
+            unsafe.putInt(bmi + 8, -h);
+            unsafe.putShort(bmi + 12, (short) 1);
+            unsafe.putShort(bmi + 14, (short) 32);
+            screen = (long) getDC.invoke(0L);
+            memDc = (long) createCompatibleDC.invoke(screen);
+            unsafe.putLong(bitsOut, 0L);
+            dib = (long) createDIBSection.invoke(memDc, bmi, DIB_RGB_COLORS, bitsOut, 0L, 0);
+            long bits = unsafe.getLong(bitsOut);
+            if (memDc == 0L || dib == 0L || bits == 0L) return null;
+            selectObject.invoke(memDc, dib);
+            int n = w * h;
+            int[] onBlack = new int[n], onWhite = new int[n];
+            for (int pass = 0; pass < 2; pass++) {
+                for (int i = 0; i < n; i++) unsafe.putInt(bits + 4L * i, pass == 0 ? 0 : 0x00FFFFFF);
+                if ((int) drawIconEx.invoke(memDc, 0, 0, hCursor, w, h, 0, 0L, DI_NORMAL) == 0) return null;
+                int[] target = pass == 0 ? onBlack : onWhite;
+                for (int i = 0; i < n; i++) target[i] = unsafe.getInt(bits + 4L * i);
+            }
+            int[] argb = new int[n];
+            for (int i = 0; i < n; i++) argb[i] = combine(onBlack[i], onWhite[i]);
+            return new Image(w, h, argb, Math.max(0, Math.min(w - 1, hotX)), Math.max(0, Math.min(h - 1, hotY)));
+        } finally {
+            if (dib != 0L) deleteObject.invoke(dib);
+            if (memDc != 0L) deleteDC.invoke(memDc);
+            if (screen != 0L) releaseDC.invoke(0L, screen);
+            if (maskBmp != 0L) deleteObject.invoke(maskBmp); // GetIconInfo hands out copies the caller must free
+            if (colorBmp != 0L) deleteObject.invoke(colorBmp);
+            unsafe.freeMemory(info);
+            unsafe.freeMemory(bmi);
+            unsafe.freeMemory(bitsOut);
+        }
+    }
+
+    /** One pixel from its rendering on black and on white (0xAARRGGBB with the top byte unused). Pure: see {@code combine} in the self-test. */
+    static int combine(int onBlack, int onWhite) {
+        int br = (onBlack >> 16) & 0xFF, bg = (onBlack >> 8) & 0xFF, bb = onBlack & 0xFF;
+        int wr = (onWhite >> 16) & 0xFF, wg = (onWhite >> 8) & 0xFF, wb = onWhite & 0xFF;
+        int diff = ((wr - br) + (wg - bg) + (wb - bb)) / 3; // 255 where nothing was drawn, 0 where the pixel is opaque
+        if (diff < 0) return 0xFF000000; // an invert pixel: white on black, black on white, no colour of its own
+        int alpha = 255 - Math.min(255, diff);
+        if (alpha == 0) return 0;
+        int r = Math.min(255, br * 255 / alpha), g = Math.min(255, bg * 255 / alpha), b = Math.min(255, bb * 255 / alpha);
+        return (alpha << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    /** The pixels as the IntBuffer LWJGL 2 wants for a cursor: bottom-up ARGB. */
+    static IntBuffer bottomUp(Image image, IntBuffer into) {
+        for (int y = image.height() - 1; y >= 0; y--) for (int x = 0; x < image.width(); x++) into.put(image.argb()[y * image.width() + x]);
+        into.flip();
+        return into;
+    }
+
+    private static void init() throws Throwable {
+        Field f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+        f.setAccessible(true);
+        unsafe = (sun.misc.Unsafe) f.get(null);
+        Class<?> linkerC = Class.forName("java.lang.foreign.Linker");
+        Class<?> arenaC = Class.forName("java.lang.foreign.Arena");
+        Class<?> lookupC = Class.forName("java.lang.foreign.SymbolLookup");
+        Class<?> layoutC = Class.forName("java.lang.foreign.MemoryLayout");
+        Class<?> valueC = Class.forName("java.lang.foreign.ValueLayout");
+        Class<?> descC = Class.forName("java.lang.foreign.FunctionDescriptor");
+        Class<?> segC = Class.forName("java.lang.foreign.MemorySegment");
+        Class<?> optC = Class.forName("java.lang.foreign.Linker$Option");
+        Object linker = linkerC.getMethod("nativeLinker").invoke(null);
+        Object global = arenaC.getMethod("global").invoke(null);
+        Object user32 = lookupC.getMethod("libraryLookup", String.class, arenaC).invoke(null, "user32", global);
+        Object gdi32 = lookupC.getMethod("libraryLookup", String.class, arenaC).invoke(null, "gdi32", global);
+        Object I = valueC.getField("JAVA_INT").get(null), J = valueC.getField("JAVA_LONG").get(null);
+        Object none = Array.newInstance(optC, 0);
+        // pointers and handles are passed as long (64-bit Windows), so no foreign memory types are needed
+        loadCursor = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "LoadCursorW", J, J, J);
+        getIconInfo = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "GetIconInfo", I, J, J);
+        getDC = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "GetDC", J, J);
+        releaseDC = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "ReleaseDC", I, J, J);
+        drawIconEx = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "DrawIconEx", I, J, I, I, J, I, I, J, I);
+        getSystemMetrics = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, user32, "GetSystemMetrics", I, I);
+        createCompatibleDC = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, gdi32, "CreateCompatibleDC", J, J);
+        deleteDC = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, gdi32, "DeleteDC", I, J);
+        createDIBSection = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, gdi32, "CreateDIBSection", J, J, J, I, J, J, I);
+        selectObject = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, gdi32, "SelectObject", J, J, J);
+        deleteObject = handle(linkerC, lookupC, layoutC, descC, segC, none, linker, gdi32, "DeleteObject", I, J);
+    }
+
+    /** A downcall handle for {@code name} in {@code library}; {@code layouts[0]} is the return layout, the rest the parameters. */
+    private static MethodHandle handle(Class<?> linkerC, Class<?> lookupC, Class<?> layoutC, Class<?> descC, Class<?> segC, Object none, Object linker,
+                                       Object library, String name, Object... layouts) throws Throwable {
+        Object symbol = ((Optional<?>) lookupC.getMethod("find", String.class).invoke(library, name)).orElseThrow();
+        Object params = Array.newInstance(layoutC, layouts.length - 1);
+        for (int i = 1; i < layouts.length; i++) Array.set(params, i - 1, layouts[i]);
+        Object descriptor = descC.getMethod("of", layoutC, params.getClass()).invoke(null, layouts[0], params);
+        return (MethodHandle) linkerC.getMethod("downcallHandle", segC, descC, none.getClass()).invoke(linker, symbol, descriptor, none);
+    }
+}
