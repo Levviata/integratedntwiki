@@ -28,6 +28,19 @@ import org.lwjgl.glfw.GLFW;
  * Render thread only: java-cef runs its callbacks inside {@link MCEF#pump()}, which the screen calls from render.
  */
 public final class BrowserSession {
+
+    /**
+     * Diagnostic, off unless -Dintegratedntwiki.scrollBench=true: 3 s after a page loads it scrolls itself for 8 s from requestAnimationFrame
+     * (no mouse involved) and logs how often Chromium really ran a frame ("[scrollbench]" in the game log, as a CONSOLE line). This
+     * separates Chromium's own frame rate from how fast input events arrive.
+     */
+    private static final boolean SCROLL_BENCH = Boolean.getBoolean("integratedntwiki.scrollBench");
+    private static final String SCROLL_BENCH_JS = "(function(){if(window.__sb)return;window.__sb=1;setTimeout(function(){var t0=performance.now(),last=t0,n=0,dir=1,gaps=[];"
+            + "function step(t){gaps.push(t-last);last=t;n++;window.scrollBy(0,12*dir);"
+            + "if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2)dir=-1;if(window.scrollY<=0)dir=1;"
+            + "if(t-t0<8000){requestAnimationFrame(step);}else{gaps.sort(function(a,b){return a-b;});"
+            + "console.log('[scrollbench] rAF '+(n*1000/(t-t0)).toFixed(1)+' fps over 8 s; gap p50='+gaps[gaps.length>>1].toFixed(1)+' p95='+gaps[Math.floor(gaps.length*0.95)].toFixed(1)+' ms');window.__sb=0;}}"
+            + "requestAnimationFrame(step);},3000);})();";
     private static BrowserSession instance;
 
     public static BrowserSession get() {
@@ -567,6 +580,7 @@ public final class BrowserSession {
                     tab.reapplyZoom(); // a new page may have brought another tab's zoom for the same site
                     // Phase 8.5: remember what is right-clicked (for "Add marker here"), and go to the saved place if a marker sent us here
                     frame.executeJavaScript(MarkerScripts.CONTEXT_HOOK, frameUrl, 0);
+                    if (SCROLL_BENCH) frame.executeJavaScript(SCROLL_BENCH_JS, frameUrl, 0);
                     markerLoadFinished(tab, httpStatusCode);
                     // No icon lookup here: the tab icon is the wiki's bundled one (see Favicons), so the page's HTML is not read per load.
                 });
