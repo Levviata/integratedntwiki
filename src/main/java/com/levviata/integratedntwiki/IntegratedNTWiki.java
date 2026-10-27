@@ -35,6 +35,15 @@ public class IntegratedNTWiki {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener(WikiKeys::register);
         WikiEvents.register();
+        // Close the desktop window and Chromium when the game starts stopping. They used to be closed only by a JVM shutdown hook, but an open
+        // AWT window keeps the JVM alive, so the hook never ran and the game process (with the pop-out window) stayed up after the game closed.
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.lifecycle.ClientStoppingEvent e) -> {
+            try {
+                com.levviata.integratedntwiki.mcef.MCEF.shutdown();
+            } catch (RuntimeException | Error t) {
+                WikiLog.warn("Closing Chromium at game exit failed: {}", t.toString());
+            }
+        });
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ScreenEvent.Render.Foreground e) -> // 26.x posts Foreground, not Post, for screens
                 com.levviata.integratedntwiki.client.KeyBindTooltips.render(e.getScreen(), e.getGuiGraphics(), e.getMouseX(), e.getMouseY()));
         // Phase 7: the opt-in keyboard simulation of a controller and its overlay (only active while the controllerDiagnostics option is on)
