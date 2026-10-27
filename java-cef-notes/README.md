@@ -41,7 +41,7 @@ It comes "AS IS" with no warranty. The MCEF code in `src/main/java/com/levviata/
 Summary of the four patches (details, license and build steps in `jcef-patches/README.md`): `native/mcef_ext.cpp` (build id + per-browser
 `SetWindowlessFrameRate`), `native/context.cpp` (opt-in CEF multi-threaded message loop for off-screen browsers, chosen by the Java system
 property `mcef.multiThreadedMessageLoop`), a build-only CMake fix, and `native/jni_scoped_helpers.cpp` (a Chromium thread attaches to the JVM once instead of around every callback; 1312 Java threads created in 8 s before, 0 after). They need MCEF's own `libjcef`: the mod downloads it from the release
-`natives-mcef2-eaeb3d4` of `Levviata/MCEF-26.2` (config `nativesSource`); with the upstream natives everything below degrades to the old behaviour.
+`natives-mcef3-eaeb3d4` of `Levviata/MCEF-26.2` (config `nativesSource`); with the upstream natives everything below degrades to the old behaviour.
 
 ## Findings that decided this (from a real run, `latest.log` with `-Dintegratedntwiki.probe=true`, GTX 1650, 144 Hz)
 
@@ -98,3 +98,10 @@ deltas to whole pixels (19.2 -> 19), so only whole pixels are sent and the fract
 - In game, with `-Dintegratedntwiki.probe=true`: read the `[probe]` lines in `latest.log` (see `PROBE.md`).
 - The CI in `.github/workflows/build.yml` was not running on 2026-10-27 (GitHub: "recent account payments have failed"), so a green or
   absent CI says nothing; build with Gradle yourself.
+
+
+## Background tabs (mcef3, patch 0005)
+
+Hidden OSR browsers kept rendering at the full frame rate (harness, 8 tabs: 60 paints/s per background tab, 1.39 CPU cores vs 0.27 once hidden).
+`NativeExt.setHidden` calls `CefBrowserHost::WasHidden` (feature `hide-browser`); `MCEFBrowser.setHidden` uses it, and with upstream natives
+falls back to a windowless frame rate of 1 for hidden tabs (0.31 cores).
