@@ -249,85 +249,16 @@ public class GLFW {
     }
 
     private static long drawStandardCursor(int shape) throws Exception {
-        final int size = 32;
-        java.awt.geom.Path2D.Float p = new java.awt.geom.Path2D.Float();
-        int hx = 16, hy = 16;
-        switch (shape) {
-            case 0x36002: { // I-beam
-                p.append(new java.awt.Rectangle(15, 6, 2, 20), false);
-                p.append(new java.awt.Rectangle(11, 5, 10, 2), false);
-                p.append(new java.awt.Rectangle(11, 25, 10, 2), false);
-                break;
-            }
-            case 0x36003: { // crosshair
-                p.append(new java.awt.Rectangle(15, 4, 2, 24), false);
-                p.append(new java.awt.Rectangle(4, 15, 24, 2), false);
-                break;
-            }
-            case 0x36004: { // hand: index finger up, palm below
-                p.append(new java.awt.geom.RoundRectangle2D.Float(12, 3, 5, 15, 4, 4), false);
-                p.append(new java.awt.geom.RoundRectangle2D.Float(8, 14, 18, 14, 6, 6), false);
-                hx = 14;
-                hy = 3;
-                break;
-            }
-            case 0x36005: arrows(p, true, false); break; // east-west
-            case 0x36006: arrows(p, false, true); break; // north-south
-            case 0x36007: case 0x36008: { // diagonal
-                java.awt.geom.Path2D.Float d = new java.awt.geom.Path2D.Float();
-                arrows(d, true, false);
-                java.awt.geom.AffineTransform t = java.awt.geom.AffineTransform.getRotateInstance(shape == 0x36007 ? Math.PI / 4 : -Math.PI / 4, 16, 16);
-                p.append(d.createTransformedShape(t), false);
-                break;
-            }
-            case 0x36009: arrows(p, true, true); break; // move
-            case 0x3600A: { // not allowed: a ring and a bar
-                java.awt.geom.Area ring = new java.awt.geom.Area(new java.awt.geom.Ellipse2D.Float(5, 5, 22, 22));
-                ring.subtract(new java.awt.geom.Area(new java.awt.geom.Ellipse2D.Float(9, 9, 14, 14)));
-                p.append(ring, false);
-                p.append(new java.awt.BasicStroke(3f).createStrokedShape(new java.awt.geom.Line2D.Float(9, 23, 23, 9)), false);
-                break;
-            }
-            default: return 0L; // the arrow, and anything not drawn
-        }
-        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB);
-        java.awt.Graphics2D g = img.createGraphics();
-        g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setColor(java.awt.Color.BLACK);
-        g.setStroke(new java.awt.BasicStroke(2.6f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
-        g.draw(p);
-        g.fill(p);
-        g.setColor(java.awt.Color.WHITE);
-        g.fill(p);
-        g.dispose();
+        DrawnCursors.Drawn d = DrawnCursors.of(shape);
+        if (d == null) return 0L; // the arrow, and anything not drawn
+        int size = DrawnCursors.SIZE;
         IntBuffer argb = org.lwjgl.BufferUtils.createIntBuffer(size * size);
-        for (int y = size - 1; y >= 0; y--) for (int x = 0; x < size; x++) argb.put(img.getRGB(x, y)); // top-down image, bottom-up cursor
+        for (int y = size - 1; y >= 0; y--) for (int x = 0; x < size; x++) argb.put(d.image.getRGB(x, y)); // top-down image, bottom-up cursor
         argb.flip();
-        Cursor cursor = new Cursor(size, size, hx, size - 1 - hy, 1, argb, null);
+        Cursor cursor = new Cursor(size, size, d.hotX, size - 1 - d.hotY, 1, argb, null);
         long handle = nextCursor++;
         CURSORS.put(handle, cursor);
         return handle;
-    }
-
-    /** A double-headed arrow along x and/or y through the middle of the 32x32 cursor. */
-    private static void arrows(java.awt.geom.Path2D.Float p, boolean horizontal, boolean vertical) {
-        if (horizontal) {
-            p.append(new java.awt.Rectangle(7, 15, 18, 2), false);
-            p.append(poly(3, 16, 9, 10, 9, 22), false);
-            p.append(poly(29, 16, 23, 10, 23, 22), false);
-        }
-        if (vertical) {
-            p.append(new java.awt.Rectangle(15, 7, 2, 18), false);
-            p.append(poly(16, 3, 10, 9, 22, 9), false);
-            p.append(poly(16, 29, 10, 23, 22, 23), false);
-        }
-    }
-
-    private static java.awt.Polygon poly(int... xy) {
-        int n = xy.length / 2;
-        int[] xs = new int[n], ys = new int[n];
-        for (int i = 0; i < n; i++) { xs[i] = xy[2 * i]; ys[i] = xy[2 * i + 1]; }
-        return new java.awt.Polygon(xs, ys, n);
     }
 
     public static long glfwCreateCursor(GLFWImage image, int xhot, int yhot) {
