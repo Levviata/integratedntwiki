@@ -27,8 +27,8 @@ import org.gradle.process.ExecOperations
 ext.integratedntwikiTargets = [
         [id: 'neoforge-26.2',    dir: '.',                loader: 'NeoForge',  mc: '26.2',   gradle: '9.2.0',   java: 25, task: 'buildNeoforge262',
          note: 'the root project; authoritative'],
-        [id: 'fabric-26.2',      dir: 'fabric-26.2',      loader: 'Fabric',    mc: '26.2',   gradle: 'current', java: 25, task: 'buildFabric262',
-         note: 'Loom needs a newer Gradle than 9.2.0'],
+        [id: 'fabric-26.2',      dir: 'fabric-26.2',      loader: 'Fabric',    mc: '26.2',   gradle: '9.7.1',   java: 25, task: 'buildFabric262',
+         note: 'Loom 1.18.4 needs Gradle 9.7.0 or newer (plugin api-version 9.7.0)'],
         [id: 'neoforge-26.1.2',  dir: 'neoforge-26.1.2',  loader: 'NeoForge',  mc: '26.1.2', gradle: 'wrapper', java: 25, task: 'buildNeoforge2612'],
         [id: 'fabric-26.1.2',    dir: 'fabric-26.1.2',    loader: 'Fabric',    mc: '26.1.2', gradle: 'wrapper', java: 25, task: 'buildFabric2612'],
         [id: 'neoforge-1.21.1',  dir: 'neoforge-1.21.1',  loader: 'NeoForge',  mc: '1.21.1', gradle: 'wrapper', java: 21, task: 'buildNeoforge1211'],
