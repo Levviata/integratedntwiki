@@ -84,3 +84,9 @@ Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, 
 ## Seam count after the shared shell size (`desktopShellScale` removed)
 
 Forge `ModConfigSpec` 38 -> 37: the shared `WikiConfig` lost its `desktopShellScale` value (the desktop window now reads `shellScale`).
+
+## `desktop.GameWindowLayering` (desktop browser above a fullscreen game)
+
+Replaced for 1.20.1 and 1.21.1 (`common-1.20.1/src/main/java/.../desktop/GameWindowLayering.java`, staged by 1.21.1 through `integratedntwikiFrom1201`). The 26.2 class calls
+`SetWindowPos` through `java.lang.foreign` (not stable on Java 17, preview on Java 21); this one makes the same call through JNA, like `GlobalHotkey`, and finds the game window with
+`glfwGetCurrentContext()` / "has a monitor" instead of the 26.x `Window` API. Same behaviour, **unbuilt and untested in game**.

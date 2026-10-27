@@ -66,3 +66,7 @@ Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, 
 - Shares the 1.20.1 `ScreenPadTarget` variant (listed in `integratedntwikiFrom1201`); `GuiGraphicsExtractor` seam count 4 -> 5.
 - `NeoForgeEventBridge` (1.21.1) and the shared Fabric 1.20.1 bridge call `PadDiagnostics.key` / `render`; `ScreenEvent.KeyReleased.Pre` exposes `getKeyCode()` and `getModifiers()` on NeoForge 1.21.1 (assumed from `KeyPressed.Pre`, not read).
 - See `common-1.20.1/COMPAT.md` for the rest.
+
+## `desktop.GameWindowLayering`
+
+The 1.20.1 JNA version (see `../common-1.20.1/COMPAT.md`), excluded from the shared sources and staged from `common-1.20.1` like `GlobalHotkey`.

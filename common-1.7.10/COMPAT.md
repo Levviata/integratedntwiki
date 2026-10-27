@@ -70,3 +70,8 @@ Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, 
 - The pure core, `PadRuntime`, the pointer target (`ScreenPadTarget`, staged from `common-1.12.2`) and the opt-in keyboard diagnostics all run: `WikiEvents` polls the simulated-controller keys once per frame
   (edges only) and draws the overlay from `DrawScreenEvent.Post`. **Difference:** the simulated keys also reach the page, because 1.7.10 has no GUI keyboard event to cancel.
 - Seams as common-1.12.2: `GuiGraphicsExtractor` 3 -> 4, `Screen` 2 -> 3, `Minecraft` 6 -> 7, and `Minecraft.getInstance().font;`.
+
+## `desktop.GameWindowLayering` (no-op)
+
+Replaced by a no-op (`common-1.7.10/src/main/java/.../desktop/GameWindowLayering.java`): no GLFW window and no `java.lang.foreign` on 1.7.10. Documented difference: the desktop browser can
+still be hidden behind a fullscreen game. Not solvable without a native call path (bundle JNA, as for the global hotkey).

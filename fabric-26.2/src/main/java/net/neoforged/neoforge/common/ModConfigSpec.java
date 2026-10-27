@@ -106,6 +106,12 @@ public class ModConfigSpec {
             return add(new ConfigValue<T>(path, defaultValue, o -> o != null && defaultValue.getClass().isInstance(o), o -> (T) o));
         }
 
+        /** A value that must also pass {@code validator} (NeoForge's {@code define(String, T, Predicate)}); anything else falls back to the default. */
+        @SuppressWarnings("unchecked")
+        public <T> ConfigValue<T> define(String path, T defaultValue, Predicate<Object> validator) {
+            return add(new ConfigValue<T>(path, defaultValue, o -> o != null && defaultValue.getClass().isInstance(o) && validator.test(o), o -> (T) o));
+        }
+
         public BooleanValue define(String path, boolean defaultValue) {
             return add(new BooleanValue(path, defaultValue));
         }

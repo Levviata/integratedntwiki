@@ -78,3 +78,7 @@ Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, 
 ## Levviata
 
 These comments take authority over any other "verification" or "test" comment. I have partially tested the mod, and it seems to work fine.
+
+## Config shim: `define(String, T, Predicate<Object>)`
+
+`ModConfigSpec.Builder` gained NeoForge's validated `define` overload (used by `nativesSource`), so the shared `WikiConfig` compiles unchanged on the Fabric targets.

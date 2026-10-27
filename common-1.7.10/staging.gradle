@@ -55,6 +55,8 @@ ext.integratedntwikiCommonReplaced = [
     'com/levviata/integratedntwiki/client/WikiLoader.java',
     // no system-wide hotkey on 1.7.10 (no FFM, no JNA): common-1.7.10/src/main/java
     'com/levviata/integratedntwiki/shell/desktop/GlobalHotkey.java',
+    // no GLFW window and no FFM on 1.7.10: a no-op version in common-1.7.10/src/main/java
+    'com/levviata/integratedntwiki/desktop/GameWindowLayering.java',
     // JEI-only; 1.7.10 has NEI, read by reflection in the loader's WikiTargets / WikiEvents
     'com/levviata/integratedntwiki/client/jei/JeiHover.java',
     'com/levviata/integratedntwiki/client/jei/WikiJeiPlugin.java',

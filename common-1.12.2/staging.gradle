@@ -49,6 +49,8 @@ ext.integratedntwikiCommonReplaced = [
     // Phase 7: the controller input and the pointer target are LWJGL 2 / SDL 3 versions in common-1.12.2/src (the 26.x ones read GLFW)
     'com/levviata/integratedntwiki/client/GlfwPadSource.java',
     'com/levviata/integratedntwiki/client/ScreenPadTarget.java',
+    // no GLFW window here: a no-op version in common-1.12.2/src (the 26.2 one uses GLFW and java.lang.foreign)
+    'com/levviata/integratedntwiki/desktop/GameWindowLayering.java',
 ]
 
 /**

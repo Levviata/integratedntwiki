@@ -37,6 +37,7 @@ ext.integratedntwikiCommonSeams = [
 ext.integratedntwikiCommonReplaced = [
     'com/levviata/integratedntwiki/mcef/MCEFRenderer.java',
     'com/levviata/integratedntwiki/shell/desktop/GlobalHotkey.java',
+    'com/levviata/integratedntwiki/desktop/GameWindowLayering.java', // FFM -> JNA, like GlobalHotkey
     'com/levviata/integratedntwiki/client/ScreenPadTarget.java', // Phase 7: same class over the compat input types (common-1.20.1/src)
 ]
 

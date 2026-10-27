@@ -77,3 +77,9 @@ Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, 
 - Diagnostics: `WikiEvents` handles `KeyboardInputEvent.Pre` (press and release, cancelled when it is a simulated key) and `DrawScreenEvent.Post` for the overlay; `PadRuntime.frame()` runs from `onFrame`.
 - Seams: `GuiGraphicsExtractor` 3 -> 4, `Screen` 2 -> 3, `Minecraft` 6 -> 7, new `Minecraft.getInstance().font;` -> `font();` (the facade's font is a method).
 - Not verified: that Cleanroom 0.7.0 exposes `org.lwjgl.sdl` to mods, that it left the gamepad subsystem un-initialised or initialised (both are handled), and its LWJGL 2 `Mouse.setCursorPosition` / `Display.isActive`.
+
+## `desktop.GameWindowLayering` (no-op)
+
+Replaced for 1.12.2 by a no-op (`common-1.12.2/src/main/java/.../desktop/GameWindowLayering.java`): the 26.2 class needs a GLFW window (`glfwSetWindowAttrib`, `GLFWNativeWin32`), which this target
+does not have (LWJGL 2 display / SDL 3). Documented difference: the desktop browser can still be hidden behind a fullscreen game here. Solvable later by taking the HWND from SDL
+(`SDL_PROP_WINDOW_WIN32_HWND_POINTER`). Also the cause of the earlier `import net.minecraft.client.Minecraft;` seam count of 8 instead of 7.

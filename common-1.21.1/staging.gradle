@@ -38,6 +38,7 @@ ext.integratedntwikiCommonSeams = [
 ext.integratedntwikiCommonReplaced = [
     'com/levviata/integratedntwiki/mcef/MCEFRenderer.java',
     'com/levviata/integratedntwiki/shell/desktop/GlobalHotkey.java',
+    'com/levviata/integratedntwiki/desktop/GameWindowLayering.java', // the 1.20.1 (JNA) version, staged below
     'com/levviata/integratedntwiki/client/ScreenPadTarget.java', // Phase 7: the 1.20.1 version, staged below
 ]
 
@@ -53,6 +54,7 @@ ext.integratedntwikiFrom1201 = [
     'com/levviata/integratedntwiki/client/KeyChords.java',
     'com/levviata/integratedntwiki/client/ScreenPadTarget.java',
     'com/levviata/integratedntwiki/shell/desktop/GlobalHotkey.java',
+    'com/levviata/integratedntwiki/desktop/GameWindowLayering.java',
 ]
 
 /**
