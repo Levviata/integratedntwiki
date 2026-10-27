@@ -113,6 +113,7 @@ public final class DesktopShellWindow {
 
     private volatile Snapshot snapshot = Snapshot.EMPTY;
     private volatile BufferedImage image;
+    private final Object imageLock = new Object();
     private volatile boolean pageHasKeyboard;
     private volatile int contentPixelsW = 1, contentPixelsH = 1;
     private volatile double scale = 1.0;
@@ -364,12 +365,14 @@ public final class DesktopShellWindow {
         }
         int[] pixels = ((DataBufferInt) img.getRaster().getDataBuffer()).getData();
         IntBuffer in = buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN).asIntBuffer(); // BGRA bytes read as ints are 0xAARRGGBB
-        for (java.awt.Rectangle r : rects) {
-            int x0 = Math.max(0, r.x), x1 = Math.min(w, r.x + r.width), y1 = Math.min(h, r.y + r.height);
-            if (x1 <= x0) continue;
-            for (int y = Math.max(0, r.y); y < y1; y++) {
-                in.position(y * w + x0);
-                in.get(pixels, y * w + x0, x1 - x0);
+        synchronized (imageLock) { // the AWT thread draws this image: without the lock it could draw half of the new frame (tearing)
+            for (java.awt.Rectangle r : rects) {
+                int x0 = Math.max(0, r.x), x1 = Math.min(w, r.x + r.width), y1 = Math.min(h, r.y + r.height);
+                if (x1 <= x0) continue;
+                for (int y = Math.max(0, r.y); y < y1; y++) {
+                    in.position(y * w + x0);
+                    in.get(pixels, y * w + x0, x1 - x0);
+                }
             }
         }
         repaintSoon();
@@ -1070,7 +1073,7 @@ public final class DesktopShellWindow {
         g.setColor(PAGE_BASE);
         g.fillRect(c.x(), c.y(), c.w(), c.h());
         BufferedImage img = image;
-        if (img != null) g.drawImage(img, c.x(), c.y(), c.w(), c.h(), null);
+        if (img != null) synchronized (imageLock) { g.drawImage(img, c.x(), c.y(), c.w(), c.h(), null); }
         if (s.error() != null) paintError(g, c, fm, s.error());
         if (s.message() != null && !s.message().isBlank()) {
             int mw = Math.min(c.w() - 8, fm.stringWidth(s.message()) + 12);
