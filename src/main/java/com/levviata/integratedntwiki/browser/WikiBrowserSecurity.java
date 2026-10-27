@@ -105,6 +105,19 @@ public final class WikiBrowserSecurity {
             return true; // cancel
         }
 
+        /** Reports a page resource (an image, a script) that failed to load or answered an error, so a broken image can be told apart from a blocked one. */
+        @Override
+        public void onResourceLoadComplete(CefBrowser browser, CefFrame frame, CefRequest request, CefResponse response,
+                org.cef.network.CefURLRequest.Status status, long receivedContentLength) {
+            try {
+                int http = response == null ? 0 : response.getStatus();
+                if (status == org.cef.network.CefURLRequest.Status.UR_FAILED || http >= 400)
+                    WikiLog.info("Resource failed: {} {} (status {}, http {}, error {})", request.getResourceType(), request.getURL(), status, http, response == null ? null : response.getError());
+            } catch (RuntimeException e) {
+                // diagnostics only
+            }
+        }
+
         @Override
         public void onResourceRedirect(CefBrowser browser, CefFrame frame, CefRequest request, CefResponse response, StringRef newUrl) {
             if (WikiUrls.isAllowed(newUrl.get(), kindOf(request))) return;
