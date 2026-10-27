@@ -16,18 +16,23 @@ import org.lwjgl.glfw.GLFW;
 final class GameWindowLayering {
     private GameWindowLayering() {}
 
-    /** The one user32 function used; raw pointers keep the declaration free of JNA platform structures. */
+    /** The user32 functions used; raw pointers keep the declaration free of JNA platform structures. */
     public interface User32 extends Library {
         int SetWindowPos(Pointer hWnd, Pointer hWndInsertAfter, int x, int y, int cx, int cy, int flags);
+        int GetWindowLongW(Pointer hWnd, int index);
     }
 
     private static boolean demoted;      // the game window was taken out of the topmost band by us
     private static boolean iconifyOff;   // GLFW auto-iconify was turned off by us
     private static boolean failed;
     private static User32 user32;
+    private static long nextCheck;       // the topmost state is re-read a few times a second, not every frame
+    private static int logged;           // diagnostics are logged for the first few changes only
 
     private static final long HWND_TOPMOST = -1L, HWND_NOTOPMOST = -2L;
     private static final int SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOACTIVATE = 0x10;
+    private static final int GWL_EXSTYLE = -20, WS_EX_TOPMOST = 0x8;
+    private static final long CHECK_NANOS = 250_000_000L;
 
     /** Call once per frame/tick with whether the desktop window is up and set to stay on top. */
     static void update(boolean wantOnTop) {
@@ -40,13 +45,27 @@ final class GameWindowLayering {
                 GLFW.glfwSetWindowAttrib(handle, GLFW.GLFW_AUTO_ICONIFY, GLFW.GLFW_FALSE);
                 iconifyOff = true;
             }
-            if (wantOnTop && fullscreen && !demoted) {
-                if (place(handle, HWND_NOTOPMOST)) {
-                    demoted = true;
-                    WikiLog.info("Game window taken out of the topmost band so the desktop browser can stay above the fullscreen game");
+            if (wantOnTop && fullscreen) {
+                long now = System.nanoTime();
+                if (!demoted || now - nextCheck >= 0) { // GLFW puts a fullscreen window back in the topmost band whenever the game re-applies its mode
+                    nextCheck = now + CHECK_NANOS;
+                    long hwnd = org.lwjgl.glfw.GLFWNativeWin32.glfwGetWin32Window(handle);
+                    if (hwnd == 0L) {
+                        if (logged++ < 8) WikiLog.warn("Desktop browser above fullscreen: GLFW gave no Win32 window handle for the game window");
+                    } else {
+                        boolean before = isTopmost(hwnd);
+                        if (!demoted || before) {
+                            boolean ok = place(hwnd, HWND_NOTOPMOST);
+                            boolean after = isTopmost(hwnd);
+                            if (logged++ < 8)
+                                WikiLog.info("Desktop browser above fullscreen: game window {} topmost before={} SetWindowPos={} topmost after={}",
+                                        Long.toHexString(hwnd), before, ok, after);
+                            demoted = ok && !after;
+                        }
+                    }
                 }
             } else if (demoted && (!wantOnTop || !fullscreen)) {
-                if (fullscreen) place(handle, HWND_TOPMOST); // back as GLFW had it; a windowed game was never topmost
+                if (fullscreen) place(org.lwjgl.glfw.GLFWNativeWin32.glfwGetWin32Window(handle), HWND_TOPMOST); // back as GLFW had it; a windowed game was never topmost
                 demoted = false;
             }
             if (!wantOnTop && iconifyOff) {
@@ -59,12 +78,17 @@ final class GameWindowLayering {
         }
     }
 
-    private static boolean place(long glfwHandle, long insertAfter) {
-        long hwnd = org.lwjgl.glfw.GLFWNativeWin32.glfwGetWin32Window(glfwHandle);
+    private static boolean place(long hwnd, long insertAfter) {
         if (hwnd == 0L) return false;
         if (user32 == null) user32 = Native.load("user32", User32.class);
         return user32.SetWindowPos(Pointer.createConstant(hwnd), Pointer.createConstant(insertAfter), 0, 0, 0, 0,
                 SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE) != 0;
+    }
+
+    /** Whether the window is in the topmost band right now (WS_EX_TOPMOST), read from Windows rather than assumed. */
+    private static boolean isTopmost(long hwnd) {
+        if (user32 == null) user32 = Native.load("user32", User32.class);
+        return (user32.GetWindowLongW(Pointer.createConstant(hwnd), GWL_EXSTYLE) & WS_EX_TOPMOST) != 0;
     }
 
     private static boolean isWindows() {
