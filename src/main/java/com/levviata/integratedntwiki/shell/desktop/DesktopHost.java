@@ -53,6 +53,8 @@ public interface DesktopHost {
     void markerRename(String id, String name);
     /** Right-click on a tab: the game answers with that tab's menu through {@code showMenu}. */
     void tabMenu(int index);
+    /** Opens the list of all tabs (the button at the end of a crowded tab strip). */
+    void tabList();
     /** Right-click on a marker row. */
     void markerMenu(String id);
     /** The row of the open context menu that was chosen (an index into the items last handed to {@code showMenu}). */

@@ -228,5 +228,21 @@ public class ShellSelfTest {
         for (String typed : fine) {
             check("allowed: " + typed, UrlInput.toUrl(typed).map(WikiUrls::isTopLevelAllowed).orElse(false));
         }
+
+        // crowded tab strip: tabs stop shrinking at TAB_MIN_W, the rest go to the tab list, the active tab stays in view
+        ShellLayout few = new ShellLayout(0, 0, 400, 200, 3);
+        check("few tabs: no overflow", !few.tabsOverflow() && few.visibleTabs() == 3 && few.firstVisibleTab() == 0);
+        ShellLayout many = new ShellLayout(0, 0, 400, 200, 40).withActive(0);
+        check("many tabs overflow", many.tabsOverflow() && many.visibleTabs() < 40 && many.visibleTabs() >= 1);
+        check("tab width never below the minimum", many.tabWidth() >= ShellLayout.TAB_MIN_W);
+        Rect lastShown = many.tab(many.visibleTabs() - 1);
+        check("tab list button follows the last shown tab", many.tabListButton().x() > lastShown.right() - 1);
+        check("new-tab button follows the list button", many.newTabButton().x() >= many.tabListButton().right());
+        check("new-tab button ends before the window buttons", many.newTabButton().right() <= many.minimizeButton().x());
+        check("a hidden tab is not hit", many.tab(39).w() == 0 && many.hit(many.tab(39).x(), many.tab(39).y(), 0).part() != Part.TAB);
+        check("list button hit", many.hit(many.tabListButton().x() + 2, many.tabListButton().y() + 2, 0).part() == Part.TAB_LIST);
+        ShellLayout far = new ShellLayout(0, 0, 400, 200, 40).withActive(39);
+        check("active tab beyond the strip is scrolled into view", far.tabVisible(39) && far.firstVisibleTab() == 40 - far.visibleTabs());
+        check("no list button without overflow", few.tabListButton().w() == 0);
     }
 }

@@ -152,6 +152,7 @@
   "integratedntwiki.keys.button": "Controls",
   "integratedntwiki.tip.tabClose": "Close tab (Ctrl+W, or middle-click the tab)",
   "integratedntwiki.tip.newTab": "New tab (Ctrl+T)",
+  "integratedntwiki.tip.tabList": "All tabs",
   "integratedntwiki.tip.minimize": "Minimize the browser. Your tabs stay open; press F9 to bring it back.",
   "integratedntwiki.tip.maximize": "Maximize (or double-click the tab bar)",
   "integratedntwiki.tip.restore": "Restore the previous size",

@@ -608,6 +608,7 @@ public final class DesktopShell {
         @Override public void markerDelete(String id) { inbox.add(() -> deleteMarker(id)); }
         @Override public void markerRename(String id, String name) { inbox.add(() -> renameMarker(id, name)); }
         @Override public void tabMenu(int index) { inbox.add(() -> openTabMenu(index)); }
+        @Override public void tabList() { inbox.add(DesktopShell::openTabList); }
         @Override public void markerMenu(String id) { inbox.add(() -> openMarkerMenu(id)); }
 
         @Override public void menuChoose(int item) {
@@ -761,6 +762,22 @@ public final class DesktopShell {
             m.add("selectAll", "Ctrl+A", true, () -> frame.executeJavaScript("document.execCommand('selectAll')", frame.getURL(), 0));
         }
         present(m, MenuKind.PAGE);
+    }
+
+    /** The list of every open tab (the button a crowded tab strip ends in): choosing a row selects that tab; the active one has a dot. */
+    private static void openTabList() {
+        BrowserSession s = BrowserSession.get();
+        if (window == null || s.tabCount() == 0) return;
+        DesktopPump.takePageMenu();
+        MenuBuilder m = new MenuBuilder();
+        for (int i = 0; i < s.tabCount(); i++) {
+            final int index = i;
+            String title = s.tab(i).displayTitle();
+            if (title == null || title.isBlank()) title = tr("browser.newTab");
+            if (title.length() > 44) title = title.substring(0, 43) + "\u2026";
+            m.addRaw((i == s.activeIndex() ? "\u2022 " : "   ") + title, "", true, () -> s.select(index));
+        }
+        present(m, MenuKind.TAB);
     }
 
     /** The menu of a tab (right-click on it): the shell's own, never Chromium's. Acts on the right-clicked tab. */

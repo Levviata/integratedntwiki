@@ -600,7 +600,7 @@ public final class DesktopShellWindow {
     private int unitH() { return Math.max(1, chrome.getHeight() / unit); }
 
     private ShellLayout layout() {
-        return new ShellLayout(0, 0, unitW(), unitH(), snapshot.tabs().size()).withResizable(!maximized)
+        return new ShellLayout(0, 0, unitW(), unitH(), snapshot.tabs().size()).withActive(snapshot.active()).withResizable(!maximized)
                 .withGrab(WindowResize.units(resizeGrab, unit));
     }
 
@@ -1012,6 +1012,7 @@ public final class DesktopShellWindow {
         g.setColor(TAB_BAR_BG);
         g.fillRect(bar.x(), bar.y(), bar.w(), bar.h());
         for (int i = 0; i < s.tabs().size(); i++) {
+            if (!lay.tabVisible(i)) continue;
             Rect t = lay.tab(i);
             boolean active = i == s.active();
             TabInfo info = s.tabs().get(i);
@@ -1033,6 +1034,7 @@ public final class DesktopShellWindow {
             }
             drawText(g, fm, info.title(), textX, t.y(), Math.max(0, right - textX), t.h(), TEXT);
         }
+        if (lay.tabsOverflow()) drawIcon(g, IconGlyphs.CHEVRON_DOWN, lay.tabListButton(), hover.part() == Part.TAB_LIST, false, true);
         drawIcon(g, IconGlyphs.PLUS, lay.newTabButton(), hover.part() == Part.NEW_TAB, false, true);
         drawIcon(g, IconGlyphs.MINIMIZE, lay.minimizeButton(), hover.part() == Part.MINIMIZE, false, true);
         drawIcon(g, maximized ? IconGlyphs.RESTORE : IconGlyphs.MAXIMIZE, lay.maximizeButton(), hover.part() == Part.MAXIMIZE, false, true);
@@ -1500,6 +1502,7 @@ public final class DesktopShellWindow {
                 host.mousePress(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()), button, pageClicks, mods(e));
                 return;
             }
+            if (e.getButton() == MouseEvent.BUTTON1 && h.part() == Part.TAB_LIST) lastRight = e.getPoint(); // the tab list drops from the pointer
             if (e.getButton() == MouseEvent.BUTTON2 && h.part() == Part.TAB) { host.closeTab(h.index()); return; }
             if (e.getButton() == MouseEvent.BUTTON3) { // the shell's own menus: a tab's, a marker row's
                 lastRight = e.getPoint();
@@ -1607,7 +1610,7 @@ public final class DesktopShellWindow {
         if (dragTab < 0 || dragTab >= count) { dragTab = -1; return; }
         int pinned = 0;
         for (TabInfo t : s.tabs()) if (t.pinned()) pinned++;
-        int target = TabOrder.clamp(s.tabs().get(dragTab).pinned(), TabOrder.slotAt(x, lay.tab(0).x(), lay.tabWidth(), count), pinned, count);
+        int target = TabOrder.clamp(s.tabs().get(dragTab).pinned(), lay.firstVisibleTab() + TabOrder.slotAt(x, lay.tab(lay.firstVisibleTab()).x(), lay.tabWidth(), lay.visibleTabs()), pinned, count);
         if (target == dragTab) return;
         host.moveTab(dragTab, target);
         dragTab = target; // the game applies the moves in order, so this is where the tab is by the time the next one runs
@@ -1659,6 +1662,7 @@ public final class DesktopShellWindow {
         switch (hit.part()) {
             case TAB_CLOSE -> host.closeTab(hit.index());
             case NEW_TAB -> host.newTab();
+            case TAB_LIST -> host.tabList();
             case BACK -> host.back();
             case FORWARD -> host.forward();
             case RELOAD -> host.reloadOrStop();

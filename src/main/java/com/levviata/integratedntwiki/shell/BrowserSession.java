@@ -241,7 +241,7 @@ public final class BrowserSession {
     }
 
     public ShellLayout layout() {
-        return new ShellLayout(x, y, w, h, tabs.size()).withResizable(!maximized).withGrab(WindowResize.units(WikiConfig.RESIZE_GRAB.get(), unit));
+        return new ShellLayout(x, y, w, h, tabs.size()).withActive(activeIndex()).withResizable(!maximized).withGrab(WindowResize.units(WikiConfig.RESIZE_GRAB.get(), unit));
     }
 
     public int windowX() { return x; }

@@ -16,7 +16,7 @@ public final class ShellLayout {
     public static final int FRAME = 3, FRAME_TOP = 1;
     public static final int TAB_BAR = 20, TOOLBAR = 20;
     public static final int WIN_BUTTON_W = 22, TOOL_BUTTON = 18, NEW_TAB_SIZE = 16;
-    public static final int TAB_MIN_W = 16, TAB_MAX_W = 150, TAB_FULL_CONTROLS_W = 56;
+    public static final int TAB_MIN_W = 28, TAB_MAX_W = 120, TAB_FULL_CONTROLS_W = 56, TAB_LIST_W = 16;
     public static final int MIN_W = 300, MIN_H = 180;
     /** Length of the resize corner along the frame (a corner is grabbed from the frame within this distance of it). */
     public static final int CORNER = 9;
@@ -35,7 +35,7 @@ public final class ShellLayout {
     }
 
     public enum Part {
-        NONE, TAB, TAB_CLOSE, NEW_TAB, MINIMIZE, MAXIMIZE, CLOSE, BACK, FORWARD, RELOAD, URL_BUTTON,
+        NONE, TAB, TAB_CLOSE, NEW_TAB, TAB_LIST, MINIMIZE, MAXIMIZE, CLOSE, BACK, FORWARD, RELOAD, URL_BUTTON,
         /** The editable URL field (only while the URL bar is visible; otherwise that area shows the title and drags the window). */
         URL_FIELD,
         /** The zoom button in the toolbar, and the parts of the zoom menu it opens ("- 100% + Reset"). */
@@ -96,6 +96,8 @@ public final class ShellLayout {
     private boolean resizable = true;
     /** Width of the resize strip in shell units (at least {@link #FRAME}); the part beyond the frame only takes what no control covers. */
     private int grab = FRAME;
+    /** The active tab: with more tabs than fit, the tab strip scrolls just far enough to keep it in view. */
+    private int active;
 
     public ShellLayout(int x, int y, int w, int h, int tabCount) {
         this.x = x;
@@ -110,6 +112,7 @@ public final class ShellLayout {
         ShellLayout l = new ShellLayout(x, y, w, h, tabCount);
         l.resizable = value;
         l.grab = grab;
+        l.active = active;
         return l;
     }
 
@@ -122,6 +125,16 @@ public final class ShellLayout {
         ShellLayout l = new ShellLayout(x, y, w, h, tabCount);
         l.resizable = resizable;
         l.grab = Math.max(FRAME, units);
+        l.active = active;
+        return l;
+    }
+
+    /** This layout with {@code index} as the active tab (kept in view when the tabs do not all fit). */
+    public ShellLayout withActive(int index) {
+        ShellLayout l = new ShellLayout(x, y, w, h, tabCount);
+        l.resizable = resizable;
+        l.grab = grab;
+        l.active = Math.max(0, index);
         return l;
     }
 
@@ -240,19 +253,50 @@ public final class ShellLayout {
 
     private int tabsLeft() { return tabBar().x() + 2; }
 
-    public int tabWidth() {
-        int avail = minimizeButton().x() - 2 - NEW_TAB_SIZE - 2 - tabsLeft();
-        return Math.max(TAB_MIN_W, Math.min(TAB_MAX_W, avail / Math.max(1, tabCount)));
+    private static final Rect NOWHERE = new Rect(-10000, -10000, 0, 0);
+
+    /** Width the tab strip can use: from the first tab to the new-tab button, which ends before the window buttons. */
+    private int tabArea() {
+        return Math.max(0, minimizeButton().x() - 2 - NEW_TAB_SIZE - 2 - tabsLeft());
     }
 
+    /** Whether the tabs, at their narrowest, would not fit: the strip then ends in the tab list button and shows only some of them. */
+    public boolean tabsOverflow() {
+        return (long) tabCount * TAB_MIN_W > tabArea();
+    }
+
+    public int visibleTabs() {
+        if (!tabsOverflow()) return tabCount;
+        return Math.max(1, Math.min(tabCount, (tabArea() - TAB_LIST_W - 2) / TAB_MIN_W));
+    }
+
+    /** The first tab shown: 0 until the active tab is beyond the visible ones, then the strip slides so that it is the last one shown. */
+    public int firstVisibleTab() {
+        int v = visibleTabs();
+        if (v >= tabCount) return 0;
+        return Math.max(0, Math.min(active - v + 1, tabCount - v));
+    }
+
+    public boolean tabVisible(int i) {
+        int f = firstVisibleTab();
+        return i >= f && i < f + visibleTabs();
+    }
+
+    public int tabWidth() {
+        int avail = tabArea() - (tabsOverflow() ? TAB_LIST_W + 2 : 0);
+        return Math.max(TAB_MIN_W, Math.min(TAB_MAX_W, avail / Math.max(1, visibleTabs())));
+    }
+
+    /** The tab's box; a tab scrolled out of the strip has an empty box far outside the window, so nothing hits or draws it. */
     public Rect tab(int i) {
+        if (!tabVisible(i)) return NOWHERE;
         int tw = tabWidth();
-        return new Rect(tabsLeft() + i * tw, tabBar().y() + 2, tw - 1, TAB_BAR - 2);
+        return new Rect(tabsLeft() + (i - firstVisibleTab()) * tw, tabBar().y() + 2, tw - 1, TAB_BAR - 2);
     }
 
     /** Whether tab {@code i} shows its own close button: wide tabs always, narrow ones only when active. */
     public boolean tabCloseVisible(int i, int active) {
-        return tabWidth() >= TAB_FULL_CONTROLS_W || i == active;
+        return tabVisible(i) && (tabWidth() >= TAB_FULL_CONTROLS_W || i == active);
     }
 
     public Rect tabClose(int i) {
@@ -260,8 +304,15 @@ public final class ShellLayout {
         return new Rect(t.right() - 15, t.y() + 3, 12, 12);
     }
 
+    /** The "all tabs" button after the last visible tab (only while the tabs overflow). */
+    public Rect tabListButton() {
+        if (!tabsOverflow()) return NOWHERE;
+        return new Rect(tabsLeft() + visibleTabs() * tabWidth() + 2, tabBar().y() + 3, TAB_LIST_W, NEW_TAB_SIZE);
+    }
+
     public Rect newTabButton() {
-        return new Rect(tabsLeft() + tabCount * tabWidth() + 2, tabBar().y() + 3, NEW_TAB_SIZE, NEW_TAB_SIZE);
+        int after = tabsLeft() + visibleTabs() * tabWidth() + 2 + (tabsOverflow() ? TAB_LIST_W + 2 : 0);
+        return new Rect(after, tabBar().y() + 3, NEW_TAB_SIZE, NEW_TAB_SIZE);
     }
 
     public Hit hit(double px, double py, int activeTab) {
@@ -295,6 +346,7 @@ public final class ShellLayout {
             if (tabCloseVisible(i, activeTab) && tabClose(i).contains(px, py)) return new Hit(Part.TAB_CLOSE, i);
             if (tab(i).contains(px, py)) return new Hit(Part.TAB, i);
         }
+        if (tabListButton().contains(px, py)) return new Hit(Part.TAB_LIST, -1);
         if (newTabButton().contains(px, py)) return new Hit(Part.NEW_TAB, -1);
         if (back().contains(px, py)) return new Hit(Part.BACK, -1);
         if (forward().contains(px, py)) return new Hit(Part.FORWARD, -1);

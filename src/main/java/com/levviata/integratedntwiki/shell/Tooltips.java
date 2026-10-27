@@ -31,6 +31,7 @@ public final class Tooltips {
         String k = switch (part) {
             case TAB_CLOSE -> "tabClose";
             case NEW_TAB -> "newTab";
+            case TAB_LIST -> "tabList";
             case MINIMIZE -> "minimize";
             case MAXIMIZE -> flag ? "restore" : "maximize";
             case CLOSE -> "close";
