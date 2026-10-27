@@ -21,13 +21,20 @@ public abstract class ScreenBridge extends Screen {
 
     // ---- 26.x-shaped hooks: what the shared screens override ----------------------------------------------------------
 
-    /** 26.x: draws the screen. Default: vanilla widget rendering (1.20.1's {@code Screen.render} draws no background). */
+    /**
+     * 26.x: draws the screen. Default: the background (as 26.x's {@code extractRenderState} does through {@code extractBackground}), then
+     * vanilla widget rendering. 1.20.1's {@code Screen.render} draws no background itself, and with none a screen opened over the title
+     * screen was drawn over the previous frame again and again (a hall of mirrors that grew as the shell moved; the same thing 1.12.2
+     * and 1.7.10 had until their {@code Screen} drew {@code drawDefaultBackground}).
+     */
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        extractBackground(g, mouseX, mouseY, partialTick);
         super.render(g.graphics(), mouseX, mouseY, partialTick);
     }
 
-    /** 26.x: draws the dimmed background. 1.20.1's {@code Screen.render} has none, so there is nothing to do by default. */
+    /** 26.x: draws the background: vanilla's dimmed world, or the dirt texture when there is no world. */
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(g.graphics());
     }
 
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
