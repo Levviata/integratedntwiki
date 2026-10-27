@@ -1,5 +1,6 @@
 package com.levviata.integratedntwiki.shell.desktop;
 
+import com.levviata.integratedntwiki.shell.FrameProbe;
 import com.levviata.integratedntwiki.shell.ContextMenu;
 import com.levviata.integratedntwiki.shell.ControlList;
 import com.levviata.integratedntwiki.shell.KeyRebind;
@@ -282,6 +283,7 @@ public final class DesktopShellWindow {
                 pageCursor = Cursor.getPredefinedCursor(type);
             }
             if (overPage) chrome.setCursor(pageCursor);
+            FrameProbe.cursorShown(cefCursorName);
         });
     }
 

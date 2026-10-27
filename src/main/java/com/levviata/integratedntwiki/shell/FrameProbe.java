@@ -67,6 +67,36 @@ public final class FrameProbe {
         if (ON) inputAt(System.nanoTime());
     }
 
+    // ---- cursor latency: pointer move in the window -> move handed to Chromium -> Chromium's cursor change -> cursor shown
+
+    private static volatile long moveAwtAt, moveSentAt, cursorChromiumAt;
+
+    /** The window saw a pointer move (any thread). */
+    public static void moveSeen() {
+        if (ON) moveAwtAt = System.nanoTime();
+    }
+
+    /** That move was handed to Chromium. */
+    public static void moveSent() {
+        if (ON) moveSentAt = System.nanoTime();
+    }
+
+    /** Chromium reported a cursor change. */
+    public static void cursorFromChromium() {
+        if (ON) cursorChromiumAt = System.nanoTime();
+    }
+
+    /** The window applied the cursor: one line with where the time went (only for changes that follow a pointer move within 5 s). */
+    public static void cursorShown(String name) {
+        if (!ON) return;
+        long now = System.nanoTime(), a = moveAwtAt, s = moveSentAt, c = cursorChromiumAt;
+        if (a == 0L || c == 0L || now - a > 5_000_000_000L) return;
+        String line = String.format("[probe] cursor -> %s: window->handed to Chromium %.0f ms, Chromium->its cursor change %.0f ms, ->shown %.0f ms (total %.0f ms)",
+                name, (s - a) / 1e6, (c - s) / 1e6, (now - c) / 1e6, (now - a) / 1e6);
+        synchronized (LOCK) { out.accept(line); }
+        moveAwtAt = 0L;
+    }
+
     public static void queue(int depth) {
         if (!ON) return;
         synchronized (LOCK) { QUEUE.add(depth); }

@@ -521,7 +521,7 @@ public final class DesktopShell {
     }
 
     private static final class Host implements DesktopHost {
-        @Override public void mouseMove(int px, int py, int mods) { run(b -> b.sendMouseMove(px, py, mods)); }
+        @Override public void mouseMove(int px, int py, int mods) { com.levviata.integratedntwiki.shell.FrameProbe.moveSeen(); run(b -> { b.sendMouseMove(px, py, mods); com.levviata.integratedntwiki.shell.FrameProbe.moveSent(); }); }
         @Override public void mouseExit(int px, int py) { run(b -> b.sendMouseExit(px, py)); }
         @Override public void mousePress(int px, int py, int button, int clicks, int mods) { com.levviata.integratedntwiki.shell.FrameProbe.input(); run(b -> b.sendMousePress(px, py, button, clicks, mods)); }
         @Override public void mouseRelease(int px, int py, int button, int clicks, int mods) { run(b -> b.sendMouseRelease(px, py, button, clicks, mods)); }
