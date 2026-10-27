@@ -41,8 +41,21 @@ public final class Minecraft {
         TASKS.add(task);
     }
 
+    /** The game thread, learned from the first {@link #drain} (called every client tick); 1.7.10 has no {@code isSameThread}. */
+    private static volatile Thread gameThread;
+
+    /** Whether the caller is the game thread (the threaded Chromium loop calls back on its own threads). */
+    public boolean isSameThread() {
+        Thread known = gameThread;
+        Thread current = Thread.currentThread();
+        if (known != null) return current == known;
+        String name = current.getName(); // before the first tick: the game thread is "Client thread" or "main"
+        return name.equals("Client thread") || name.equals("main");
+    }
+
     /** Runs the queued tasks (game thread). */
     public static void drain() {
+        if (gameThread == null) gameThread = Thread.currentThread();
         for (Runnable r; (r = TASKS.poll()) != null; ) {
             try {
                 r.run();

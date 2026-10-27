@@ -37,6 +37,11 @@ public final class Minecraft {
         mc().addScheduledTask(task);
     }
 
+    /** Whether the caller is the game thread (the threaded Chromium loop calls back on its own threads). */
+    public boolean isSameThread() {
+        return mc().isCallingFromMinecraftThread();
+    }
+
     public synchronized TextureManager getTextureManager() {
         if (textures == null) textures = new TextureManager(mc().getTextureManager());
         return textures;

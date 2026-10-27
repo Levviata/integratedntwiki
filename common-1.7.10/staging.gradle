@@ -31,6 +31,9 @@ ext.integratedntwikiCommonSeams = [
     [from: 'import org.lwjgl.glfw.GLFWImage;', to: 'import com.levviata.integratedntwiki.compat.GLFWImage;', count: 1],
     [from: 'import org.lwjgl.system.MemoryStack;', to: 'import com.levviata.integratedntwiki.compat.MemoryStack;', count: 1],
     [from: 'import static org.lwjgl.glfw.GLFW.*;', to: 'import static com.levviata.integratedntwiki.compat.GLFW.*;', count: 1],
+    // DesktopShell.boostPump/pumpFocus call GLFW fully qualified (no import to swap): focus and iconified state, through compat.GLFW here
+    [from: 'org.lwjgl.glfw.GLFW.glfw', to: 'com.levviata.integratedntwiki.compat.GLFW.glfw', count: 3],
+    [from: 'org.lwjgl.glfw.GLFW.GLFW_', to: 'com.levviata.integratedntwiki.compat.GLFW.GLFW_', count: 2],
     [from: 'net.minecraft.client.Minecraft minecraft', to: 'com.levviata.integratedntwiki.compat.Minecraft minecraft', count: 4],
     [from: 'net.minecraft.client.KeyMapping key', to: 'com.levviata.integratedntwiki.compat.KeyMapping key', count: 1],
     [from: 'com.mojang.blaze3d.platform.InputConstants.getKey(key.saveString()).getValue()', to: 'key.glfwKey()', count: 1],
