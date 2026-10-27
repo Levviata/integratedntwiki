@@ -26,6 +26,11 @@ public final class ContextMenu {
         return new Rect(Math.max(0, Math.min(atX, shellW - w)), Math.max(0, Math.min(atY, shellH - h)), w, h);
     }
 
+    /** Rows shown at once for {@code total} rows in a shell {@code shellH} units tall: all of them, or what fits (at most 20) with a scroll bar. */
+    public static int visibleRows(int total, int shellH) {
+        return Math.max(1, Math.min(total, Math.min(20, (shellH - 2 * PAD_TOP) / ITEM_H)));
+    }
+
     /** Index of the row at (x, y), or -1 (outside, or on the margin). */
     public static int itemAt(Rect box, int rows, double x, double y) {
         if (x < box.x() || x >= box.right() || y < box.y() + PAD_TOP || y >= box.bottom() - PAD_TOP) return -1;

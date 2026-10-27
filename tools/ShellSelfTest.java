@@ -1,5 +1,6 @@
 import com.levviata.integratedntwiki.browser.UrlInput;
 import com.levviata.integratedntwiki.browser.WikiUrls;
+import com.levviata.integratedntwiki.shell.ScrollBar;
 import com.levviata.integratedntwiki.shell.ShellLayout;
 import com.levviata.integratedntwiki.shell.ShellLayout.Hit;
 import com.levviata.integratedntwiki.shell.ShellLayout.Part;
@@ -11,7 +12,7 @@ import com.levviata.integratedntwiki.shell.UrlBarState;
 /**
  * Plain-Java checks for the pure shell pieces (scale maths, layout, text field, URL bar state, URL input).
  * Run: javac -d out src/main/java/com/levviata/integratedntwiki/browser/{UrlInput,WikiUrls}.java
- *        src/main/java/com/levviata/integratedntwiki/shell/{ShellScale,ShellLayout,TextField,UrlBarState}.java tools/ShellSelfTest.java
+ *        src/main/java/com/levviata/integratedntwiki/shell/{ShellScale,ShellLayout,ScrollBar,TextField,UrlBarState}.java tools/ShellSelfTest.java
  *      && java -cp out ShellSelfTest
  */
 public class ShellSelfTest {
@@ -244,5 +245,16 @@ public class ShellSelfTest {
         ShellLayout far = new ShellLayout(0, 0, 400, 200, 40).withActive(39);
         check("active tab beyond the strip is scrolled into view", far.tabVisible(39) && far.firstVisibleTab() == 40 - far.visibleTabs());
         check("no list button without overflow", few.tabListButton().w() == 0);
+
+        // scroll bars: thumb size and place, click on the track, grab and drag
+        ScrollBar bar = new ScrollBar(100, 20, 100, 50, 10);
+        check("scroll bar scrollable", bar.scrollable() && bar.max() == 40 && !new ScrollBar(0, 0, 100, 10, 10).scrollable());
+        check("thumb length is the visible share", bar.thumbLength() == 20);
+        check("thumb at the top / bottom", bar.thumbTop(0) == 20 && bar.thumbTop(40) == 20 + 100 - 20);
+        check("hit area only on the bar", bar.contains(102, 50) && !bar.contains(99, 50) && !bar.contains(106, 50) && !bar.contains(102, 19));
+        check("click on the track centres the thumb", bar.grab(110, 0) == 10 && bar.offsetAt(70, bar.grab(110, 0)) == 20);
+        check("click at the very top / bottom clamps", bar.offsetAt(21, 10) == 0 && bar.offsetAt(500, 10) == 40);
+        int g0 = bar.grab(25, 0); // pressed 5 below the top of the thumb
+        check("grab keeps the pressed point", g0 == 5 && bar.offsetAt(25, g0) == 0 && bar.offsetAt(65, g0) == 20);
     }
 }

@@ -229,6 +229,19 @@ public final class ShellLayout {
         return new Rect(Math.max(t.x(), t.right() - w - 2), t.bottom() + 1, w, MARKER_HEADER + rows * MARKER_ROW + 4);
     }
 
+    /** The scroll bar of the marker list (hit area at the panel's right edge, over the rows). */
+    public ScrollBar markerBar(int total) {
+        int rows = markerRows(total);
+        Rect p = markerPanel(rows);
+        return new ScrollBar(p.right() - ScrollBar.HIT_W - 1, p.y() + MARKER_HEADER, rows * MARKER_ROW, total, rows);
+    }
+
+    /** The scroll bar of the controls key map. */
+    public ScrollBar keysBar(int total) {
+        Rect p = keysPanel();
+        return new ScrollBar(p.right() - ScrollBar.HIT_W - 1, keysBody().y(), keysRows() * KEYS_ROW, total, keysRows());
+    }
+
     public Rect markerAdd(int rows) { Rect p = markerPanel(rows); return new Rect(p.right() - 3 - MARKER_CELL, p.y() + 2, MARKER_CELL, MARKER_CELL); }
     public Rect markerRow(int rows, int i) { Rect p = markerPanel(rows); return new Rect(p.x() + 2, p.y() + MARKER_HEADER + i * MARKER_ROW, p.w() - 4, MARKER_ROW); }
     public Rect markerDelete(int rows, int i) { Rect r = markerRow(rows, i); return new Rect(r.right() - MARKER_CELL, r.y(), MARKER_CELL, MARKER_ROW); }
