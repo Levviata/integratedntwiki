@@ -372,6 +372,7 @@ public final class DesktopShell {
         GlobalHotkey.setLogger(m -> WikiLog.warn(m));
         hotkey(mc);
         com.levviata.integratedntwiki.mcef.MCEF.warmTick(); // Chromium starts now (after the prewarm), not at the first key press
+        if (shown && com.levviata.integratedntwiki.shell.FrameProbe.ON) com.levviata.integratedntwiki.shell.FrameProbe.queue(inbox.size());
         Runnable task;
         while ((task = inbox.poll()) != null) {
             try { task.run(); } catch (RuntimeException e) { WikiLog.error("Desktop shell task failed", e); }
@@ -476,11 +477,12 @@ public final class DesktopShell {
     private static final class Host implements DesktopHost {
         @Override public void mouseMove(int px, int py, int mods) { run(b -> b.sendMouseMove(px, py, mods)); }
         @Override public void mouseExit(int px, int py) { run(b -> b.sendMouseExit(px, py)); }
-        @Override public void mousePress(int px, int py, int button, int clicks, int mods) { run(b -> b.sendMousePress(px, py, button, clicks, mods)); }
+        @Override public void mousePress(int px, int py, int button, int clicks, int mods) { com.levviata.integratedntwiki.shell.FrameProbe.input(); run(b -> b.sendMousePress(px, py, button, clicks, mods)); }
         @Override public void mouseRelease(int px, int py, int button, int clicks, int mods) { run(b -> b.sendMouseRelease(px, py, button, clicks, mods)); }
-        @Override public void wheel(int px, int py, double amount, int mods) { run(b -> b.sendMouseWheel(px, py, amount, mods)); }
+        @Override public void wheel(int px, int py, double amount, int mods) { com.levviata.integratedntwiki.shell.FrameProbe.input(); run(b -> b.sendMouseWheel(px, py, amount, mods)); }
 
         @Override public void keyPress(int key, int mods) {
+            com.levviata.integratedntwiki.shell.FrameProbe.input();
             run(b -> {
                 b.sendKeyPress(key, GLFW.glfwGetKeyScancode(key), mods);
                 // like the Minecraft-drawn shell: Chromium submits forms on the text event, which GLFW does not send for Enter

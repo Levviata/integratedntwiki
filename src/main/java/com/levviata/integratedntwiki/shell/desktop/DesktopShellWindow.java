@@ -257,7 +257,32 @@ public final class DesktopShellWindow {
     // ---- what the game feeds the window
 
     /** The frame sink the active page's browser should render into. */
-    public FrameSink sink() { return this::onFrame; }
+    public FrameSink sink() {
+        return new FrameSink() {
+            @Override public void onFrame(ByteBuffer buffer, int w, int h, java.awt.Rectangle[] rects) { DesktopShellWindow.this.onFrame(buffer, w, h, rects); }
+            @Override public void onCursor(String cefCursorName) { setPageCursor(cefCursorName); }
+        };
+    }
+
+    /** The pointer shape the page last asked for and whether the pointer is over the page (AWT thread only). */
+    private Cursor pageCursor = Cursor.getDefaultCursor();
+    private boolean overPage;
+    private Cursor blankCursor;
+
+    /** The page's cursor (Chromium's type name): shown while the pointer is over the page, never on the game window. Any thread. */
+    private void setPageCursor(String cefCursorName) {
+        int type = PageCursors.awtType(cefCursorName);
+        SwingUtilities.invokeLater(() -> {
+            if (type == PageCursors.NONE) {
+                if (blankCursor == null)
+                    blankCursor = java.awt.Toolkit.getDefaultToolkit().createCustomCursor(new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB), new Point(0, 0), "none");
+                pageCursor = blankCursor;
+            } else {
+                pageCursor = Cursor.getPredefinedCursor(type);
+            }
+            if (overPage) chrome.setCursor(pageCursor);
+        });
+    }
 
     public void publish(Snapshot next) {
         if (next.equals(snapshot)) return;
@@ -1398,7 +1423,8 @@ public final class DesktopShellWindow {
             updateTip(e, h, dock);
             int edges = edgeAt(raw.getX(), raw.getY());
             if (edges == 0 && !menuOpen && h.part().isResize()) edges = h.part().resizeEdges(); // the wider strip, where no control is
-            chrome.setCursor(Cursor.getPredefinedCursor(cursorFor(edges)));
+            overPage = edges == 0 && h.part() == Part.CONTENT && !menuOpen;
+            chrome.setCursor(overPage ? pageCursor : Cursor.getPredefinedCursor(cursorFor(edges))); // over the page: the cursor the page asked for
             if (h.part() == Part.CONTENT && !menuOpen) host.mouseMove(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()), mods(e));
         }
 
@@ -1406,6 +1432,7 @@ public final class DesktopShellWindow {
             MouseEvent e = units(raw);
             if (!chrome.contains(raw.getPoint())) pointer = null; // moving onto a field (a child) is not leaving the window
             chrome.setToolTipText(null);
+            overPage = false;
             if (hover.part() != Part.NONE || hoverDock) { hover = Hit.NONE; hoverDock = false; chrome.repaint(); }
             if (!pageDragging) host.mouseExit(pagePx(e.getX(), lastContent.x()), pagePx(e.getY(), lastContent.y()));
         }
