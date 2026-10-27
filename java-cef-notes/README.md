@@ -38,10 +38,10 @@ It comes "AS IS" with no warranty. The MCEF code in `src/main/java/com/levviata/
 |------|-------|--------------|--------|
 | 2026-10-27 | none in `java-cef/` (the submodule is untouched, its Java is compiled as is) | The native additions are patches applied at build time, kept in the MCEF repository: `src/main/java/com/levviata/integratedntwiki/mcef/jcef-patches/` (README there). Java side: `mcef/NativeExt.java`. | Built and run on Linux x86-64 only; see that README's table |
 
-Summary of the three patches (details, license and build steps in `jcef-patches/README.md`): `native/mcef_ext.cpp` (build id + per-browser
+Summary of the four patches (details, license and build steps in `jcef-patches/README.md`): `native/mcef_ext.cpp` (build id + per-browser
 `SetWindowlessFrameRate`), `native/context.cpp` (opt-in CEF multi-threaded message loop for off-screen browsers, chosen by the Java system
-property `mcef.multiThreadedMessageLoop`), and a build-only CMake fix. They need MCEF's own `libjcef`: the mod downloads it from the release
-`natives-mcef1-eaeb3d4` of `Levviata/MCEF-26.2` (config `nativesSource`); with the upstream natives everything below degrades to the old behaviour.
+property `mcef.multiThreadedMessageLoop`), a build-only CMake fix, and `native/jni_scoped_helpers.cpp` (a Chromium thread attaches to the JVM once instead of around every callback; 1312 Java threads created in 8 s before, 0 after). They need MCEF's own `libjcef`: the mod downloads it from the release
+`natives-mcef2-eaeb3d4` of `Levviata/MCEF-26.2` (config `nativesSource`); with the upstream natives everything below degrades to the old behaviour.
 
 ## Findings that decided this (from a real run, `latest.log` with `-Dintegratedntwiki.probe=true`, GTX 1650, 144 Hz)
 
@@ -71,10 +71,19 @@ alternative is CEF's own multi-threaded message loop (`multi_threaded_message_lo
 browsers. The patch allows it for off-screen browsers. Callbacks (`onPaint`, handlers) then arrive on a CEF thread, so: `MCEFRenderer.offerFrame`
 keeps the changed rows and `getTexture()` shows them on the render thread, `MCEF.onRenderThread` moves the shell's tab/state updates and the
 cursor calls to the render thread, `MCEFClient` handler lists and the tab list are concurrent, and `queueTab` uses sampled modifier keys instead of
-the window library's key state. **Never run on Windows or in the game.** Linux is excluded (Xlib needs `XInitThreads` first, which the window
+the window library's key state. **Run once on Windows in the game on 2026-10-27 (started, browsed, closed cleanly, no caveats reported by the user); not tested beyond that, no frame-rate numbers (the probe did not report in this mode then; fixed).** Linux is excluded (Xlib needs `XInitThreads` first, which the window
 library does not call) and macOS has no such mode. Measured on Linux with the harness: under a 1.5 s host stall every 1.5 s the host-pumped loop
 paints 30 per second with a 1516 ms gap and the threaded loop 60 per second with a 24 ms gap.
 The earlier `shell/PumpBoost` (config `desktopPumpBoostMs`) stays: it is the safe improvement for the host-pumped loop.
+
+## Scrolling (measured, Windows, GTX 1650)
+
+The wiki scrolled at about 22 fps in both shells whatever the cap, and none of `--disable-gpu-vsync --disable-frame-rate-limit`,
+`--disable-gpu --disable-gpu-compositing` or `--use-angle=gl` (all tried via `-Dmcef.chromiumSwitches`) changed that. With the page scrolling
+itself (`-Dintegratedntwiki.scrollBench=true`) the shells reached their caps (30 and 60 fps), so the limit was the input: `sendMouseWheel`
+sent one 96 px jump per notch and Chromium paints once per event (21.5 paints/s in the Linux harness; about 50/s when the same distance is
+spread). `mcef/SmoothWheel` spreads each notch over small steps (config `smoothScrolling`, default on; not on macOS). Chromium truncates wheel
+deltas to whole pixels (19.2 -> 19), so only whole pixels are sent and the fraction is carried.
 
 ## Other changes made on 2026-10-27 outside java-cef (for context)
 
