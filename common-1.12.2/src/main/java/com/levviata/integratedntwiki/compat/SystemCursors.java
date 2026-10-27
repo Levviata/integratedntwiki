@@ -14,7 +14,7 @@ import java.util.Optional;
  * <p>Windows (64-bit) only: {@code LoadCursorW} gives the current scheme's cursor for a standard id, {@code GetIconInfo} its hotspot, and
  * {@code DrawIconEx} onto a 32-bit bitmap renders it. It is rendered twice, on black and on white, and the alpha channel and colour are
  * recovered from the two, which is exact for alpha cursors and for the classic one-bit-mask ones; a classic "invert" pixel (text cursors in
- * the old schemes) has no fixed colour and is drawn opaque black. An animated cursor gives its first frame.
+ * the old schemes) has no fixed colour and is drawn opaque white. An animated cursor gives its first frame.
  *
  * <p>No JNA or LWJGL needed and nothing the legacy targets lack: the user32 / gdi32 calls go through reflection on {@code java.lang.foreign}
  * (absent on Java 8 / 17: then {@link #pixels} answers null and the caller draws its own shape), and native memory is read and written with
@@ -181,7 +181,7 @@ final class SystemCursors {
         int br = (onBlack >> 16) & 0xFF, bg = (onBlack >> 8) & 0xFF, bb = onBlack & 0xFF;
         int wr = (onWhite >> 16) & 0xFF, wg = (onWhite >> 8) & 0xFF, wb = onWhite & 0xFF;
         int diff = ((wr - br) + (wg - bg) + (wb - bb)) / 3; // 255 where nothing was drawn, 0 where the pixel is opaque
-        if (diff < 0) return 0xFF000000; // an invert pixel: white on black, black on white, no colour of its own
+        if (diff < 0) return 0xFFFFFFFF; // an invert pixel (the classic text cursor): white on black, black on white; shown white, which also reads on dark pages
         int alpha = 255 - Math.min(255, diff);
         if (alpha == 0) return 0;
         int r = Math.min(255, br * 255 / alpha), g = Math.min(255, bg * 255 / alpha), b = Math.min(255, bb * 255 / alpha);

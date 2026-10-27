@@ -34,9 +34,10 @@ final class DrawnCursors {
     /** The drawn cursor for a GLFW standard shape id, or null for the shapes that are not drawn (the arrow, wait, progress, help). */
     static Drawn of(int shape) {
         Shape body;
+        float outline = 1.6f; // the dark edge's width; the thin text cursor gets a thinner one so it reads as white
         int hx = 16, hy = 16;
         switch (shape) {
-            case 0x36002: body = iBeam(); break;
+            case 0x36002: body = iBeam(); outline = 0.8f; break;
             case 0x36003: body = crosshair(); break;
             case 0x36004: body = hand(); hx = 12; hy = 2; break;
             case 0x36005: body = arrows(true, false); break;
@@ -47,13 +48,13 @@ final class DrawnCursors {
             case 0x3600A: body = notAllowed(); break;
             default: return null;
         }
-        return new Drawn(render(body), hx, hy);
+        return new Drawn(render(body, outline), hx, hy);
     }
 
     // ---- shapes, in a 32 x 32 grid (y down)
 
     private static Shape iBeam() {
-        Area a = new Area(new Rectangle2D.Float(14.9f, 6.5f, 2.2f, 19f));
+        Area a = new Area(new Rectangle2D.Float(14.6f, 6.5f, 2.8f, 19f));
         a.add(new Area(new RoundRectangle2D.Float(11f, 5f, 10f, 2.4f, 1.2f, 1.2f)));
         a.add(new Area(new RoundRectangle2D.Float(11f, 24.6f, 10f, 2.4f, 1.2f, 1.2f)));
         return a;
@@ -133,14 +134,14 @@ final class DrawnCursors {
     // ---- rendering
 
     /** White fill, dark outline, soft shadow: drawn at SUPER times the size and averaged down. */
-    private static BufferedImage render(Shape body) {
+    private static BufferedImage render(Shape body, float outline) {
         int n = SIZE * SUPER;
         BufferedImage big = new BufferedImage(n, n, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = big.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
         g.scale(SUPER, SUPER);
-        g.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setStroke(new BasicStroke(outline, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.setColor(Color.BLACK);
         g.draw(body);
         g.fill(body);
