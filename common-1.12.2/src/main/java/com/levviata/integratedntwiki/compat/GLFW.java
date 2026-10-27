@@ -207,6 +207,15 @@ public class GLFW {
         if (known != null) return known;
         long handle = 0L;
         try {
+            handle = CursorBackend.standard(shape); // the window library's own cursors, where it has them (Cleanroom: SDL 3)
+        } catch (Throwable ignored) {
+            // the backend declined: the next ones
+        }
+        if (handle != 0L) {
+            STANDARD.put(shape, handle);
+            return handle;
+        }
+        try {
             handle = systemCursor(shape); // the user's own pointer scheme, where the OS can tell (Windows)
         } catch (Throwable ignored) {
             // not supported here, or the window system refused the size: the drawn one below
@@ -338,7 +347,27 @@ public class GLFW {
         }
     }
 
+    /**
+     * A GLFW shape id for Chromium's cursors that GLFW has no standard shape for (java-cef gives those {@code glfwId} 0), or 0 for the arrow.
+     * The ids above 0x7F000 are ours (wait, progress, help); the rest reuse the nearest real GLFW shape.
+     */
+    public static int extraShape(String cefCursor) {
+        switch (cefCursor) {
+            case "WAIT": return 0x7F001;
+            case "PROGRESS": return 0x7F002;
+            case "HELP": return 0x7F003;
+            case "COLUMN_RESIZE": return 0x36005;
+            case "ROW_RESIZE": return 0x36006;
+            case "VERTICAL_IBEAM": return 0x36002;
+            case "CELL": return 0x36003;
+            case "ALIAS": case "COPY": return 0x36004;
+            case "GRAB": case "GRABBING": return 0x36009;
+            default: return 0; // POINTER (the arrow), CONTEXT_MENU, ZOOM_*, CUSTOM ...
+        }
+    }
+
     public static void glfwSetCursor(long window, long cursor) {
+        if (CursorBackend.apply(cursor)) return; // one of the backend's own cursors, set
         try {
             Mouse.setNativeCursor(cursor == 0L ? null : CURSORS.get(cursor));
         } catch (Throwable ignored) {

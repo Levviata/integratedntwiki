@@ -34,6 +34,8 @@ ext.integratedntwikiCommonSeams = [
     // DesktopShell.boostPump/pumpFocus call GLFW fully qualified (no import to swap): focus and iconified state, through compat.GLFW here
     [from: 'org.lwjgl.glfw.GLFW.glfw', to: 'com.levviata.integratedntwiki.compat.GLFW.glfw', count: 3],
     [from: 'org.lwjgl.glfw.GLFW.GLFW_', to: 'com.levviata.integratedntwiki.compat.GLFW.GLFW_', count: 2],
+    // Chromium cursors GLFW has no id for (wait, progress, help, column/row resize, cell, grab ...): compat.GLFW names a shape for them (extraShape), 0 = the arrow
+    [from: 'long glfwCursorHandle = cursorType.glfwId == 0 ? 0L : GLFW.glfwCreateStandardCursor(cursorType.glfwId);', to: 'long glfwCursorHandle = GLFW.glfwCreateStandardCursor(cursorType.glfwId == 0 ? GLFW.extraShape(cursorType.name()) : cursorType.glfwId);', count: 1],
     // fully qualified uses of the same types
     [from: 'net.minecraft.client.Minecraft minecraft', to: 'com.levviata.integratedntwiki.compat.Minecraft minecraft', count: 4],
     [from: 'net.minecraft.client.KeyMapping key', to: 'com.levviata.integratedntwiki.compat.KeyMapping key', count: 1],

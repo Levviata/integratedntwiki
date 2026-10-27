@@ -54,6 +54,9 @@ final class SystemCursors {
             case 0x36008: return 32643; // size northeast-southwest
             case 0x36009: return 32646; // size all
             case 0x3600A: return 32648; // not allowed
+            case 0x7F001: return 32514; // wait
+            case 0x7F002: return 32650; // working in background (progress)
+            case 0x7F003: return 32651; // help
             default: return 0;
         }
     }
