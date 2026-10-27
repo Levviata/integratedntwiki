@@ -27,7 +27,7 @@ import org.gradle.process.ExecOperations
 ext.integratedntwikiTargets = [
         [id: 'neoforge-26.2',    dir: '.',                loader: 'NeoForge',  mc: '26.2',   gradle: '9.2.0',   java: 25, task: 'buildNeoforge262',
          note: 'the root project; authoritative'],
-        [id: 'fabric-26.2',      dir: 'fabric-26.2',      loader: 'Fabric',    mc: '26.2',   gradle: '9.7.1',   java: 25, task: 'buildFabric262',
+        [id: 'fabric-26.2',      dir: 'fabric-26.2',      loader: 'Fabric',    mc: '26.2',   gradle: '9.8.1',   java: 25, task: 'buildFabric262',
          note: 'Loom 1.18.4 needs Gradle 9.7.0 or newer (plugin api-version 9.7.0)'],
         [id: 'neoforge-26.1.2',  dir: 'neoforge-26.1.2',  loader: 'NeoForge',  mc: '26.1.2', gradle: 'wrapper', java: 25, task: 'buildNeoforge2612'],
         [id: 'fabric-26.1.2',    dir: 'fabric-26.1.2',    loader: 'Fabric',    mc: '26.1.2', gradle: 'wrapper', java: 25, task: 'buildFabric2612'],
@@ -40,7 +40,7 @@ ext.integratedntwikiTargets = [
          note: 'Loom itself needs Java 25; the mod still compiles for 17'],
         [id: 'cleanroom-1.12.2', dir: 'cleanroom-1.12.2', loader: 'Cleanroom', mc: '1.12.2', gradle: '9.8.1',   java: 25, task: 'buildCleanroom1122',
          note: 'no wrapper in the repository (CleanroomModTemplate uses 9.8.1)'],
-        [id: 'forge-1.7.10',     dir: 'forge-1.7.10',     loader: 'Forge',     mc: '1.7.10', gradle: '9.7.1',   java: 25, task: 'buildForge1710',
+        [id: 'forge-1.7.10',     dir: 'forge-1.7.10',     loader: 'Forge',     mc: '1.7.10', gradle: '9.8.1',   java: 25, task: 'buildForge1710',
          note: 'GTNH convention plugin; no wrapper in the repository (ExampleMod1.7.10 uses 9.7.1); reads git tags, so use a full clone'],
 ]
 
