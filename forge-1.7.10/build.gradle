@@ -26,6 +26,7 @@ def legacyCompat = [
         'NativeImage', 'AbstractWidget', 'Button', 'EditBox', 'Identifier', 'Font', 'TextureManager', // DynamicTexture is 1.7.10's own (common-1.7.10): it keeps pixels written before the texture is made
 ].collect { "com/levviata/integratedntwiki/compat/${it}.java".toString() } + [
         'com/levviata/integratedntwiki/client/ScreenPadTarget.java', // Phase 7: LWJGL 2 pointer target, identical on both
+        'com/levviata/integratedntwiki/desktop/Win32ZOrder.java', // reflection-only user32 calls for GameWindowLayering (no java.lang.foreign symbol in the bytecode)
 ]
 def legacyDir = layout.buildDirectory.dir('staged-legacy-compat')
 tasks.register('stageLegacyCompat', Sync) {

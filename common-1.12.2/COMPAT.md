@@ -78,8 +78,12 @@ Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, 
 - Seams: `GuiGraphicsExtractor` 3 -> 4, `Screen` 2 -> 3, `Minecraft` 6 -> 7, new `Minecraft.getInstance().font;` -> `font();` (the facade's font is a method).
 - Not verified: that Cleanroom 0.7.0 exposes `org.lwjgl.sdl` to mods, that it left the gamepad subsystem un-initialised or initialised (both are handled), and its LWJGL 2 `Mouse.setCursorPosition` / `Display.isActive`.
 
-## `desktop.GameWindowLayering` (no-op)
+## `desktop.GameWindowLayering` (desktop browser above a fullscreen game)
 
-Replaced for 1.12.2 by a no-op (`common-1.12.2/src/main/java/.../desktop/GameWindowLayering.java`): the 26.2 class needs a GLFW window (`glfwSetWindowAttrib`, `GLFWNativeWin32`), which this target
-does not have (LWJGL 2 display / SDL 3). Documented difference: the desktop browser can still be hidden behind a fullscreen game here. Solvable later by taking the HWND from SDL
-(`SDL_PROP_WINDOW_WIN32_HWND_POINTER`). Also the cause of the earlier `import net.minecraft.client.Minecraft;` seam count of 8 instead of 7.
+Replaced for 1.12.2 (`common-1.12.2/src/main/java/.../desktop/GameWindowLayering.java`, plus `Win32ZOrder`). The 26.2 class needs a GLFW window; Cleanroom's is an SDL 3 window
+(`com.cleanroommc.client.sdl.Window`, read in the Cleanroom source: `SDL.window()`, `nativeHandle()` = the HWND, `fullscreen()` = fullscreen or a borderless window covering the display). It is reached by
+reflection (no compile-time dependency on Cleanroom internals; nothing copied from its visible-source licence). Same behaviour as 26.2: while the desktop window is up and "always on top" is on,
+a fullscreen game window is taken out of the topmost band (`SetWindowPos(HWND_NOTOPMOST)`) and put back afterwards, but only if it was topmost, and it is re-checked on every call in case SDL puts it
+back. No auto-iconify handling: SDL 3's `SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS` is off by default. `Win32ZOrder` calls user32 through `java.lang.foreign` **by reflection** (the same file is staged into 1.7.10,
+whose Java 8 bytecode has no such package). **Unbuilt and untested in game**: that SDL does not re-raise the window on focus is an assumption (the per-call check is the guard).
+This also removes the extra `import net.minecraft.client.Minecraft;` the 26.2 class had (seam count 7).

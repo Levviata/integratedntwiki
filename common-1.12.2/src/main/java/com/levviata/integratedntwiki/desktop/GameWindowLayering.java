@@ -1,15 +1,67 @@
 package com.levviata.integratedntwiki.desktop;
 
+import com.levviata.integratedntwiki.WikiLog;
+
+import java.lang.reflect.Method;
+
 /**
- * Keeping the desktop browser above a fullscreen game is not available on this target: the NeoForge 26.2 class turns off GLFW's
- * auto-iconify and calls {@code SetWindowPos} on the game's GLFW window, and this target has no GLFW window (LWJGL 2 display / SDL 3 window,
- * and on 1.7.10 no {@code java.lang.foreign} either). Every call is a no-op, so the desktop window behaves as before this feature.
- * A later port could take the HWND from SDL ({@code SDL_PROP_WINDOW_WIN32_HWND_POINTER}) on 1.12.2.
+ * Lets the desktop browser window stay above a fullscreen Minecraft (Windows): the Cleanroom 1.12.2 version of the shared class
+ * (same package-private API, same behaviour as the NeoForge 26.2 one, which uses GLFW).
+ *
+ * <p>Cleanroom's window is an SDL 3 window ({@code com.cleanroommc.client.sdl.Window}); SDL puts a fullscreen window in the topmost band, so
+ * the topmost desktop window is covered as soon as the game is clicked. While the desktop window is shown and set to stay on top, this takes
+ * a fullscreen game window out of the topmost band ({@code SetWindowPos(HWND_NOTOPMOST)}, via {@link Win32ZOrder}) and puts it back when the
+ * desktop window goes away or the game leaves fullscreen. It is checked on every call, so a window that SDL puts back into the band is taken
+ * out again. SDL 3 does not minimize a fullscreen window on focus loss by default, so there is no auto-iconify to turn off (unlike GLFW).
+ * Cleanroom's classes are reached by reflection (no compile-time dependency on its internals; its source is visible, not open, and nothing is
+ * copied). Render thread only; every failure is logged once and leaves the game as it was. Unverified in game.
  */
 final class GameWindowLayering {
     private GameWindowLayering() {}
 
+    private static boolean demoted;     // the game window was taken out of the topmost band by us
+    private static boolean failed;
+    private static Method windowOf;     // SDL.window()
+    private static Method nativeHandle; // Window.nativeHandle(): the HWND
+    private static Method fullscreen;   // Window.fullscreen(): true for fullscreen and for a borderless window covering the display
+
+    /** Call once per frame/tick with whether the desktop window is up and set to stay on top. */
     static void update(boolean wantOnTop) {
-        // no-op
+        if (failed) return;
+        if (!Win32ZOrder.supported()) {
+            if (Win32ZOrder.reason().startsWith("not 64-bit Windows")) failed = true; // nothing to do, ever
+            else fail("the foreign-function API is not usable: " + Win32ZOrder.reason());
+            return;
+        }
+        try {
+            if (windowOf == null) {
+                Class<?> sdl = Class.forName("com.cleanroommc.client.sdl.SDL");
+                windowOf = sdl.getMethod("window");
+                Class<?> window = Class.forName("com.cleanroommc.client.sdl.Window");
+                nativeHandle = window.getMethod("nativeHandle");
+                fullscreen = window.getMethod("fullscreen");
+            }
+            Object window = windowOf.invoke(null);
+            if (window == null) return; // not created yet
+            boolean full = (boolean) fullscreen.invoke(window);
+            if (wantOnTop && full) {
+                long hwnd = (long) nativeHandle.invoke(window);
+                if (hwnd != 0L && Win32ZOrder.topmost(hwnd) && Win32ZOrder.setTopmost(hwnd, false) && !demoted) {
+                    demoted = true;
+                    WikiLog.info("Game window taken out of the topmost band so the desktop browser can stay above the fullscreen game");
+                }
+            } else if (demoted) {
+                long hwnd = (long) nativeHandle.invoke(window);
+                if (full && hwnd != 0L && !Win32ZOrder.topmost(hwnd)) Win32ZOrder.setTopmost(hwnd, true); // back as SDL had it
+                demoted = false;
+            }
+        } catch (Throwable t) { // another Cleanroom, a changed API: leave the game alone
+            fail(t.toString());
+        }
+    }
+
+    private static void fail(String why) {
+        failed = true;
+        WikiLog.warn("Keeping the desktop browser above a fullscreen game is unavailable: {}", why);
     }
 }

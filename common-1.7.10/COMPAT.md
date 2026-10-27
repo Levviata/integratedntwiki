@@ -51,6 +51,7 @@ The same import swaps as Cleanroom 1.12.2 (`GuiGraphicsExtractor`, events, `Iden
 | Lookup key over a screen                   | the key is swallowed      | polled once per frame; the screen also receives the key; a tap shorter than a frame can be missed | no GUI keyboard event in Forge 1.7.10 | Yes (mixin)      |
 | Hover target                               | JEI                       | NotEnoughItems (GTNH) by reflection, else the container slot; no JEI                              | JEI is a 1.8+ mod                     | -                |
 | Global hotkey (F9 outside MC)              | Windows, FFM              | none                                                                                              | no FFM, no JNA                        | Yes (bundle JNA) |
+| Desktop browser above a fullscreen game    | Windows, GLFW + FFM       | with lwjgl3ify on Java 22+ (21 unverified); none on plain LWJGL 2 / Java 8                        | no GLFW window / no FFM on Java 8     | Partly (bundle JNA) |
 | Horizontal wheel / mouse mods / click flag | see Cleanroom             | same as Cleanroom 1.12.2 (LWJGL 2)                                                                | LWJGL 2 input                         | Maybe            |
 | Standard cursor shapes                     | arrow / hand / I-beam     | default arrow only; autoscroll cursor is real                                                     | LWJGL 2 `Cursor`                      | Maybe            |
 | Config screen                              | `ConfigurationScreen`     | none; edit `config/integratedntwiki-client.toml`                                                  | -                                     | Yes              |
@@ -71,7 +72,9 @@ Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, 
   (edges only) and draws the overlay from `DrawScreenEvent.Post`. **Difference:** the simulated keys also reach the page, because 1.7.10 has no GUI keyboard event to cancel.
 - Seams as common-1.12.2: `GuiGraphicsExtractor` 3 -> 4, `Screen` 2 -> 3, `Minecraft` 6 -> 7, and `Minecraft.getInstance().font;`.
 
-## `desktop.GameWindowLayering` (no-op)
+## `desktop.GameWindowLayering` (desktop browser above a fullscreen game)
 
-Replaced by a no-op (`common-1.7.10/src/main/java/.../desktop/GameWindowLayering.java`): no GLFW window and no `java.lang.foreign` on 1.7.10. Documented difference: the desktop browser can
-still be hidden behind a fullscreen game. Not solvable without a native call path (bundle JNA, as for the global hotkey).
+Replaced for 1.7.10 (`common-1.7.10/src/main/java/.../desktop/GameWindowLayering.java`; `Win32ZOrder` is staged from `common-1.12.2`). Works where the game window is a real GLFW window, i.e. with **lwjgl3ify**
+(GTNH and most 1.7.10 setups on Java 17+): the 26.2 logic (auto-iconify off, fullscreen game out of the topmost band) through reflection on `org.lwjgl.glfw.GLFW` / `GLFWNativeWin32`, and user32 through reflective
+`java.lang.foreign` (final in Java 22+; on 21 it is a preview API whose reflective use is **not verified**). On plain LWJGL 2 + Java 8 it does nothing (no GLFW window, no foreign-function API, no JNA) and the log says why once.
+Caveat: the mod jar ships a constants-only `org.lwjgl.glfw.GLFW` for java-cef; if that is the class found by name the GLFW methods are missing and the same message is logged. **Unbuilt and untested in game.**
