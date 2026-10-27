@@ -113,6 +113,11 @@ public class WikiUrlsSelfTest {
         sub("https://upload.wikimedia.org/wikipedia/commons/b/b0/Broken_link.png?utm_source=commons.wikimedia.org", Kind.IMAGE, true);
         sub("https://upload.wikimedia.org/wikipedia/commons/b/b0/Broken_link.png", Kind.OTHER, false);
         sub("https://upload.wikimedia.org/", Kind.MAIN_FRAME, false);
+        sub("https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Broken_link.png/60px-Broken_link.png?utm_source=commons.wikimedia.org", Kind.IMAGE, true);
+        sub("https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Broken_link.png/60px-Broken_link.png", Kind.OTHER, false);
+        sub("https://thumb.wikimedia.org/", Kind.MAIN_FRAME, false);
+        sub("https://thumb.wikimedia.org.evil.example/a.png", Kind.IMAGE, false);
+        sub("https://commons.wikimedia.org/w/index.php?title=MediaWiki:Filepage.css&action=raw&ctype=text/css", Kind.OTHER, false);
         sub("http://upload.wikimedia.org/a.png", Kind.IMAGE, false);
         sub("https://upload.wikimedia.org.evil.example/a.png", Kind.IMAGE, false);
         sub("https://liberapay.com.evil.example/a.png", Kind.IMAGE, false);
