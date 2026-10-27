@@ -14,9 +14,8 @@ import org.lwjgl.opengl.Display;
  * codes (which are GLFW's) are translated to and from LWJGL 2's keyboard codes here. Staging rewrites the shared GLFW imports to
  * this class (our own package, no namespace squatting).
  * <p>
- * Limits: there is one window, so {@link #glfwGetCurrentContext} is a constant handle; standard (arrow, hand, I-beam...) cursor
- * shapes cannot be created through LWJGL 2's API, so {@link #glfwCreateStandardCursor} answers 0 (the default arrow) and only
- * the custom autoscroll cursor is a real cursor; restoring or focusing the game window is not available (no-ops).
+ * Limits: there is one window, so {@link #glfwGetCurrentContext} is a constant handle; LWJGL 2 cannot ask the OS for its cursor
+ * shapes, so {@link #glfwCreateStandardCursor} draws its own (hand, I-beam, crosshair, resize, move, not-allowed; the arrow is the OS one); restoring or focusing the game window is not available (no-ops).
  */
 public class GLFW {
     /** Not final: {@code org.lwjgl.glfw.GLFW} (the class java-cef's native code looks up by name) extends it. */
@@ -196,8 +195,107 @@ public class GLFW {
     private static long nextCursor = 100L;
     private static boolean cursorHidden;
 
-    /** Standard OS cursor shapes are not creatable through LWJGL 2: 0 is the default arrow. */
-    public static long glfwCreateStandardCursor(int shape) { return 0L; }
+    private static final Map<Integer, Long> STANDARD = new HashMap<>();
+
+    /**
+     * LWJGL 2 cannot ask the OS for its cursor shapes, so the standard ones are drawn here (outlined, 32x32) and handed to
+     * {@code Mouse.setNativeCursor} like any custom cursor: I-beam, crosshair, hand, the four resize shapes, move, not-allowed.
+     * The arrow (and any shape not drawn) is 0: the OS default.
+     */
+    public static long glfwCreateStandardCursor(int shape) {
+        Long known = STANDARD.get(shape);
+        if (known != null) return known;
+        long handle = 0L;
+        try {
+            handle = drawStandardCursor(shape);
+        } catch (Throwable ignored) {
+            // no drawable cursor (headless AWT, no cursor support): the default arrow stays
+        }
+        STANDARD.put(shape, handle);
+        return handle;
+    }
+
+    private static long drawStandardCursor(int shape) {
+        final int size = 32;
+        java.awt.geom.Path2D.Float p = new java.awt.geom.Path2D.Float();
+        int hx = 16, hy = 16;
+        switch (shape) {
+            case 0x36002: { // I-beam
+                p.append(new java.awt.Rectangle(15, 6, 2, 20), false);
+                p.append(new java.awt.Rectangle(11, 5, 10, 2), false);
+                p.append(new java.awt.Rectangle(11, 25, 10, 2), false);
+                break;
+            }
+            case 0x36003: { // crosshair
+                p.append(new java.awt.Rectangle(15, 4, 2, 24), false);
+                p.append(new java.awt.Rectangle(4, 15, 24, 2), false);
+                break;
+            }
+            case 0x36004: { // hand: index finger up, palm below
+                p.append(new java.awt.geom.RoundRectangle2D.Float(12, 3, 5, 15, 4, 4), false);
+                p.append(new java.awt.geom.RoundRectangle2D.Float(8, 14, 18, 14, 6, 6), false);
+                hx = 14;
+                hy = 3;
+                break;
+            }
+            case 0x36005: arrows(p, true, false); break; // east-west
+            case 0x36006: arrows(p, false, true); break; // north-south
+            case 0x36007: case 0x36008: { // diagonal
+                java.awt.geom.Path2D.Float d = new java.awt.geom.Path2D.Float();
+                arrows(d, true, false);
+                java.awt.geom.AffineTransform t = java.awt.geom.AffineTransform.getRotateInstance(shape == 0x36007 ? Math.PI / 4 : -Math.PI / 4, 16, 16);
+                p.append(d.createTransformedShape(t), false);
+                break;
+            }
+            case 0x36009: arrows(p, true, true); break; // move
+            case 0x3600A: { // not allowed: a ring and a bar
+                java.awt.geom.Area ring = new java.awt.geom.Area(new java.awt.geom.Ellipse2D.Float(5, 5, 22, 22));
+                ring.subtract(new java.awt.geom.Area(new java.awt.geom.Ellipse2D.Float(9, 9, 14, 14)));
+                p.append(ring, false);
+                p.append(new java.awt.BasicStroke(3f).createStrokedShape(new java.awt.geom.Line2D.Float(9, 23, 23, 9)), false);
+                break;
+            }
+            default: return 0L; // the arrow, and anything not drawn
+        }
+        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(size, size, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        java.awt.Graphics2D g = img.createGraphics();
+        g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setColor(java.awt.Color.BLACK);
+        g.setStroke(new java.awt.BasicStroke(2.6f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
+        g.draw(p);
+        g.fill(p);
+        g.setColor(java.awt.Color.WHITE);
+        g.fill(p);
+        g.dispose();
+        IntBuffer argb = org.lwjgl.BufferUtils.createIntBuffer(size * size);
+        for (int y = size - 1; y >= 0; y--) for (int x = 0; x < size; x++) argb.put(img.getRGB(x, y)); // top-down image, bottom-up cursor
+        argb.flip();
+        Cursor cursor = new Cursor(size, size, hx, size - 1 - hy, 1, argb, null);
+        long handle = nextCursor++;
+        CURSORS.put(handle, cursor);
+        return handle;
+    }
+
+    /** A double-headed arrow along x and/or y through the middle of the 32x32 cursor. */
+    private static void arrows(java.awt.geom.Path2D.Float p, boolean horizontal, boolean vertical) {
+        if (horizontal) {
+            p.append(new java.awt.Rectangle(7, 15, 18, 2), false);
+            p.append(poly(3, 16, 9, 10, 9, 22), false);
+            p.append(poly(29, 16, 23, 10, 23, 22), false);
+        }
+        if (vertical) {
+            p.append(new java.awt.Rectangle(15, 7, 2, 18), false);
+            p.append(poly(16, 3, 10, 9, 22, 9), false);
+            p.append(poly(16, 29, 10, 23, 22, 23), false);
+        }
+    }
+
+    private static java.awt.Polygon poly(int... xy) {
+        int n = xy.length / 2;
+        int[] xs = new int[n], ys = new int[n];
+        for (int i = 0; i < n; i++) { xs[i] = xy[2 * i]; ys[i] = xy[2 * i + 1]; }
+        return new java.awt.Polygon(xs, ys, n);
+    }
 
     public static long glfwCreateCursor(GLFWImage image, int xhot, int yhot) {
         try {
