@@ -402,6 +402,28 @@ public final class DesktopShell {
     private static void boostPump() {
         int ms = WikiConfig.DESKTOP_PUMP_BOOST_MS.get();
         if (ms <= 0) return;
+        // Is the game loop really throttled? The focus attribute cannot answer that everywhere (Cleanroom's SDL window reports "not focused"
+        // while it is plainly in use, and the 1.7.10 / 1.12.2 shims only know about input their own screens saw), and a wrong "unfocused"
+        // made this boost sleep up to the whole budget in every frame: the game dropped to ~10 fps whenever the desktop window was open.
+        // So measure it: the time the game spent between two calls, not counting this boost's own sleeping. A loop that comes back within
+        // THROTTLED_GAP_NANOS is running fine and needs no help.
+        long entered = System.nanoTime();
+        if (boostLastExit != 0L && entered - boostLastExit > THROTTLED_GAP_NANOS) boostThrottledUntil = entered + THROTTLE_MEMORY_NANOS;
+        try {
+            if (entered > boostThrottledUntil) return;
+            boostNow(ms);
+        } finally {
+            boostLastExit = System.nanoTime();
+        }
+    }
+
+    /** A game loop slower than this between two calls (about 12 frames a second) counts as throttled. */
+    private static final long THROTTLED_GAP_NANOS = 80_000_000L;
+    /** How long a slow gap keeps the boost on: the loop stays throttled for as long as the window stays unfocused. */
+    private static final long THROTTLE_MEMORY_NANOS = 1_500_000_000L;
+    private static long boostLastExit, boostThrottledUntil;
+
+    private static void boostNow(int ms) {
         long handle = org.lwjgl.glfw.GLFW.glfwGetCurrentContext();
         if (handle == 0L) return;
         boolean focused = org.lwjgl.glfw.GLFW.glfwGetWindowAttrib(handle, org.lwjgl.glfw.GLFW.GLFW_FOCUSED) != 0;
