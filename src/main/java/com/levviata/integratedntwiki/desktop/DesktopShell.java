@@ -424,6 +424,7 @@ public final class DesktopShell {
         if (mc == null) return;
         GlobalHotkey.setLogger(m -> WikiLog.warn(m));
         pushChromiumSettings();
+        GameWindowLayering.update(shown && WikiConfig.DESKTOP_ON_TOP.get()); // above a fullscreen game too (Windows)
         hotkey(mc);
         com.levviata.integratedntwiki.mcef.MCEF.warmTick(); // Chromium starts now (after the prewarm), not at the first key press
         if (shown && com.levviata.integratedntwiki.shell.FrameProbe.ON) com.levviata.integratedntwiki.shell.FrameProbe.queue(inbox.size());

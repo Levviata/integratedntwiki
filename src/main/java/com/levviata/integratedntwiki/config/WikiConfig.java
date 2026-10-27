@@ -150,7 +150,8 @@ public final class WikiConfig {
     public static final ModConfigSpec.BooleanValue DESKTOP_ON_TOP =
             BUILDER.comment(
                             "Keep the desktop browser window above the Minecraft window, so you can keep playing, search JEI or press H while it is visible.",
-                            "Clicking Minecraft does not hide it. Needs Minecraft in windowed or borderless mode (an exclusive fullscreen game draws over every window).")
+                            "Clicking Minecraft does not hide it. On Windows this also works over a fullscreen game (the game is moved below the window while it is open).",
+                            "If your game is in exclusive fullscreen through a graphics-driver override, use windowed or borderless mode instead.")
                     .define("desktopWindowOnTop", true);
 
     public static final ModConfigSpec.IntValue DESKTOP_PUMP_BOOST_MS =
