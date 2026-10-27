@@ -55,6 +55,13 @@ public final class WikiConfig {
                             "Only works with MCEF's Chromium build (see nativesSource). 60 is the most Chromium's off-screen mode allows.")
                     .defineInRange("browserFpsDesktop", 60, 1, 60);
 
+    public static final ModConfigSpec.BooleanValue SMOOTH_SCROLLING =
+            BUILDER.comment(
+                            "Spread each mouse-wheel notch over several small steps, like Chrome's smooth scrolling.",
+                            "Off: one jump per notch, so the page only repaints as often as the wheel turns (about 20 times a second).",
+                            "Not used on macOS, whose own wheel events are already smooth.")
+                    .define("smoothScrolling", true);
+
     public static final ModConfigSpec.ConfigValue<String> NATIVES_SOURCE =
             BUILDER.comment(
                             "Which Chromium runtime is downloaded: 'auto' (MCEF's own build of the same java-cef; if it is not published or cannot be reached,",

@@ -368,6 +368,7 @@ public final class DesktopShell {
     /** The Chromium settings from the config into the mcef layer (which does not read the config itself); cheap, and before Chromium starts. */
     private static void pushChromiumSettings() {
         MCEF.setFrameRates(WikiConfig.BROWSER_FPS_MINECRAFT.get(), WikiConfig.BROWSER_FPS_DESKTOP.get());
+        MCEF.setSmoothScrolling(WikiConfig.SMOOTH_SCROLLING.get());
         MCEF.setThreadedLoopRequested(WikiConfig.THREADED_CHROMIUM_LOOP.get());
         MCEF.setNativesSource(WikiConfig.NATIVES_SOURCE.get());
     }

@@ -13,7 +13,7 @@ while IFS= read -r f; do
     if [ -n "$f" ]; then PURE+=("$f"); fi
 done < <(grep -LE 'net\.minecraft|org\.cef|com\.mojang|org\.lwjgl|neoforged|WikiConfig|WikiLog' \
     $S/shell/*.java $S/shell/desktop/*.java $S/browser/*.java $S/client/SearchMode.java $S/LogPolicy.java \
-    $S/mcef/AutoscrollCursor.java $S/mcef/NativeFeatures.java $S/mcef/MCEFPlatform.java $S/mcef/ArchiveSupport.java $S/wiki/WikiHtml.java \
+    $S/mcef/AutoscrollCursor.java $S/mcef/NativeFeatures.java $S/mcef/SmoothWheel.java $S/mcef/MCEFPlatform.java $S/mcef/ArchiveSupport.java $S/wiki/WikiHtml.java \
     | grep -v GlobalHotkey)
 echo "compiling ${#PURE[@]} pure sources"
 javac -d "$OUT" "${PURE[@]}"
