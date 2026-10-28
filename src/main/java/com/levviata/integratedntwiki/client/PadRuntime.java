@@ -152,8 +152,7 @@ public final class PadRuntime {
             case OPEN_WIKI -> "Wiki lookup";
         };
         PadControl button = PadBindings.layout().launcher();
-        LOG.add(new PadLog.Entry(now(), button, button.name(), action == PadLauncher.Action.OPEN_BROWSER
-                ? PadMapper.Kind.RELEASE : PadMapper.Kind.PRESS, 1, what, PadTarget.Outcome.Status.ACCEPTED, "launcher"));
+        LOG.add(new PadLog.Entry(now(), button, button.name(), PadMapper.Kind.PRESS, 1, what, PadTarget.Outcome.Status.ACCEPTED, "launcher"));
         if (action == PadLauncher.Action.OPEN_WIKI) lookupPending = true; // the lookup needs the game's tick state: WikiEvents does it
         else TARGET.launch(action);
     }

@@ -110,10 +110,10 @@ public final class ControlList {
             String note = none ? "no browser action" : slot == c ? c.specName() : c.specName() + " (moved)";
             out.add(new Line(Type.ROW, none ? c.specName() : b.operation(), labels(c), note, false, none ? null : Line.PAD_ID + slot.name()));
         }
-        out.add(new Line(Type.ROW, "Open the browser window (tap) / desktop window (hold 1 s)", labels(layout.launcher()),
-                "anywhere; in the browser window only the hold", false, Line.PAD_ID + PadLayout.LAUNCHER));
-        out.add(new Line(Type.ROW, "Wiki lookup (with the launcher button)", labels(layout.launcher()) + " + " + labels(layout.lookup()),
-                "in game and menus: like H", false, Line.PAD_ID + PadLayout.LOOKUP));
+        out.add(new Line(Type.ROW, "Launcher button (with the lookup button)", labels(layout.launcher()),
+                "alone: nothing here; with the lookup button: see below", false, Line.PAD_ID + PadLayout.LAUNCHER));
+        out.add(new Line(Type.ROW, "Wiki lookup (tap) / desktop window (hold 1 s)", labels(layout.launcher()) + " + " + labels(layout.lookup()),
+                "tap: like H, in game and menus; hold: anywhere", false, Line.PAD_ID + PadLayout.LOOKUP));
         return out;
     }
 

@@ -136,28 +136,42 @@ public class Phase7PadLayoutSelfTest {
         PadLauncher l = new PadLauncher();
         l.update(false, false, t[0], true);
         List<PadLauncher.Action> out = new ArrayList<>();
-        // Share down, then Options: lookup once, no tap, no hold
-        for (int i = 0; i < 10; i++) add(out, l.update(true, false, t[0] += 16, true));
-        for (int i = 0; i < 100; i++) add(out, l.update(true, true, t[0] += 16, true));
+        // Share alone, even long: nothing
+        for (int i = 0; i < 100; i++) add(out, l.update(true, false, t[0] += 16, true));
         for (int i = 0; i < 5; i++) add(out, l.update(false, false, t[0] += 16, true));
-        check(out.equals(List.of(PadLauncher.Action.OPEN_WIKI)), "Share then Options: one lookup, no browser, no desktop window: " + out);
+        check(out.isEmpty(), "Share alone opens nothing, tap or hold: " + out);
+        // Share down, then Options, released early: one lookup on release
+        for (int i = 0; i < 10; i++) add(out, l.update(true, false, t[0] += 16, true));
+        for (int i = 0; i < 20; i++) add(out, l.update(true, true, t[0] += 16, true));
+        check(out.isEmpty(), "nothing before the chord is released");
+        for (int i = 0; i < 5; i++) add(out, l.update(false, false, t[0] += 16, true));
+        check(out.equals(List.of(PadLauncher.Action.OPEN_WIKI)), "Share then Options, short: one lookup: " + out);
         // Options first, then Share
         out.clear();
         for (int i = 0; i < 5; i++) add(out, l.update(false, true, t[0] += 16, true));
         for (int i = 0; i < 5; i++) add(out, l.update(true, true, t[0] += 16, true));
         for (int i = 0; i < 5; i++) add(out, l.update(false, false, t[0] += 16, true));
         check(out.equals(List.of(PadLauncher.Action.OPEN_WIKI)), "Options then Share: lookup: " + out);
-        // inside the browser window the chord does nothing (and stops the hold)
+        // held 1 s: the desktop window, once, no lookup after
         out.clear();
-        for (int i = 0; i < 100; i++) add(out, l.update(true, i > 3, t[0] += 16, false));
+        for (int i = 0; i < 80; i++) add(out, l.update(true, true, t[0] += 16, true));
+        for (int i = 0; i < 5; i++) add(out, l.update(false, false, t[0] += 16, true));
+        check(out.equals(List.of(PadLauncher.Action.OPEN_DESKTOP)), "chord held 1 s: desktop window only: " + out);
+        // inside the browser window: the hold works, the short chord does nothing
+        out.clear();
+        for (int i = 0; i < 20; i++) add(out, l.update(true, true, t[0] += 16, false));
         for (int i = 0; i < 5; i++) add(out, l.update(false, false, t[0] += 16, false));
-        check(out.isEmpty(), "chord inside the browser window: nothing: " + out);
-        // a hold that already fired is not turned into a lookup
+        check(out.isEmpty(), "short chord inside the browser window: nothing: " + out);
+        for (int i = 0; i < 80; i++) add(out, l.update(true, true, t[0] += 16, false));
+        for (int i = 0; i < 5; i++) add(out, l.update(false, false, t[0] += 16, false));
+        check(out.equals(List.of(PadLauncher.Action.OPEN_DESKTOP)), "held chord inside the browser window: desktop window: " + out);
+        // after a chord, the button still held starts nothing until both are released
         out.clear();
-        for (int i = 0; i < 70; i++) add(out, l.update(true, false, t[0] += 16, true));
+        for (int i = 0; i < 5; i++) add(out, l.update(true, true, t[0] += 16, true));
+        for (int i = 0; i < 100; i++) add(out, l.update(true, false, t[0] += 16, true));
         for (int i = 0; i < 5; i++) add(out, l.update(true, true, t[0] += 16, true));
         for (int i = 0; i < 5; i++) add(out, l.update(false, false, t[0] += 16, true));
-        check(out.equals(List.of(PadLauncher.Action.OPEN_DESKTOP)), "after the hold fired, Options adds nothing: " + out);
+        check(out.equals(List.of(PadLauncher.Action.OPEN_WIKI)), "a leftover button does not start a second chord: " + out);
     }
 
     static void add(List<PadLauncher.Action> out, PadLauncher.Action a) { if (a != null) out.add(a); }

@@ -498,7 +498,7 @@ SDL 3 facts used by `PadRawSdl` / `PadIdentity.identifySdl` (button/axis ids, tr
 `Mouse.setCursorPosition` is `SDL_WarpMouseInWindow` and `Display.isActive` is window focus. Still unverified: that a mod's class loader sees `org.lwjgl.sdl`
 (otherwise there is no pad, not a crash), and all real-device behaviour.
 
-## Launcher button (added 2026-10-28)
+## Launcher button (added 2026-10-28; revised: see "Launcher chord" below)
 
 The Secondary Menu button (PlayStation Create / "Share", Xbox View, Switch −) is also a launcher (`shell/PadLauncher`, `PadRuntime`, `ScreenPadTarget.launch` on every target family):
 outside the browser window (in game or over any menu, game window focused) a tap opens the browser window like F9 and holding it 1 s opens the desktop window like the
@@ -1262,3 +1262,11 @@ There was one open gap when this was written, the autoscroll cursor; it is close
 ## Verification
 
 See the final report; summary: `tools/Phase11SelfTest.java` (92 checks), `tools/Phase12SelfTest.java` (43 checks: menu geometry, tab order, icon data, URL bar rules, layout hits) and the nine existing self-tests pass under `javac` + `java` on the pure classes; the Swing window was rendered under Xvfb with a stub host. Nothing was compiled against Minecraft/NeoForge/Fabric/CEF and nothing was run in game.
+
+## Launcher chord (revised 2026-10-28)
+
+The launcher button alone no longer opens anything (a tap no longer opens the browser window; `PadLauncher.Action.OPEN_BROWSER` still exists in the targets but is never
+raised). Launcher + lookup together (default Share + Options) is the one gesture: released within 1 s it is the wiki lookup, on the release; held 1 s it opens the desktop
+window at the 1 s mark, in game, over menus and inside the browser window. Inside the browser window the short chord does nothing and the launcher button keeps its own
+browser binding. After a chord a button still held starts nothing until both are released. Tests: `Phase7PadLauncherSelfTest` (rewritten), the chord part of
+`Phase7PadLayoutSelfTest`. Not run in game.

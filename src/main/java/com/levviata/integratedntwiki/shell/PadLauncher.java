@@ -1,25 +1,26 @@
 package com.levviata.integratedntwiki.shell;
 
 /**
- * Phase 7: the Secondary Menu button (PlayStation Create / "Share", Xbox View, Switch −) as a launcher. A tap (released within
- * {@link #HOLD_MS}) opens the browser window; holding it for {@link #HOLD_MS} opens the desktop window, at that moment, without waiting
- * for the release. Inside the browser window the tap keeps its browser binding ({@link PadBindings}: focus the address bar), so only
- * the hold is used there ({@link #update}'s {@code tapAllowed} false). Pressed together with the lookup button (PlayStation Options, Xbox
- * Menu, Switch +; either one first) it is a wiki lookup instead, like the H key: that press then neither taps nor holds. Which two buttons
- * these are is the player's {@link PadLayout}.
+ * Phase 7: the launcher chord, the launcher button (PlayStation Create / "Share", Xbox View, Switch −) together with the lookup button
+ * (PlayStation Options, Xbox Menu, Switch +; either one first). Neither button launches anything alone: the launcher button keeps its
+ * browser binding inside the browser window (focus the address bar). Held together for {@link #HOLD_MS} the chord opens the desktop window,
+ * at that moment, without waiting for the release; released before that it is a wiki lookup, like the H key, on the release (outside the
+ * browser window only: {@code tapAllowed} false inside). Which two buttons these are is the player's {@link PadLayout}.
  *
- * <p>A button that is already down when the launcher starts listening (it was held while the browser window closed, or while the game
- * window regained focus) does nothing until it has been seen released: {@link #reset()} disarms it. Pure.
+ * <p>Buttons already down when the launcher starts listening (held while the browser window closed, or while the game window regained
+ * focus) do nothing until all have been seen released: {@link #reset()} disarms them. After a chord, a button still held does nothing
+ * until both are released. Pure.
  */
 public final class PadLauncher {
     public static final long HOLD_MS = 1000;
 
+    /** {@code OPEN_BROWSER} is no longer raised (a tap of the launcher button opens nothing); the targets still handle it. */
     public enum Action { OPEN_BROWSER, OPEN_DESKTOP, OPEN_WIKI }
 
     private boolean armed;
-    private long downAt = -1;
-    private boolean held; // the hold already fired for this press
-    private boolean used; // this press became a lookup (or a chord inside the browser window): no tap, no hold
+    private boolean spent; // a chord just ended while a button is still down: wait for both to be released
+    private long downAt = -1; // when both buttons were down together
+    private boolean held; // the hold already fired for this chord
 
     /** {@link #update(boolean, boolean, long, boolean)} with the lookup button released. */
     public Action update(boolean down, long now, boolean tapAllowed) {
@@ -30,43 +31,44 @@ public final class PadLauncher {
      * @param down       whether the launcher button is down now
      * @param chordDown  whether the lookup button is down now
      * @param now        a millisecond clock
-     * @param tapAllowed outside the browser window: a tap opens it and the chord looks up (false inside: only the hold acts)
+     * @param tapAllowed outside the browser window: releasing the chord early looks up (false inside: only the hold acts)
      * @return what to do now, or null
      */
     public Action update(boolean down, boolean chordDown, long now, boolean tapAllowed) {
+        boolean none = !down && !chordDown;
         if (!armed) {
-            if (!down) armed = true;
+            if (none) armed = true;
             return null;
         }
-        if (down) {
+        if (down && chordDown) {
+            if (spent) return null;
             if (downAt < 0) {
                 downAt = now;
                 held = false;
-                used = false;
             }
-            if (!used && !held && chordDown) {
-                used = true;
-                return tapAllowed ? Action.OPEN_WIKI : null;
-            }
-            if (!used && !held && now - downAt >= HOLD_MS) {
+            if (!held && now - downAt >= HOLD_MS) {
                 held = true;
                 return Action.OPEN_DESKTOP;
             }
             return null;
         }
-        if (downAt < 0) return null;
-        boolean tap = !held && !used;
-        downAt = -1;
-        held = false;
-        used = false;
-        return tap && tapAllowed ? Action.OPEN_BROWSER : null;
+        Action result = null;
+        if (downAt >= 0) { // the chord ended
+            if (!held && tapAllowed) result = Action.OPEN_WIKI;
+            downAt = -1;
+            held = false;
+            spent = !none;
+        } else if (none) {
+            spent = false;
+        }
+        return result;
     }
 
-    /** Forgets the current press; a button still down is ignored until released. */
+    /** Forgets the current press; buttons still down are ignored until released. */
     public void reset() {
         armed = false;
+        spent = false;
         downAt = -1;
         held = false;
-        used = false;
     }
 }
