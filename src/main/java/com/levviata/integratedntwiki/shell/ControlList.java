@@ -32,11 +32,19 @@ public final class ControlList {
         public static final String BROWSER_ID = "browser.";
         /** The id of a mouse row ({@code mouse.zoom_page}). */
         public static final String MOUSE_ID = "mouse.";
+        /** The id of a controller row: {@code pad.} + its {@link PadLayout} slot ({@code pad.DPAD_LEFT}, {@code pad.launcher}). */
+        public static final String PAD_ID = "pad.";
 
         static Line heading(String text) { return new Line(Type.HEADING, text, "", "", false); }
 
         /** A mod key mapping row: clicking its key rebinds it ({@code id} is the mapping's name). Browser and mouse rows have ids too, for tooltips only. */
-        public boolean rebindable() { return type == Type.ROW && id != null && id.startsWith(MOD_PREFIX); }
+        public boolean rebindable() { return type == Type.ROW && id != null && (id.startsWith(MOD_PREFIX) || id.startsWith(PAD_ID)); }
+
+        /** A controller row: rebound by pressing a controller button, not a key. */
+        public boolean padRow() { return type == Type.ROW && id != null && id.startsWith(PAD_ID); }
+
+        /** The {@link PadLayout} slot of a controller row. */
+        public String padSlot() { return padRow() ? id.substring(PAD_ID.length()) : null; }
     }
 
     /** Where a key mapping's name ends when the loader cannot hold a modifier in the key (the text then says "see controls menu"). */
@@ -85,22 +93,36 @@ public final class ControlList {
     }
 
     /**
-     * Phase 7: the controller section, one row per logical input: what it does in the browser window, and the label printed on it for each
-     * platform (DualSense, Xbox, Switch 2; identical labels shown once). Straight from {@link PadBindings} and {@link PadProfile}, so the
-     * list cannot disagree with what the controller does. Rows have no id (no tooltip, nothing to rebind).
+     * Phase 7: the controller section, one row per logical input in the player's layout ({@link PadBindings#layout()}): what it does in the
+     * browser window, and the label printed on it for each platform (DualSense, Xbox, Switch 2; identical labels shown once), then the two
+     * launcher rows. Rows with an operation are rebindable ({@code pad.} ids): clicking one and pressing another control moves the operation
+     * there (a swap, see {@link PadLayout#assign}).
      */
     public static List<Line> controller(String heading) {
+        PadLayout layout = PadBindings.layout();
         List<Line> out = new ArrayList<>();
         out.add(Line.heading(heading));
         for (PadControl c : PadControl.values()) {
-            PadBindings.Binding b = PadBindings.of(c);
-            List<String> labels = new ArrayList<>();
-            for (PadProfile p : new PadProfile[]{PadProfile.PLAYSTATION, PadProfile.XBOX, PadProfile.SWITCH2})
-                if (p.has(c) && !labels.contains(p.cell(c))) labels.add(p.cell(c));
-            String note = b.op() == PadBindings.Op.NONE ? "no browser action" : c.specName();
-            out.add(new Line(Type.ROW, b.op() == PadBindings.Op.NONE ? c.specName() : b.operation(), String.join(" / ", labels), note, false));
+            PadBindings.Binding b = layout.of(c);
+            PadControl slot = null;
+            for (PadControl s : layout.slots()) if (layout.controlOf(s) == c) slot = s;
+            boolean none = b.op() == PadBindings.Op.NONE || slot == null;
+            String note = none ? "no browser action" : slot == c ? c.specName() : c.specName() + " (moved)";
+            out.add(new Line(Type.ROW, none ? c.specName() : b.operation(), labels(c), note, false, none ? null : Line.PAD_ID + slot.name()));
         }
+        out.add(new Line(Type.ROW, "Open the browser window (tap) / desktop window (hold 1 s)", labels(layout.launcher()),
+                "anywhere; in the browser window only the hold", false, Line.PAD_ID + PadLayout.LAUNCHER));
+        out.add(new Line(Type.ROW, "Wiki lookup (with the launcher button)", labels(layout.launcher()) + " + " + labels(layout.lookup()),
+                "in game and menus: like H", false, Line.PAD_ID + PadLayout.LOOKUP));
         return out;
+    }
+
+    /** The labels printed on a control on each platform, identical ones once ("× Cross / A / B"). */
+    static String labels(PadControl c) {
+        List<String> labels = new ArrayList<>();
+        for (PadProfile p : new PadProfile[]{PadProfile.PLAYSTATION, PadProfile.XBOX, PadProfile.SWITCH2})
+            if (p.has(c) && !labels.contains(p.cell(c))) labels.add(p.cell(c));
+        return labels.isEmpty() ? c.specName() : String.join(" / ", labels);
     }
 
     /** How many lines of {@code total} fit {@code rows} rows when scrolled {@code scroll} lines down, and the scroll clamped into range. */

@@ -69,12 +69,13 @@ public final class Tooltips {
         if (line == null || line.type() != ControlList.Type.ROW || line.id() == null) return null;
         String id = line.id();
         if (id.startsWith(ControlList.MOD_PREFIX)) return keyTip(id);
+        if (id.startsWith(ControlList.Line.PAD_ID)) return PREFIX + "pad"; // one text for every controller row: how to rebind it
         return PREFIX + id.toLowerCase(Locale.ROOT); // browser.<action>, mouse.<gesture>
     }
 
     /** Whether a row's tooltip also says its key can be clicked to rebind it. */
     public static boolean rebindHint(ControlList.Line line) {
-        return line != null && line.rebindable();
+        return line != null && line.rebindable() && !line.padRow(); // the controller rows' own tooltip already explains it
     }
 
     /** Breaks {@code text} into lines of at most {@code maxWidth} (by {@code width}), at spaces; explicit newlines stay. A word wider than the limit stays whole. */

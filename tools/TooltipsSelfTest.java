@@ -32,6 +32,14 @@ public class TooltipsSelfTest {
             else check(k == null, "heading with a tooltip key: " + line.left());
         }
         keys.add(Tooltips.REBIND_KEY);
+        // the controller rows (Phase 7): rebindable by a controller button, one tooltip that explains how
+        for (ControlList.Line line : ControlList.controller("Controller")) {
+            if (line.type() != ControlList.Type.ROW || line.id() == null) continue;
+            check(line.rebindable() && line.padRow(), "controller row with an id is rebindable: " + line.left());
+            check(!Tooltips.rebindHint(line), "controller row gets the key-rebind hint: " + line.left());
+            keys.add(Tooltips.rowKey(line));
+        }
+        keys.add("integratedntwiki.keys.pressPad");
         // every option of the config screen has a tooltip and a label of its own (not only the ones whose comment happens to read well)
         String cfg = Files.readString(Path.of("src/main/java/com/levviata/integratedntwiki/config/WikiConfig.java"));
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\.define\\w*\\(\\s*\"(\\w+)\"").matcher(cfg);

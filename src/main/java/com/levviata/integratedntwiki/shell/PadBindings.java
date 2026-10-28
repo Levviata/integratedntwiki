@@ -32,7 +32,12 @@ public final class PadBindings {
      * @param value   MOUSE: the GLFW button; KEY: the GLFW key; SCROLL_STEP: notches (positive = up)
      */
     public record Binding(PadControl control, Op op, Source source, String operation, Shortcuts.Action action, int value, int modifiers,
-                          boolean repeats, boolean zoomRate, String note) {}
+                          boolean repeats, boolean zoomRate, String note) {
+        /** The same operation on another control (the player moved it, see {@link PadLayout}). */
+        public Binding withControl(PadControl c) {
+            return c == control ? this : new Binding(c, op, source, operation, action, value, modifiers, repeats, zoomRate, note);
+        }
+    }
 
     private static final int K_ESCAPE = 256;
     private static final int M_SHIFT = Shortcuts.MOD_SHIFT, M_CTRL = Shortcuts.MOD_CONTROL, M_ALT = Shortcuts.MOD_ALT;
@@ -42,6 +47,12 @@ public final class PadBindings {
 
     private static Binding key(PadControl c, Source s, String name, Shortcuts.Action a, int key, int mods, boolean repeats, boolean zoom, String note) {
         return new Binding(c, Op.KEY, s, name, a, key, mods, repeats, zoom, note);
+    }
+
+    /** A control with nothing on it. */
+    static Binding none(PadControl c) {
+        Binding d = TABLE.get(c);
+        return d != null && d.op() == Op.NONE ? d : new Binding(c, Op.NONE, Source.NONE, "None", null, 0, 0, false, false, "moved away in the Controls menu");
     }
 
     private static Binding none(PadControl c, String note) {
@@ -77,7 +88,30 @@ public final class PadBindings {
 
     private PadBindings() {}
 
+    /** The default binding of a control (the table above, as specified). The player's layout is {@link #current}. */
     public static Binding of(PadControl c) { return TABLE.get(c); }
+
+    private static volatile PadLayout active; // null: the defaults
+
+    /** The layout in force (the player's, from the Controls menu); the defaults until one is set. */
+    public static PadLayout layout() {
+        PadLayout l = active;
+        return l == null ? PadLayout.defaults() : l;
+    }
+
+    public static void setLayout(PadLayout layout) { active = layout; }
+
+    /** What a control does now, in the player's layout. */
+    public static Binding current(PadControl c) {
+        PadLayout l = active;
+        return l == null ? TABLE.get(c) : l.of(c);
+    }
+
+    /** The repeat period in ms of a control in the player's layout: 0 for controls that must not repeat. */
+    public static int currentRepeatMs(PadControl c, PadSettings s) {
+        PadLayout l = active;
+        return l == null ? repeatMs(c, s) : l.repeatMs(c, s);
+    }
 
     /** The repeat period in ms of a control under {@code s}: 0 for controls that must not repeat. */
     public static int repeatMs(PadControl c, PadSettings s) {

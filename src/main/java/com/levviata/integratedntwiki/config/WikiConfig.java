@@ -249,6 +249,12 @@ public final class WikiConfig {
                             "reversed on your controller, turn this on.")
                     .define("controllerSwapNintendoFace", false);
 
+    public static final ModConfigSpec.ConfigValue<String> CONTROLLER_BINDINGS =
+            BUILDER.comment(
+                            "Your controller layout, set from the browser's Controls menu (click a controller row, then press the button you want).",
+                            "Only the changes from the default layout are stored, as slot=CONTROL pairs separated by ';'. Empty = the default layout.")
+                    .define("controllerBindings", "");
+
     public static final ModConfigSpec.BooleanValue CONTROLLER_DIAGNOSTICS =
             BUILDER.comment(
                             "Developer tool, off by default. While a browser window is open, the keyboard simulates a controller (Z X C V = face buttons,",

@@ -4,8 +4,11 @@ import com.levviata.integratedntwiki.config.WikiConfig;
 import com.levviata.integratedntwiki.shell.PadCoexistence;
 import com.levviata.integratedntwiki.shell.PadDiagnosticKeys;
 import com.levviata.integratedntwiki.shell.PadControl;
+import com.levviata.integratedntwiki.shell.PadBindings;
+import com.levviata.integratedntwiki.shell.PadCapture;
 import com.levviata.integratedntwiki.shell.PadIdentity;
 import com.levviata.integratedntwiki.shell.PadLauncher;
+import com.levviata.integratedntwiki.shell.PadLayout;
 import com.levviata.integratedntwiki.shell.PadLog;
 import com.levviata.integratedntwiki.shell.PadMapper;
 import com.levviata.integratedntwiki.shell.PadTarget;
@@ -31,6 +34,8 @@ public final class PadRuntime {
     private static boolean wasReady;
     private static final PadLauncher LAUNCHER = new PadLauncher();
     private static int launcherContext; // 0 = not listening, 1 = outside the browser window, 2 = inside it
+    private static volatile boolean lookupPending; // the launcher + lookup chord: done by WikiEvents on its next tick
+    private static String layoutText; // the controllerBindings text the active layout was read from
 
     private PadRuntime() {}
 
@@ -75,9 +80,16 @@ public final class PadRuntime {
             wasReady = false;
             return;
         }
+        syncLayout();
         PadSettings settings = WikiConfig.padSettings();
         long now = now();
         boolean ready = TARGET.ready();
+        if (PadCapture.active()) { // the Controls menu waits for a button: it gets the next press, the browser window gets nothing
+            launcherContext(0);
+            if (service != null) service.frame(PadSnapshot.NEUTRAL, now);
+            PadCapture.offer(simulated && ready ? SIM.snapshot() : readPad(settings)); // also while the desktop window has the focus
+            return;
+        }
         if (service == null || !service.settings().equals(settings) || simulated != wasSimulated) {
             if (service != null) service.releaseAll(now);
             service = new PadService(settings, TARGET, LOG, simulated ? SIM.profile() : PadProfile.GENERIC);
@@ -90,7 +102,8 @@ public final class PadRuntime {
             if (simulated || !TARGET.focused()) { launcherContext(0); return; }
             launcherContext(1);
             PadSnapshot pad = readPad(settings);
-            launch(LAUNCHER.update(pad != null && pad.down(PadControl.SECONDARY_MENU), now, true));
+            PadLayout layout = PadBindings.layout();
+            launch(LAUNCHER.update(PadLayout.pressed(pad, layout.launcher()), PadLayout.pressed(pad, layout.lookup()), now, true));
             return;
         }
         wasReady = true;
@@ -105,7 +118,8 @@ public final class PadRuntime {
         if (snap == null) { service.frame(PadSnapshot.NEUTRAL, now); LAUNCHER.update(false, now, false); return; }
         service.setProfile(padProfile, now);
         service.frame(snap, now);
-        launch(LAUNCHER.update(snap.down(PadControl.SECONDARY_MENU), now, false)); // inside: the tap is the browser's own binding
+        PadLayout layout = PadBindings.layout(); // inside: the tap is the button's own browser binding; only the hold acts here
+        launch(LAUNCHER.update(PadLayout.pressed(snap, layout.launcher()), PadLayout.pressed(snap, layout.lookup()), now, false));
     }
 
     private static PadProfile padProfile = PadProfile.GENERIC;
@@ -132,10 +146,58 @@ public final class PadRuntime {
 
     private static void launch(PadLauncher.Action action) {
         if (action == null) return;
-        String what = action == PadLauncher.Action.OPEN_BROWSER ? "Open the browser window" : "Open the desktop window";
-        LOG.add(new PadLog.Entry(now(), PadControl.SECONDARY_MENU, PadControl.SECONDARY_MENU.name(), action == PadLauncher.Action.OPEN_BROWSER
+        String what = switch (action) {
+            case OPEN_BROWSER -> "Open the browser window";
+            case OPEN_DESKTOP -> "Open the desktop window";
+            case OPEN_WIKI -> "Wiki lookup";
+        };
+        PadControl button = PadBindings.layout().launcher();
+        LOG.add(new PadLog.Entry(now(), button, button.name(), action == PadLauncher.Action.OPEN_BROWSER
                 ? PadMapper.Kind.RELEASE : PadMapper.Kind.PRESS, 1, what, PadTarget.Outcome.Status.ACCEPTED, "launcher"));
-        TARGET.launch(action);
+        if (action == PadLauncher.Action.OPEN_WIKI) lookupPending = true; // the lookup needs the game's tick state: WikiEvents does it
+        else TARGET.launch(action);
+    }
+
+    /** True once per launcher + lookup chord (WikiEvents runs the lookup, like the H key). */
+    public static boolean takeLookup() {
+        if (!lookupPending) return false;
+        lookupPending = false;
+        return true;
+    }
+
+    // ---- the player's controller layout (Controls menu)
+
+    /** Reads the saved layout when the setting changed (also after an edit of the config file). */
+    private static void syncLayout() {
+        String text = WikiConfig.CONTROLLER_BINDINGS.get();
+        if (text.equals(layoutText)) return;
+        layoutText = text;
+        PadBindings.setLayout(PadLayout.parse(text));
+    }
+
+    /**
+     * Waits for the next controller press for {@code slot} (a {@link PadLayout} slot) and moves the slot there; {@code done} runs after
+     * (render thread). Starting another capture replaces this one.
+     */
+    public static void capture(String slot, Runnable done) {
+        PadCapture.begin(slot, c -> PadBindings.layout().accepts(slot, c), c -> {
+            save(PadBindings.layout().assign(slot, c));
+            done.run();
+        });
+    }
+
+    public static void cancelCapture() { PadCapture.cancel(); }
+
+    /** Puts {@code slot} back on its default control. */
+    public static void resetSlot(String slot) {
+        save(PadBindings.layout().reset(slot));
+    }
+
+    private static void save(PadLayout layout) {
+        PadBindings.setLayout(layout);
+        layoutText = layout.serialize();
+        WikiConfig.CONTROLLER_BINDINGS.set(layoutText);
+        WikiConfig.CONTROLLER_BINDINGS.save();
     }
 
     private static long now() { return System.nanoTime() / 1_000_000L; }

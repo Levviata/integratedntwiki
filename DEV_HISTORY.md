@@ -508,6 +508,21 @@ the pad is now read outside the browser window too, but only that one button is 
 button (change perspective in game, virtual-mouse toggle in menus): both happen unless the player rebinds one of them in Controlify. Tests: `tools/Phase7PadLauncherSelfTest`
 (10 checks). Not run in game; the 1.20.1 / 1.21.1 / 1.12.2 / 1.7.10 copies of `ScreenPadTarget` got the same two methods but were only checked for seam counts.
 
+## Controller layout in the Controls menu, wiki lookup chord (added 2026-10-28)
+
+- **Wiki lookup:** launcher button + lookup button together (default Create/Share + Options; Xbox View + Menu, Switch − and +; either one first) does what H
+  does: looks up what is hovered in a menu or aimed at in game, and with nothing there opens the wiki home page. That press then neither taps nor holds.
+  `PadLauncher` raises it, `PadRuntime` flags it, `WikiEvents.onTick` runs it (root, Cleanroom 1.12.2, Forge 1.7.10). Inside the browser window the chord does nothing.
+- **Rebinding:** every controller row of the Controls menu with an operation, plus the two launcher rows, is rebindable in both menus (in-game browser window,
+  `mcef/ChromiumProofScreen`; desktop window, `DesktopShellWindow` through `DesktopHost.capturePad`). Click the row, then press the controller button:
+  `PadCapture` takes the next new press (the press that clicked the row must be released first), `PadLayout.assign` moves the operation there by a swap (what was
+  on that button takes the old one, so nothing is ever lost or doubled; pointer and scroll stay on sticks). Esc puts the row back to its default, any other key cancels.
+  While a capture runs nothing reaches the browser window. Saved in the `controllerBindings` config value as `slot=CONTROL` pairs (only the differences);
+  `PadBindings.of` stays the specified default table (the spec tests check it), the dispatcher and repeat timing read `PadBindings.current` (the player's layout).
+- **Limits:** a capture from the desktop window reads the controller while Minecraft is not focused; with Controlify installed Controlify reports an empty
+  controller then (its out-of-focus rule), so use the in-game menu there. Not run in game. Tests: `tools/Phase7PadLayoutSelfTest` (74 checks), launcher, dispatch, tooltip tests updated.
+  Forge 1.20.1 seam `ModConfigSpec` 44 -> 45 (the new setting).
+
 ## Coexistence with other controller mods (NeoForge 26.2; status: source-audited and model-tested, NOT run with Controlify)
 
 **Question.** Does this mod's controller pointer conflict with Controlify or other mods that read controllers or manage input, and what is the right fix?

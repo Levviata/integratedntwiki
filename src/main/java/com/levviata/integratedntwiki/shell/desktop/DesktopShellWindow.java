@@ -136,6 +136,8 @@ public final class DesktopShellWindow {
     private String rebindId;
     private volatile String pressKeyLabel = "Press a key (Esc: unbind)";
     public void setPressKeyLabel(String label) { pressKeyLabel = label; }
+    private volatile String pressPadLabel = "Press a controller button...";
+    public void setPressPadLabel(String label) { pressPadLabel = label; }
     /** Turns a tooltip language key ({@link Tooltips}) into the player's text, or null when there is none; set by the host (it owns the game's language). */
     private volatile java.util.function.Function<String, String> tipText = k -> null;
     public void setTooltipText(java.util.function.Function<String, String> translate) { tipText = translate; }
@@ -336,6 +338,7 @@ public final class DesktopShellWindow {
     public void showControls(List<ControlList.Line> lines) {
         SwingUtilities.invokeLater(() -> {
             keysLines = lines;
+            rebindId = null; // fresh lines: a controller row that waited has its button now
             zoomOpen = false;
             endZoomEdit();
             closeMarkerPanel(true);
@@ -349,9 +352,15 @@ public final class DesktopShellWindow {
     private void closeKeys() {
         if (!keysOpen) return;
         keysOpen = false;
+        endPadWait();
         rebindId = null;
         layoutFields();
         chrome.repaint();
+    }
+
+    /** A controller row that is waiting for a button stops waiting. */
+    private void endPadWait() {
+        if (rebindId != null && rebindId.startsWith(ControlList.Line.PAD_ID)) host.cancelPadCapture();
     }
 
     private void toggleKeys() {
@@ -1363,7 +1372,7 @@ public final class DesktopShellWindow {
                     boolean note = !line.note().isEmpty();
                     drawText(g, fm, line.left(), nameX, y, keysX - nameX - 4, rowH, TEXT);
                     boolean waiting = line.rebindable() && line.id().equals(rebindId);
-                    drawText(g, fm, waiting ? pressKeyLabel : line.right(), keysX, y, (note ? noteX : body.right()) - keysX - 4, rowH, waiting ? ACCENT : line.warn() ? WARN : TEXT_DIM);
+                    drawText(g, fm, waiting ? (line.padRow() ? pressPadLabel : pressKeyLabel) : line.right(), keysX, y, (note ? noteX : body.right()) - keysX - 4, rowH, waiting ? ACCENT : line.warn() ? WARN : TEXT_DIM);
                     if (note) drawText(g, fm, line.note(), noteX, y, body.right() - noteX - 4, rowH, line.warn() ? WARN : TEXT_DIM);
                 }
             }
@@ -1573,7 +1582,9 @@ public final class DesktopShellWindow {
                     FontMetrics fm = chrome.getFontMetrics(chrome.getFont().deriveFont(Font.PLAIN, 12f));
                     int i = KeyRebind.lineAt(e.getY(), layout().keysBody().y(), keysRowH(fm), keysScroll, keysLines.size());
                     ControlList.Line line = i < 0 ? null : keysLines.get(i);
+                    endPadWait();
                     rebindId = line != null && line.rebindable() ? line.id() : null;
+                    if (line != null && line.padRow()) host.capturePad(line.id()); // the next controller press is the new button
                     chrome.repaint();
                 }
                 return;

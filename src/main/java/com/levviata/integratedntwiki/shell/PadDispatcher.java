@@ -41,7 +41,7 @@ public final class PadDispatcher {
     }
 
     public void dispatch(PadMapper.Event e) {
-        PadBindings.Binding b = PadBindings.of(e.control());
+        PadBindings.Binding b = PadBindings.current(e.control());
         switch (e.kind()) {
             case STICK -> stick(e, b);
             case RELEASE -> release(e, b);
@@ -84,7 +84,7 @@ public final class PadDispatcher {
             PadControl c = held.getKey();
             double dt = Math.min(0.1, Math.max(0, (now - held.getValue()) / 1000.0));
             held.setValue(now);
-            PadBindings.Binding b = PadBindings.of(c);
+            PadBindings.Binding b = PadBindings.current(c);
             double[] rem = scrollRemainder.computeIfAbsent(c, k -> new double[2]);
             rem[1] += Math.signum(b.value()) * settings.scrollSpeed() * dt;
             double wy = rem[1] < 0 ? Math.ceil(rem[1]) : Math.floor(rem[1]);
@@ -136,7 +136,7 @@ public final class PadDispatcher {
     /** Releases whatever the dispatcher still holds on the browser side (mouse buttons, the fast modifier). */
     public void releaseAll(long now) {
         for (PadControl c : new ArrayList<>(mouseDown)) {
-            PadBindings.Binding b = PadBindings.of(c);
+            PadBindings.Binding b = PadBindings.current(c);
             log.add(new PadLog.Entry(now, c, profile.has(c) ? profile.cell(c) : c.specName(), PadMapper.Kind.RELEASE, 0, b.operation(),
                     PadTarget.Outcome.Status.ACCEPTED, "released with the controller layer: " + target.accept(PadRequest.mouse(b.value(), false)).status()));
         }

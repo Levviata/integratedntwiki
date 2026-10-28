@@ -294,7 +294,7 @@ public class Phase7PadDispatchSelfTest {
     static void controlsPanel() {
         List<com.levviata.integratedntwiki.shell.ControlList.Line> lines = com.levviata.integratedntwiki.shell.ControlList.controller("Controller");
         check(lines.get(0).type() == com.levviata.integratedntwiki.shell.ControlList.Type.HEADING, "controller section starts with its heading");
-        check(lines.size() == 1 + PadControl.values().length, "one row per logical input, none omitted: " + lines.size());
+        check(lines.size() == 1 + PadControl.values().length + 2, "one row per logical input, none omitted, plus the two launcher rows: " + lines.size());
         for (PadControl c : PadControl.values()) {
             PadBindings.Binding b = PadBindings.of(c);
             boolean found = lines.stream().anyMatch(l -> l.left().equals(b.op() == PadBindings.Op.NONE ? c.specName() : b.operation()));

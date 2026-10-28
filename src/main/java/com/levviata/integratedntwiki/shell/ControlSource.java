@@ -44,12 +44,31 @@ public final class ControlSource {
      * @return false when no such mapping is registered
      */
     public static boolean rebind(Minecraft mc, String id, int glfwKey, int mods) {
+        if (id.startsWith(ControlList.Line.PAD_ID)) { // a controller row waiting for a button: Esc puts back the default, any other key cancels
+            com.levviata.integratedntwiki.client.PadRuntime.cancelCapture();
+            if (glfwKey < 0) com.levviata.integratedntwiki.client.PadRuntime.resetSlot(id.substring(ControlList.Line.PAD_ID.length()));
+            return true;
+        }
         for (KeyMapping m : allMappings(mc)) {
             if (!m.getName().equals(id) || !m.getName().startsWith(ControlList.MOD_PREFIX)) continue;
             com.levviata.integratedntwiki.client.WikiKeys.rebind(m, glfwKey, mods);
             return true;
         }
         return false;
+    }
+
+    /**
+     * Phase 7: a controller row was clicked: the next controller press moves its operation there. {@code done} runs on the render thread
+     * once that happened (the menu reads its lines again). Clicking another row or a key ({@link #rebind}) ends the wait.
+     */
+    public static void capturePad(String id, Runnable done) {
+        if (!id.startsWith(ControlList.Line.PAD_ID)) return;
+        com.levviata.integratedntwiki.client.PadRuntime.capture(id.substring(ControlList.Line.PAD_ID.length()), done);
+    }
+
+    /** Ends a controller-button wait (the menu closed, or another row was clicked). */
+    public static void cancelPadCapture() {
+        com.levviata.integratedntwiki.client.PadRuntime.cancelCapture();
     }
 
     public static List<ControlList.Entry> read(Minecraft mc) {

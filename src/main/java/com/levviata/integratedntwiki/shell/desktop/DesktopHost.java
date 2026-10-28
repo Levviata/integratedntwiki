@@ -40,6 +40,10 @@ public interface DesktopHost {
 
     /** A key mapping row was rebound in the controls panel ({@code glfwKey} -1: unbound); the game applies it and hands back the new lines. */
     default void rebindKey(String mappingId, int glfwKey, int glfwMods) {}
+    /** Phase 7: a controller row was clicked: the game waits for the next controller press and hands back the new lines. */
+    default void capturePad(String rowId) {}
+    /** Phase 7: the controller-button wait ended without a press (another row, a click elsewhere, the panel closed). */
+    default void cancelPadCapture() {}
     /** Find in page (Chromium does the searching): {@code next} continues the search for the same text. */
     void find(String text, boolean forward, boolean next);
     /** The find bar closed ({@code clear}: drop the highlight and selection; otherwise the current match stays selected). */

@@ -660,6 +660,8 @@ public final class DesktopShell {
                 showControlsNow();
             });
         }
+        @Override public void capturePad(String rowId) { inbox.add(() -> ControlSource.capturePad(rowId, DesktopShell::showControlsNow)); }
+        @Override public void cancelPadCapture() { inbox.add(ControlSource::cancelPadCapture); }
         @Override public void closeSession() { inbox.add(DesktopShell::closeSessionNow); }
         @Override public void dock() { inbox.add(DesktopShell::dockNow); }
         @Override public void hide() { inbox.add(DesktopShell::hide); }
@@ -679,6 +681,7 @@ public final class DesktopShell {
         if (w == null) return;
         w.setControlsTitle(ControlSource.labels().title());
         w.setPressKeyLabel(Component.translatable("integratedntwiki.keys.press").getString());
+        w.setPressPadLabel(Component.translatable("integratedntwiki.keys.pressPad").getString());
         w.showControls(ControlSource.lines(Minecraft.getInstance()));
     }
 

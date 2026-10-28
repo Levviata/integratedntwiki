@@ -23,7 +23,7 @@ public final class PadService {
         this.target = target;
         this.log = log;
         this.profile = profile;
-        this.mapper = new PadMapper(settings, c -> PadBindings.repeatMs(c, settings));
+        this.mapper = new PadMapper(settings, c -> PadBindings.currentRepeatMs(c, settings));
         this.dispatcher = new PadDispatcher(settings, target, log, profile);
     }
 

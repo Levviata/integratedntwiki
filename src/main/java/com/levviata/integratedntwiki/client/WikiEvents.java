@@ -51,12 +51,21 @@ public final class WikiEvents {
             checkControlifyIntegration();
         }
         DesktopShell.tick(); // also from the tick, so the desktop window keeps running if the game stops rendering (minimized)
-        if (mc.player == null || mc.gui.screen() != null) return;
+        Screen current = mc.gui.screen(); // read once (the staged older targets count this call)
+        if (PadRuntime.takeLookup()) padLookup(mc, current); // Phase 7: the controller's launcher + lookup buttons, in game or over a menu
+        if (mc.player == null || current != null) return;
         while (WikiKeys.OPEN_CHROMIUM_TEST.consumeClick()) ChromiumProofScreen.open(mc);
         if (WikiKeys.consume(WikiKeys.OPEN_CONTROL_LIST)) ChromiumProofScreen.openControls(mc, null);
         if (WikiKeys.consume(WikiKeys.OPEN_DESKTOP_SHELL)) DesktopShell.launch();
         SearchMode mode = WikiKeys.consumeInGame();
         if (mode != null) open(null, mode);
+    }
+
+    /** The controller's wiki lookup: like H, what is hovered in a menu or aimed at in game; with nothing there, the wiki home page. */
+    private static void padLookup(Minecraft mc, Screen current) {
+        if (current instanceof WikiScreen || current instanceof ChromiumProofScreen) return; // the browser has its own use for the buttons
+        if (current == null && mc.player == null) return;
+        open(current, SearchMode.NORMAL);
     }
 
     /**
