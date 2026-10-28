@@ -71,7 +71,17 @@ public final class ControlSource {
         com.levviata.integratedntwiki.client.PadRuntime.cancelCapture();
     }
 
-    /** The modifier a mod mapping has by default (GLFW bits: Ctrl 2, Alt 4); the default key itself comes from the mapping. */
+    /**
+     * The modifier a mod mapping has by default, as GLFW modifier bits (Shift 1, Ctrl 2, Alt 4), for the Controls menu's reset buttons.
+     *
+     * <p><b>This table duplicates the defaults declared in {@code client/WikiKeys}</b> (the {@code KeyModifier} argument of each
+     * {@code new KeyMapping(...)}), and the two must be kept in step by hand: when a mapping's default modifier is added, changed or
+     * removed there, change it here too, and add a case for every new modifier-bound mapping. Why it is a copy: the default <em>key</em> can be
+     * read back from the mapping ({@code KeyMapping.getDefaultKey()}, vanilla, so it works on every target), but reading the default
+     * <em>modifier</em> back needs a loader API ({@code KeyModifier} is NeoForge / Forge only) that this shared class must not name. A mapping
+     * missing from the table falls to {@code default -> 0}, i.e. "no modifier", so a forgotten entry resets to the bare key (for example
+     * Ctrl+H would come back as plain H and clash with the lookup key).
+     */
     private static int defaultMods(String name) {
         return switch (name) {
             case ControlList.MOD_PREFIX + "openWikiLiquid" -> 2;

@@ -11,7 +11,15 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import org.lwjgl.glfw.GLFW;
 
-/** The wiki keybinds: H (normal), Ctrl+H (liquids), Alt+H (long range), F9 (browser window), Alt+U (URL bar), Alt+K (controls), F10 (desktop window). */
+/**
+ * The wiki keybinds: H (normal), Ctrl+H (liquids), Alt+H (long range), F9 (browser window), Alt+U (URL bar), Alt+K (controls), F10 (desktop window).
+ *
+ * <p><b>Default modifiers are written twice.</b> Here, in the {@code KeyModifier} argument of each mapping below, and again in
+ * {@code shell/ControlSource.defaultMods}, which the Controls menu's reset buttons ([R] on a row, [Reset Mod Keybinds]) use to put a mapping back
+ * on its default key <em>and</em> modifier. If you add a mapping, or change the default modifier of an existing one (for example Alt+U to Ctrl+U),
+ * update {@code ControlSource.defaultMods} in the same change; otherwise the reset button restores the wrong chord. The default key needs no copy:
+ * it is read from the mapping itself ({@code getDefaultKey()}).
+ */
 public final class WikiKeys {
     private static final KeyMapping.Category CATEGORY =
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath(IntegratedNTWiki.MODID, "key"));
