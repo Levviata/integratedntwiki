@@ -27,6 +27,7 @@ def legacyCompat = [
 ].collect { "com/levviata/integratedntwiki/compat/${it}.java".toString() } + [
         'com/levviata/integratedntwiki/client/ScreenPadTarget.java', // Phase 7: LWJGL 2 pointer target, identical on both
         'com/levviata/integratedntwiki/desktop/Win32ZOrder.java', // reflection-only user32 calls for GameWindowLayering (no java.lang.foreign symbol in the bytecode)
+        'com/levviata/integratedntwiki/client/GlfwPadSource.java',   // Phase 7: SDL 3 gamepad reader (reflection): works only under lwjgl3ify, inert otherwise
 ]
 def legacyDir = layout.buildDirectory.dir('staged-legacy-compat')
 tasks.register('stageLegacyCompat', Sync) {

@@ -26,6 +26,21 @@ final class ScreenPadTarget implements PadTarget {
     private int seenX = Integer.MIN_VALUE, seenY = Integer.MIN_VALUE, warpX = Integer.MIN_VALUE, warpY = Integer.MIN_VALUE;
     private int heldButton = -1;
     private boolean warpBroken;
+    /**
+     * lwjgl3ify (Minecraft 1.7.10 on LWJGL 3 / SDL 3) provides the LWJGL 2 API from {@code org.lwjglx}. Its {@code Mouse.getY()} counts from the
+     * bottom ({@code height - y}) but its {@code setCursorPosition} hands the value to {@code SDL_WarpMouseInWindow} without flipping it
+     * (read in its source, 3.x), so a warp would mirror the cursor vertically. The string is not rewritten by its class redirect.
+     */
+    private static final boolean LWJGL3IFY = classExists("org.lwjglx.input.Mouse");
+
+    private static boolean classExists(String name) {
+        try {
+            Class.forName(name, false, ScreenPadTarget.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError e) {
+            return false;
+        }
+    }
 
     private static GuiScreen current() { return net.minecraft.client.Minecraft.getMinecraft().currentScreen; }
 
@@ -117,7 +132,7 @@ final class ScreenPadTarget implements PadTarget {
     }
 
     private void warp(GuiScreen screen) {
-        if (warpBroken) return;
+        if (warpBroken || LWJGL3IFY) return; // the virtual pointer still drives the window; only the system cursor stays where it is
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
         warpX = (int) Math.round(px * mc.displayWidth / (double) Math.max(1, screen.width));
         warpY = (int) Math.round((screen.height - 1 - py) * mc.displayHeight / (double) Math.max(1, screen.height));

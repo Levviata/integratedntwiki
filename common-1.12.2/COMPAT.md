@@ -73,12 +73,14 @@ Wired like NeoForge 26.2 (`DEV_HISTORY.md` (Phase 7), "Other targets"); not buil
 - **Cleanroom has no GLFW, so the controller is read through SDL 3.** `client/GlfwPadSource` is replaced here by an SDL reader (the class keeps its name so `PadRuntime` is shared). It reaches `org.lwjgl.sdl.SDLInit` /
   `SDLGamepad` by reflection (a runtime without them just has no pad), calls `SDL_InitSubSystem(SDL_INIT_GAMEPAD)`, then `SDL_UpdateGamepads`, `SDL_GetGamepads` (rescanned once a second while no pad is open),
   `SDL_OpenGamepad`, `SDL_GetGamepadButton/Axis` and names the family with `PadIdentity.identifySdl` (SDL gamepad type, then USB ids). `PadRawSdl` maps SDL's positions to the shared snapshot, including `MISC1`
-  (Xbox Share / PS5 mic / Switch Pro capture) and the touchpad. The array returned by `SDL_GetGamepads` is not freed (a few bytes per scan while connecting).
+  (Xbox Share / PS5 mic / Switch Pro capture) and the touchpad. The id array from `SDL_GetGamepads` is freed with `SDL_free`, as Cleanroom's own `Gamepads` does.
+- Both `GlfwPadSource` and `ScreenPadTarget` are also staged by Forge 1.7.10 (the SDL reader works there only under lwjgl3ify).
 - `client/ScreenPadTarget` is replaced by an LWJGL 2 version (the same file serves Forge 1.7.10): `Mouse.getX/Y` (bottom-left origin) converted with the screen's own `displayWidth / width`; `Mouse.setCursorPosition`
   to move the cursor, disabled after its first failure; `Display.isActive()` for focus (a runtime that cannot say counts as focused).
 - Diagnostics: `WikiEvents` handles `KeyboardInputEvent.Pre` (press and release, cancelled when it is a simulated key) and `DrawScreenEvent.Post` for the overlay; `PadRuntime.frame()` runs from `onFrame`.
 - Seams: `GuiGraphicsExtractor` 3 -> 4, `Screen` 2 -> 3, `Minecraft` 6 -> 7, new `Minecraft.getInstance().font;` -> `font();` (the facade's font is a method).
-- Not verified: that Cleanroom 0.7.0 exposes `org.lwjgl.sdl` to mods, that it left the gamepad subsystem un-initialised or initialised (both are handled), and its LWJGL 2 `Mouse.setCursorPosition` / `Display.isActive`.
+- Read in the Cleanroom and LWJGLY sources (main branch, 2026-10): Cleanroom's own window code uses `org.lwjgl.sdl.*`; its `SDL.gamepads()` initialises `SDL_INIT_GAMEPAD` on first use through `SDL.ensureSubsystem` (a second `SDL_InitSubSystem` here is harmless) and handles add/remove events from the window pump; LWJGLY's `Mouse.setCursorPosition(x, y)` is `SDL_WarpMouseInWindow` with the y axis flipped and pixel units scaled to window units (what `ScreenPadTarget` assumes), and `Display.isActive()` is the window's focus flag.
+- Still not verified: that a mod's class loader sees `org.lwjgl.sdl` (Cleanroom's core does; the reader falls back to "no controller" if not), and everything on real hardware. Cleanroom also ships its own `Gamepad` API (`SDL.gamepads()`), which this reader does not use, to avoid a compile-time dependency on it.
 
 ## `desktop.GameWindowLayering` (desktop browser above a fullscreen game)
 

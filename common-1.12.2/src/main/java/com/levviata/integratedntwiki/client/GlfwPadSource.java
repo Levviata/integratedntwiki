@@ -8,8 +8,8 @@ import java.lang.reflect.Method;
 import java.nio.IntBuffer;
 
 /**
- * Phase 7 (Cleanroom 1.12.2 version of the NeoForge 26.2 class of the same name; the class keeps its name so {@link PadRuntime} is
- * shared, but it reads SDL 3, not GLFW): Cleanroom 0.7.0 replaced GLFW with SDL 3 entirely, so a controller is read through LWJGL's
+ * Phase 7 (Cleanroom 1.12.2 and, with lwjgl3ify, Forge 1.7.10 version of the NeoForge 26.2 class of the same name; the class keeps its name
+ * so {@link PadRuntime} is shared, but it reads SDL 3, not GLFW; the one source is staged by both targets): Cleanroom 0.7.0 replaced GLFW with SDL 3 entirely, so a controller is read through LWJGL's
  * SDL 3 gamepad binding ({@code org.lwjgl.sdl.SDLGamepad}). SDL already normalises every pad it has a mapping for to one layout, so
  * {@link PadRawSdl} turns it into the same {@link PadSnapshot} as the GLFW path, and {@link PadIdentity#identifySdl} names the family
  * from SDL's gamepad type and the USB ids.
@@ -30,7 +30,7 @@ final class GlfwPadSource {
     private boolean resolved;
     private boolean available;
     private String status = "no controller connected";
-    private Method getGamepads, openGamepad, getButton, getAxis, getType, getVendor, getProduct, getName, connected, update, close;
+    private Method getGamepads, openGamepad, getButton, getAxis, getType, getVendor, getProduct, getName, connected, update, close, free;
     private long pad;
     private PadIdentity.Result identity;
     private String name = "";
@@ -75,14 +75,16 @@ final class GlfwPadSource {
     }
 
     private boolean open() throws ReflectiveOperationException {
-        // the returned array is native memory the caller should SDL_free; it is read only while looking for a pad (once a second at most),
-        // and the LWJGL binding does not expose a free for it that is safe to guess at, so the few bytes are left to SDL
+        // the returned array is native memory the caller must SDL_free (Cleanroom's own Gamepads does `SDLStdinc.SDL_free(ids.rewind())`)
         IntBuffer ids = (IntBuffer) getGamepads.invoke(null);
         if (ids == null || !ids.hasRemaining()) {
+            release(ids);
             status = "no controller connected";
             return false;
         }
-        long handle = (Long) openGamepad.invoke(null, ids.get(ids.position()));
+        int instance = ids.get(ids.position());
+        release(ids);
+        long handle = (Long) openGamepad.invoke(null, instance);
         if (handle == 0) {
             status = "a controller is connected but SDL could not open it";
             return false;
@@ -97,6 +99,20 @@ final class GlfwPadSource {
         status = identity.describe();
         WikiLog.info("Controller connected: '{}' -> {}", name, identity.describe());
         return true;
+    }
+
+    /** True on Minecraft 1.7.10 (Forge's old package), where SDL 3 exists only when lwjgl3ify runs the game on LWJGL 3. */
+    private static boolean legacyForge() {
+        try {
+            Class.forName("cpw.mods.fml.common.Loader", false, GlfwPadSource.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError e) {
+            return false;
+        }
+    }
+
+    private void release(IntBuffer ids) throws ReflectiveOperationException {
+        if (ids != null && free != null) free.invoke(null, ids.rewind());
     }
 
     private void resolve() {
@@ -122,10 +138,14 @@ final class GlfwPadSource {
             connected = gp.getMethod("SDL_GamepadConnected", long.class);
             update = gp.getMethod("SDL_UpdateGamepads");
             close = gp.getMethod("SDL_CloseGamepad", long.class);
+            try { // optional: without it the few bytes of the id array are left to SDL
+                free = Class.forName("org.lwjgl.sdl.SDLStdinc", true, cl).getMethod("SDL_free", IntBuffer.class);
+            } catch (ReflectiveOperationException ignored) { free = null; }
             available = true;
             WikiLog.info("Controller input: reading gamepads through SDL 3");
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            status = "no SDL 3 gamepad API in this runtime (" + e.getClass().getSimpleName() + "): controllers are not read";
+            status = "no SDL 3 gamepad API in this runtime (" + e.getClass().getSimpleName() + "): controllers are not read"
+                    + (legacyForge() ? " (Minecraft 1.7.10 needs the lwjgl3ify mod for this)" : "");
             WikiLog.info("Controller input unavailable: {}", e.toString());
         }
     }

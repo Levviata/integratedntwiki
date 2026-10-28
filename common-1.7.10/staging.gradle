@@ -54,7 +54,7 @@ ext.integratedntwikiCommonReplaced = [
     'com/levviata/integratedntwiki/client/KeyBindTooltips.java', // NeoForge-only: needs ScreenEvent.Render (no shim / older API here); nothing replaces it
     // the NeoForge/Forge LoaderBridge needs 26.x/1.20 types (Slot, Fluid): these targets replace WikiTargets and do not use it
     'com/levviata/integratedntwiki/client/LoaderBridge.java',
-    // Phase 7: no controller reader on 1.7.10 (common-1.7.10/src), and the LWJGL 2 pointer target is staged from common-1.12.2
+    // Phase 7: the SDL 3 controller reader (lwjgl3ify only) and the LWJGL 2 pointer target are staged from common-1.12.2 (forge-1.7.10/build.gradle)
     'com/levviata/integratedntwiki/client/GlfwPadSource.java',
     'com/levviata/integratedntwiki/client/ScreenPadTarget.java',
     'com/levviata/integratedntwiki/client/WikiLoader.java',

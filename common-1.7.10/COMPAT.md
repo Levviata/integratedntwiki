@@ -68,8 +68,13 @@ CI compiles, downgrades and reobfuscates this target (all 10 jobs green); nothin
 ## Phase 7 (controller support)
 
 Wired like NeoForge 26.2 (`DEV_HISTORY.md` (Phase 7), "Other targets"); not built or run here, no hardware.
-- **No controller reader.** LWJGL 2's `Controllers` reports raw buttons and axes with no standard layout and no device identity; mapping it to PlayStation / Xbox / Switch 2 would need per-device tables that cannot be
-  checked without hardware. `client/GlfwPadSource` is replaced by an inert stub (status says so).
+- **A controller is read only when the lwjgl3ify mod runs the game.** Plain 1.7.10 has LWJGL 2, whose `Controllers` API reports raw buttons and axes with no standard layout and no device identity (and lwjgl3ify's own `Controllers` is
+  an empty stub). lwjgl3ify 3.x, however, runs the game on LWJGL 3 **and SDL 3** and starts `SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD` itself (read in its `Sys`/`Lwjgl3ifyEventLoop` sources), so `client/GlfwPadSource` is the
+  same reflection-based SDL 3 reader as Cleanroom's (staged from `common-1.12.2`). Without lwjgl3ify there is no `org.lwjgl.sdl`: the reader reports it (status text names lwjgl3ify) and the controller layer stays inert.
+  Reflection is deliberate: lwjgl3ify rewrites `org/lwjgl/` type references in mod bytecode to its `org/lwjglx` shim, but not string constants, so `Class.forName("org.lwjgl.sdl...")` reaches the real LWJGL 3.
+  Older lwjgl3ify releases used GLFW; this reader does not try that (no pad there).
+- **Pointer under lwjgl3ify:** its `Mouse.getY()` counts from the bottom but its `setCursorPosition` passes the value to `SDL_WarpMouseInWindow` unflipped (as read in source), so `ScreenPadTarget` detects `org.lwjglx.input.Mouse` and
+  does not move the system cursor there: the virtual pointer still drives the window, the visible cursor stays where it was.
 - The pure core, `PadRuntime`, the pointer target (`ScreenPadTarget`, staged from `common-1.12.2`) and the opt-in keyboard diagnostics all run: `WikiEvents` polls the simulated-controller keys once per frame
   (edges only) and draws the overlay from `DrawScreenEvent.Post`. **Difference:** the simulated keys also reach the page, because 1.7.10 has no GUI keyboard event to cancel.
 - Seams as common-1.12.2: `GuiGraphicsExtractor` 3 -> 4, `Screen` 2 -> 3, `Minecraft` 6 -> 7, and `Minecraft.getInstance().font;`.
