@@ -1273,3 +1273,6 @@ browser binding. After a chord a button still held starts nothing until both are
 
 Default buttons changed to the shoulders: launcher = left shoulder (L1/LB), lookup = right shoulder (R1/RB). Inside the browser window they still carry their own browser
 bindings (previous / next tab), so a chord there also switches tabs; rebind them in the Controls menu if that is a problem.
+
+The controller's desktop-window launch (`ScreenPadTarget.launch` -> `DesktopShell.launch(false)`) now shows the window in front without taking the OS focus: the pad is only read
+while the game window is focused, so a window that took focus would silence the controller. The keyboard hotkey still focuses it (`launch()` = `launch(true)`). Not run in game.

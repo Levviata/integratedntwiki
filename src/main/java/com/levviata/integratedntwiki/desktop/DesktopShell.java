@@ -169,13 +169,18 @@ public final class DesktopShell {
      * the Minecraft-drawn shell opens instead, and the reason is in the log and {@link #failureReason()}.
      */
     public static void launch() {
+        launch(true);
+    }
+
+    /** @param focus false: the window appears in front but the game keeps the keyboard and the OS focus (opened from the controller, which only the focused game reads) */
+    public static void launch(boolean focus) {
         Minecraft mc = Minecraft.getInstance();
         if (shown) {
-            raise(true);
+            raise(focus);
             return;
         }
         if (mc.gui.screen() instanceof ChromiumProofScreen s) s.onClose(); // the shell is open in Minecraft: it moves, no second window
-        if (!openCentered()) ChromiumProofScreen.open(mc);
+        if (!openCentered(focus)) ChromiumProofScreen.open(mc);
     }
 
     /** The pointer pulled the shell out of the Minecraft window; the window appears under the pointer and follows it until release. */
