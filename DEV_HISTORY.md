@@ -1296,3 +1296,33 @@ can still cost the game its focus. Not run in game.
 Cursor hidden while typing: Chromium sends a "no cursor" request on every key press in the page and the pointer stayed hidden until the next mouse movement (with a controller,
 until the stick moved). `MCEFBrowser.setCursor` and `DesktopShellWindow.setPageCursor` now ignore that request (the shape in use stays); a page that hides the cursor on
 purpose (CSS `cursor: none`, video players) can no longer. Not run in game.
+
+## Tried and reverted: pause-menu closer and `returnToDesktop` (2026-10-28)
+
+Two changes were built, pushed, then taken out again on the project owner's call after trying them (the stated reasons: "not working as intended", and that it did not
+feel "right"; no specific bug was reported, and neither change was ever confirmed or refuted in game by the author of the code, so this is a product decision, not a diagnosis).
+Nothing was rewritten: each was undone with `git revert`, so the original commits stay in the history for anyone who wants to bring them back.
+
+**1. Closing the pause menu after a controller launch of the desktop window.**
+- Why it existed: a log showed "Saving and pausing game..." about 1 s after the desktop window's browser was created. Minecraft pauses when its window loses the OS focus, and a
+  native window can cause that even when it does not take the keyboard (`launch(false)`, `a006e5c`).
+- What it did: `DesktopShell.padLaunchRecent()` was true for 5 s after `launch(false)`; in that window `WikiEvents.onTick` closed a `PauseScreen` (matched by simple class name).
+- Commits: first version `fd59201`; removed again in `ba213a6` (replaced by "a controller lookup always opens inside Minecraft"); put back at the owner's request in `8757c5d`
+  (with the helper placed above `launch()`'s javadoc instead of between the two); reverted in `d2ae5a7`.
+- Why the idea is weak even apart from the owner's verdict: it hides the symptom (the pause menu) and not the cause (the game window losing the focus), and it matches a screen by
+  its class name. If the pause menu comes back, a cure would be to stop the window taking the OS activation at all (for example keep it non-focusable until it is clicked), not to
+  close the menu afterwards. Still open: holding L1 + R1 for 1 s opens the desktop window, and that can still pause the game.
+
+**2. Config `returnToDesktop` (default on): reopen the desktop browser when the Minecraft browser is closed.**
+- Idea: after a controller lookup docked the desktop window into Minecraft (`DesktopShell.dockForLookup`), closing the in-game browser opens the desktop window again, where it was,
+  without taking the focus. First it also applied to the window's dock button; the owner narrowed it to controller lookups only.
+- How it worked: `DesktopShell.cameFromDesktop` was set by `dockForLookup` and cleared by the dock button or by any other way of showing the desktop window;
+  `ChromiumProofScreen.removed()` (MCEF-26.2) called `DesktopShell.onShellClosed()`, which decided on the next game tick (not while another `ChromiumProofScreen` was showing, since a
+  lookup replaces the screen docking opened) and reopened with `openCentered(false)`. Config entry `returnToDesktop`, lang label and tooltip, and the Forge 1.20.1 seam count
+  `ModConfigSpec` 45 -> 46 came with it.
+- Commits: `73cd50d` (feature; MCEF-26.2 `e7cc920`) and `1dd052e` (narrowed to controller lookups). Reverted by `bcbfaf0`, `3055bdb` and, in MCEF-26.2, `0e2b745`; the submodule
+  pointer was moved to `0e2b745` in `e5fb2a1`. The Forge 1.20.1 count is back to 45 and the lang keys and config entry are gone.
+- Untested: nothing here was run in game, so whether the logic or only the behaviour felt wrong is unknown.
+
+What stays: the pad's wiki lookup opens inside Minecraft (`ba213a6`, `dockForLookup`), and the pad's desktop-window launch does not take the OS focus (`a006e5c`).
+The notes that those two commits' own `DEV_HISTORY` entries added went away with the reverts; this section replaces them.
