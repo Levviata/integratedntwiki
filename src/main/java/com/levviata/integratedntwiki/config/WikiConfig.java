@@ -170,13 +170,6 @@ public final class WikiConfig {
                             "another program that already owns the key keeps it (this then simply does nothing). Turn off to never register it.")
                     .define("globalHotkey", true);
 
-    public static final ModConfigSpec.BooleanValue RETURN_TO_DESKTOP =
-            BUILDER.comment(
-                            "When the browser inside Minecraft was opened from the desktop browser window (the window's dock button, or a wiki lookup",
-                            "from the controller while the desktop window was up), closing it opens the desktop browser window again, where it was.",
-                            "The window appears without taking the keyboard from the game. Turn off to just return to the game.")
-                    .define("returnToDesktop", true);
-
     public static final ModConfigSpec.ConfigValue<String> DESKTOP_SESSION =
             BUILDER.comment(
                             "Written by the mod: where the desktop browser window was and the last page either browser showed, as \"x,y,w,h|url\" (\"|url\" before the desktop window was used).",

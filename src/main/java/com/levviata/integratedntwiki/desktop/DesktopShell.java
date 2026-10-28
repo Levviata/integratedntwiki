@@ -325,30 +325,10 @@ public final class DesktopShell {
         if (window != null && BrowserSession.get().shell().onDesktop()) dockNow();
     }
 
-    /** The shell was last moved from the desktop window into Minecraft (the dock button, or a controller lookup) and has not been closed since. */
-    private static boolean cameFromDesktop;
-
-    /**
-     * The Minecraft-drawn browser was closed ({@code ChromiumProofScreen.removed}). When it had come from the desktop window and the
-     * {@code returnToDesktop} option is on, the desktop window opens again, without taking the OS focus (the game just got control back).
-     * Decided on the next game tick: closing one browser screen to show another (a lookup replaces the screen docking opened) must not bring
-     * the desktop window back, and then the flag is kept for the screen that is really closed. Game thread.
-     */
-    public static void onShellClosed() {
-        if (!cameFromDesktop) return;
-        Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> {
-            if (!cameFromDesktop || mc.gui.screen() instanceof ChromiumProofScreen) return;
-            cameFromDesktop = false;
-            if (WikiConfig.RETURN_TO_DESKTOP.get() && !shown && !BrowserSession.get().shell().onDesktop()) openCentered(false);
-        });
-    }
-
     /** Back into Minecraft: the window closes, the game window is brought forward and the Minecraft-drawn shell opens. */
     private static void dockNow() {
         hide(); // also remembers where the desktop window was, for the next time it is opened
         BrowserSession.get().shell().dock(false);
-        cameFromDesktop = true; // closing the Minecraft-drawn browser puts the desktop window back (see onShellClosed)
         bringGameForward();
         ChromiumProofScreen.open(Minecraft.getInstance()); // the same session: its tabs and pages are what is shown, no new browser
     }
