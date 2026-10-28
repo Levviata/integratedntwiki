@@ -25,7 +25,18 @@ public final class PadCoexistence {
         void beforeSyntheticPointer();
 
         void released();
+
+        /**
+         * The controller as the other mod reads it, or null when it has none (this mod then reads the hardware itself). A mod that
+         * opens the device itself can take it away from other readers (SDL's HIDAPI driver switches a DualSense to its extended
+         * reports, which the system's own gamepad API then no longer decodes), so when the other mod has the pad, this mod reads
+         * that mod's state instead of the hardware: one reader per device.
+         */
+        default Reading read(boolean swapNintendoFace) { return null; }
     }
+
+    /** A controller state supplied by a {@link Peer}: the snapshot, who the pad is, and its name for the log. */
+    public record Reading(PadSnapshot snapshot, PadIdentity.Result identity, String device) {}
 
     private static volatile Peer peer;
 
@@ -48,6 +59,12 @@ public final class PadCoexistence {
     public static void released() {
         Peer p = peer;
         if (p != null) p.released();
+    }
+
+    /** The controller from the registered peer, or null (no peer, or the peer has no controller). */
+    public static Reading read(boolean swapNintendoFace) {
+        Peer p = peer;
+        return p == null ? null : p.read(swapNintendoFace);
     }
 
     /** The other mod's input modes, as far as this decision needs them. */

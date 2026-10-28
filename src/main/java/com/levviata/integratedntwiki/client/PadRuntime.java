@@ -88,6 +88,12 @@ public final class PadRuntime {
             service.frame(SIM.snapshot(), now);
             return;
         }
+        PadCoexistence.Reading external = PadCoexistence.read(settings.swapNintendoFace()); // another controller mod has the pad: read it there
+        if (external != null) {
+            service.setProfile(external.identity().profile(), now);
+            service.frame(external.snapshot(), now);
+            return;
+        }
         PadSnapshot snap = SOURCE.poll(settings.swapNintendoFace());
         PadIdentity.Result id = SOURCE.identity();
         if (snap == null || id == null) { service.frame(PadSnapshot.NEUTRAL, now); return; }

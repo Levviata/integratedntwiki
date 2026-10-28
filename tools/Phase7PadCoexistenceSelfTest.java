@@ -79,6 +79,17 @@ public class Phase7PadCoexistenceSelfTest {
         PadCoexistence.released();
         check(calls[0] == 2 && calls[1] == 1, "calls reach the registered peer");
         check("Test".equals(PadCoexistence.peerName()), "peer name");
+        check(PadCoexistence.read(false) == null, "a peer without a controller of its own: this mod reads the hardware");
+        com.levviata.integratedntwiki.shell.PadSnapshot snap = com.levviata.integratedntwiki.shell.PadSnapshot.builder().down(com.levviata.integratedntwiki.shell.PadControl.PRIMARY).build();
+        com.levviata.integratedntwiki.shell.PadIdentity.Result id = com.levviata.integratedntwiki.shell.PadIdentity.identify("DualSense Wireless Controller", "");
+        PadCoexistence.register(new PadCoexistence.Peer() {
+            public String name() { return "Reader"; }
+            public void beforeSyntheticPointer() {}
+            public void released() {}
+            public PadCoexistence.Reading read(boolean swap) { return new PadCoexistence.Reading(snap, id, "pad"); }
+        });
+        PadCoexistence.Reading r = PadCoexistence.read(false);
+        check(r != null && r.snapshot() == snap && r.identity() == id, "a peer that has the controller supplies its state");
         PadCoexistence.register(null);
     }
 
