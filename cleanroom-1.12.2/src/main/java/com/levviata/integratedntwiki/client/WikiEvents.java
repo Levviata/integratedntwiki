@@ -76,8 +76,10 @@ public final class WikiEvents {
         net.minecraft.client.Minecraft real = net.minecraft.client.Minecraft.getMinecraft();
         GuiScreen current = real.currentScreen;
         // Phase 7: the controller's launcher + lookup buttons: like H, what is hovered in a menu or aimed at in game, else the wiki home page
-        if (PadRuntime.takeLookup() && !(current instanceof WikiScreen) && !(current instanceof ChromiumProofScreen) && (current != null || real.player != null))
+        if (PadRuntime.takeLookup() && !(current instanceof WikiScreen) && !(current instanceof ChromiumProofScreen) && (current != null || real.player != null)) {
+            DesktopShell.dockForLookup(); // in the game window, never in a native one: that would take the focus from the game
             open(current == null ? null : Screen.wrap(current), SearchMode.NORMAL);
+        }
         if (real.player == null || real.currentScreen != null) return;
         while (WikiKeys.OPEN_CHROMIUM_TEST.consumeClick()) ChromiumProofScreen.open(mc);
         if (WikiKeys.consume(WikiKeys.OPEN_CONTROL_LIST)) ChromiumProofScreen.openControls(mc, null);

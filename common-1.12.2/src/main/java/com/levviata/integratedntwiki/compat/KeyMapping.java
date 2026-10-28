@@ -35,6 +35,24 @@ public final class KeyMapping {
         return binding.getKeyCode() == 0;
     }
 
+    /**
+     * The key this mapping has by default, in the shape the shared Controls menu code reads it ({@code getDefaultKey().getValue()}, as vanilla
+     * 1.20+ {@code KeyMapping} does): a GLFW key code, -1 when the default is no key. Used by the reset buttons.
+     */
+    public Key getDefaultKey() {
+        int d = binding.getKeyCodeDefault();
+        return new Key(d == 0 ? -1 : GLFW.fromLwjgl(d));
+    }
+
+    /** The stand-in for vanilla's {@code InputConstants.Key}: just its value. */
+    public static final class Key {
+        private final int value;
+
+        Key(int value) { this.value = value; }
+
+        public int getValue() { return value; }
+    }
+
     /** True when the game says this mapping and {@code other} clash (same key, modifier and context). */
     public boolean same(KeyMapping other) {
         return binding.conflicts(other.binding);

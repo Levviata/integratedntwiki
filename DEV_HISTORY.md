@@ -1326,3 +1326,17 @@ Nothing was rewritten: each was undone with `git revert`, so the original commit
 
 What stays: the pad's wiki lookup opens inside Minecraft (`ba213a6`, `dockForLookup`), and the pad's desktop-window launch does not take the OS focus (`a006e5c`).
 The notes that those two commits' own `DEV_HISTORY` entries added went away with the reverts; this section replaces them.
+
+## Controller parity audit across targets (2026-10-28)
+
+Method: the feature code lives once in `src/main/java` (+ the MCEF-26.2 submodule) and every target stages it; what differs per target is the replaced classes. A script compared the
+staging seam counts (107 `count:` rules) between `6ba3e17`+MCEF `e1caa51` and the current tree: no count changed. Everything below is source-audited, nothing was built with Gradle or run.
+
+- Shared by all ten targets by staging (so present everywhere): pad pipeline, `PadLauncher` chord, `PadLayout`/`PadCapture` rebinding, `controllerBindings`, Controls-menu controller rows
+  (fixed order), row reset buttons and footer buttons (`ShellLayout`, `ChromiumProofScreen`, `DesktopShellWindow`), no-cursor-request fix, `DesktopShell.launch(false)`, `dockForLookup`.
+- Gaps found and fixed in this change: (1) the 1.12.2 and 1.7.10 `KeyMapping` shims had no `getDefaultKey()`, which `ControlSource.resetRow` calls: added to both shims (those two targets
+  would not have compiled); (2) the Cleanroom 1.12.2 and Forge 1.7.10 `WikiEvents` (own copies) did not call `DesktopShell.dockForLookup()` before a pad lookup; (3) the 1.20.1/1.21.1
+  `ScreenPadTarget` (`common-1.20.1`) lacked `PointerSync` and the `PadCoexistence.beforeSyntheticPointer()` / `GLFW_CURSOR_DISABLED` guard of the 26.x one: ported.
+- Still only on NeoForge 26.2: the Controlify integration (`src/controlify`, compiled by the root build only). Controlify itself exists only for Fabric and NeoForge (actively 1.21.1+), so Forge
+  1.20.1, Cleanroom 1.12.2 and Forge 1.7.10 cannot have it; Fabric 26.2/26.1.2/1.21.1 and NeoForge 26.1.2/1.21.1 could (needs each build's Controlify coordinates and an API check; not done).
+  Fabric 1.20.1 is below Controlify's actively supported range. 1.12.2 / 1.7.10 ScreenPadTarget (SDL 3, LWJGL 2) deliberately have no `PadCoexistence`: no other controller mod exists there.

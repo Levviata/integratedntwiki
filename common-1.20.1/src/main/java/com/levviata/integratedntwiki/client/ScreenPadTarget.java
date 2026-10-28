@@ -3,8 +3,10 @@ package com.levviata.integratedntwiki.client;
 import com.levviata.integratedntwiki.compat.KeyEvent;
 import com.levviata.integratedntwiki.compat.MouseButtonEvent;
 import com.levviata.integratedntwiki.mcef.ChromiumProofScreen;
+import com.levviata.integratedntwiki.shell.PadCoexistence;
 import com.levviata.integratedntwiki.shell.PadRequest;
 import com.levviata.integratedntwiki.shell.PadTarget;
+import com.levviata.integratedntwiki.shell.PointerSync;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
@@ -104,16 +106,25 @@ final class ScreenPadTarget implements PadTarget {
         return Outcome.ignored("unknown request");
     }
 
-    /** Adopts the real cursor when the player moved the mouse (it changed, and not because of our own warp). */
+    /**
+     * Adopts the real cursor when the player moved the mouse (it changed, and not because of our own warp); a cursor outside the window (another
+     * input mod parks it there) is never adopted ({@link PointerSync}).
+     */
     private void sync(Minecraft mc) {
+        Window w = mc.getWindow();
         double cx = mc.mouseHandler.xpos(), cy = mc.mouseHandler.ypos();
-        boolean moved = cx != seenX || cy != seenY;
-        boolean ours = cx == warpX && cy == warpY;
-        if (!havePointer || (moved && !ours)) {
-            Window w = mc.getWindow();
-            px = cx * w.getGuiScaledWidth() / (double) w.getScreenWidth();
-            py = cy * w.getGuiScaledHeight() / (double) w.getScreenHeight();
-            havePointer = true;
+        switch (PointerSync.decide(havePointer, cx, cy, seenX, seenY, warpX, warpY, w.getScreenWidth(), w.getScreenHeight())) {
+            case ADOPT -> {
+                px = cx * w.getGuiScaledWidth() / (double) w.getScreenWidth();
+                py = cy * w.getGuiScaledHeight() / (double) w.getScreenHeight();
+                havePointer = true;
+            }
+            case CENTER -> {
+                px = w.getGuiScaledWidth() / 2.0;
+                py = w.getGuiScaledHeight() / 2.0;
+                havePointer = true;
+            }
+            case KEEP -> { }
         }
         seenX = cx;
         seenY = cy;
@@ -122,6 +133,8 @@ final class ScreenPadTarget implements PadTarget {
     private void warp(Minecraft mc) {
         if (wayland()) return; // the compositor does not allow clients to move the cursor
         Window w = mc.getWindow();
+        if (GLFW.glfwGetInputMode(w.getWindow(), GLFW.GLFW_CURSOR) == GLFW.GLFW_CURSOR_DISABLED) return; // captured by someone else: not ours to move
+        PadCoexistence.beforeSyntheticPointer(); // the move below reaches every listener as a mouse movement
         warpX = px * w.getScreenWidth() / (double) w.getGuiScaledWidth();
         warpY = py * w.getScreenHeight() / (double) w.getGuiScaledHeight();
         GLFW.glfwSetCursorPos(w.getWindow(), warpX, warpY);
