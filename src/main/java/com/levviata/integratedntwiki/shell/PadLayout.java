@@ -19,7 +19,7 @@ import java.util.Map;
  */
 public final class PadLayout {
     public static final String LAUNCHER = "launcher", LOOKUP = "lookup";
-    public static final PadControl DEFAULT_LAUNCHER = PadControl.SECONDARY_MENU, DEFAULT_LOOKUP = PadControl.MAIN_MENU;
+    public static final PadControl DEFAULT_LAUNCHER = PadControl.LEFT_SHOULDER, DEFAULT_LOOKUP = PadControl.RIGHT_SHOULDER;
 
     private final Map<PadControl, PadControl> slots; // slot (its default control) -> the control it is on now
     private final PadControl launcher, lookup;

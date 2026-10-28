@@ -1270,3 +1270,6 @@ raised). Launcher + lookup together (default Share + Options) is the one gesture
 window at the 1 s mark, in game, over menus and inside the browser window. Inside the browser window the short chord does nothing and the launcher button keeps its own
 browser binding. After a chord a button still held starts nothing until both are released. Tests: `Phase7PadLauncherSelfTest` (rewritten), the chord part of
 `Phase7PadLayoutSelfTest`. Not run in game.
+
+Default buttons changed to the shoulders: launcher = left shoulder (L1/LB), lookup = right shoulder (R1/RB). Inside the browser window they still carry their own browser
+bindings (previous / next tab), so a chord there also switches tabs; rebind them in the Controls menu if that is a problem.

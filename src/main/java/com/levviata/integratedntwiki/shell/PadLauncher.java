@@ -1,9 +1,9 @@
 package com.levviata.integratedntwiki.shell;
 
 /**
- * Phase 7: the launcher chord, the launcher button (PlayStation Create / "Share", Xbox View, Switch −) together with the lookup button
- * (PlayStation Options, Xbox Menu, Switch +; either one first). Neither button launches anything alone: the launcher button keeps its
- * browser binding inside the browser window (focus the address bar). Held together for {@link #HOLD_MS} the chord opens the desktop window,
+ * Phase 7: the launcher chord, the launcher button (default: left shoulder, PlayStation L1) together with the lookup button
+ * (default: right shoulder, R1; either one first). Neither button launches anything alone: inside the browser window each keeps its
+ * own browser binding (previous / next tab), which also fires when the two are pressed together. Held together for {@link #HOLD_MS} the chord opens the desktop window,
  * at that moment, without waiting for the release; released before that it is a wiki lookup, like the H key, on the release (outside the
  * browser window only: {@code tapAllowed} false inside). Which two buttons these are is the player's {@link PadLayout}.
  *

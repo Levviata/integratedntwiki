@@ -224,7 +224,7 @@ public final class WikiConfig {
                             "Use a connected game controller (PlayStation, Xbox, Nintendo Switch 2 or any other the system reports as a gamepad)",
                             "to drive the browser window: left stick = pointer, right stick = scroll. Only while a browser window is open and",
                             "Minecraft is the active window; mouse and keyboard keep working at all times.",
-                            "The Create / Share button (Xbox View, Switch -) opens the browser window from anywhere; held for 1 s it opens the desktop window.",
+                            "L1 + R1 together look up the wiki like the H key; held for 1 s they open the desktop window.",
                             "With Controlify installed (NeoForge 26.2): on = this mod drives the browser window and Controlify stays out of it;",
                             "off = Controlify drives it with its virtual mouse. With another controller mod, turn this off if both react to the controller.")
                     .define("controllerEnabled", true);

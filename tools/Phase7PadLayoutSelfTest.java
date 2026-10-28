@@ -38,7 +38,7 @@ public class Phase7PadLayoutSelfTest {
         PadLayout d = PadLayout.defaults();
         for (PadControl c : PadControl.values())
             check(d.of(c).op() == PadBindings.of(c).op() && d.of(c).operation().equals(PadBindings.of(c).operation()), "defaults = the specified table: " + c);
-        check(d.launcher() == PadControl.SECONDARY_MENU && d.lookup() == PadControl.MAIN_MENU, "default launcher Create/Share, lookup Options");
+        check(d.launcher() == PadControl.LEFT_SHOULDER && d.lookup() == PadControl.RIGHT_SHOULDER, "default launcher L1, lookup R1");
 
         PadLayout l = d.assign("DPAD_LEFT", PadControl.SYSTEM); // Back onto the PS / Xbox / Home button (which had nothing)
         check(l.of(PadControl.SYSTEM).operation().equals("Back") && l.of(PadControl.SYSTEM).control() == PadControl.SYSTEM, "Back moved to System");
@@ -63,16 +63,16 @@ public class Phase7PadLayoutSelfTest {
 
         // launcher and lookup
         l = d.assign(PadLayout.LAUNCHER, PadControl.SYSTEM);
-        check(l.launcher() == PadControl.SYSTEM && l.lookup() == PadControl.MAIN_MENU, "launcher moved");
-        l = d.assign(PadLayout.LAUNCHER, PadControl.MAIN_MENU);
-        check(l.launcher() == PadControl.MAIN_MENU && l.lookup() == PadControl.SECONDARY_MENU, "launcher onto the lookup button: they swap");
+        check(l.launcher() == PadControl.SYSTEM && l.lookup() == PadControl.RIGHT_SHOULDER, "launcher moved");
+        l = d.assign(PadLayout.LAUNCHER, PadControl.RIGHT_SHOULDER);
+        check(l.launcher() == PadControl.RIGHT_SHOULDER && l.lookup() == PadControl.LEFT_SHOULDER, "launcher onto the lookup button: they swap");
         check(d.assign(PadLayout.LOOKUP, PadControl.LEFT_STICK) == d, "the lookup button cannot be a stick");
         check(!d.accepts("nonsense", PadControl.PRIMARY) && d.assign("nonsense", PadControl.PRIMARY) == d, "unknown slot: nothing changes");
 
         // reset
         l = d.assign("DPAD_LEFT", PadControl.SYSTEM).assign(PadLayout.LAUNCHER, PadControl.SYSTEM);
         check(l.reset("DPAD_LEFT").of(PadControl.DPAD_LEFT).operation().equals("Back"), "reset puts Back on D-pad left again");
-        check(l.reset(PadLayout.LAUNCHER).launcher() == PadControl.SECONDARY_MENU, "reset puts the launcher back");
+        check(l.reset(PadLayout.LAUNCHER).launcher() == PadControl.LEFT_SHOULDER, "reset puts the launcher back");
         check(l.reset("DPAD_LEFT").reset(PadLayout.LAUNCHER).equals(d), "resetting everything gives the defaults");
 
         // pressed
