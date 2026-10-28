@@ -17,7 +17,7 @@ In detail:
 *   **Chrome-style controls.** Familiar shortcuts such as Ctrl+T/W/L/F/R and Ctrl+1–8, mouse back/forward buttons, middle-click autoscroll, and a URL bar that stays hidden until its hovered (or Alt+U).
 *   **Wiki-only.** Navigation, redirects and page resources are limited to nucleartech.wiki. Links to other sites open in your own browser, never inside the game.
 *   **Personalized layout.** Minimize without losing tabs, maximize, move, resize and scale the browser shell in the config.
-*   **Game controller (experimental).** With a browser window open, a PlayStation, Xbox or Nintendo Switch 2 controller (or any gamepad the system reports) moves the pointer with the left stick, scrolls with the right stick and clicks with the bottom face button. Mouse and keyboard keep working. Tested with a PlayStation 5 (DualSense) controller on NeoForge 26.2; Xbox and Switch 2 pads are not tested yet. NeoForge 26.2 is the reference; the other targets have it too, except Forge 1.7.10. See DEV_HISTORY.md (Phase 7) for the full button list, how to test without a controller and the known limits.
+*   **Game controller (experimental).** With a browser window open, a PlayStation, Xbox or Nintendo Switch 2 controller (or any gamepad the system reports) moves the pointer with the left stick, scrolls with the right stick and clicks with the bottom face button. Mouse and keyboard keep working. Tested with a PlayStation 5 (DualSense) controller on NeoForge 26.2; Xbox and Switch 2 pads are not tested yet. NeoForge 26.2 is the reference; the other targets have it too, except Forge 1.7.10.
 
 _Modpack Usage?_
 
