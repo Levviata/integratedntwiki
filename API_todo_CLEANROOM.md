@@ -1,6 +1,6 @@
 # Cleanroom API port: handoff for the next AI assistant
 
-Written 2026-10-26. Read this whole file first, then `PHASE7.md` ("Other targets") and `common-1.12.2/COMPAT.md` ("Phase 7").
+Written 2026-10-26. Read this whole file first, then Phase 7 in `DEV_HISTORY.md` ("Other targets") and `common-1.12.2/COMPAT.md` ("Phase 7").
 
 ## The task (future release, not now, only when the user asks)
 
@@ -60,7 +60,7 @@ Summarised from `LICENSE` and `RELICENSING.md` in the Cleanroom repo. CleanroomM
 - `master` has Phase 7 for all nine targets. CI was green on commit `1e719cd` (all 11 jobs). Later local changes may be uncommitted:
   the `SDL_free` fix in `GlfwPadSource` (1.12.2) and doc notes. Check `git status`.
 - **Do not commit or push without the user's explicit authorisation for that change.** Earlier authorisations covered only the commits already made.
-- Nothing was ever run in game, and no controller hardware has been used. Never claim hardware testing. Keep automated, simulated, virtual and physical verification strictly separate (see `PHASE7.md`).
+- Update (2026-10-28): all targets have since been tested in game, and a PS5 (DualSense) controller was tried in the browser window and worked well (on NeoForge 26.2; it has not been tried on Cleanroom 1.12.2). Xbox, Switch 2 and a Windows virtual-gamepad run are still open. Never claim more hardware testing than that. Keep automated, simulated, virtual and physical verification strictly separate (see Phase 7 in `DEV_HISTORY.md`).
 - Tests: `bash tools/run-selftests.sh` (pure JDK). Seam counts in `*/staging.gradle` and `*/build.gradle` fail the build on a mismatch;
   after any change under `src/main/java`, recount every `from:` string in the touched files.
 - The user's files use CRLF; the GitHub clone uses LF. The NeoForge 26.2 sources in `src/` are authoritative and protected.
@@ -68,5 +68,5 @@ Summarised from `LICENSE` and `RELICENSING.md` in the Cleanroom repo. CleanroomM
 ## Other open items
 
 - A real session on NeoForge 26.2 with `controllerDiagnostics` on (overlay, pointer, Alt+K table, master switch).
-- Any physical pad, even a cheap generic one. A Windows virtual-gamepad run is only investigated, never done.
+- Physical pads other than the PS5 one: Xbox, Switch 2, a cheap generic pad. A Windows virtual-gamepad run is only investigated, never done.
 - The Fabric 26.2 `allowKeyRelease` hook was only checked against the Fabric API 26.1 branch.

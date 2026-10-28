@@ -64,7 +64,9 @@ JavaScript are not limited. Measured on Linux: requests of 10, 15, 24, 45, 60 ga
 host pumping at 250 Hz. Needs MCEF's libjcef; the upstream one ignores the request (the log says which runtime is loaded).
 Beyond 60 would need `external_begin_frame_enabled` and `SendExternalBeginFrame` driven from the display's refresh: not done.
 
-## Threading: opt-in threaded loop (config `threadedChromiumLoop`, default off, Windows only)
+## Threading: threaded loop (config `threadedChromiumLoop`, Windows only; was opt-in, now ON by default on Windows since 1.2.0)
+
+> **Update (2026-10-28):** shipped in 1.2.0 as "Threaded Chromium loop, on by default on Windows". The `[probe]` report is now also driven from the paint callbacks, so it works in this mode. The "run once on 2026-10-27" sentence below is the record of the first test; the game has been used with it since.
 
 Chromium can only be pumped from the thread that called `CefInitialize`, so a separate Java pump thread is not possible; the supported
 alternative is CEF's own multi-threaded message loop (`multi_threaded_message_loop`), which the upstream JNI layer only enabled for windowed
@@ -97,7 +99,7 @@ deltas to whole pixels (19.2 -> 19), so only whole pixels are sent and the fract
 - `bash tools/run-selftests.sh` (pure logic; no Minecraft needed).
 - In game, with `-Dintegratedntwiki.probe=true`: read the `[probe]` lines in `latest.log` (see `PROBE.md`).
 - The CI in `.github/workflows/build.yml` was not running on 2026-10-27 (GitHub: "recent account payments have failed"), so a green or
-  absent CI says nothing; build with Gradle yourself.
+  absent CI says nothing; build with Gradle yourself (`gradle buildAll`, see `BUILD.md`). Check the Actions tab before relying on CI again.
 
 
 ## Background tabs (mcef3, patch 0005)

@@ -23,21 +23,22 @@ and never as a success; the other targets still run.
 | Target | Folder | Gradle | Java to run it |
 |---|---|---|---|
 | neoforge-26.2 | `.` | 9.2.0 | 25 |
-| fabric-26.2 | `fabric-26.2` | current | 25 |
+| fabric-26.2 | `fabric-26.2` | 9.8.1 (Loom 1.18.4 needs 9.7.0 or newer) | 25 |
 | neoforge-26.1.2 | `neoforge-26.1.2` | own wrapper (9.8.2) | 25 |
 | fabric-26.1.2 | `fabric-26.1.2` | own wrapper (9.8.2) | 25 |
 | neoforge-1.21.1 | `neoforge-1.21.1` | own wrapper (9.8.2) | 21 |
 | fabric-1.21.1 | `fabric-1.21.1` | own wrapper (9.8.2) | 25 |
 | forge-1.20.1 | `forge-1.20.1` | own wrapper (8.8) | 17 |
 | fabric-1.20.1 | `fabric-1.20.1` | own wrapper (9.8.2) | 25 |
-| cleanroom-1.12.2 | `cleanroom-1.12.2` | 9.8.1 | 25 |
-| forge-1.7.10 | `forge-1.7.10` | 9.7.1 | 25 |
+| cleanroom-1.12.2 | `cleanroom-1.12.2` | 9.8.1 (no wrapper in the repository) | 25 |
+| forge-1.7.10 | `forge-1.7.10` | 9.8.1 (no wrapper in the repository) | 25 |
 
 * **Gradle.** A target with a wrapper uses it. Targets without one (the repository has no wrapper jar for them) use the required version from
-  `~/.gradle/wrapper/dists`, from the environment variable `GRADLE_HOME_9_7_1` (the version with `_`), or the Gradle running the root build when
+  `~/.gradle/wrapper/dists`, from the environment variable `GRADLE_HOME_9_8_1` (the version with `_`), or the Gradle running the root build when
   the requirement is `current` or equals its version. Nothing is downloaded by the root.
 * **Java.** `JAVA_HOME` or `JAVA<n>_HOME` when it is the required major version, else a JDK in the usual folders (`/usr/lib/jvm`, `~/.jdks`,
   `~/.sdkman`, `C:\Program Files\Java`, `\Eclipse Adoptium`, `\Microsoft`, `\Zulu`...). The child process gets that `JAVA_HOME`; your system-wide Java is
   not changed. The Gradle that runs the root can be any Java 17+.
 * **Submodules.** `git submodule update --init --recursive` (java-cef and mcef). The forge-1.7.10 build also reads git tags: use a full clone.
+* `tools/deploy-instances.ps1` (README) can build with `-Local -Build`: it finds the Gradle each target needs (it passes it on as `GRADLE_HOME_<version>`), or downloads a missing one with `-InstallGradle`. The jar it installs is the newest one built from the checked-out commit. `tools/reset-instance-configs.ps1` deletes `integratedntwiki-client.toml` from the PolyMC instances.
 * The root project (neoforge-26.2) is built by a child process with its own `--project-cache-dir`, so it does not fight the running build for locks.

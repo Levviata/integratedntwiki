@@ -1,5 +1,10 @@
 # `java.awt.headless` investigation (NeoForge 26.2)
 
+> **Status (updated 2026-10-28), what changed since this was written:**
+> - `AwtMonitors.allowDesktop()` now overrides `java.awt.headless` whenever it is not an explicit `false` (the game or loader sets it to `true` at start-up even when the launcher passes `false`), except on macOS, and asks AWT once so the answer is pinned.
+> - **Fabric 26.2 / 1.20.1** got an `AwtPreLaunch` entry point (`PreLaunchEntrypoint`) that runs it before Minecraft loads, so the last bullet below ("Fabric ... does not call `allowDesktop()`") is obsolete.
+> - No NeoForge `EarlyBootstrapper` exists in the repository, and the outcome of runs A, B and C below was not recorded in this file. **Confirmed by the owner (2026-10-28): the `-Djava.awt.headless=false` argument is no longer needed.** The runs A/B/C below are kept as the investigation record only.
+
 Goal: find out why the desktop window still needs `-Djava.awt.headless=false`, so the mod can drop that requirement.
 The constructor now logs one line (`AwtDiagnostics`, called from `IntegratedNTWiki`). It reads only the JVM launch arguments and
 system properties; it loads no AWT class before the mod's own override, so it cannot change the result it reports.

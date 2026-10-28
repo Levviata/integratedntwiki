@@ -16,7 +16,7 @@ If no ports have been started, you can identify the current project as NeoForge 
 
 | Loader   | Minecraft Version | Priority | Role              |
 |----------|-------------------|----------|-------------------|
-| NeoForge | 26.2              | **High** | **Authoritative** |
+| NeoForge | 26.2              | **Very High** | **Authoritative** |
 | Fabric   | 26.2              | **High** | Supported         |
 | NeoForge | 26.1.2            | Low      | Supported         |
 | Fabric   | 26.1.2            | Low      | Supported         |
@@ -24,8 +24,8 @@ If no ports have been started, you can identify the current project as NeoForge 
 | Fabric   | 1.21.1            | Low      | Supported         |
 | Forge    | 1.20.1            | **High** | Supported         |
 | Fabric   | 1.20.1            | **High** | Supported         |
-| Cleanroom | 1.12.2           | **High** | Supported         |
-| Forge    | 1.7.10            | **High** | Supported         |
+| Cleanroom | 1.12.2           | **Very High** | Supported         |
+| Forge    | 1.7.10            | **Very High** | Supported         |
 
 This table is the authoritative supported-target list.
 
@@ -63,6 +63,8 @@ Do not silently remove functionality.
 ---
 
 ## 4. Protected Authoritative Target
+
+> **Note (2026-10-28):** this rule is the policy for porting work. In practice NeoForge 26.2 `src/` has been edited directly by the maintainer's decision since Phase 11 (and in every 1.1.0 / 1.2.0 feature: snapping, scroll bars, compact tabs, cursors ...), with the other targets following through the shared sources and staging seams. The "Protected" label in `PORTING_MATRIX.md` was changed to "Reference (authoritative)" accordingly.
 
 Before making changes, identify the files/directories belonging exclusively to NeoForge 26.2. Treat these paths as protected. Do not include them in edits, refactors, formatting changes, automated replacements, or generated changes unless the task explicitly targets 26.2.
 
@@ -240,7 +242,13 @@ Do not assume MCEF from one Minecraft version is directly portable to another.
 
 ## 9. Target Priority
 
-High-priority targets are:
+Very-high-priority targets are:
+
+- NeoForge 26.2
+- Cleanroom 1.12.2
+- Forge 1.7.10
+
+High-priority targets (all of the very-high ones count as high-priority wherever this guideline says "high-priority") are:
 
 - NeoForge 26.2
 - Fabric 26.2
@@ -382,6 +390,8 @@ Recommended statuses:
 - `Needs Testing` — implementation exists but has not been sufficiently verified.
 
 `Unsupported` must not mean merely difficult, inconvenient, or time-consuming.
+
+> **Note (2026-10-28):** `PORTING_MATRIX.md` uses the status word `Tested` (builds in CI and was played in game, differences documented in the target's `COMPAT.md`); it is not in this list. All ten targets are `Tested`.
 
 The matrix is both a progress tracker and a porting reference. Use it to find existing solutions, known limitations, and changes that may need to propagate.
 

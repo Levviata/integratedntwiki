@@ -1,5 +1,7 @@
 # Fabric 26.2 target: how it reuses the NeoForge 26.2 code
 
+> **Test status update (2026-10-28):** Fabric 26.2 builds with Gradle and was tested in game by the owner. The "NOT verified", "unbuilt", "nothing was run in game" and "no hardware" statements below describe the authoring environment and are kept as the record of the assumptions that were made then; they are not the current test state. The desktop browser staying above a fullscreen game (`GameWindowLayering`) and the window closing when the client stops are implemented but **not yet tested in game**. The controller itself was only tried with a PS5 (DualSense) pad on NeoForge 26.2, so it is untested on this target; Xbox and Switch 2 are untested everywhere.
+
 The NeoForge 26.2 project (`../src`, `../build.gradle`, ...) is the authoritative implementation and is **not modified** by this
 port. This folder is a standalone Gradle build that compiles those same sources plus the few Fabric-only files below.
 
@@ -69,7 +71,7 @@ that the `renderFrame` hook runs every frame.
 
 ## Phase 7 (controller support)
 
-Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, no hardware.
+Wired like NeoForge 26.2 (`DEV_HISTORY.md` (Phase 7), "Other targets"); not built or run here, no hardware.
 - Controller input and the frame hook: shared classes, unchanged (`WikiEvents` already runs from `renderFrame`).
 - Diagnostics: `EventBridge` also calls `PadDiagnostics.key` from `allowKeyPress`, registers `allowKeyRelease`, and `PadDiagnostics.render` from `afterExtract`.
   `allowKeyRelease(Screen, KeyEvent)` was checked against Fabric API 26.1 `ScreenKeyboardEvents`; the 26.2 branch was not read.

@@ -1,5 +1,7 @@
 # Platform compatibility (Windows / Linux / macOS)
 
+> **Update (2026-10-28):** this is the audit of 2026-10-26; the matrix below is unchanged. Since then: all ten targets build with Gradle and were tested in game (GitHub Actions is currently not running because of a payment failure) (on the owner's setup; per-OS results are not recorded here, so the Linux and macOS rows keep their audit status). Windows now has real game launches, which closes the "Windows: launching Minecraft" item at the end; the line "other loaders: only read, not built here" is obsolete. Other changes that touch this file: `WikiCookies` / the profile now also persist Chromium session cookies; the desktop browser staying above a fullscreen game (Windows) and the window closing when the client stops are implemented but **not yet tested**; page cursors now use the player's own OS cursors on Windows for Cleanroom 1.12.2 and Forge 1.7.10 (SDL 3 / bundled JNA), with drawn shapes as fallback. Issue 7 (macOS uses Ctrl, not Cmd) is unchanged.
+
 Audit of 2026-10-26. Status words follow one rule: **Verified** = observed working on that real OS; **Partially verified** = some real
 checks passed on that OS; **Likely** = code and dependencies look right but nothing was run there; **Blocked** = could not be tested;
 **Incompatible** = a reproducible failure. Only NeoForge 26.2 (`src/`) was audited in depth; the other loaders share most of the code.
@@ -60,7 +62,7 @@ Caveats:
 | Process cleanup | `tasklist`/`taskkill` only on Windows; `macOSTerminationRequestRunnable` on macOS; shutdown hook on Linux/Windows. | Lingering `jcef_helper` on Linux after a crash: untested. |
 | Clipboard, cursors, input | GLFW only. | Same code on every OS; needs a real run on Linux/macOS. |
 | Linux system libraries | `libcef.so` needs glibc >= 2.17 (not Alpine/musl) and libnss3, libnspr4, libatk-1.0, libatk-bridge-2.0, libcups, libdrm, libgbm, libX11, libXcomposite, libXdamage, libXext, libXfixes, libXrandr, libxcb, libxkbcommon, libdbus-1, libpango-1.0, libcairo, libasound, libatspi, libglib-2.0 (from `readelf -d`). | Minimal distros need them installed. Ubuntu 24.04's AppArmor user-namespace restriction (affects Chromium's sandbox) was **not** reproducible in the test container. |
-| Controller (Phase 7) | GLFW gamepad API on all NeoForge targets; SDL 3 on Cleanroom only. | Needs a physical pad on every OS (already stated in PHASE7.md). |
+| Controller (Phase 7) | GLFW gamepad API on all NeoForge targets; SDL 3 on Cleanroom only. | Needs a physical pad on every OS (already stated in DEV_HISTORY.md (Phase 7)). |
 
 ## Dependency audit
 

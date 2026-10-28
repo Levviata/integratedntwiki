@@ -1,5 +1,7 @@
 # Minecraft 1.21.1 targets (NeoForge + Fabric): how they reuse the NeoForge 26.2 code
 
+> **Test status update (2026-10-28):** NeoForge 1.21.1 and Fabric 1.21.1 builds with Gradle and was tested in game by the owner. The "NOT verified", "unbuilt", "nothing was run in game" and "no hardware" statements below describe the authoring environment and are kept as the record of the assumptions that were made then; they are not the current test state. The desktop browser staying above a fullscreen game (`GameWindowLayering`) and the window closing when the client stops are implemented but **not yet tested in game**. The controller itself was only tried with a PS5 (DualSense) pad on NeoForge 26.2, so it is untested on this target; Xbox and Switch 2 are untested everywhere.
+
 NeoForge 26.2 (`../src`, `../build.gradle`, ...) is authoritative and **not modified**. `neoforge-1.21.1/` and `fabric-1.21.1/` are
 standalone Gradle builds (Java 21) that compile the same shared sources through `common-1.21.1/staging.gradle`, `common-1.21.1/` and a small
 loader layer. Build: `cd neoforge-1.21.1 && ./gradlew build` / `cd fabric-1.21.1 && ./gradlew build`. Both need `../java-cef` like the other targets.
@@ -62,7 +64,7 @@ Read in the primers: `ResourceLocation` final since 1.21 (primers/1.21). Seam co
 
 ## Phase 7 (controller support)
 
-Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, no hardware.
+Wired like NeoForge 26.2 (`DEV_HISTORY.md` (Phase 7), "Other targets"); not built or run here, no hardware.
 - Shares the 1.20.1 `ScreenPadTarget` variant (listed in `integratedntwikiFrom1201`); `GuiGraphicsExtractor` seam count 4 -> 5.
 - `NeoForgeEventBridge` (1.21.1) and the shared Fabric 1.20.1 bridge call `PadDiagnostics.key` / `render`; `ScreenEvent.KeyReleased.Pre` exposes `getKeyCode()` and `getModifiers()` on NeoForge 1.21.1 (assumed from `KeyPressed.Pre`, not read).
 - See `common-1.20.1/COMPAT.md` for the rest.

@@ -23,6 +23,13 @@ Measures how smooth the browser really is, in the Minecraft-drawn shell and in t
 
 Lines for a channel that saw no activity in the window are left out; a window with nothing at all prints nothing.
 
+> **Added since the first version (1.2.0):**
+> - A **cursor latency** line (window -> Chromium -> cursor change -> shown) was added to find why the desktop cursor lagged; the cause was fixed (the desktop cursor no longer waits for the game's thread).
+> - The report is also driven from the **paint callbacks**: the threaded Chromium loop (on by default on Windows) makes no `pump()` calls, so `pump` lines may be absent there.
+> - `-Dintegratedntwiki.scrollBench=true` makes a page scroll itself from `requestAnimationFrame` and logs Chromium's own frame rate.
+> - `-Dmcef.chromiumSwitches=...` passes extra Chromium switches (MCEF fork) for experiments.
+> - The "pump drops to about 20/s with Minecraft minimised" figure above predates the pump boost; the desktop window now keeps Chromium pumped while the game is unfocused or minimized.
+
 ## Running the comparison
 
 Same article, same window size each time; once in the Minecraft shell (F9), once in the desktop window (F10).

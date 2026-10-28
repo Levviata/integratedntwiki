@@ -1,5 +1,7 @@
 # Cleanroom 1.12.2: how it reuses the NeoForge 26.2 code
 
+> **Test status update (2026-10-28):** Cleanroom 1.12.2 builds with Gradle and was tested in game by the owner. The "NOT verified", "unbuilt", "nothing was run in game" and "no hardware" statements below describe the authoring environment and are kept as the record of the assumptions that were made then; they are not the current test state. The desktop browser staying above a fullscreen game (`GameWindowLayering`) and the window closing when the client stops are implemented but **not yet tested in game**. The controller itself was only tried with a PS5 (DualSense) pad on NeoForge 26.2, so it is untested on this target; Xbox and Switch 2 are untested everywhere.
+
 NeoForge 26.2 (`../src`, `../build.gradle`, ...) is authoritative and **not modified**. `cleanroom-1.12.2/` is a standalone Gradle build
 ([CleanroomModTemplate](https://github.com/CleanroomMC/CleanroomModTemplate) layout: CleanroomGradle, `cleanroom.userdev`, `tokens.properties`,
 `mcmod.info`) that compiles the same shared sources plus `common-1.12.2/` plus a small loader layer.
@@ -67,7 +69,7 @@ java-cef's native mouse code looks the class `org.lwjgl.glfw.GLFW` up by name (l
 
 ## Phase 7 (controller support)
 
-Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, no hardware.
+Wired like NeoForge 26.2 (`DEV_HISTORY.md` (Phase 7), "Other targets"); not built or run here, no hardware.
 - **Cleanroom has no GLFW, so the controller is read through SDL 3.** `client/GlfwPadSource` is replaced here by an SDL reader (the class keeps its name so `PadRuntime` is shared). It reaches `org.lwjgl.sdl.SDLInit` /
   `SDLGamepad` by reflection (a runtime without them just has no pad), calls `SDL_InitSubSystem(SDL_INIT_GAMEPAD)`, then `SDL_UpdateGamepads`, `SDL_GetGamepads` (rescanned once a second while no pad is open),
   `SDL_OpenGamepad`, `SDL_GetGamepadButton/Axis` and names the family with `PadIdentity.identifySdl` (SDL gamepad type, then USB ids). `PadRawSdl` maps SDL's positions to the shared snapshot, including `MISC1`

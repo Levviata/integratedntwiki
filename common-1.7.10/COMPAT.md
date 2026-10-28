@@ -1,5 +1,7 @@
 # Forge 1.7.10: how it reuses the NeoForge 26.2 code
 
+> **Test status update (2026-10-28):** Forge 1.7.10 builds with Gradle and was tested in game by the owner. The "NOT verified", "unbuilt", "nothing was run in game" and "no hardware" statements below describe the authoring environment and are kept as the record of the assumptions that were made then; they are not the current test state. The desktop browser staying above a fullscreen game (`GameWindowLayering`) and the window closing when the client stops are implemented but **not yet tested in game**. Forge 1.7.10 has no controller support (an inert stub), so the controller note does not apply to it.
+
 NeoForge 26.2 (`../src`, `../build.gradle`, ...) is authoritative and **not modified**. `forge-1.7.10/` is a standalone Gradle build
 ([GTNewHorizons/ExampleMod1.7.10](https://github.com/GTNewHorizons/ExampleMod1.7.10) layout: RetroFuturaGradle through the GTNH convention plugin 2.0.33, Forge
 10.13.4.1614, MCP stable_12) that compiles the same shared sources plus `common-1.7.10/` plus a small loader layer.
@@ -65,7 +67,7 @@ CI compiles, downgrades and reobfuscates this target (all 10 jobs green); nothin
 
 ## Phase 7 (controller support)
 
-Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, no hardware.
+Wired like NeoForge 26.2 (`DEV_HISTORY.md` (Phase 7), "Other targets"); not built or run here, no hardware.
 - **No controller reader.** LWJGL 2's `Controllers` reports raw buttons and axes with no standard layout and no device identity; mapping it to PlayStation / Xbox / Switch 2 would need per-device tables that cannot be
   checked without hardware. `client/GlfwPadSource` is replaced by an inert stub (status says so).
 - The pure core, `PadRuntime`, the pointer target (`ScreenPadTarget`, staged from `common-1.12.2`) and the opt-in keyboard diagnostics all run: `WikiEvents` polls the simulated-controller keys once per frame

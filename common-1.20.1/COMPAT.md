@@ -1,5 +1,7 @@
 # Minecraft 1.20.1 targets (Forge + Fabric): how they reuse the NeoForge 26.2 code
 
+> **Test status update (2026-10-28):** Forge 1.20.1 and Fabric 1.20.1 builds with Gradle and was tested in game by the owner. The "NOT verified", "unbuilt", "nothing was run in game" and "no hardware" statements below describe the authoring environment and are kept as the record of the assumptions that were made then; they are not the current test state. The desktop browser staying above a fullscreen game (`GameWindowLayering`) and the window closing when the client stops are implemented but **not yet tested in game**. The controller itself was only tried with a PS5 (DualSense) pad on NeoForge 26.2, so it is untested on this target; Xbox and Switch 2 are untested everywhere.
+
 NeoForge 26.2 (`../src`, `../build.gradle`, ...) is authoritative and **not modified**. `forge-1.20.1/` and `fabric-1.20.1/` are
 standalone Gradle builds (Java 17) that compile the same shared sources plus `common-1.20.1/` plus a small loader layer.
 Build: `cd forge-1.20.1 && ./gradlew build` / `cd fabric-1.20.1 && ./gradlew build`. Both need `../java-cef` like the other targets.
@@ -50,7 +52,7 @@ Fabric: `client.WikiLoader` (implements `client.LoaderBridge`: hovered slot, flu
 ## Phase 11 sync (done)
 
 The shared code uses `WikiKeys.OPEN_CONTROL_LIST`, `WikiKeys.OPEN_DESKTOP_SHELL`, `WikiKeys.modifierMask(KeyMapping)`, `WikiKeys.keyText(KeyMapping)` and
-`WikiKeys.consume(KeyMapping)` (see `PHASE11.md`). Both loader `WikiKeys` now provide them: Forge 1.20.1 mirrors the NeoForge 26.2 class (modifier mappings,
+`WikiKeys.consume(KeyMapping)` (see `DEV_HISTORY.md` (Phase 11)). Both loader `WikiKeys` now provide them: Forge 1.20.1 mirrors the NeoForge 26.2 class (modifier mappings,
 string category, `KeyModifier.CONTROL` only: 1.20.1 has no `CONTROL_OR_COMMAND`), Fabric 1.20.1 mirrors the Fabric 26.2 class (default-modifier map; the key map
 text writes the modifier in front, "Alt + K"). `ControlSource` reads `Options.keyMappings`, `KeyMapping.same`, `getTranslatedKeyMessage` (all exist in 1.20.1).
 The desktop session config value is a plain string (`ConfigValue<String>.set/save`, available in `ForgeConfigSpec`).
@@ -73,7 +75,7 @@ Still to confirm by building and playing:
 
 ## Phase 7 (controller support)
 
-Wired like NeoForge 26.2 (`PHASE7.md`, "Other targets"); not built or run here, no hardware.
+Wired like NeoForge 26.2 (`DEV_HISTORY.md` (Phase 7), "Other targets"); not built or run here, no hardware.
 - `client/ScreenPadTarget` is replaced here (and staged by `common-1.21.1`): same behaviour as the 26.2 class, over the compat `KeyEvent` / `MouseButtonEvent`; the pointer reads `mouseHandler.xpos()/ypos()`
   and moves the cursor with `glfwSetCursorPos(window.getWindow(), ...)`. Not verified: `Window.getWindow()` on 1.21.1 (it is `getWindow()` on 1.20.1; 1.21.1 was not read).
 - Seam counts changed because of the new shared sources: `GuiGraphicsExtractor` 4 -> 5, Forge `FMLPaths` 2 -> 3, Forge `ModConfigSpec` 32 -> 38.

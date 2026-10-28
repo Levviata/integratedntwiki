@@ -1,5 +1,7 @@
 # Minecraft 26.1.2 targets (NeoForge + Fabric): how they reuse the NeoForge 26.2 code
 
+> **Test status update (2026-10-28):** NeoForge 26.1.2 and Fabric 26.1.2 builds with Gradle and was tested in game by the owner. The "NOT verified", "unbuilt", "nothing was run in game" and "no hardware" statements below describe the authoring environment and are kept as the record of the assumptions that were made then; they are not the current test state. The controller itself was only tried with a PS5 (DualSense) pad on NeoForge 26.2, so it is untested on this target; Xbox and Switch 2 are untested everywhere.
+
 NeoForge 26.2 (`../src`, `../build.gradle`, ...) is authoritative and **not modified**. `neoforge-26.1.2/` and `fabric-26.1.2/` are
 standalone Gradle builds (Java 25, like 26.2) that compile the same shared sources through `staging.gradle` with count-checked seams.
 Build: `cd neoforge-26.1.2 && ./gradlew build` / `cd fabric-26.1.2 && ./gradlew build`. Both need `../java-cef` like the other targets.
