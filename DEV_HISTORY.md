@@ -1277,6 +1277,7 @@ bindings (previous / next tab), so a chord there also switches tabs; rebind them
 The controller's desktop-window launch (`ScreenPadTarget.launch` -> `DesktopShell.launch(false)`) now shows the window in front without taking the OS focus: the pad is only read
 while the game window is focused, so a window that took focus would silence the controller. The keyboard hotkey still focuses it (`launch()` = `launch(true)`). Not run in game.
 
-Pause menu after a pad launch: Minecraft pauses itself when its window loses the OS focus, and the desktop window opened from the pad can do that even with `launch(false)`
-(seen in a log: "Saving and pausing game..." ~1 s after the desktop browser was created). `DesktopShell.padLaunchRecent()` (5 s) lets `WikiEvents.onTick` close a `PauseScreen`
-in that window (root WikiEvents only; Cleanroom 1.12.2 / Forge 1.7.10 not changed). Not run in game after the change.
+Pad lookup and focus: a pause menu appeared ~1 s after the desktop window opened (log: "Saving and pausing game..."): Minecraft pauses when its window loses the OS focus, and
+a native window can cause that. No workaround (closing the pause menu) was kept. Instead the pad's wiki lookup always shows the page inside Minecraft
+(`DesktopShell.dockForLookup()` puts a desktop shell back into the game first), so a lookup never involves a native window. Opening the desktop window itself (hold 1 s)
+can still cost the game its focus. Not run in game.

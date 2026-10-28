@@ -168,16 +168,6 @@ public final class DesktopShell {
      * same session, same remembered place), or brings it to the front when it is already up. If the desktop window cannot be used
      * the Minecraft-drawn shell opens instead, and the reason is in the log and {@link #failureReason()}.
      */
-    private static volatile long padLaunchAt;
-
-    /**
-     * True for a few seconds after the controller opened the desktop window. Minecraft pauses the game (its pause menu opens) when its window
-     * loses the OS focus, which opening another window can cause even without taking the keyboard; {@code WikiEvents} closes that pause menu.
-     */
-    public static boolean padLaunchRecent() {
-        return System.currentTimeMillis() - padLaunchAt < 5000;
-    }
-
     public static void launch() {
         launch(true);
     }
@@ -185,7 +175,6 @@ public final class DesktopShell {
     /** @param focus false: the window appears in front but the game keeps the keyboard and the OS focus (opened from the controller, which only the focused game reads) */
     public static void launch(boolean focus) {
         Minecraft mc = Minecraft.getInstance();
-        if (!focus) padLaunchAt = System.currentTimeMillis();
         if (shown) {
             raise(focus);
             return;
@@ -314,6 +303,14 @@ public final class DesktopShell {
     private static void detachSink() {
         if (sinkOn != null && !sinkOn.isClosed()) sinkOn.setFrameSink(null);
         sinkOn = null;
+    }
+
+    /**
+     * The controller's wiki lookup shows the page inside Minecraft: a native window can take the OS focus from the game, and the controller is only
+     * read (and the game only unpaused) while the game has it. A shell living on the desktop goes back into Minecraft first (the desktop window is put away).
+     */
+    public static void dockForLookup() {
+        if (window != null && BrowserSession.get().shell().onDesktop()) dockNow();
     }
 
     /** Back into Minecraft: the window closes, the game window is brought forward and the Minecraft-drawn shell opens. */

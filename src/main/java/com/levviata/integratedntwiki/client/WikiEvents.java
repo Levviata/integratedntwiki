@@ -52,8 +52,6 @@ public final class WikiEvents {
         }
         DesktopShell.tick(); // also from the tick, so the desktop window keeps running if the game stops rendering (minimized)
         Screen current = mc.gui.screen(); // read once (the staged older targets count this call)
-        // the controller opened the desktop window and the game paused itself because its window lost the focus: back to the game
-        if (current != null && DesktopShell.padLaunchRecent() && current.getClass().getSimpleName().equals("PauseScreen")) current.onClose();
         if (PadRuntime.takeLookup()) padLookup(mc, current); // Phase 7: the controller's launcher + lookup buttons, in game or over a menu
         if (mc.player == null || current != null) return;
         while (WikiKeys.OPEN_CHROMIUM_TEST.consumeClick()) ChromiumProofScreen.open(mc);
@@ -67,6 +65,7 @@ public final class WikiEvents {
     private static void padLookup(Minecraft mc, Screen current) {
         if (current instanceof WikiScreen || current instanceof ChromiumProofScreen) return; // the browser has its own use for the buttons
         if (current == null && mc.player == null) return;
+        DesktopShell.dockForLookup(); // in the game window, never in a native one: that would take the focus from Minecraft
         open(current, SearchMode.NORMAL);
     }
 
