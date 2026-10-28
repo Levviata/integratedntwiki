@@ -172,9 +172,10 @@ public final class WikiConfig {
 
     public static final ModConfigSpec.BooleanValue RETURN_TO_DESKTOP =
             BUILDER.comment(
-                            "When the browser inside Minecraft was opened from the desktop browser window (the window's dock button, or a wiki lookup",
-                            "from the controller while the desktop window was up), closing it opens the desktop browser window again, where it was.",
-                            "The window appears without taking the keyboard from the game. Turn off to just return to the game.")
+                            "When a wiki lookup from the controller moves the desktop browser window into Minecraft (the lookup always shows the page inside the game),",
+                            "closing that browser opens the desktop browser window again, where it was. Only this case: docking with the window's button,",
+                            "F9 and the other ways of opening the browser are not affected. The window appears without taking the keyboard from the game.",
+                            "Turn off to just return to the game.")
                     .define("returnToDesktop", true);
 
     public static final ModConfigSpec.ConfigValue<String> DESKTOP_SESSION =

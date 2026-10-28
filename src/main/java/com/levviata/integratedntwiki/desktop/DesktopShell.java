@@ -118,6 +118,7 @@ public final class DesktopShell {
                 : Desktop.centered(here.work(), s.desktopWidth(), s.desktopHeight(), ShellLayout.MIN_W, ShellLayout.MIN_H);
         session.shell().toDesktop();
         shown = true;
+        cameFromDesktop = false; // the desktop window is up by other means: nothing to return to
         DesktopShellWindow w = window;
         SwingUtilities.invokeLater(() -> {
             try { w.setSettings(s); w.show(bounds, focus, focus); } catch (Throwable t) { showFailed(t); }
@@ -209,6 +210,7 @@ public final class DesktopShell {
         int gx = Desktop.shellToDesktop(grabShellX, unit, m.scale()), gy = Desktop.shellToDesktop(grabShellY, unit, m.scale());
         BrowserSession.get().shell().toDesktop();
         shown = true;
+        cameFromDesktop = false; // the desktop window is up by other means: nothing to return to
         handoff = true;
         DesktopShellWindow w = window;
         SnapSettings s = WikiConfig.snapSettings();
@@ -322,10 +324,12 @@ public final class DesktopShell {
      * read (and the game only unpaused) while the game has it. A shell living on the desktop goes back into Minecraft first (the desktop window is put away).
      */
     public static void dockForLookup() {
-        if (window != null && BrowserSession.get().shell().onDesktop()) dockNow();
+        if (window == null || !BrowserSession.get().shell().onDesktop()) return;
+        dockNow();
+        cameFromDesktop = true; // only this path: closing the Minecraft-drawn browser puts the desktop window back (see onShellClosed)
     }
 
-    /** The shell was last moved from the desktop window into Minecraft (the dock button, or a controller lookup) and has not been closed since. */
+    /** The shell was moved from the desktop window into Minecraft by a controller lookup ({@link #dockForLookup}) and has not been closed since. Nothing else sets it. */
     private static boolean cameFromDesktop;
 
     /**
@@ -348,7 +352,7 @@ public final class DesktopShell {
     private static void dockNow() {
         hide(); // also remembers where the desktop window was, for the next time it is opened
         BrowserSession.get().shell().dock(false);
-        cameFromDesktop = true; // closing the Minecraft-drawn browser puts the desktop window back (see onShellClosed)
+        cameFromDesktop = false; // an explicit dock (the window's button) is not a lookup: nothing to return to
         bringGameForward();
         ChromiumProofScreen.open(Minecraft.getInstance()); // the same session: its tabs and pages are what is shown, no new browser
     }
