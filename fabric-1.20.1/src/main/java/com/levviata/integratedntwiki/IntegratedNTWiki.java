@@ -22,6 +22,14 @@ public class IntegratedNTWiki implements ClientModInitializer {
         WikiConfig.SPEC.bindAndLoad(FMLPaths.CONFIGDIR.get().resolve(MODID + "-client.toml"));
         WikiKeys.register();
         WikiEvents.register();
+        // The NeoForge entry closes Chromium and the desktop window on ClientStoppingEvent; Fabric's equivalent (the exit watch in DesktopShell is the backstop)
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            try {
+                com.levviata.integratedntwiki.mcef.MCEF.shutdown();
+            } catch (RuntimeException | Error t) {
+                LOGGER.warn("Closing Chromium at game exit failed: {}", t.toString());
+            }
+        });
         FabricEventBridge.install();
     }
 }

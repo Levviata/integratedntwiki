@@ -463,10 +463,36 @@ public final class DesktopShell {
         });
     }
 
+    private static Thread exitWatch;
+
+    /**
+     * Closes the desktop window and Chromium when the game's own thread is gone. The loaders' "client stopping" events are not reliable
+     * (Fabric 26.2 had none wired, and an open AWT window keeps the JVM alive so a shutdown hook never runs); the game thread that ticks
+     * this class ending is the same signal on every loader and Minecraft version.
+     */
+    private static void watchGameExit() {
+        if (exitWatch != null) return;
+        Thread game = Thread.currentThread();
+        exitWatch = new Thread(() -> {
+            while (game.isAlive()) {
+                try { Thread.sleep(500L); } catch (InterruptedException e) { return; }
+            }
+            try {
+                WikiLog.info("The game thread ended: closing the desktop browser and Chromium");
+                MCEF.shutdown();
+            } catch (RuntimeException | Error t) {
+                WikiLog.warn("Closing Chromium at game exit failed: {}", t.toString());
+            }
+        }, "IntegratedNTWiki-ExitWatch");
+        exitWatch.setDaemon(true);
+        exitWatch.start();
+    }
+
     /** Called from the client tick and every frame. */
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null) return;
+        watchGameExit();
         GlobalHotkey.setLogger(m -> WikiLog.warn(m));
         pushChromiumSettings();
         GameWindowLayering.update(shown && WikiConfig.DESKTOP_ON_TOP.get()); // above a fullscreen game too (Windows)

@@ -33,6 +33,7 @@ final class GameWindowLayering {
     private static MethodHandle setWindowPos;
     private static MethodHandle getWindowLong;
     private static long nextCheck;       // the topmost state is re-read a few times a second, not every frame
+    private static int lastState = -1;   // (on-top wanted, game fullscreen) as last logged
     private static int logged;           // diagnostics are logged for the first few changes only
 
     private static final long HWND_TOPMOST = -1L, HWND_NOTOPMOST = -2L;
@@ -49,6 +50,11 @@ final class GameWindowLayering {
             long handle = mc.getWindow().handle();
             if (handle == 0L) return;
             boolean fullscreen = mc.getWindow().isFullscreen();
+            int state = (wantOnTop ? 1 : 0) | (fullscreen ? 2 : 0);
+            if (state != lastState) {
+                lastState = state;
+                WikiLog.info("Desktop browser above fullscreen: on-top wanted={}, game fullscreen={}", wantOnTop, fullscreen);
+            }
             if (wantOnTop && !iconifyOff) {
                 GLFW.glfwSetWindowAttrib(handle, GLFW.GLFW_AUTO_ICONIFY, GLFW.GLFW_FALSE);
                 iconifyOff = true;
