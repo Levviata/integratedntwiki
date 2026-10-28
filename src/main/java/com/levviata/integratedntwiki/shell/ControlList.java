@@ -93,22 +93,20 @@ public final class ControlList {
     }
 
     /**
-     * Phase 7: the controller section, one row per logical input in the player's layout ({@link PadBindings#layout()}): what it does in the
-     * browser window, and the label printed on it for each platform (DualSense, Xbox, Switch 2; identical labels shown once), then the two
-     * launcher rows. Rows with an operation are rebindable ({@code pad.} ids): clicking one and pressing another control moves the operation
+     * Phase 7: the controller section, one row per browser operation (always in the same order, whatever the player's layout
+     * {@link PadBindings#layout()} says): the operation, and the label printed on its button for each platform (DualSense, Xbox, Switch 2;
+     * identical labels shown once), then the two launcher rows. Rows with an operation are rebindable ({@code pad.} ids): clicking one and pressing another control moves the operation
      * there (a swap, see {@link PadLayout#assign}).
      */
     public static List<Line> controller(String heading) {
         PadLayout layout = PadBindings.layout();
         List<Line> out = new ArrayList<>();
         out.add(Line.heading(heading));
-        for (PadControl c : PadControl.values()) {
-            PadBindings.Binding b = layout.of(c);
-            PadControl slot = null;
-            for (PadControl s : layout.slots()) if (layout.controlOf(s) == c) slot = s;
-            boolean none = b.op() == PadBindings.Op.NONE || slot == null;
-            String note = none ? "no browser action" : slot == c ? c.specName() : c.specName() + " (moved)";
-            out.add(new Line(Type.ROW, none ? c.specName() : b.operation(), labels(c), note, false, none ? null : Line.PAD_ID + slot.name()));
+        // one row per operation, always in the same order: a row never moves when its button is rebound (like the mod keybinds above)
+        for (PadControl slot : layout.slots()) {
+            PadControl on = layout.controlOf(slot);
+            out.add(new Line(Type.ROW, PadBindings.of(slot).operation(), labels(on),
+                    on == slot ? slot.specName() : slot.specName() + " (moved)", false, Line.PAD_ID + slot.name()));
         }
         out.add(new Line(Type.ROW, "Launcher button (with the lookup button)", labels(layout.launcher()),
                 "alone: nothing here; with the lookup button: see below", false, Line.PAD_ID + PadLayout.LAUNCHER));

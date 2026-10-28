@@ -1281,3 +1281,14 @@ Pad lookup and focus: a pause menu appeared ~1 s after the desktop window opened
 a native window can cause that. No workaround (closing the pause menu) was kept. Instead the pad's wiki lookup always shows the page inside Minecraft
 (`DesktopShell.dockForLookup()` puts a desktop shell back into the game first), so a lookup never involves a native window. Opening the desktop window itself (hold 1 s)
 can still cost the game its focus. Not run in game.
+
+## Controls menu: fixed controller rows, reset buttons (2026-10-28)
+
+- Controller rows are one per browser operation, always in the same order (like the mod keybinds, which are sorted by name); rebinding changes the button text and the
+  note ("... (moved)") but never the row's place. Controls with no operation are no longer listed.
+- Every rebindable row (mod key mapping or controller row) has a small "R" button at its right end: mod key back to its default key (`KeyMapping.getDefaultKey()`;
+  the default modifier comes from a small table in `ControlSource.defaultMods`, which must match `WikiKeys`), controller row back to its default button.
+- Footer under the rows (`ShellLayout.keysFooter`): [Reset Controller] (`PadRuntime.resetAll`) and [Reset Mod Keybinds]. Same in both shells: `ChromiumProofScreen`
+  (MCEF-26.2) and `DesktopShellWindow` (through `DesktopHost.resetRow/resetKeys/resetController`). `keysBody` is now shorter by the footer.
+- Verified: pure tests (rows keep their place, one row per operation), javac of `DesktopShellWindow`/`ShellLayout`/`ControlList`. Not compiled against Minecraft
+  (`ControlSource`, `DesktopShell`, `ChromiumProofScreen`), not run in game.

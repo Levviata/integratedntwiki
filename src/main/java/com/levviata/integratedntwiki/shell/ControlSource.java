@@ -71,6 +71,41 @@ public final class ControlSource {
         com.levviata.integratedntwiki.client.PadRuntime.cancelCapture();
     }
 
+    /** The modifier a mod mapping has by default (GLFW bits: Ctrl 2, Alt 4); the default key itself comes from the mapping. */
+    private static int defaultMods(String name) {
+        return switch (name) {
+            case ControlList.MOD_PREFIX + "openWikiLiquid" -> 2;
+            case ControlList.MOD_PREFIX + "openWikiLong", ControlList.MOD_PREFIX + "toggleUrlBar", ControlList.MOD_PREFIX + "openControlList" -> 4;
+            default -> 0;
+        };
+    }
+
+    /** One row back to its default: a mod key mapping to its default key, a controller row to its default button. Game thread. */
+    public static void resetRow(Minecraft mc, String id) {
+        if (id.startsWith(ControlList.Line.PAD_ID)) {
+            com.levviata.integratedntwiki.client.PadRuntime.cancelCapture();
+            com.levviata.integratedntwiki.client.PadRuntime.resetSlot(id.substring(ControlList.Line.PAD_ID.length()));
+            return;
+        }
+        for (KeyMapping m : allMappings(mc)) {
+            if (!m.getName().equals(id) || !m.getName().startsWith(ControlList.MOD_PREFIX)) continue;
+            com.levviata.integratedntwiki.client.WikiKeys.rebind(m, m.getDefaultKey().getValue(), defaultMods(m.getName()));
+            return;
+        }
+    }
+
+    /** Every mod key mapping back to its default key. Game thread. */
+    public static void resetKeys(Minecraft mc) {
+        for (KeyMapping m : allMappings(mc))
+            if (m.getName().startsWith(ControlList.MOD_PREFIX)) resetRow(mc, m.getName());
+    }
+
+    /** Every controller row back to its default button. */
+    public static void resetController() {
+        com.levviata.integratedntwiki.client.PadRuntime.cancelCapture();
+        com.levviata.integratedntwiki.client.PadRuntime.resetAll();
+    }
+
     public static List<ControlList.Entry> read(Minecraft mc) {
         List<ControlList.Entry> out = new ArrayList<>();
         KeyMapping[] all = allMappings(mc);

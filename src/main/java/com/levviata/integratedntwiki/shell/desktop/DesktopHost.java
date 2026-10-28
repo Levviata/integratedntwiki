@@ -44,6 +44,12 @@ public interface DesktopHost {
     default void capturePad(String rowId) {}
     /** Phase 7: the controller-button wait ended without a press (another row, a click elsewhere, the panel closed). */
     default void cancelPadCapture() {}
+    /** The row's reset button: a mod key mapping or a controller row goes back to its default; the game hands back the new lines. */
+    default void resetRow(String rowId) {}
+    /** [Reset Mod Keybinds]. */
+    default void resetKeys() {}
+    /** [Reset Controller]. */
+    default void resetController() {}
     /** Find in page (Chromium does the searching): {@code next} continues the search for the same text. */
     void find(String text, boolean forward, boolean next);
     /** The find bar closed ({@code clear}: drop the highlight and selection; otherwise the current match stays selected). */

@@ -180,6 +180,8 @@
   "integratedntwiki.tip.rebind": "Click the key, then press the new one (Esc unbinds it)",
   "integratedntwiki.tip.pad": "Click the buttons, then press the controller button you want for this (what was on it takes this one's old button). Esc puts back the default, any other key cancels.",
   "integratedntwiki.keys.pressPad": "Press a controller button...",
+  "integratedntwiki.keys.resetController": "Reset Controller",
+  "integratedntwiki.keys.resetKeys": "Reset Mod Keybinds",
   "integratedntwiki.tip.key.openWiki": "Opens the wiki article of the item, block or entity you point at, or of the inventory or JEI slot you hover.",
   "integratedntwiki.tip.key.openWikiLiquid": "Same as the article key, but for the fluid under the pointer or in the world.",
   "integratedntwiki.tip.key.openWikiLong": "The article key with a longer reach in the world. With Ctrl held it reaches fluids too.",

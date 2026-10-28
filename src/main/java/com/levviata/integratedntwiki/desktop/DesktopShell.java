@@ -675,6 +675,9 @@ public final class DesktopShell {
         }
         @Override public void capturePad(String rowId) { inbox.add(() -> ControlSource.capturePad(rowId, DesktopShell::showControlsNow)); }
         @Override public void cancelPadCapture() { inbox.add(ControlSource::cancelPadCapture); }
+        @Override public void resetRow(String rowId) { inbox.add(() -> { ControlSource.resetRow(Minecraft.getInstance(), rowId); showControlsNow(); }); }
+        @Override public void resetKeys() { inbox.add(() -> { ControlSource.resetKeys(Minecraft.getInstance()); showControlsNow(); }); }
+        @Override public void resetController() { inbox.add(() -> { ControlSource.resetController(); showControlsNow(); }); }
         @Override public void closeSession() { inbox.add(DesktopShell::closeSessionNow); }
         @Override public void dock() { inbox.add(DesktopShell::dockNow); }
         @Override public void hide() { inbox.add(DesktopShell::hide); }
@@ -695,6 +698,7 @@ public final class DesktopShell {
         w.setControlsTitle(ControlSource.labels().title());
         w.setPressKeyLabel(Component.translatable("integratedntwiki.keys.press").getString());
         w.setPressPadLabel(Component.translatable("integratedntwiki.keys.pressPad").getString());
+        w.setResetLabels(Component.translatable("integratedntwiki.keys.resetController").getString(), Component.translatable("integratedntwiki.keys.resetKeys").getString());
         w.showControls(ControlSource.lines(Minecraft.getInstance()));
     }
 

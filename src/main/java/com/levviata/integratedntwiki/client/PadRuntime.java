@@ -192,6 +192,11 @@ public final class PadRuntime {
         save(PadBindings.layout().reset(slot));
     }
 
+    /** Every controller row back on its default button. */
+    public static void resetAll() {
+        save(PadLayout.defaults());
+    }
+
     private static void save(PadLayout layout) {
         PadBindings.setLayout(layout);
         layoutText = layout.serialize();

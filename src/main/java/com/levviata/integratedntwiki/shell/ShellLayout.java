@@ -26,7 +26,7 @@ public final class ShellLayout {
     public static final int MARKER_W = 230, MARKER_HEADER = 20, MARKER_ROW = 16, MARKER_MAX_ROWS = 8, MARKER_CELL = 16;
 
     /** The controls key map (the [Keys] button's panel): a header with a close cell, then one row per control line. */
-    public static final int KEYS_HEADER = 20, KEYS_ROW = 12, KEYS_CELL = 16, KEYS_MARGIN = 8, KEYS_MAX_W = 460;
+    public static final int KEYS_HEADER = 20, KEYS_ROW = 12, KEYS_CELL = 16, KEYS_MARGIN = 8, KEYS_MAX_W = 460, KEYS_FOOTER = 24;
 
     public record Rect(int x, int y, int w, int h) {
         public int right() { return x + w; }
@@ -183,8 +183,20 @@ public final class ShellLayout {
 
     public Rect keysClose() { Rect p = keysPanel(); return new Rect(p.right() - 3 - KEYS_CELL, p.y() + 2, KEYS_CELL, KEYS_CELL); }
 
-    /** Where the rows start (below the header). */
-    public Rect keysBody() { Rect p = keysPanel(); return new Rect(p.x() + 4, p.y() + KEYS_HEADER, Math.max(0, p.w() - 8), Math.max(0, p.h() - KEYS_HEADER - 4)); }
+    /** Where the rows are (below the header, above the footer buttons). */
+    public Rect keysBody() { Rect p = keysPanel(); return new Rect(p.x() + 4, p.y() + KEYS_HEADER, Math.max(0, p.w() - 8), Math.max(0, p.h() - KEYS_HEADER - KEYS_FOOTER - 4)); }
+
+    /** The strip under the rows holding the two reset buttons. */
+    public Rect keysFooter() { Rect p = keysPanel(); return new Rect(p.x() + 4, p.bottom() - KEYS_FOOTER - 2, Math.max(0, p.w() - 8), KEYS_FOOTER); }
+
+    /** [Reset Controller]: left half of the footer. */
+    public Rect keysResetPad() { Rect f = keysFooter(); int w = Math.max(0, (f.w() - 6) / 2); return new Rect(f.x(), f.y() + 2, w, f.h() - 4); }
+
+    /** [Reset Mod Keybinds]: right half of the footer. */
+    public Rect keysResetKeys() { Rect f = keysFooter(); Rect l = keysResetPad(); return new Rect(l.right() + 6, l.y(), l.w(), l.h()); }
+
+    /** The small reset button at the right end of a row ({@code y}, {@code rowH}: the row), clear of the scroll bar. */
+    public Rect keysRowReset(int y, int rowH) { Rect b = keysBody(); return new Rect(b.right() - ScrollBar.HIT_W - 2 - rowH, y, rowH, rowH); }
 
     /** How many control lines the panel shows at once. */
     public int keysRows() { return Math.max(1, keysBody().h() / KEYS_ROW); }

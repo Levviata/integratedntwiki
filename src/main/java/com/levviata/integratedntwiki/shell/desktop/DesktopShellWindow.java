@@ -138,6 +138,8 @@ public final class DesktopShellWindow {
     public void setPressKeyLabel(String label) { pressKeyLabel = label; }
     private volatile String pressPadLabel = "Press a controller button...";
     public void setPressPadLabel(String label) { pressPadLabel = label; }
+    private volatile String resetPadLabel = "Reset Controller", resetKeysLabel = "Reset Mod Keybinds";
+    public void setResetLabels(String controller, String keys) { resetPadLabel = controller; resetKeysLabel = keys; }
     /** Turns a tooltip language key ({@link Tooltips}) into the player's text, or null when there is none; set by the host (it owns the game's language). */
     private volatile java.util.function.Function<String, String> tipText = k -> null;
     public void setTooltipText(java.util.function.Function<String, String> translate) { tipText = translate; }
@@ -1370,14 +1372,44 @@ public final class DesktopShellWindow {
                 case EMPTY -> drawText(g, fm, line.left(), nameX, y, body.w(), rowH, TEXT_DIM);
                 case ROW -> {
                     boolean note = !line.note().isEmpty();
+                    Rect reset = lay.keysRowReset(y, rowH);
+                    int limit = line.rebindable() ? reset.x() - 2 : body.right(); // the row's own reset button takes its right end
                     drawText(g, fm, line.left(), nameX, y, keysX - nameX - 4, rowH, TEXT);
                     boolean waiting = line.rebindable() && line.id().equals(rebindId);
-                    drawText(g, fm, waiting ? (line.padRow() ? pressPadLabel : pressKeyLabel) : line.right(), keysX, y, (note ? noteX : body.right()) - keysX - 4, rowH, waiting ? ACCENT : line.warn() ? WARN : TEXT_DIM);
-                    if (note) drawText(g, fm, line.note(), noteX, y, body.right() - noteX - 4, rowH, line.warn() ? WARN : TEXT_DIM);
+                    drawText(g, fm, waiting ? (line.padRow() ? pressPadLabel : pressKeyLabel) : line.right(), keysX, y, (note ? noteX : limit) - keysX - 4, rowH, waiting ? ACCENT : line.warn() ? WARN : TEXT_DIM);
+                    if (note) drawText(g, fm, line.note(), noteX, y, limit - noteX - 4, rowH, line.warn() ? WARN : TEXT_DIM);
+                    if (line.rebindable()) {
+                        boolean over = pointer != null && reset.contains(pointer.x, pointer.y);
+                        g.setColor(over ? BUTTON_HOVER : TAB_IDLE);
+                        g.fillRect(reset.x(), reset.y(), reset.w(), reset.h());
+                        drawText(g, fm, "R", reset.x() + Math.max(0, (reset.w() - fm.stringWidth("R")) / 2), y, reset.w(), rowH, over ? TEXT : TEXT_DIM);
+                    }
                 }
             }
         }
         paintBar(g, new ScrollBar(p.right() - ScrollBar.HIT_W - 1, body.y(), rows * rowH, lines.size(), rows), keysScroll, BarDrag.KEYS);
+        paintFooterButton(g, fm, lay.keysResetPad(), resetPadLabel);
+        paintFooterButton(g, fm, lay.keysResetKeys(), resetKeysLabel);
+    }
+
+    private void paintFooterButton(Graphics2D g, FontMetrics fm, Rect r, String label) {
+        boolean over = pointer != null && r.contains(pointer.x, pointer.y);
+        g.setColor(EDGE);
+        g.fillRect(r.x(), r.y(), r.w(), r.h());
+        g.setColor(over ? BUTTON_HOVER : TAB_IDLE);
+        g.fillRect(r.x() + 1, r.y() + 1, r.w() - 2, r.h() - 2);
+        drawText(g, fm, label, r.x() + Math.max(3, (r.w() - fm.stringWidth(label)) / 2), r.y(), r.w() - 6, r.h(), TEXT);
+    }
+
+    /** The line under a point of the controls panel, or -1 over the footer, a row's reset button or empty space. */
+    private int keysRowAt(ShellLayout lay, FontMetrics fm, int x, int y) {
+        Rect body = lay.keysBody();
+        int rowH = keysRowH(fm);
+        if (y < body.y() || y >= body.y() + keysVisibleRows(lay, fm) * rowH) return -1;
+        int i = KeyRebind.lineAt(y, body.y(), rowH, keysScroll, keysLines.size());
+        if (i < 0) return -1;
+        int top = body.y() + (y - body.y()) / rowH * rowH;
+        return keysLines.get(i).rebindable() && lay.keysRowReset(top, rowH).contains(x, y) ? -1 : i;
     }
 
     private void drawGlyph(Graphics2D g, Rect r, String glyph, boolean hovered, boolean danger) {
@@ -1424,7 +1456,7 @@ public final class DesktopShellWindow {
             } else if (h.part() == Part.TAB) {
                 if (h.index() >= 0 && h.index() < s.tabs().size()) text = s.tabs().get(h.index()).title();
             } else if (h.part() == Part.KEYS_PANEL) {
-                int i = KeyRebind.lineAt(e.getY(), layout().keysBody().y(), keysRowH(fm), keysScroll, keysLines.size());
+                int i = keysRowAt(layout(), fm, e.getX(), e.getY());
                 ControlList.Line line = i < 0 ? null : keysLines.get(i);
                 text = tip(Tooltips.rowKey(line));
                 if (text != null && line.warn() && !line.note().isEmpty()) text += "\n" + line.note(); // a clash: say with what
@@ -1517,6 +1549,7 @@ public final class DesktopShellWindow {
                 hoverDock = dock;
                 chrome.repaint();
             }
+            if (keysOpen && h.part() == Part.KEYS_PANEL) chrome.repaint(); // the reset buttons light up under the pointer
             updateTip(e, h, dock);
             int edges = edgeAt(raw.getX(), raw.getY());
             if (edges == 0 && !menuOpen && h.part().isResize()) edges = h.part().resizeEdges(); // the wider strip, where no control is
@@ -1580,9 +1613,18 @@ public final class DesktopShellWindow {
             if (h.part() == Part.KEYS_PANEL) { // a key mapping's row: the next key pressed becomes its key
                 if (e.getButton() == MouseEvent.BUTTON1) {
                     FontMetrics fm = chrome.getFontMetrics(chrome.getFont().deriveFont(Font.PLAIN, 12f));
-                    int i = KeyRebind.lineAt(e.getY(), layout().keysBody().y(), keysRowH(fm), keysScroll, keysLines.size());
-                    ControlList.Line line = i < 0 ? null : keysLines.get(i);
+                    ShellLayout lay = layout();
+                    int rowH = keysRowH(fm);
+                    Rect body = lay.keysBody();
                     endPadWait();
+                    rebindId = null;
+                    if (lay.keysResetPad().contains(e.getX(), e.getY())) { host.resetController(); chrome.repaint(); return; }
+                    if (lay.keysResetKeys().contains(e.getX(), e.getY())) { host.resetKeys(); chrome.repaint(); return; }
+                    if (e.getY() < body.y() || e.getY() >= body.y() + keysVisibleRows(lay, fm) * rowH) return;
+                    int i = KeyRebind.lineAt(e.getY(), body.y(), rowH, keysScroll, keysLines.size());
+                    ControlList.Line line = i < 0 ? null : keysLines.get(i);
+                    int top = body.y() + (e.getY() - body.y()) / rowH * rowH;
+                    if (line != null && line.rebindable() && lay.keysRowReset(top, rowH).contains(e.getX(), e.getY())) { host.resetRow(line.id()); chrome.repaint(); return; }
                     rebindId = line != null && line.rebindable() ? line.id() : null;
                     if (line != null && line.padRow()) host.capturePad(line.id()); // the next controller press is the new button
                     chrome.repaint();

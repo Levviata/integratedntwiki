@@ -294,11 +294,25 @@ public class Phase7PadDispatchSelfTest {
     static void controlsPanel() {
         List<com.levviata.integratedntwiki.shell.ControlList.Line> lines = com.levviata.integratedntwiki.shell.ControlList.controller("Controller");
         check(lines.get(0).type() == com.levviata.integratedntwiki.shell.ControlList.Type.HEADING, "controller section starts with its heading");
-        check(lines.size() == 1 + PadControl.values().length + 2, "one row per logical input, none omitted, plus the two launcher rows: " + lines.size());
+        int ops = PadLayout.defaults().slots().size();
+        check(lines.size() == 1 + ops + 2, "one row per browser operation plus the two launcher rows: " + lines.size());
         for (PadControl c : PadControl.values()) {
             PadBindings.Binding b = PadBindings.of(c);
-            boolean found = lines.stream().anyMatch(l -> l.left().equals(b.op() == PadBindings.Op.NONE ? c.specName() : b.operation()));
+            if (b.op() == PadBindings.Op.NONE) continue;
+            boolean found = lines.stream().anyMatch(l -> l.left().equals(b.operation()));
             check(found, "panel lacks a row for " + c);
+        }
+        // rebinding never moves a row: same order and same names, only the button text changes
+        PadLayout before = PadBindings.layout();
+        try {
+            PadBindings.setLayout(before.assign("DPAD_LEFT", PadControl.SYSTEM).assign("PRIMARY", PadControl.RIGHT_TRIGGER));
+            List<com.levviata.integratedntwiki.shell.ControlList.Line> moved = com.levviata.integratedntwiki.shell.ControlList.controller("Controller");
+            boolean sameOrder = moved.size() == lines.size();
+            for (int i = 0; sameOrder && i < lines.size(); i++) sameOrder = lines.get(i).left().equals(moved.get(i).left()) && java.util.Objects.equals(lines.get(i).id(), moved.get(i).id());
+            check(sameOrder, "controller rows keep their place when buttons are rebound");
+            check(!moved.get(1 + before.slots().indexOf(PadControl.DPAD_LEFT)).right().equals(lines.get(1 + before.slots().indexOf(PadControl.DPAD_LEFT)).right()), "...but show the new button");
+        } finally {
+            PadBindings.setLayout(before);
         }
         com.levviata.integratedntwiki.shell.ControlList.Line prim = lines.stream().filter(l -> l.left().equals("Left click")).findFirst().orElseThrow();
         check(prim.right().equals("× Cross / A / B"), "Primary row shows each platform's label: " + prim.right());
