@@ -144,9 +144,10 @@ final class GlfwPadSource {
             available = true;
             WikiLog.info("Controller input: reading gamepads through SDL 3");
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            status = "no SDL 3 gamepad API in this runtime (" + e.getClass().getSimpleName() + "): controllers are not read"
-                    + (legacyForge() ? " (Minecraft 1.7.10 needs the lwjgl3ify mod for this)" : "");
-            WikiLog.info("Controller input unavailable: {}", e.toString());
+            // Minecraft 1.7.10 has SDL 3 only when the lwjgl3ify mod runs the game on LWJGL 3
+            status = legacyForge() ? "lwjgl3ify isn't present! Controller support is skipped..."
+                    : "no SDL 3 gamepad API in this runtime (" + e.getClass().getSimpleName() + "): controllers are not read";
+            WikiLog.info("Controller input unavailable: {} ({})", status, e.toString());
         }
     }
 }

@@ -70,7 +70,7 @@ CI compiles, downgrades and reobfuscates this target (all 10 jobs green); nothin
 Wired like NeoForge 26.2 (`DEV_HISTORY.md` (Phase 7), "Other targets"); not built or run here, no hardware.
 - **A controller is read only when the lwjgl3ify mod runs the game.** Plain 1.7.10 has LWJGL 2, whose `Controllers` API reports raw buttons and axes with no standard layout and no device identity (and lwjgl3ify's own `Controllers` is
   an empty stub). lwjgl3ify 3.x, however, runs the game on LWJGL 3 **and SDL 3** and starts `SDL_INIT_JOYSTICK | SDL_INIT_GAMEPAD` itself (read in its `Sys`/`Lwjgl3ifyEventLoop` sources), so `client/GlfwPadSource` is the
-  same reflection-based SDL 3 reader as Cleanroom's (staged from `common-1.12.2`). Without lwjgl3ify there is no `org.lwjgl.sdl`: the reader reports it (status text names lwjgl3ify) and the controller layer stays inert.
+  same reflection-based SDL 3 reader as Cleanroom's (staged from `common-1.12.2`). Without lwjgl3ify there is no `org.lwjgl.sdl`: the reader reports it (the status reads "lwjgl3ify isn't present! Controller support is skipped...") and the controller layer stays inert.
   Reflection is deliberate: lwjgl3ify rewrites `org/lwjgl/` type references in mod bytecode to its `org/lwjglx` shim, but not string constants, so `Class.forName("org.lwjgl.sdl...")` reaches the real LWJGL 3.
   Older lwjgl3ify releases used GLFW; this reader does not try that (no pad there).
 - **Pointer under lwjgl3ify:** its `Mouse.getY()` counts from the bottom but its `setCursorPosition` passes the value to `SDL_WarpMouseInWindow` unflipped (as read in source), so `ScreenPadTarget` detects `org.lwjglx.input.Mouse` and
