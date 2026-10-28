@@ -1377,7 +1377,7 @@ verified here. The behaviour (A/B no longer double-handled, one reader per devic
 
 ### Test status of the targets (owner, 2026-10-29)
 
-Stated by the owner, not by this tool: NeoForge 26.2, Fabric 26.2, NeoForge 26.1.2 and Fabric 26.1.2 are **tested and working**. NeoForge 1.21.1, Fabric 1.21.1, Forge 1.20.1, Fabric 1.20.1,
+Stated by the owner, not by this tool: only NeoForge 26.2 and NeoForge 26.1.2 are **tested and working**. Fabric 26.2, Fabric 26.1.2, NeoForge 1.21.1, Fabric 1.21.1, Forge 1.20.1, Fabric 1.20.1,
 Cleanroom 1.12.2 and Forge 1.7.10 are **not tested**. This replaces the earlier "every target was tested in game" wording in `PORTING_MATRIX.md` and `PLATFORMS.md`, and it covers the
-controller code and the Controlify integration on those six targets as well (the Controlify port above was never built or run by the author of the change, on any target).
+controller code and the Controlify integration on those eight targets as well (the Controlify port above was never built or run by the author of the change, on any target).
 
