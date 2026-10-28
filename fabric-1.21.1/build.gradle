@@ -14,6 +14,11 @@ repositories {
 		url = uri("https://maven.blamejared.com/")
 		content { includeGroup("mezz.jei") }
 	}
+	maven { // Controlify's own repository (compile-only API jar, see the Controlify note below)
+		url = uri("https://maven.isxander.dev/releases")
+		metadataSources { artifact() } // only the jar: its POM imports Fabric API's BOM, which these repositories do not have
+		content { includeModule("dev.isxander", "controlify") }
+	}
 }
 
 loom {
@@ -36,7 +41,13 @@ dependencies {
 	modCompileOnly "mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_version}"
 	// Uncomment to run with JEI in the dev client:
 	// modLocalRuntime "mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}"
+
+	// Controlify is optional (controller-mod coexistence, DEV_HISTORY.md "Controlify on every target it supports"): compile against its API jar only.
+	modCompileOnly "dev.isxander:controlify:${project.controlify_version}-fabric@jar"
 }
+
+// The optional Controlify integration (one source for every target; Controlify 3.x LTS). Registered through fabric.mod.json only (see fabric-26.2/build.gradle).
+sourceSets.main.java.srcDir '../src/controlify/java'
 
 // Fabric has no FML / NeoForge config classes. The Fabric 26.2 target ships version-independent stand-ins (they only use
 // FabricLoader and vanilla Fluid), staged unchanged from there instead of being copied: one copy, no drift.

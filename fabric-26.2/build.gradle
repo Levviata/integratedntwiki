@@ -12,6 +12,11 @@ repositories {
 		url = uri("https://maven.blamejared.com/")
 		content { includeGroup("mezz.jei") }
 	}
+	maven { // Controlify's own repository (compile-only API jar, see the Controlify note below)
+		url = uri("https://maven.isxander.dev/releases")
+		metadataSources { artifact() } // only the jar: its POM imports Fabric API's BOM, which these repositories do not have
+		content { includeModule("dev.isxander", "controlify") }
+	}
 }
 
 loom {
@@ -31,7 +36,14 @@ dependencies {
 	// adds IJeiFluidIngredient for the Fabric variant of JeiHover.
 	compileOnly "mezz.jei:jei-${project.minecraft_version}-common-api:${project.jei_version}"
 	compileOnly "mezz.jei:jei-${project.minecraft_version}-fabric-api:${project.jei_version}"
+
+	// Controlify is optional (controller-mod coexistence, DEV_HISTORY.md "Controlify on every target it supports"): compile against its API jar only.
+	compileOnly "dev.isxander:controlify:${project.controlify_version}:fabric@jar"
 }
+
+// The optional Controlify integration (one source for every target). No service file here: Fabric finds it through the
+// "controlify" entrypoint of fabric.mod.json, and Controlify reads both, so listing it twice would register it twice.
+sourceSets.main.java.srcDir '../src/controlify/java'
 
 // ---- shared sources -------------------------------------------------------------------------------------------------
 // The feature code lives once, in ../src/main/java (NeoForge 26.2, protected: never edited from here). It is staged into

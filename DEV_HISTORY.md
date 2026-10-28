@@ -1337,6 +1337,40 @@ staging seam counts (107 `count:` rules) between `6ba3e17`+MCEF `e1caa51` and th
 - Gaps found and fixed in this change: (1) the 1.12.2 and 1.7.10 `KeyMapping` shims had no `getDefaultKey()`, which `ControlSource.resetRow` calls: added to both shims (those two targets
   would not have compiled); (2) the Cleanroom 1.12.2 and Forge 1.7.10 `WikiEvents` (own copies) did not call `DesktopShell.dockForLookup()` before a pad lookup; (3) the 1.20.1/1.21.1
   `ScreenPadTarget` (`common-1.20.1`) lacked `PointerSync` and the `PadCoexistence.beforeSyntheticPointer()` / `GLFW_CURSOR_DISABLED` guard of the 26.x one: ported.
-- Still only on NeoForge 26.2: the Controlify integration (`src/controlify`, compiled by the root build only). Controlify itself exists only for Fabric and NeoForge (actively 1.21.1+), so Forge
+- (Superseded by "Controlify on every target it supports" below.) Still only on NeoForge 26.2 at the time of this audit: the Controlify integration (`src/controlify`, compiled by the root build only). Controlify itself exists only for Fabric and NeoForge (actively 1.21.1+), so Forge
   1.20.1, Cleanroom 1.12.2 and Forge 1.7.10 cannot have it; Fabric 26.2/26.1.2/1.21.1 and NeoForge 26.1.2/1.21.1 could (needs each build's Controlify coordinates and an API check; not done).
   Fabric 1.20.1 is below Controlify's actively supported range. 1.12.2 / 1.7.10 ScreenPadTarget (SDL 3, LWJGL 2) deliberately have no `PadCoexistence`: no other controller mod exists there.
+
+## Controlify on every target it supports (2026-10-29; status: source-audited, NOT built, NOT run)
+
+**Request.** "Use web access to reach any website that has info on Controlify, then implement it on all supported targets." The integration described in "Coexistence with other controller
+mods" existed on NeoForge 26.2 only.
+
+**What Controlify supports (read from `maven.isxander.dev/releases`: `maven-metadata.xml`, each version's POM / Gradle module file and sources jar).** Fabric and NeoForge only; there is no Forge
+build, so Forge 1.20.1, Cleanroom 1.12.2 and Forge 1.7.10 cannot have it (nothing to integrate with; 1.12.2 / 1.7.10 also have no other controller mod). Targets now covered:
+
+| Target | Controlify version | Dependency (compile-only) | Registration |
+|---|---|---|---|
+| NeoForge 26.2 (root) | 3.5.3+mc26.2 | `controlify:<v>:neoforge-slim@jar` | service file |
+| NeoForge 26.1.2 | 3.5.3+mc26.1 | `controlify:<v>:neoforge-slim@jar` | service file |
+| NeoForge 1.21.1 | 3.0.1+lts+1.21.1 | `controlify:<v>-neoforge@jar` | service file |
+| Fabric 26.2 | 3.5.3+mc26.2 | `controlify:<v>:fabric@jar` | `controlify` entrypoint in `fabric.mod.json` |
+| Fabric 26.1.2 | 3.5.3+mc26.1 | `controlify:<v>:fabric@jar` | same |
+| Fabric 1.21.1 | 3.0.1+lts+1.21.1 | `modCompileOnly controlify:<v>-fabric@jar` | same |
+| Fabric 1.20.1 | 2.1.1+1.20.1-fabric (the only line for 1.20.1) | `modCompileOnly controlify:<v>@jar` | same, with the 2.x entrypoint |
+
+**Design.** One source (`src/controlify/java`) for all seven. `ControlifyIntegration` is now only the `PadCoexistence.Peer` (`register()` is called from the entrypoint) and names neither the
+entrypoint type nor the identifier class (`Identifier` on 26.x, `ResourceLocation` before; the 1.21.1 builds rewrite that word in staged files only, and this folder is not staged), so the
+same file compiles against 3.x on 26.x and 1.21.1 and against 2.x on 1.20.1: the button table is `Predicate<ControllerState>` lambdas, `stick` takes floats. Only the entrypoint differs:
+`ControlifyEntry` (3.x: `onControlifyPreInit(PreInitContext)`) in `src/controlify/java`, and a 2.x `ControlifyEntry` (`onControlifyPreInit(ControlifyApi)`, plus the abstract
+`onControllersDiscovered`) in `fabric-1.20.1/src/controlify/java`, which that build stages instead of the shared one (`stageControlify` task excludes the 3.x file). Registration is in
+exactly one place per loader: NeoForge reads the service file (added as a resource folder only by the two NeoForge builds), Fabric the `fabric.mod.json` entrypoint; Controlify reads both on
+Fabric, so the Fabric builds do not add the service file (it would register the integration twice). `repositories` use `metadataSources { artifact() }` because Controlify's POM imports
+Fabric API's BOM, which these repositories lack. No file in `src/main/java` changed, so no staging seam count changed.
+
+**Checked.** (1) Every Controlify member the code uses (`ControlifyApi.get/getCurrentController/currentInputMode/setInputMode`, `ControllerEntity.uid/name/guid/input`, `InputComponent.rawStateNow`,
+`ControllerState.isButtonDown/getAxisState`, all `GamepadInputs` constants, `ScreenProcessor` and its three overridden methods, `VirtualMouseBehaviour`, `ScreenProcessorProvider.registerProvider`)
+exists in 2.1.1 (`javap` on the jar) and in the 3.x sources. (2) `javac` over the three Controlify classes against the 3.5.3 sources and, separately, the 2.1.1 jar reports only the missing
+Minecraft / MCEF classes, nothing about Controlify. **Not checked:** no Gradle build of any target, no run with Controlify on any version; the 1.21.1 and 1.20.1 Fabric Controlify jars
+are assumed to be intermediary-named (what `modCompileOnly` remaps); whether Controlify 3.5.3+mc26.1 loads on Minecraft 26.1.2 and 3.0.1 on every 1.21.1 patch is Controlify's range, not
+verified here. The behaviour (A/B no longer double-handled, one reader per device, mode restore) is the NeoForge 26.2 design, itself untested with Controlify (see its checklist above).

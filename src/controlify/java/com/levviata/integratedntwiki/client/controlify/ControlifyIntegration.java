@@ -8,21 +8,21 @@ import com.levviata.integratedntwiki.shell.PadIdentity;
 import com.levviata.integratedntwiki.shell.PadRawSdl;
 import dev.isxander.controlify.InputMode;
 import dev.isxander.controlify.api.ControlifyApi;
-import dev.isxander.controlify.api.entrypoint.ControlifyEntrypoint;
-import dev.isxander.controlify.api.entrypoint.InitContext;
-import dev.isxander.controlify.api.entrypoint.PreInitContext;
 import dev.isxander.controlify.controller.ControllerEntity;
 import dev.isxander.controlify.controller.input.ControllerState;
 import dev.isxander.controlify.controller.input.GamepadInputs;
 import dev.isxander.controlify.controller.input.InputComponent;
 import java.util.Optional;
-import net.minecraft.resources.Identifier;
+import java.util.function.Predicate;
 import dev.isxander.controlify.screenop.ScreenProcessorProvider;
 
 /**
- * Optional integration with Controlify (NeoForge 26.2 only, compiled from {@code src/controlify}, which no other target builds). Controlify
- * finds this class through Java's service loader ({@code META-INF/services/dev.isxander.controlify.api.entrypoint.ControlifyEntrypoint}),
- * the registration its documentation gives for NeoForge; without Controlify nothing ever loads it, so it adds no dependency.
+ * Optional integration with Controlify, compiled from {@code src/controlify} by the targets Controlify exists for (NeoForge 26.2 / 26.1.2 /
+ * 1.21.1, Fabric 26.2 / 26.1.2 / 1.21.1 / 1.20.1; see DEV_HISTORY.md). Controlify finds {@link ControlifyEntry} (NeoForge: Java's service loader,
+ * {@code META-INF/services/dev.isxander.controlify.api.entrypoint.ControlifyEntrypoint}; Fabric: the {@code controlify} entrypoint of
+ * {@code fabric.mod.json}); without Controlify nothing ever loads it, so it adds no dependency. This class holds the behaviour and names no
+ * entrypoint type and no identifier type, so the one source compiles against Controlify 3.x on Minecraft 26.x ({@code Identifier}) and 1.21.1
+ * ({@code ResourceLocation}) and against Controlify 2.x on 1.20.1; only the entrypoint class differs between those generations.
  *
  * <p>It makes sure the browser window has exactly one controller owner:
  * <ul>
@@ -40,21 +40,15 @@ import dev.isxander.controlify.screenop.ScreenProcessorProvider;
  * Only Controlify's public API ({@code api} package, {@link InputMode} which that API returns) and its documented screen-operation API
  * ({@code ScreenProcessor}, {@code ScreenProcessorProvider}) are used.
  */
-public final class ControlifyIntegration implements ControlifyEntrypoint, PadCoexistence.Peer {
+public final class ControlifyIntegration implements PadCoexistence.Peer {
     private final PadCoexistence.ModeSwitch modes = new PadCoexistence.ModeSwitch();
     private boolean failed;
 
-    @Override
-    public void onControlifyPreInit(PreInitContext context) {
+    /** Called from the entrypoint, inside Controlify's mod constructor: nothing here may touch this mod's config yet (logged on the first tick). */
+    void register() {
         ScreenProcessorProvider.registerProvider(ChromiumProofScreen.class, BrowserScreenProcessor::new);
-        PadCoexistence.register(this); // runs inside Controlify's mod constructor: nothing here may touch this mod's config yet (logged on the first tick)
+        PadCoexistence.register(this);
     }
-
-    @Override
-    public void onControlifyInit(InitContext context) {}
-
-    @Override
-    public void onControllersDiscovered(ControlifyApi controlify) {}
 
     @Override
     public String name() { return "Controlify"; }
@@ -86,27 +80,31 @@ public final class ControlifyIntegration implements ControlifyEntrypoint, PadCoe
         }
     }
 
-    /** SDL_GAMEPAD_BUTTON_* index for each Controlify gamepad button (Controlify's SDL driver fills them 1:1 from those buttons). */
-    private static final Identifier[] BUTTONS = new Identifier[PadRawSdl.BUTTON_COUNT];
+    /**
+     * SDL_GAMEPAD_BUTTON_* index for each Controlify gamepad button (Controlify's SDL driver fills them 1:1 from those buttons). Lambdas, not
+     * identifiers: the identifier class is {@code Identifier} on Minecraft 26.x and {@code ResourceLocation} before, and this source must not name it.
+     */
+    @SuppressWarnings("unchecked")
+    private static final Predicate<ControllerState>[] BUTTONS = new Predicate[PadRawSdl.BUTTON_COUNT];
 
     static {
-        BUTTONS[PadRawSdl.BTN_SOUTH] = GamepadInputs.SOUTH_BUTTON;
-        BUTTONS[PadRawSdl.BTN_EAST] = GamepadInputs.EAST_BUTTON;
-        BUTTONS[PadRawSdl.BTN_WEST] = GamepadInputs.WEST_BUTTON;
-        BUTTONS[PadRawSdl.BTN_NORTH] = GamepadInputs.NORTH_BUTTON;
-        BUTTONS[PadRawSdl.BTN_BACK] = GamepadInputs.BACK_BUTTON;
-        BUTTONS[PadRawSdl.BTN_GUIDE] = GamepadInputs.GUIDE_BUTTON;
-        BUTTONS[PadRawSdl.BTN_START] = GamepadInputs.START_BUTTON;
-        BUTTONS[PadRawSdl.BTN_LEFT_STICK] = GamepadInputs.LEFT_STICK_BUTTON;
-        BUTTONS[PadRawSdl.BTN_RIGHT_STICK] = GamepadInputs.RIGHT_STICK_BUTTON;
-        BUTTONS[PadRawSdl.BTN_LEFT_SHOULDER] = GamepadInputs.LEFT_SHOULDER_BUTTON;
-        BUTTONS[PadRawSdl.BTN_RIGHT_SHOULDER] = GamepadInputs.RIGHT_SHOULDER_BUTTON;
-        BUTTONS[PadRawSdl.BTN_DPAD_UP] = GamepadInputs.DPAD_UP_BUTTON;
-        BUTTONS[PadRawSdl.BTN_DPAD_DOWN] = GamepadInputs.DPAD_DOWN_BUTTON;
-        BUTTONS[PadRawSdl.BTN_DPAD_LEFT] = GamepadInputs.DPAD_LEFT_BUTTON;
-        BUTTONS[PadRawSdl.BTN_DPAD_RIGHT] = GamepadInputs.DPAD_RIGHT_BUTTON;
-        BUTTONS[PadRawSdl.BTN_MISC1] = GamepadInputs.MISC_1_BUTTON;
-        BUTTONS[PadRawSdl.BTN_TOUCHPAD] = GamepadInputs.TOUCHPAD_1_BUTTON;
+        BUTTONS[PadRawSdl.BTN_SOUTH] = s -> s.isButtonDown(GamepadInputs.SOUTH_BUTTON);
+        BUTTONS[PadRawSdl.BTN_EAST] = s -> s.isButtonDown(GamepadInputs.EAST_BUTTON);
+        BUTTONS[PadRawSdl.BTN_WEST] = s -> s.isButtonDown(GamepadInputs.WEST_BUTTON);
+        BUTTONS[PadRawSdl.BTN_NORTH] = s -> s.isButtonDown(GamepadInputs.NORTH_BUTTON);
+        BUTTONS[PadRawSdl.BTN_BACK] = s -> s.isButtonDown(GamepadInputs.BACK_BUTTON);
+        BUTTONS[PadRawSdl.BTN_GUIDE] = s -> s.isButtonDown(GamepadInputs.GUIDE_BUTTON);
+        BUTTONS[PadRawSdl.BTN_START] = s -> s.isButtonDown(GamepadInputs.START_BUTTON);
+        BUTTONS[PadRawSdl.BTN_LEFT_STICK] = s -> s.isButtonDown(GamepadInputs.LEFT_STICK_BUTTON);
+        BUTTONS[PadRawSdl.BTN_RIGHT_STICK] = s -> s.isButtonDown(GamepadInputs.RIGHT_STICK_BUTTON);
+        BUTTONS[PadRawSdl.BTN_LEFT_SHOULDER] = s -> s.isButtonDown(GamepadInputs.LEFT_SHOULDER_BUTTON);
+        BUTTONS[PadRawSdl.BTN_RIGHT_SHOULDER] = s -> s.isButtonDown(GamepadInputs.RIGHT_SHOULDER_BUTTON);
+        BUTTONS[PadRawSdl.BTN_DPAD_UP] = s -> s.isButtonDown(GamepadInputs.DPAD_UP_BUTTON);
+        BUTTONS[PadRawSdl.BTN_DPAD_DOWN] = s -> s.isButtonDown(GamepadInputs.DPAD_DOWN_BUTTON);
+        BUTTONS[PadRawSdl.BTN_DPAD_LEFT] = s -> s.isButtonDown(GamepadInputs.DPAD_LEFT_BUTTON);
+        BUTTONS[PadRawSdl.BTN_DPAD_RIGHT] = s -> s.isButtonDown(GamepadInputs.DPAD_RIGHT_BUTTON);
+        BUTTONS[PadRawSdl.BTN_MISC1] = s -> s.isButtonDown(GamepadInputs.MISC_1_BUTTON);
+        BUTTONS[PadRawSdl.BTN_TOUCHPAD] = s -> s.isButtonDown(GamepadInputs.TOUCHPAD_1_BUTTON);
     }
 
     private String lastUid;
@@ -124,12 +122,12 @@ public final class ControlifyIntegration implements ControlifyEntrypoint, PadCoe
             if (input.isEmpty()) return null;
             ControllerState s = input.get().rawStateNow(); // before Controlify's dead zones: this mod applies its own
             boolean[] buttons = new boolean[PadRawSdl.BUTTON_COUNT];
-            for (int i = 0; i < BUTTONS.length; i++) if (BUTTONS[i] != null) buttons[i] = s.isButtonDown(BUTTONS[i]);
+            for (int i = 0; i < BUTTONS.length; i++) if (BUTTONS[i] != null) buttons[i] = BUTTONS[i].test(s);
             short[] axes = new short[PadRawSdl.AXIS_COUNT];
-            axes[PadRawSdl.AXIS_LEFT_X] = stick(s, GamepadInputs.LEFT_STICK_AXIS_RIGHT, GamepadInputs.LEFT_STICK_AXIS_LEFT);
-            axes[PadRawSdl.AXIS_LEFT_Y] = stick(s, GamepadInputs.LEFT_STICK_AXIS_DOWN, GamepadInputs.LEFT_STICK_AXIS_UP);
-            axes[PadRawSdl.AXIS_RIGHT_X] = stick(s, GamepadInputs.RIGHT_STICK_AXIS_RIGHT, GamepadInputs.RIGHT_STICK_AXIS_LEFT);
-            axes[PadRawSdl.AXIS_RIGHT_Y] = stick(s, GamepadInputs.RIGHT_STICK_AXIS_DOWN, GamepadInputs.RIGHT_STICK_AXIS_UP);
+            axes[PadRawSdl.AXIS_LEFT_X] = stick(s.getAxisState(GamepadInputs.LEFT_STICK_AXIS_RIGHT), s.getAxisState(GamepadInputs.LEFT_STICK_AXIS_LEFT));
+            axes[PadRawSdl.AXIS_LEFT_Y] = stick(s.getAxisState(GamepadInputs.LEFT_STICK_AXIS_DOWN), s.getAxisState(GamepadInputs.LEFT_STICK_AXIS_UP));
+            axes[PadRawSdl.AXIS_RIGHT_X] = stick(s.getAxisState(GamepadInputs.RIGHT_STICK_AXIS_RIGHT), s.getAxisState(GamepadInputs.RIGHT_STICK_AXIS_LEFT));
+            axes[PadRawSdl.AXIS_RIGHT_Y] = stick(s.getAxisState(GamepadInputs.RIGHT_STICK_AXIS_DOWN), s.getAxisState(GamepadInputs.RIGHT_STICK_AXIS_UP));
             axes[PadRawSdl.AXIS_LEFT_TRIGGER] = toShort(s.getAxisState(GamepadInputs.LEFT_TRIGGER_AXIS));
             axes[PadRawSdl.AXIS_RIGHT_TRIGGER] = toShort(s.getAxisState(GamepadInputs.RIGHT_TRIGGER_AXIS));
             String uid = c.uid();
@@ -146,8 +144,8 @@ public final class ControlifyIntegration implements ControlifyEntrypoint, PadCoe
     }
 
     /** Controlify splits each stick axis into two non-negative halves (SDL's sign: right and down positive). */
-    private static short stick(ControllerState s, Identifier positive, Identifier negative) {
-        return toShort(s.getAxisState(positive) - s.getAxisState(negative));
+    private static short stick(float positive, float negative) {
+        return toShort(positive - negative);
     }
 
     private static short toShort(float v) {

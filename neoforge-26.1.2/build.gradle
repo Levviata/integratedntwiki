@@ -21,6 +21,11 @@ repositories {
         url = uri("https://maven.blamejared.com/")
         content { includeGroup("mezz.jei") }
     }
+    maven { // Controlify's own repository (compile-only API jar, see the Controlify note below)
+        url = uri("https://maven.isxander.dev/releases")
+        metadataSources { artifact() } // only the jar: its POM imports Fabric API's BOM, which these repositories do not have
+        content { includeModule("dev.isxander", "controlify") }
+    }
 }
 
 neoForge {
@@ -51,7 +56,14 @@ dependencies {
     // JEI is optional: compile against the common API only (the shared WikiJeiPlugin / JeiHover use it; NeoForge's own FluidStack is the platform fluid type).
     // NTM Next is not a compile dependency of the shared code (the Fabric builds compile without it), so it is not declared here.
     compileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei_version}")
+
+    // Controlify is optional (controller-mod coexistence, DEV_HISTORY.md "Controlify on every target it supports"): compile against its API jar only.
+    compileOnly("dev.isxander:controlify:${controlify_version}:neoforge-slim@jar")
 }
+
+// The optional Controlify integration (one source for every target, src/controlify) and its NeoForge service file, which only Controlify reads.
+sourceSets.main.java.srcDir '../src/controlify/java'
+sourceSets.main.resources.srcDir '../src/controlify/resources'
 
 // Shared sources + java-cef + shared resources. Nothing is replaced: the NeoForge 26.2 loader classes (IntegratedNTWiki, WikiKeys,
 // JeiHover) compile unchanged on 26.1.2.
