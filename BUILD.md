@@ -14,6 +14,7 @@ with the Gradle and Java it needs, so nothing is merged and the per-folder comma
 | `-Ptargets=forge-1.7.10,fabric-26.2` | Restrict an aggregate task to these ids |
 | `-PtargetArgs="--offline"` | Extra arguments for every target's Gradle |
 
+Every jar collected in `build/targets/<id>/` has the target id and the checked-out commit (7 characters) in its name, e.g. `integratedntwiki-fabric-26.2-1.1.0-e60559f.jar`.
 Every target's console output is also written to `build/targets/<id>/<task>.log`. A failure prints the Gradle "What went wrong" text in the
 summary. A target that cannot be built here (missing JDK, Gradle or submodule) is reported as `BLOCKED` with the reason, counts as a failure,
 and never as a success; the other targets still run.

@@ -255,7 +255,12 @@ abstract class TargetBuildTask extends DefaultTask {
                             jar = jars.first() // names do not carry a commit (or no git): the newest one
                         }
                         if (jar != null) {
-                            File dest = new File(out, jar.name.contains(t.id as String) ? jar.name : jar.name.replaceFirst(/\.jar$/, "-${t.id}.jar"))
+                            // Every collected jar carries the target id and the checked-out commit in its name (the deploy script and anyone
+                            // looking at build/targets can then tell which code a jar was built from); a name that already has them is kept.
+                            String base = jar.name.replaceFirst(/\.jar$/, '')
+                            if (!base.contains(t.id as String)) base += "-${t.id}"
+                            if (head7 && !base.contains(head7)) base += "-${head7}"
+                            File dest = new File(out, base + '.jar')
                             out.listFiles()?.findAll { it.name.endsWith('.jar') }?.each { it.delete() }
                             Files.copy(jar.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING)
                             r.jars << dest.path
