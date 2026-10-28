@@ -58,6 +58,9 @@ repositories {
     }
     maven { // Controlify's own repository (its README's "maven.isxander.dev/releases")
         url = uri("https://maven.isxander.dev/releases")
+        // Only the jar: Controlify's POM imports Fabric API's BOM (not in these repositories), and none of its metadata is needed
+        // for a compile-only API jar.
+        metadataSources { artifact() }
         content { includeModule("dev.isxander", "controlify") }
     }
 }
