@@ -29,7 +29,7 @@ final class ScreenPadTarget implements PadTarget {
     /**
      * lwjgl3ify (Minecraft 1.7.10 on LWJGL 3 / SDL 3) provides the LWJGL 2 API from {@code org.lwjglx}. Its {@code Mouse.getY()} counts from the
      * bottom ({@code height - y}) but its {@code setCursorPosition} hands the value to {@code SDL_WarpMouseInWindow} without flipping it
-     * (read in its source, 3.x), so a warp would mirror the cursor vertically. The string is not rewritten by its class redirect.
+     * (read in its source, 3.x), so the warp target is given from the top there. The string is not rewritten by its class redirect.
      */
     private static final boolean LWJGL3IFY = classExists("org.lwjglx.input.Mouse");
 
@@ -132,12 +132,13 @@ final class ScreenPadTarget implements PadTarget {
     }
 
     private void warp(GuiScreen screen) {
-        if (warpBroken || LWJGL3IFY) return; // the virtual pointer still drives the window; only the system cursor stays where it is
+        if (warpBroken) return;
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getMinecraft();
         warpX = (int) Math.round(px * mc.displayWidth / (double) Math.max(1, screen.width));
         warpY = (int) Math.round((screen.height - 1 - py) * mc.displayHeight / (double) Math.max(1, screen.height));
         try {
-            Mouse.setCursorPosition(warpX, warpY);
+            // lwjgl3ify hands the value to SDL (top-left origin) unflipped, so give it the y counted from the top; elsewhere LWJGL 2's own bottom-left value
+            Mouse.setCursorPosition(warpX, LWJGL3IFY ? mc.displayHeight - warpY : warpY);
         } catch (RuntimeException | LinkageError e) { // this runtime's LWJGL 2 layer cannot move the cursor: the virtual pointer still works
             warpBroken = true;
             warpX = warpY = Integer.MIN_VALUE;

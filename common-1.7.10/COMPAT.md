@@ -73,8 +73,9 @@ Wired like NeoForge 26.2 (`DEV_HISTORY.md` (Phase 7), "Other targets"); not buil
   same reflection-based SDL 3 reader as Cleanroom's (staged from `common-1.12.2`). Without lwjgl3ify there is no `org.lwjgl.sdl`: the reader reports it (the status reads "lwjgl3ify isn't present! Controller support is skipped...") and the controller layer stays inert.
   Reflection is deliberate: lwjgl3ify rewrites `org/lwjgl/` type references in mod bytecode to its `org/lwjglx` shim, but not string constants, so `Class.forName("org.lwjgl.sdl...")` reaches the real LWJGL 3.
   Older lwjgl3ify releases used GLFW; this reader does not try that (no pad there).
-- **Pointer under lwjgl3ify:** its `Mouse.getY()` counts from the bottom but its `setCursorPosition` passes the value to `SDL_WarpMouseInWindow` unflipped (as read in source), so `ScreenPadTarget` detects `org.lwjglx.input.Mouse` and
-  does not move the system cursor there: the virtual pointer still drives the window, the visible cursor stays where it was.
+- **Pointer under lwjgl3ify:** its `Mouse.getY()` counts from the bottom but its `setCursorPosition` passes the value to `SDL_WarpMouseInWindow` unflipped (as read in source), so `ScreenPadTarget` detects `org.lwjglx.input.Mouse`
+  and gives it the y counted from the top; the system cursor then follows the controller pointer. (The first version skipped the warp there and the visible cursor stayed put: seen by the owner in game.) Whether the flip is exactly right is
+  unconfirmed until it is seen moving; `getY()` of the warped position is compared with the target within 1 px to tell our warp from a real mouse move.
 - The pure core, `PadRuntime`, the pointer target (`ScreenPadTarget`, staged from `common-1.12.2`) and the opt-in keyboard diagnostics all run: `WikiEvents` polls the simulated-controller keys once per frame
   (edges only) and draws the overlay from `DrawScreenEvent.Post`. **Difference:** the simulated keys also reach the page, because 1.7.10 has no GUI keyboard event to cancel.
 - Seams as common-1.12.2: `GuiGraphicsExtractor` 3 -> 4, `Screen` 2 -> 3, `Minecraft` 6 -> 7, and `Minecraft.getInstance().font;`.
