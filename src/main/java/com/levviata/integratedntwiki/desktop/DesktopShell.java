@@ -163,6 +163,17 @@ public final class DesktopShell {
         rememberSession();
     }
 
+    private static volatile long padLaunchAt;
+
+    /**
+     * True for 5 s after the controller opened the desktop window. Minecraft pauses the game (its pause menu opens) when its window loses the
+     * OS focus, which opening another window can cause even without taking the keyboard; {@code WikiEvents} closes that pause menu, only in this
+     * time window, so a pause the player asks for later is left alone.
+     */
+    public static boolean padLaunchRecent() {
+        return System.currentTimeMillis() - padLaunchAt < 5000;
+    }
+
     /**
      * The "open desktop browser window" key: starts the desktop window through the normal path ({@link #openCentered}: same checks,
      * same session, same remembered place), or brings it to the front when it is already up. If the desktop window cannot be used
@@ -175,6 +186,7 @@ public final class DesktopShell {
     /** @param focus false: the window appears in front but the game keeps the keyboard and the OS focus (opened from the controller, which only the focused game reads) */
     public static void launch(boolean focus) {
         Minecraft mc = Minecraft.getInstance();
+        if (!focus) padLaunchAt = System.currentTimeMillis();
         if (shown) {
             raise(focus);
             return;
