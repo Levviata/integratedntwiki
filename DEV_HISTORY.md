@@ -1296,7 +1296,3 @@ can still cost the game its focus. Not run in game.
 Cursor hidden while typing: Chromium sends a "no cursor" request on every key press in the page and the pointer stayed hidden until the next mouse movement (with a controller,
 until the stick moved). `MCEFBrowser.setCursor` and `DesktopShellWindow.setPageCursor` now ignore that request (the shape in use stays); a page that hides the cursor on
 purpose (CSS `cursor: none`, video players) can no longer. Not run in game.
-
-Pause menu after a pad launch (restored at the owner's request, 2026-10-28): the pad's desktop-window launch can cost the game its OS focus and Minecraft then opens its pause
-menu. `DesktopShell.padLaunchRecent()` is true for 5 s after `launch(false)`; in that window `WikiEvents.onTick` closes a `PauseScreen` (matched by simple class name).
-Root `WikiEvents` only (so NeoForge 26.2 and the targets sharing it); Cleanroom 1.12.2 and Forge 1.7.10 unchanged. A workaround for the focus loss, not a cure. Not run in game.
