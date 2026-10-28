@@ -52,6 +52,8 @@ public final class WikiEvents {
         }
         DesktopShell.tick(); // also from the tick, so the desktop window keeps running if the game stops rendering (minimized)
         Screen current = mc.gui.screen(); // read once (the staged older targets count this call)
+        // the controller opened the desktop window and the game paused itself because its window lost the focus: back to the game
+        if (current != null && DesktopShell.padLaunchRecent() && current.getClass().getSimpleName().equals("PauseScreen")) current.onClose();
         if (PadRuntime.takeLookup()) padLookup(mc, current); // Phase 7: the controller's launcher + lookup buttons, in game or over a menu
         if (mc.player == null || current != null) return;
         while (WikiKeys.OPEN_CHROMIUM_TEST.consumeClick()) ChromiumProofScreen.open(mc);

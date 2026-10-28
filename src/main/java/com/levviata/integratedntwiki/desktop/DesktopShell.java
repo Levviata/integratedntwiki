@@ -168,6 +168,16 @@ public final class DesktopShell {
      * same session, same remembered place), or brings it to the front when it is already up. If the desktop window cannot be used
      * the Minecraft-drawn shell opens instead, and the reason is in the log and {@link #failureReason()}.
      */
+    private static volatile long padLaunchAt;
+
+    /**
+     * True for a few seconds after the controller opened the desktop window. Minecraft pauses the game (its pause menu opens) when its window
+     * loses the OS focus, which opening another window can cause even without taking the keyboard; {@code WikiEvents} closes that pause menu.
+     */
+    public static boolean padLaunchRecent() {
+        return System.currentTimeMillis() - padLaunchAt < 5000;
+    }
+
     public static void launch() {
         launch(true);
     }
@@ -175,6 +185,7 @@ public final class DesktopShell {
     /** @param focus false: the window appears in front but the game keeps the keyboard and the OS focus (opened from the controller, which only the focused game reads) */
     public static void launch(boolean focus) {
         Minecraft mc = Minecraft.getInstance();
+        if (!focus) padLaunchAt = System.currentTimeMillis();
         if (shown) {
             raise(focus);
             return;
