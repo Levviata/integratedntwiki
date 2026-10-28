@@ -1374,3 +1374,10 @@ exists in 2.1.1 (`javap` on the jar) and in the 3.x sources. (2) `javac` over th
 Minecraft / MCEF classes, nothing about Controlify. **Not checked:** no Gradle build of any target, no run with Controlify on any version; the 1.21.1 and 1.20.1 Fabric Controlify jars
 are assumed to be intermediary-named (what `modCompileOnly` remaps); whether Controlify 3.5.3+mc26.1 loads on Minecraft 26.1.2 and 3.0.1 on every 1.21.1 patch is Controlify's range, not
 verified here. The behaviour (A/B no longer double-handled, one reader per device, mode restore) is the NeoForge 26.2 design, itself untested with Controlify (see its checklist above).
+
+### Test status of the targets (owner, 2026-10-29)
+
+Stated by the owner, not by this tool: NeoForge 26.2, Fabric 26.2, NeoForge 26.1.2 and Fabric 26.1.2 are **tested and working**. NeoForge 1.21.1, Fabric 1.21.1, Forge 1.20.1, Fabric 1.20.1,
+Cleanroom 1.12.2 and Forge 1.7.10 are **not tested**. This replaces the earlier "every target was tested in game" wording in `PORTING_MATRIX.md` and `PLATFORMS.md`, and it covers the
+controller code and the Controlify integration on those six targets as well (the Controlify port above was never built or run by the author of the change, on any target).
+
