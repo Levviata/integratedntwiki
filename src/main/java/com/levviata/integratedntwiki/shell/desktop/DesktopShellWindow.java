@@ -280,19 +280,15 @@ public final class DesktopShellWindow {
     /** The pointer shape the page last asked for and whether the pointer is over the page (AWT thread only). */
     private Cursor pageCursor = Cursor.getDefaultCursor();
     private boolean overPage;
-    private Cursor blankCursor;
 
     /** The page's cursor (Chromium's type name): shown while the pointer is over the page, never on the game window. Any thread. */
     private void setPageCursor(String cefCursorName) {
         int type = PageCursors.awtType(cefCursorName);
         SwingUtilities.invokeLater(() -> {
-            if (type == PageCursors.NONE) {
-                if (blankCursor == null)
-                    blankCursor = java.awt.Toolkit.getDefaultToolkit().createCustomCursor(new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB), new Point(0, 0), "none");
-                pageCursor = blankCursor;
-            } else {
-                pageCursor = Cursor.getPredefinedCursor(type);
-            }
+            // A "no cursor" request is ignored (see MCEFBrowser.setCursor): Chromium sends it on every key press in the page and the pointer would
+            // stay hidden until the mouse moved again; the shape in use stays.
+            if (type == PageCursors.NONE) return;
+            pageCursor = Cursor.getPredefinedCursor(type);
             if (overPage) chrome.setCursor(pageCursor);
             FrameProbe.cursorShown(cefCursorName);
         });

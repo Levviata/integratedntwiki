@@ -1292,3 +1292,7 @@ can still cost the game its focus. Not run in game.
   (MCEF-26.2) and `DesktopShellWindow` (through `DesktopHost.resetRow/resetKeys/resetController`). `keysBody` is now shorter by the footer.
 - Verified: pure tests (rows keep their place, one row per operation), javac of `DesktopShellWindow`/`ShellLayout`/`ControlList`. Not compiled against Minecraft
   (`ControlSource`, `DesktopShell`, `ChromiumProofScreen`), not run in game.
+
+Cursor hidden while typing: Chromium sends a "no cursor" request on every key press in the page and the pointer stayed hidden until the next mouse movement (with a controller,
+until the stick moved). `MCEFBrowser.setCursor` and `DesktopShellWindow.setPageCursor` now ignore that request (the shape in use stays); a page that hides the cursor on
+purpose (CSS `cursor: none`, video players) can no longer. Not run in game.
