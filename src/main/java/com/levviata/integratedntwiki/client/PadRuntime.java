@@ -1,6 +1,7 @@
 package com.levviata.integratedntwiki.client;
 
 import com.levviata.integratedntwiki.config.WikiConfig;
+import com.levviata.integratedntwiki.shell.PadCoexistence;
 import com.levviata.integratedntwiki.shell.PadDiagnosticKeys;
 import com.levviata.integratedntwiki.shell.PadIdentity;
 import com.levviata.integratedntwiki.shell.PadLog;
@@ -38,6 +39,14 @@ public final class PadRuntime {
 
     private static boolean failed;
 
+    /**
+     * Whether this mod reads the controller for the browser window (the master switch is on and nothing has failed). An integrated
+     * controller mod uses this to decide who drives the window: this mod, or the other mod (see {@code client/controlify}).
+     */
+    public static boolean ownsBrowserWindow() {
+        return !failed && WikiConfig.CONTROLLER_ENABLED.get();
+    }
+
     /** Once per rendered frame. A fault here turns the controller layer off for the session (logged once), never the render loop. */
     public static void frame() {
         if (failed) return;
@@ -47,6 +56,7 @@ public final class PadRuntime {
             failed = true;
             com.levviata.integratedntwiki.WikiLog.warn("Controller support stopped after an error: {}", e.toString());
             if (service != null) { try { service.releaseAll(now()); } catch (RuntimeException ignored) { /* already failing */ } }
+            PadCoexistence.released();
         }
     }
 
@@ -54,6 +64,8 @@ public final class PadRuntime {
         boolean simulated = diagnostics();
         if (!WikiConfig.CONTROLLER_ENABLED.get()) { // the master switch: off means nothing is read, sent or simulated, diagnostics included
             if (service != null) { service.releaseAll(now()); service = null; }
+            if (wasReady) PadCoexistence.released();
+            wasReady = false;
             return;
         }
         PadSettings settings = WikiConfig.padSettings();
@@ -66,7 +78,7 @@ public final class PadRuntime {
         }
         if (!ready) { // nothing is read from the hardware while there is no browser window to drive
             service.frame(PadSnapshot.NEUTRAL, now);
-            if (wasReady) TARGET.reset();
+            if (wasReady) { TARGET.reset(); PadCoexistence.released(); }
             wasReady = false;
             return;
         }

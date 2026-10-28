@@ -498,6 +498,75 @@ SDL 3 facts used by `PadRawSdl` / `PadIdentity.identifySdl` (button/axis ids, tr
 `Mouse.setCursorPosition` is `SDL_WarpMouseInWindow` and `Display.isActive` is window focus. Still unverified: that a mod's class loader sees `org.lwjgl.sdl`
 (otherwise there is no pad, not a crash), and all real-device behaviour.
 
+## Coexistence with other controller mods (NeoForge 26.2; status: source-audited and model-tested, NOT run with Controlify)
+
+**Question.** Does this mod's controller pointer conflict with Controlify or other mods that read controllers or manage input, and what is the right fix?
+
+### Audit of this mod (traced through the code)
+
+- Hardware: `GlfwPadSource` polls GLFW's gamepad state once per rendered frame (`WikiEvents.onFrame` -> `PadRuntime.frame`), and only while `ScreenPadTarget.ready()` (a `ChromiumProofScreen` is the current screen and the game window is focused). No GLFW callbacks, no mixins (the 26.2 NeoForge build has none), no events cancelled.
+- Delivery: `PadMapper` -> `PadDispatcher` -> `ScreenPadTarget` calls the screen's own public `mouseMoved / mouseClicked / mouseReleased / mouseDragged / mouseScrolled / keyPressed / keyReleased` directly. Nothing goes through `MouseHandler` or `KeyboardHandler`, so a controller press is not seen by other mods' input hooks and is not dispatched twice by Minecraft.
+- The one side effect visible to everyone: the pointer also moves the system cursor with `glfwSetCursorPos`, so hover and the visible cursor agree. GLFW turns that into an ordinary cursor-move callback (GLFW 3.4 `win32_window.c`: `SetCursorPos` -> `WM_MOUSEMOVE` -> `_glfwInputCursorPos`, which fires whenever the position differs; only the captured mode `GLFW_CURSOR_DISABLED` is exempt). `MouseHandler.onMove` then also sends `mouseMoved` to the screen at the same position (harmless; `ScreenPadTarget` recognises the position as its own).
+- The pointer follows the real cursor whenever it moved for another reason ("the player moved the mouse"): before this change any such position was adopted, including one outside the window.
+- The browser screen itself (`ChromiumProofScreen`, MCEF) is input-agnostic: it reacts to whatever reaches the standard `Screen` methods, physical or synthetic. Two places read the hardware directly: `ctrlDown()` / `BrowserInput.heldFlags()` (keyboard modifiers via `glfwGetKey`) and `keepAutoscrollSane` (`glfwGetMouseButton`, `GLFW_HOVERED`); neither is affected by controller mods.
+- `MCEFBrowser.setCursor` (MCEF) set the cursor mode to `GLFW_CURSOR_NORMAL` on every page cursor change.
+
+### Controlify (read in isXander/Controlify: branch `port/26.2` 3.0.1 and `main` 3.5.3 = the current 26.2 release; the APIs used below are identical in both)
+
+Verified in the source:
+- It reads controllers itself (SDL 3) and keeps an input mode: `KEYBOARD_MOUSE`, `CONTROLLER` or `MIXED`. On 26.2 (`< 26.3`) it wraps Minecraft's GLFW cursor-pos / button / scroll callbacks (`MouseHandlerMixin.wrapMouseEvents`): **any** cursor-move callback switches it to `KEYBOARD_MOUSE` unless it is in `MIXED`, where the cursor is only shown for 2 s.
+- Controller input while in `KEYBOARD_MOUSE` switches back to `CONTROLLER` and skips that tick. Every switch hides or shows the cursor (`GLFW_CURSOR_HIDDEN`) and, when hiding, parks it with `MouseHandler.onMove(-50, -50)` to clear hover states. More than 100 switches less than 20 s apart make it disable the controller with a "faulty input" toast (checked on the next tick without a switch).
+- On a screen in controller mode it calls the screen's `ScreenProcessor.onControllerUpdate` every tick. The default processor does focus navigation, sends **Enter** (`keyPressed(KEY_RETURN)`) on its "GUI press" button (A) and calls `onClose()` on "GUI back" (B). Its virtual mouse (off by default except on container screens, toggleable per screen) captures the cursor (`GLFW_CURSOR_DISABLED`), draws its own pointer and drives the screen through `MouseHandler.onMove/onButton/onScroll`, i.e. through the normal input path.
+- Supported integration points: `ControlifyEntrypoint` found through `ServiceLoader` on NeoForge (`META-INF/services/...`), `ScreenProcessorProvider.registerProvider(screenClass, factory)` (documented "Screen Operation API"), `ScreenProcessor#virtualMouseBehaviour`, `ControlifyApi.currentInputMode/setInputMode`. Controlify's own key-binding screen keeps Controlify out by overriding `onControllerUpdate` with a no-op.
+
+Conflicts this produces with this mod, both installed, controller support on (from the code above; not reproduced in game):
+1. **Mode flipping (the real defect).** Each frame the stick moves, our cursor move reaches Controlify as a mouse movement -> `KEYBOARD_MOUSE`; its next tick sees controller input -> `CONTROLLER`, hides the cursor and parks it at -50, -50. The cursor flickers, our pointer adopted the parked position (jumped to the corner), and after about 5 s of stick movement Controlify disables the controller.
+2. **Double handling.** A press of A clicks (this mod) and sends Enter to the page (Controlify); B does this mod's action and closes the window (Controlify); toggling Controlify's virtual mouse adds a second pointer.
+3. With this mod's controller support off and Controlify's virtual mouse on the window, MCEF's forced `GLFW_CURSOR_NORMAL` would release Controlify's captured cursor; the release returns the cursor to its saved position, which arrives as a mouse movement and switches Controlify to mouse mode.
+4. Theoretical, not verifiable here: both mods open the same device (SDL / GLFW). Reading in parallel is normal for XInput; whether SDL's HIDAPI driver for PlayStation pads changes what GLFW reads on some systems is unknown.
+
+Other controller mods: none other was inspected for 26.2 NeoForge. The generic parts below (parked cursor ignored, captured cursor left alone, MCEF no longer forcing the cursor mode) apply to any of them; deciding who owns the window needs an integration or the player's setting.
+
+### Options considered
+
+| Option | Verdict |
+|---|---|
+| Setting "mouse movement handling" (stop moving the system cursor) | Rejected as a setting. It is the cause of conflict 1, but switching it off leaves the player with no visible pointer (nothing draws one) and stale shell hover, i.e. the Wayland limitation for everyone. The conflict is removed at its source instead (Controlify kept in mixed mode while we move the cursor), and the move is skipped automatically where it is wrong (cursor captured by someone else). |
+| Setting "external input acceptance" | Rejected. Synthetic input reaches the window through `MouseHandler.onMove/onButton/onScroll` with the real window handle, exactly like a physical mouse; Minecraft carries no source tag, so it cannot be told apart without stack inspection. Rejecting it would also break the path that lets Controlify drive the window. Nothing in this mod injects input that would need filtering. |
+| Input-source separation | Not possible for mouse events (above). Already true for this mod's own controller input: it never goes through `MouseHandler`. |
+| Non-invasive handling | Kept: no events cancelled or replaced, no mixins, screen methods called directly. |
+| Optional Controlify integration | **Chosen**, through Controlify's documented APIs only; necessary because only Controlify can be told to stay out of a screen. |
+| Automatic conflict avoidance | Partly: owner chosen by the existing master switch; parked/captured cursor detected automatically. Detecting "some other controller mod is reading the pad" in general is not reliable. |
+
+### Chosen design
+
+- **One owner for the browser window**, decided by the existing `controllerEnabled` (no new setting: the switch already means "this mod reads the controller"):
+  - on (default): `BrowserScreenProcessor` makes Controlify's per-tick processing a no-op on `ChromiumProofScreen` and disables its virtual mouse there (no Enter, no close, no second pointer). Before every cursor move, `ControlifyIntegration` switches Controlify to `MIXED` (`ControlifyApi.setInputMode`), where a mouse movement shows the cursor instead of switching modes; when this mod stops driving the window (closed, unfocused, switched off, failed) the mode it found is put back, and only if Controlify is still in `MIXED`.
+  - off: the processor runs Controlify's normal behaviour with the virtual mouse forced on (`VirtualMouseBehaviour.ENABLED`), the only Controlify mode that can work a web page.
+- **Generic, no integration needed** (`ScreenPadTarget`, `PointerSync`): a cursor outside the window (parked) is never adopted as the pointer position (with no pointer yet, start in the middle); the system cursor is not moved while it is captured (`GLFW_CURSOR_DISABLED`), since `glfwSetCursorPos` then rewrites the capturing component's own position.
+- **MCEF** (`MCEFBrowser.setCursor`, submodule): the cursor mode is changed only to hide the cursor for a page (`cursor: none`) and to undo exactly that, never forced to normal on every cursor change.
+- Shared code only knows `shell/PadCoexistence` (a `Peer` with `beforeSyntheticPointer()` / `released()`, plus the pure `ModeSwitch` decision). The Controlify classes live in `src/controlify/java` (+ the service file in `src/controlify/resources`), added to the source set by the root `build.gradle` only, so no other target compiles or ships them; the dependency is `compileOnly` (`dev.isxander:controlify:3.5.3+mc26.2:neoforge-slim@jar` from `maven.isxander.dev/releases`). Without Controlify the service file is never read. If Controlify is installed but did not load the integration, `WikiEvents` logs a warning on the first tick.
+- Effect on other targets (shared code, unavoidable without forking it): NeoForge/Fabric 26.1.2 stage this `ScreenPadTarget`, so they get the parked-cursor and captured-cursor rules too; every target compiles the two new pure `shell` classes, and the targets that stage `PadRuntime` / `WikiEvents` / `WikiConfig` get those edits (no peer is ever registered there, the Controlify warning checks that the integration class exists in the jar). All targets get the MCEF `setCursor` change. No staging seam count changed.
+- A change of `controllerEnabled` while the window is open applies to the processor immediately; Controlify only switches its virtual mouse on or off when the screen or the input mode changes, so the virtual mouse appears at the next opening of the window (or the next input-mode change).
+
+### Verification levels
+
+| Level | What |
+|---|---|
+| Build-verified | **No.** No Gradle / Minecraft / NeoForge in the authoring environment. `ScreenPadTarget` and the two Controlify classes were compiled with `javac` against stubs (Controlify stubs copied from `javap` of the published `controlify-3.5.3+mc26.2-neoforge-slim.jar`); `PadRuntime` / `WikiEvents` / `WikiConfig` edits not compiled. Seam counts of all staged targets checked unchanged by script. |
+| Automated-test-verified | `tools/Phase7PadCoexistenceSelfTest` (35 checks): `PointerSync` rules, `ModeSwitch` (switch, restore, never touching a mode the player set), the peer hand-off, and a frame-by-frame simulation against a model of Controlify written from its source: without the integration the model flips modes > 100 times in 10 s and disables the controller, the old pointer rule jumps to the parked position; with it, at most 2 mode changes, no jump, cursor visible, mode restored on release. All 26 suites in `tools/run-selftests.sh` pass. |
+| Source-code-audited | Everything in "Audit" and "Controlify" above. |
+| Runtime-tested with Controlify | **No.** |
+| Runtime-tested with other controller mods | **No.** |
+
+### In-game checklist (needs a real instance, a controller, Controlify 3.5.x for 26.2)
+
+1. No Controlify: browser window with mouse, keyboard, controller; pointer starts at the mouse, mouse movement takes the pointer back, hand / I-beam cursors still change (MCEF change), a page with `cursor: none` hides and restores the cursor.
+2. Controlify installed, controller support on: open with F9 from the game and from a menu; move the stick for 30 s: no cursor flicker, pointer never jumps to the top-left corner, no "faulty input" toast; A clicks once (no Enter in a focused text field), B does not close the window, Controlify's virtual-mouse toggle shows its "unavailable" toast. Close the window: Controlify's in-game controller works as before (mode put back).
+3. Controlify installed, controller support off: reopen the window: Controlify's virtual mouse appears and clicks, scrolls, hovers links; hovering a link does not release its pointer or make the system cursor appear.
+4. Switch between mouse and controller repeatedly in the window, in both settings; open/close/reopen; alt-tab while the stick moves.
+5. The log has "Controlify integration active: ..." (with verbose logging) and no "did not load this mod's Controlify integration" warning. If that warning appears, the service registration was not found by NeoForge's module loader: report it.
+
 ---
 
 # Phase 8: browser functionality audit (status: audited by reading the code; gaps fixed; later confirmed in game, see the follow-up sections; tested on all targets)

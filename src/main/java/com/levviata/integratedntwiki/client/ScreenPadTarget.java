@@ -1,8 +1,10 @@
 package com.levviata.integratedntwiki.client;
 
 import com.levviata.integratedntwiki.mcef.ChromiumProofScreen;
+import com.levviata.integratedntwiki.shell.PadCoexistence;
 import com.levviata.integratedntwiki.shell.PadRequest;
 import com.levviata.integratedntwiki.shell.PadTarget;
+import com.levviata.integratedntwiki.shell.PointerSync;
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
@@ -20,6 +22,11 @@ import org.lwjgl.glfw.GLFW;
  * cursor ({@code glfwSetCursorPos}) where the platform allows it, so hover and the cursor on screen agree. If the player moves the
  * mouse itself, the virtual position adopts the mouse's. Where the real cursor cannot be moved (Wayland) the pointer still drives the
  * window but the system cursor stays where it is.
+ * <p>
+ * Coexistence with other input systems (see {@link PadCoexistence}): a cursor parked outside the window is not adopted
+ * ({@link PointerSync}); the cursor is not moved while another component holds it captured ({@code GLFW_CURSOR_DISABLED}, e.g. a
+ * virtual mouse), because in that mode {@code glfwSetCursorPos} rewrites that component's own position; and an integrated controller
+ * mod is told before every move, since the move reaches it as a mouse movement.
  */
 final class ScreenPadTarget implements PadTarget {
     private double px, py;
@@ -98,13 +105,20 @@ final class ScreenPadTarget implements PadTarget {
     /** Adopts the real cursor when the player moved the mouse (it changed, and not because of our own warp). */
     private void sync(Minecraft mc) {
         MouseHandler mouse = mc.mouseHandler;
+        Window w = mc.getWindow();
         double cx = mouse.xpos(), cy = mouse.ypos();
-        boolean moved = cx != seenX || cy != seenY;
-        boolean ours = cx == warpX && cy == warpY;
-        if (!havePointer || (moved && !ours)) {
-            px = MouseHandler.getScaledXPos(mc.getWindow(), cx);
-            py = MouseHandler.getScaledYPos(mc.getWindow(), cy);
-            havePointer = true;
+        switch (PointerSync.decide(havePointer, cx, cy, seenX, seenY, warpX, warpY, w.getScreenWidth(), w.getScreenHeight())) {
+            case ADOPT -> {
+                px = MouseHandler.getScaledXPos(w, cx);
+                py = MouseHandler.getScaledYPos(w, cy);
+                havePointer = true;
+            }
+            case CENTER -> {
+                px = w.getGuiScaledWidth() / 2.0;
+                py = w.getGuiScaledHeight() / 2.0;
+                havePointer = true;
+            }
+            case KEEP -> { }
         }
         seenX = cx;
         seenY = cy;
@@ -113,6 +127,8 @@ final class ScreenPadTarget implements PadTarget {
     private void warp(Minecraft mc) {
         if (wayland()) return; // the compositor does not allow clients to move the cursor
         Window w = mc.getWindow();
+        if (GLFW.glfwGetInputMode(w.handle(), GLFW.GLFW_CURSOR) == GLFW.GLFW_CURSOR_DISABLED) return; // captured by someone else: not ours to move
+        PadCoexistence.beforeSyntheticPointer(); // the move below reaches every listener as a mouse movement
         warpX = px * w.getScreenWidth() / (double) w.getGuiScaledWidth();
         warpY = py * w.getScreenHeight() / (double) w.getGuiScaledHeight();
         GLFW.glfwSetCursorPos(w.handle(), warpX, warpY);

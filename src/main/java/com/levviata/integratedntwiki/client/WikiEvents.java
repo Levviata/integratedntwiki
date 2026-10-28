@@ -48,6 +48,7 @@ public final class WikiEvents {
         if (!prewarmed) { // once, on the first tick after the game is up
             prewarmed = true;
             if (WikiConfig.PREWARM.get()) MCEF.prewarm();
+            checkControlifyIntegration();
         }
         DesktopShell.tick(); // also from the tick, so the desktop window keeps running if the game stops rendering (minimized)
         if (mc.player == null || mc.gui.screen() != null) return;
@@ -56,6 +57,25 @@ public final class WikiEvents {
         if (WikiKeys.consume(WikiKeys.OPEN_DESKTOP_SHELL)) DesktopShell.launch();
         SearchMode mode = WikiKeys.consumeInGame();
         if (mode != null) open(null, mode);
+    }
+
+    /**
+     * Controlify loads this mod's integration (only the NeoForge 26.2 build has one) during its own start-up, before the first tick.
+     * If it did not, both mods would handle the controller in the browser window: say so once instead of failing silently.
+     */
+    private static void checkControlifyIntegration() {
+        if (!ModList.get().isLoaded("controlify")) return;
+        String peer = com.levviata.integratedntwiki.shell.PadCoexistence.peerName();
+        if (peer != null) {
+            com.levviata.integratedntwiki.WikiLog.info("{} integration active: this mod drives the browser window while its controller support is on, {} while it is off", peer, peer);
+            return;
+        }
+        try {
+            Class.forName("com.levviata.integratedntwiki.client.controlify.ControlifyIntegration", false, WikiEvents.class.getClassLoader());
+        } catch (ClassNotFoundException | LinkageError e) {
+            return; // this build has no Controlify integration
+        }
+        com.levviata.integratedntwiki.WikiLog.warn("Controlify is installed but did not load this mod's Controlify integration: controller input in the browser window may be handled twice");
     }
 
     private static void onScreenKey(ScreenEvent.KeyPressed.Pre event) {

@@ -32,6 +32,12 @@ sourceSets.main.java {
     exclude '**/tests/**'
 }
 
+// Optional Controlify integration (controller-mod coexistence, see DEV_HISTORY.md "Coexistence with other controller mods").
+// Kept out of src/main so no other target stages it: only this NeoForge 26.2 build compiles against Controlify. Its service file
+// (META-INF/services/...ControlifyEntrypoint) is read by Controlify alone, so without Controlify nothing here is ever loaded.
+sourceSets.main.java.srcDir 'src/controlify/java'
+sourceSets.main.resources.srcDir 'src/controlify/resources'
+
 def jcefMarker = layout.projectDirectory.file('java-cef/java/org/cef/CefApp.java')
 tasks.register('verifyJcefSources') {
     doLast {
@@ -49,6 +55,10 @@ repositories {
     maven {
         url = uri("https://maven.blamejared.com/")
         content { includeGroup("mezz.jei") }
+    }
+    maven { // Controlify's own repository (its README's "maven.isxander.dev/releases")
+        url = uri("https://maven.isxander.dev/releases")
+        content { includeModule("dev.isxander", "controlify") }
     }
 }
 
@@ -138,6 +148,9 @@ dependencies {
 
     // JEI is optional: compile against the API only (same artifact NTM Next uses)
     compileOnly("mezz.jei:jei-26.2-common-api:${jei_version}")
+
+    // Controlify is optional: compile against its NeoForge API jar only ("@jar": that one file, none of its own dependencies)
+    compileOnly("dev.isxander:controlify:${controlify_version}:neoforge-slim@jar")
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
     // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
