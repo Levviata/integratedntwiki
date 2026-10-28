@@ -34,6 +34,10 @@ Common: import swaps to `compat.*` (`GuiGraphicsExtractor`, `KeyEvent`, `MouseBu
 Forge: `FMLPaths`/`ModList`/`FluidStack` imports -> `net.minecraftforge`, `ModConfigSpec` -> `ForgeConfigSpec`, two `defineListAllowEmpty` overload seams.
 Fabric: `client.WikiLoader` (implements `client.LoaderBridge`: hovered slot, fluid name) -> `FabricCompat`; `ModList`, `FMLPaths`, `ModConfigSpec`, `FluidStack` shims are staged **unchanged from `../fabric-26.2`** (no copy).
 
+## Background
+
+`ScreenBridge.extractRenderState` draws `extractBackground` (vanilla `renderBackground`: dimmed world, or dirt over the title screen) before the widgets, as 26.x does. 1.20.1's own `Screen.render` draws none, and the browser screen over the title screen then repainted over its previous frame (hall of mirrors), as 1.12.2 and 1.7.10 once did. Compiled-only here: not yet seen in game.
+
 ## Documented differences from NeoForge 26.2
 
 | Feature                         | NeoForge 26.2                                  | 1.20.1                                                                             | Reason                                                      | Solvable later?                        |
