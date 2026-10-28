@@ -16,7 +16,13 @@ public final class GlobalHotkey {
 
     public static synchronized void setDesired(int spec) {}
 
+    public static synchronized void setDesired(int slot, int spec) {}
+
     public static boolean consumePress() {
+        return false;
+    }
+
+    public static boolean consumePress(int slot) {
         return false;
     }
 

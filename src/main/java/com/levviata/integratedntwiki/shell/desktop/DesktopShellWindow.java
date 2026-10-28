@@ -369,6 +369,9 @@ public final class DesktopShellWindow {
     public int contentPixelsW() { return contentPixelsW; }
     public int contentPixelsH() { return contentPixelsH; }
     /** Whether the page owns the keyboard (the window is active and the address field is not focused). */
+    /** Whether the window is the active window (has the keyboard). Safe to ask from any thread. */
+    public boolean isActive() { return frame.isActive(); }
+
     public boolean pageKeyboard() { return pageHasKeyboard && frame.isActive(); }
     public boolean isShown() { return frame.isVisible(); }
 

@@ -45,12 +45,14 @@ public final class GlobalHotkey {
         int GetCurrentThreadId();
     }
 
-    private static final AtomicBoolean pressed = new AtomicBoolean();
+    /** Two independent hotkeys: slot 0 (F9, open the browser window) and slot 1 (the search key, a wiki lookup from the background). */
+    public static final int SLOTS = 2;
+    private static final AtomicBoolean[] pressed = {new AtomicBoolean(), new AtomicBoolean()};
     private static Thread thread;
     private static volatile int threadId;
     private static volatile boolean broken;
     private static volatile User32 user32;
-    private static int desired;
+    private static final int[] desired = new int[SLOTS];
     private static java.util.function.Consumer<String> log = s -> { };
 
     private GlobalHotkey() {}
@@ -66,30 +68,39 @@ public final class GlobalHotkey {
 
     /** Claim (spec from {@link HotkeyKeys#spec}) or release (0) the hotkey. Idempotent; cheap to call every tick. */
     public static synchronized void setDesired(int spec) {
-        if (!supported()) return;
-        if (spec == desired) return;
+        setDesired(0, spec);
+    }
+
+    /** The same for hotkey {@code slot} (0 or 1). */
+    public static synchronized void setDesired(int slot, int spec) {
+        if (!supported() || slot < 0 || slot >= SLOTS) return;
+        if (spec == desired[slot]) return;
         if (spec != 0 && thread == null && !start()) return;
-        desired = spec;
-        if (thread != null) post(WM_APP, spec);
+        desired[slot] = spec;
+        if (thread != null) post(WM_APP, spec, slot);
     }
 
     /** Whether the hotkey was pressed since the last call. */
     public static boolean consumePress() {
-        return pressed.getAndSet(false);
+        return consumePress(0);
+    }
+
+    public static boolean consumePress(int slot) {
+        return slot >= 0 && slot < SLOTS && pressed[slot].getAndSet(false);
     }
 
     /** Releases the hotkey and ends the thread (game exit). */
     public static synchronized void shutdown() {
         if (thread == null) return;
-        post(WM_QUIT, 0);
+        post(WM_QUIT, 0, 0);
         thread = null;
-        desired = 0;
+        java.util.Arrays.fill(desired, 0);
     }
 
-    private static boolean post(int message, long wParam) {
+    private static boolean post(int message, long wParam, long lParam) {
         try {
             User32 api = user32;
-            return api != null && threadId != 0 && api.PostThreadMessageW(threadId, message, wParam, 0L) != 0;
+            return api != null && threadId != 0 && api.PostThreadMessageW(threadId, message, wParam, lParam) != 0;
         } catch (Throwable t) {
             return false;
         }
@@ -122,21 +133,25 @@ public final class GlobalHotkey {
             api.PeekMessageW(msg, null, 0, 0, 0); // creates this thread's message queue
             threadId = kernel.GetCurrentThreadId();
             ready.countDown();
-            boolean registered = false, warned = false;
+            boolean[] registered = new boolean[SLOTS];
+            boolean warned = false;
             while (api.GetMessageW(msg, null, 0, 0) > 0) {
                 int message = msg.getInt(8);
                 if (message == WM_HOTKEY) {
-                    pressed.set(true);
+                    int hit = (int) msg.getLong(16) - ID;
+                    if (hit >= 0 && hit < SLOTS) pressed[hit].set(true);
                 } else if (message == WM_APP) {
-                    if (registered) {
-                        api.UnregisterHotKey(null, ID);
-                        registered = false;
+                    int slot = (int) msg.getLong(24);
+                    if (slot < 0 || slot >= SLOTS) continue;
+                    if (registered[slot]) {
+                        api.UnregisterHotKey(null, ID + slot);
+                        registered[slot] = false;
                     }
                     int spec = (int) msg.getLong(16);
                     if (spec != 0) {
                         int vk = spec & 0xFFFF, mods = (spec >>> 16) & 0xFF;
-                        registered = api.RegisterHotKey(null, ID, mods | MOD_NOREPEAT, vk) != 0;
-                        if (!registered && !warned) {
+                        registered[slot] = api.RegisterHotKey(null, ID + slot, mods | MOD_NOREPEAT, vk) != 0;
+                        if (!registered[slot] && !warned) {
                             warned = true;
                             log.accept("Could not register the global hotkey (another program probably owns that key); it stays an in-game key only.");
                         }
@@ -145,7 +160,7 @@ public final class GlobalHotkey {
                     break;
                 }
             }
-            if (registered) api.UnregisterHotKey(null, ID);
+            for (int i = 0; i < SLOTS; i++) if (registered[i]) api.UnregisterHotKey(null, ID + i);
         } catch (Throwable t) {
             broken = true;
             log.accept("The global hotkey is not available: " + t);

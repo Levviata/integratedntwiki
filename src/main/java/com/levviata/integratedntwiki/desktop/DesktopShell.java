@@ -227,7 +227,9 @@ public final class DesktopShell {
      */
     public static boolean interceptOpen(String url) {
         BrowserSession session = BrowserSession.get();
-        if (window == null || !session.shell().onDesktop()) return false;
+        boolean background = url != null && backgroundLookupUntil != 0 && System.nanoTime() - backgroundLookupUntil < 0 && available(); // the global search key was pressed
+        if (background) backgroundLookupUntil = 0;
+        if (!background && (window == null || !session.shell().onDesktop())) return false;
         if (url != null) {
             session.showAddress(url);
             if (!shown) openCentered(false); // H / JEI lookups: the page appears over the game, the game keeps the keyboard
@@ -236,6 +238,9 @@ public final class DesktopShell {
         else openCentered();
         return true;
     }
+
+    /** Until when (System.nanoTime) the next address opened by a lookup belongs to the desktop window: set by the global search key. */
+    private static volatile long backgroundLookupUntil;
 
     private static void raise(boolean focus) {
         DesktopShellWindow w = window;
@@ -360,6 +365,18 @@ public final class DesktopShell {
             if (!key.isUnbound()) spec = HotkeyKeys.spec(keyCode(key), 0);
         }
         GlobalHotkey.setDesired(spec);
+        // The search key: only with a world open and while the desktop window does not have the keyboard (typing in it must work)
+        int searchSpec = 0;
+        DesktopShellWindow active = window;
+        if (wanted && WikiConfig.GLOBAL_SEARCH_HOTKEY.get() && mc.player != null && !(active != null && shown && active.isActive())) {
+            var search = WikiKeys.OPEN_WIKI;
+            if (!search.isUnbound()) searchSpec = HotkeyKeys.spec(keyCode(search), WikiKeys.modifierMask(search));
+        }
+        GlobalHotkey.setDesired(1, searchSpec);
+        if (GlobalHotkey.consumePress(1) && searchSpec != 0) {
+            backgroundLookupUntil = System.nanoTime() + 5_000_000_000L; // the page opens in the desktop window, whatever shell the session was in
+            com.levviata.integratedntwiki.client.WikiEvents.lookupFromBackground();
+        }
         if (!GlobalHotkey.consumePress()) return;
         if (shown) { hide(); return; }
         if (mc.gui.screen() instanceof ChromiumProofScreen s) s.onClose(); // the shell was open inside the background game: it moves to the desktop

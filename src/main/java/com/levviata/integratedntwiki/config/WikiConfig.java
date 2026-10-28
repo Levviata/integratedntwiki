@@ -163,6 +163,15 @@ public final class WikiConfig {
                             "0 turns it off (the window then follows the game's slowed-down rate). Does nothing while Minecraft is the active window.")
                     .defineInRange("desktopPumpBoostMs", 90, 0, 500);
 
+    public static final ModConfigSpec.BooleanValue GLOBAL_SEARCH_HOTKEY =
+            BUILDER.comment(
+                            "Windows only: the wiki search key (H by default) also works while Minecraft is not the active window: what you are aiming at",
+                            "in the game opens in the desktop browser window. OFF by default because Windows hands the key to this mod ALONE while it is",
+                            "claimed, so typing that letter in any other program does nothing during that time. It is claimed only while Minecraft is in the",
+                            "background, a world is open, and the desktop browser window itself is not the active window (so you can type in it).",
+                            "Needs globalHotkey to be allowed to run at all; another program that owns the key keeps it.")
+                    .define("globalSearchHotkey", false);
+
     public static final ModConfigSpec.BooleanValue GLOBAL_HOTKEY =
             BUILDER.comment(
                             "Windows only: F9 (the key bound to 'Open browser window') also works while Minecraft is not the active window.",

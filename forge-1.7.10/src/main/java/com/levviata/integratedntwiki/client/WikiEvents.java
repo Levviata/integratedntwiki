@@ -223,6 +223,11 @@ public final class WikiEvents {
 
     private static volatile boolean resolving;
 
+    /** The global search key (Minecraft not the active window): what is aimed at is looked up like H does, and shown in the desktop window. */
+    public static void lookupFromBackground() {
+        open(null, SearchMode.NORMAL);
+    }
+
     /**
      * Finds what is hovered (in a screen) or in the crosshair (in-game, within the mode's own reach) and shows its article in the
      * integrated Chromium browser. The article name is resolved through the MediaWiki API first, so the display-name /
