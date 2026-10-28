@@ -1300,3 +1300,8 @@ purpose (CSS `cursor: none`, video players) can no longer. Not run in game.
 Pause menu after a pad launch (restored at the owner's request, 2026-10-28): the pad's desktop-window launch can cost the game its OS focus and Minecraft then opens its pause
 menu. `DesktopShell.padLaunchRecent()` is true for 5 s after `launch(false)`; in that window `WikiEvents.onTick` closes a `PauseScreen` (matched by simple class name).
 Root `WikiEvents` only (so NeoForge 26.2 and the targets sharing it); Cleanroom 1.12.2 and Forge 1.7.10 unchanged. A workaround for the focus loss, not a cure. Not run in game.
+
+Return to the desktop browser (config `returnToDesktop`, default on): `DesktopShell.dockNow` (the window's dock button, `dockForLookup`) sets `cameFromDesktop`;
+`ChromiumProofScreen.removed()` calls `DesktopShell.onShellClosed()`, which on the next tick (and only if no other `ChromiumProofScreen` is showing, since a lookup replaces
+the screen docking opened) clears the flag and, when the option is on and the desktop window is not already up, reopens it with `openCentered(false)` (no OS focus). A tear-off
+or pop-out leaves the shell on the desktop, so nothing is reopened. Forge 1.20.1 seam count `ModConfigSpec` 45 -> 46. Not run in game.
