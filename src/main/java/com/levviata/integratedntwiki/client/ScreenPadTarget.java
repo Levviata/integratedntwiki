@@ -48,6 +48,17 @@ final class ScreenPadTarget implements PadTarget {
         return String.format(java.util.Locale.ROOT, "browser window, pointer %.0f, %.0f", px, py);
     }
 
+    /** Whether the game window has the OS focus (the launcher button is only read then). */
+    boolean focused() {
+        return Minecraft.getInstance().isWindowActive();
+    }
+
+    /** The launcher button ({@link com.levviata.integratedntwiki.shell.PadLauncher}): tap = browser window, hold = desktop window. */
+    void launch(com.levviata.integratedntwiki.shell.PadLauncher.Action action) {
+        if (action == com.levviata.integratedntwiki.shell.PadLauncher.Action.OPEN_BROWSER) ChromiumProofScreen.open(Minecraft.getInstance()); // as F9: over the current screen, never a second one
+        else com.levviata.integratedntwiki.desktop.DesktopShell.launch(); // as the desktop-window key: from the game, a menu or the browser window
+    }
+
     /** Forgets the virtual pointer, so the next move starts from the real cursor (browser window opened again). */
     void reset() {
         havePointer = false;

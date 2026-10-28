@@ -52,6 +52,17 @@ final class ScreenPadTarget implements PadTarget {
         }
     }
 
+    /** Whether the game window has the OS focus (the launcher button is only read then). */
+    boolean focused() {
+        return windowActive();
+    }
+
+    /** The launcher button ({@link com.levviata.integratedntwiki.shell.PadLauncher}): tap = browser window, hold = desktop window. */
+    void launch(com.levviata.integratedntwiki.shell.PadLauncher.Action action) {
+        if (action == com.levviata.integratedntwiki.shell.PadLauncher.Action.OPEN_BROWSER) ChromiumProofScreen.open(com.levviata.integratedntwiki.compat.Minecraft.getInstance());
+        else com.levviata.integratedntwiki.desktop.DesktopShell.launch();
+    }
+
     @Override
     public boolean ready() {
         return windowActive() && current() instanceof ChromiumProofScreen;

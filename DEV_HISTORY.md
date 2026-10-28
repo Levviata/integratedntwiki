@@ -498,6 +498,16 @@ SDL 3 facts used by `PadRawSdl` / `PadIdentity.identifySdl` (button/axis ids, tr
 `Mouse.setCursorPosition` is `SDL_WarpMouseInWindow` and `Display.isActive` is window focus. Still unverified: that a mod's class loader sees `org.lwjgl.sdl`
 (otherwise there is no pad, not a crash), and all real-device behaviour.
 
+## Launcher button (added 2026-10-28)
+
+The Secondary Menu button (PlayStation Create / "Share", Xbox View, Switch −) is also a launcher (`shell/PadLauncher`, `PadRuntime`, `ScreenPadTarget.launch` on every target family):
+outside the browser window (in game or over any menu, game window focused) a tap opens the browser window like F9 and holding it 1 s opens the desktop window like the
+desktop-window key, at the 1 s mark without waiting for the release. Inside the browser window the tap keeps its binding (focus the address bar) and the 1 s hold moves the
+window to the desktop. A button already down when the launcher starts listening (window opened/closed, focus regained) is ignored until released. To make this possible
+the pad is now read outside the browser window too, but only that one button is used there. With Controlify installed, Controlify's own default bindings also use this
+button (change perspective in game, virtual-mouse toggle in menus): both happen unless the player rebinds one of them in Controlify. Tests: `tools/Phase7PadLauncherSelfTest`
+(10 checks). Not run in game; the 1.20.1 / 1.21.1 / 1.12.2 / 1.7.10 copies of `ScreenPadTarget` got the same two methods but were only checked for seam counts.
+
 ## Coexistence with other controller mods (NeoForge 26.2; status: source-audited and model-tested, NOT run with Controlify)
 
 **Question.** Does this mod's controller pointer conflict with Controlify or other mods that read controllers or manage input, and what is the right fix?
