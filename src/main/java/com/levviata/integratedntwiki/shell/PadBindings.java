@@ -20,7 +20,7 @@ public final class PadBindings {
         /** Mouse button down on press, up on release. */ MOUSE,
         /** A key chord; repeats while held when {@link Binding#repeats}. */ KEY,
         /** Held: the pointer moves {@link PadSettings#pointerFastFactor} times faster. */ POINTER_FAST,
-        /** Scrolls a few notches per press; repeats while held. */ SCROLL_STEP,
+        /** Scrolls a few notches per press; held past the repeat delay it scrolls smoothly (see {@link PadDispatcher#tick}). */ SCROLL_STEP,
         /** Shows / hides the controls key map. */ OPEN_CONTROLS,
         /** No browser operation. */ NONE
     }

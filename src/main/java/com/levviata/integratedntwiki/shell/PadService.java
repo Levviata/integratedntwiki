@@ -58,6 +58,7 @@ public final class PadService {
         wasReady = true;
         List<PadMapper.Event> events = mapper.update(snap, now);
         dispatcher.dispatch(events);
+        dispatcher.tick(now);
     }
 
     public void releaseAll(long now) {

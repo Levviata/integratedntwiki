@@ -122,6 +122,28 @@ public class Phase7PadDispatchSelfTest {
         Rig dpad = new Rig(PadProfile.PLAYSTATION);
         dpad.pad.press(PadControl.DPAD_DOWN); dpad.steps(1);
         check(dpad.target.last().type() == PadRequest.Type.WHEEL && dpad.target.last().y() < 0, "D-pad down is a scroll step down");
+        // a tap is one step; held past the repeat delay it scrolls smoothly (small, frequent wheel turns), not in repeated 3-notch jumps
+        Rig tap = new Rig(PadProfile.XBOX);
+        tap.pad.press(PadControl.DPAD_DOWN); tap.steps(4); tap.pad.release(PadControl.DPAD_DOWN); tap.steps(40);
+        check(tap.target.count(PadRequest.Type.WHEEL) == 1 && tap.target.last().y() == -3, "a D-pad tap is exactly one 3-notch step");
+        Rig held = new Rig(PadProfile.XBOX);
+        held.pad.press(PadControl.DPAD_UP); held.steps(10);
+        int atDelay = held.target.requests.size();
+        held.steps(125); // ~2 s at 16 ms a frame
+        long smooth = held.target.requests.stream().skip(atDelay).filter(q -> q.type() == PadRequest.Type.WHEEL).count();
+        double notches = held.target.requests.stream().skip(1).mapToDouble(PadRequest::y).sum();
+        check(smooth > 20, "held D-pad scrolls on many frames, not in a few jumps: " + smooth);
+        check(held.target.requests.stream().skip(1).allMatch(q -> q.y() > 0 && q.y() <= 2), "...in small steps (at most 2 notches a frame)");
+        check(notches > 14 * 1.0 && notches < 14 * 2.2 + 3, "...at about the right-stick full-tilt rate (14/s): " + notches + " notches");
+        int before = held.target.requests.size();
+        held.pad.release(PadControl.DPAD_UP); held.steps(30);
+        check(held.target.requests.size() == before, "releasing the D-pad stops the scroll at once");
+        Rig again = new Rig(PadProfile.PLAYSTATION);
+        again.pad.press(PadControl.DPAD_DOWN); again.steps(60);
+        again.pad.release(PadControl.DPAD_DOWN); again.steps(5);
+        int n1 = again.target.requests.size();
+        again.pad.press(PadControl.DPAD_DOWN); again.steps(3);
+        check(again.target.requests.size() == n1 + 1, "pressing again after a long hold is a fresh single step");
     }
 
     static void duplicates() {

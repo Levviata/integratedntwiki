@@ -21,6 +21,8 @@ public final class PadDispatcher {
     private final Map<PadControl, Long> lastStick = new EnumMap<>(PadControl.class);
     private final Map<PadControl, double[]> scrollRemainder = new EnumMap<>(PadControl.class);
     private final EnumSet<PadControl> stickLogged = EnumSet.noneOf(PadControl.class);
+    /** Scroll-step buttons (D-pad up / down) held past the repeat delay: they scroll smoothly every frame instead of in repeated jumps. */
+    private final Map<PadControl, Long> smoothHeld = new EnumMap<>(PadControl.class);
 
     public PadDispatcher(PadSettings settings, PadTarget target, PadLog log, PadProfile profile) {
         this.settings = settings;
@@ -49,6 +51,14 @@ public final class PadDispatcher {
 
     private void press(PadMapper.Event e, PadBindings.Binding b) {
         if (e.kind() == PadMapper.Kind.REPEAT && !b.repeats()) return; // defensive: the mapper only repeats what the table lets repeat
+        if (e.kind() == PadMapper.Kind.REPEAT && b.op() == PadBindings.Op.SCROLL_STEP) {
+            // a tap is one step (the PRESS); holding it past the repeat delay turns into a smooth scroll driven by tick(), not repeated jumps
+            if (smoothHeld.putIfAbsent(e.control(), e.timeMs()) == null) {
+                scrollRemainder.remove(e.control());
+                log.add(entry(e, b, e.value(), PadTarget.Outcome.accepted("smooth scroll while held")));
+            }
+            return;
+        }
         PadTarget.Outcome out;
         switch (b.op()) {
             case NONE -> out = PadTarget.Outcome.ignored(b.note());
@@ -65,7 +75,26 @@ public final class PadDispatcher {
         log.add(entry(e, b, e.value(), out));
     }
 
+    /**
+     * Once per frame, after the frame's events: advances the smooth scroll of every scroll-step button that is held, at the same speed
+     * as the right stick at full deflection ({@link PadSettings#scrollSpeed()} notches per second), in whole notches with the remainder carried over.
+     */
+    public void tick(long now) {
+        for (Map.Entry<PadControl, Long> held : smoothHeld.entrySet()) {
+            PadControl c = held.getKey();
+            double dt = Math.min(0.1, Math.max(0, (now - held.getValue()) / 1000.0));
+            held.setValue(now);
+            PadBindings.Binding b = PadBindings.of(c);
+            double[] rem = scrollRemainder.computeIfAbsent(c, k -> new double[2]);
+            rem[1] += Math.signum(b.value()) * settings.scrollSpeed() * dt;
+            double wy = rem[1] < 0 ? Math.ceil(rem[1]) : Math.floor(rem[1]);
+            rem[1] -= wy;
+            if (wy != 0) target.accept(PadRequest.wheel(0, wy));
+        }
+    }
+
     private void release(PadMapper.Event e, PadBindings.Binding b) {
+        if (smoothHeld.remove(e.control()) != null) scrollRemainder.remove(e.control());
         if (b.op() == PadBindings.Op.POINTER_FAST) {
             fast = false;
             log.add(entry(e, b, 0, PadTarget.Outcome.accepted("pointer speed normal")));
@@ -115,6 +144,7 @@ public final class PadDispatcher {
         fast = false;
         lastStick.clear();
         scrollRemainder.clear();
+        smoothHeld.clear();
         stickLogged.clear();
     }
 

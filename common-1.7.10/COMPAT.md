@@ -92,3 +92,11 @@ Caveat: the mod jar ships a constants-only `org.lwjgl.glfw.GLFW` for java-cef; i
 Minecraft 1.7.10 ships only `jna-platform` (no `com.sun.jna.Native`), and a Java 8 game has no `java.lang.foreign`, so `forge-1.7.10/build.gradle` copies `net.java.dev.jna:jna:5.14.0` into the mod jar (configuration `bundledJna`, not relocated: JNA's JNI part is bound to the class name `com.sun.jna.Native`; signatures, `module-info` and `META-INF/versions` left out).
 `compat.JnaWin32` (this folder) implements `SystemCursors.Calls` with it; `SystemCursors` loads it by name only after the foreign-function route failed, so no other target sees it. Where JNA cannot be loaded the log has one line, "Using drawn cursors instead of the system ones: <reason>".
 **Unbuilt and untested in game**: the Gradle copy under the GTNH convention plugin (jvmDowngrader / reobf ordering), JNA's native extraction from inside a Forge 1.7.10 mod jar, and a clash with another mod's JNA.
+
+## Cursor icons under lwjgl3ify
+
+`compat/CursorBackend` (1.7.10) used to decline every shape, so the Windows pixel cursors / drawn cursors were used. With lwjgl3ify
+(`org.lwjglx.input.Mouse` and `org.lwjgl.sdl.SDLMouse` present) it now hands out SDL 3 system cursors (`SDL_CreateSystemCursor`,
+`SDL_SetCursor`, `SDL_GetDefaultCursor` to go back to the arrow), all by reflection and all executed through lwjgl3ify's
+`MainThreadExec.runOnMainThread(Runnable)` because SDL cursor calls belong on SDL's main thread. Any failure is logged once and the old
+fallback takes over. Unverified in game.
