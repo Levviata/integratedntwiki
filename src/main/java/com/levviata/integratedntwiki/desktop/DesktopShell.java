@@ -481,6 +481,13 @@ public final class DesktopShell {
         });
     }
 
+    private static boolean gameWasFocused;
+
+    private static boolean gameFocusedNow() {
+        long handle = GLFW.glfwGetCurrentContext();
+        return handle != 0L && GLFW.glfwGetWindowAttrib(handle, GLFW.GLFW_FOCUSED) != 0;
+    }
+
     private static Thread exitWatch;
 
     /**
@@ -543,6 +550,8 @@ public final class DesktopShell {
         if (failure != null) say(Component.translatable("integratedntwiki.external." + failure + "Failed").getString());
         if (System.currentTimeMillis() < statusUntil) message = status;
         w.setOnTop(WikiConfig.DESKTOP_ON_TOP.get());
+        if (gameFocusedNow() && !gameWasFocused) w.reassertOnTop(); // the game was clicked: the browser window must come back above it
+        gameWasFocused = gameFocusedNow();
         w.setToggleKey(toggleKeyCode());
         var controls = WikiKeys.OPEN_CONTROL_LIST;
         if (controls.isUnbound()) w.setControlsKey(-1, 0);

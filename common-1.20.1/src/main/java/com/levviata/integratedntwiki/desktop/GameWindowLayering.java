@@ -39,8 +39,7 @@ final class GameWindowLayering {
     private static final int SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOACTIVATE = 0x10;
     private static final int GWL_EXSTYLE = -20, WS_EX_TOPMOST = 0x8;
     private static final long CHECK_NANOS = 250_000_000L;
-    private static final long DIAG_NANOS = 3_000_000_000L;
-    private static long nextDiag;
+    private static long lastForeground;
     private static int diagLogged;
 
     /** Call once per frame/tick with whether the desktop window is up and set to stay on top. */
@@ -76,8 +75,9 @@ final class GameWindowLayering {
                                         Long.toHexString(hwnd), before, ok, after);
                             demoted = ok && !after;
                         }
-                        if (diagLogged < 6 && now - nextDiag >= 0) { // where the game window sits among the others, to see what covers what
-                            nextDiag = now + DIAG_NANOS;
+                        long fg = foreground();
+                        if (diagLogged < 24 && (fg != lastForeground || diagLogged == 0)) { // each change of the active window: what sits above the game then
+                            lastForeground = fg;
                             diagLogged++;
                             WikiLog.info("Desktop browser above fullscreen: z-order {}", describe(hwnd));
                         }
@@ -102,6 +102,12 @@ final class GameWindowLayering {
         if (user32 == null) user32 = Native.load("user32", User32.class);
         return user32.SetWindowPos(Pointer.createConstant(hwnd), Pointer.createConstant(insertAfter), 0, 0, 0, 0,
                 SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE) != 0;
+    }
+
+    private static long foreground() {
+        if (user32 == null) user32 = Native.load("user32", User32.class);
+        Pointer p = user32.GetForegroundWindow();
+        return p == null ? 0L : Pointer.nativeValue(p);
     }
 
     /** The game window's state and the windows directly above it (front first), for the log. */

@@ -324,6 +324,18 @@ public final class DesktopShellWindow {
         onTop = on;
         SwingUtilities.invokeLater(() -> { if (frame.isAlwaysOnTopSupported()) frame.setAlwaysOnTop(on); });
     }
+    /**
+     * Applies "always on top" to the native window again. AWT only talks to Windows when the property changes, so a window whose topmost
+     * flag was lost (the game being clicked, a fullscreen game re-ordering windows) stayed behind although the property still said "on top".
+     */
+    public void reassertOnTop() {
+        if (!onTop) return;
+        SwingUtilities.invokeLater(() -> {
+            if (!frame.isAlwaysOnTopSupported() || !frame.isVisible()) return;
+            frame.setAlwaysOnTop(false);
+            frame.setAlwaysOnTop(true);
+        });
+    }
     public void setToggleKey(int glfwKey) { toggleKey = glfwKey; }
     public void setControlsKey(int glfwKey, int glfwMods) { controlsKey = glfwKey; controlsMods = glfwMods; }
     private volatile String controlsTitle = "Controls";
