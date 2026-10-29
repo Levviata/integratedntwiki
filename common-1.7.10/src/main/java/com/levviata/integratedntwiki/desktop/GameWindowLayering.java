@@ -34,11 +34,11 @@ final class GameWindowLayering {
         }
         try {
             if (currentContext == null) {
-                Class<?> glfw = Class.forName("org.lwjgl.glfw.GLFW");
+                Class<?> glfw = realGlfw();
                 currentContext = glfw.getMethod("glfwGetCurrentContext");
                 windowMonitor = glfw.getMethod("glfwGetWindowMonitor", long.class);
                 setAttrib = glfw.getMethod("glfwSetWindowAttrib", long.class, int.class, int.class);
-                win32Window = Class.forName("org.lwjgl.glfw.GLFWNativeWin32").getMethod("glfwGetWin32Window", long.class);
+                win32Window = Class.forName("org.lwjgl.glfw.GLFWNativeWin32", true, glfw.getClassLoader()).getMethod("glfwGetWin32Window", long.class);
             }
             if (!Win32ZOrder.supported()) {
                 fail("no foreign-function API (needs Java 22+, or 21): " + Win32ZOrder.reason());
@@ -71,6 +71,31 @@ final class GameWindowLayering {
         } catch (Throwable t) {
             fail(t.toString());
         }
+    }
+
+    /**
+     * The GLFW class that has methods: the mod jar's constants-only stub is found first by name from the mod's own loader, so the other
+     * loaders (system/application, context, parents) are asked first. lwjgl3ify's relaunched JVM has LWJGL 3 on the application class path.
+     */
+    private static Class<?> realGlfw() throws ClassNotFoundException {
+        java.util.List<ClassLoader> loaders = new java.util.ArrayList<>();
+        loaders.add(ClassLoader.getSystemClassLoader());
+        loaders.add(Thread.currentThread().getContextClassLoader());
+        for (ClassLoader l = GameWindowLayering.class.getClassLoader(); l != null; l = l.getParent()) loaders.add(l);
+        ClassNotFoundException last = null;
+        for (ClassLoader loader : loaders) {
+            if (loader == null) continue;
+            try {
+                Class<?> c = Class.forName("org.lwjgl.glfw.GLFW", false, loader);
+                c.getMethod("glfwGetCurrentContext");
+                return c;
+            } catch (ClassNotFoundException e) {
+                last = e;
+            } catch (NoSuchMethodException | LinkageError ignored) {
+                // the stub, or an unusable copy: try the next loader
+            }
+        }
+        throw last != null ? last : new ClassNotFoundException("org.lwjgl.glfw.GLFW with methods");
     }
 
     private static void fail(String why) {
