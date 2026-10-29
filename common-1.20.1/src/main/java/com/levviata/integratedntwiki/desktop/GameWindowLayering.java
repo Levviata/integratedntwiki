@@ -4,6 +4,8 @@ import com.levviata.integratedntwiki.WikiLog;
 import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.sun.jna.Pointer;
+import com.sun.jna.WString;
+import com.sun.jna.ptr.IntByReference;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -23,6 +25,8 @@ final class GameWindowLayering {
         Pointer GetWindow(Pointer hWnd, int cmd);
         Pointer GetForegroundWindow();
         int IsIconic(Pointer hWnd);
+        Pointer FindWindowExW(Pointer parent, Pointer after, WString className, WString title);
+        int GetWindowThreadProcessId(Pointer hWnd, IntByReference pid);
         int IsWindowVisible(Pointer hWnd);
         int GetWindowTextW(Pointer hWnd, Pointer buffer, int max);
     }
@@ -40,6 +44,7 @@ final class GameWindowLayering {
     private static final int GWL_EXSTYLE = -20, WS_EX_TOPMOST = 0x8;
     private static final long CHECK_NANOS = 250_000_000L;
     private static long lastForeground;
+    private static int forcedLogged;
     private static int diagLogged;
 
     /** Call once per frame/tick with whether the desktop window is up and set to stay on top. */
@@ -75,6 +80,8 @@ final class GameWindowLayering {
                                         Long.toHexString(hwnd), before, ok, after);
                             demoted = ok && !after;
                         }
+                        int forced = forceOwnWindowsTopmost(hwnd);
+                        if (forced > 0 && forcedLogged++ < 8) WikiLog.info("Desktop browser above fullscreen: put {} AWT window(s) of this game into the topmost band", forced);
                         long fg = foreground();
                         if (diagLogged < 24 && (fg != lastForeground || diagLogged == 0)) { // each change of the active window: what sits above the game then
                             lastForeground = fg;
@@ -102,6 +109,30 @@ final class GameWindowLayering {
         if (user32 == null) user32 = Native.load("user32", User32.class);
         return user32.SetWindowPos(Pointer.createConstant(hwnd), Pointer.createConstant(insertAfter), 0, 0, 0, 0,
                 SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE) != 0;
+    }
+
+    /**
+     * Puts this process's visible AWT frames (the desktop browser) into the topmost band. {@code Frame.setAlwaysOnTop} only reaches Windows
+     * when the property changes, and on Minecraft 1.20.1 / 1.21.1 the frame ended up below the fullscreen game although it said "on top"
+     * (the z-order log shows the game with nothing above it while the browser window is the foreground window). Windows is asked directly
+     * and the answer is read back, so a flag that was lost is set again. Other programs' windows are never touched (process id is checked).
+     */
+    private static int forceOwnWindowsTopmost(long gameHwnd) {
+        if (user32 == null) user32 = Native.load("user32", User32.class);
+        int pid = (int) ProcessHandle.current().pid();
+        int changed = 0;
+        Pointer h = null;
+        for (int guard = 0; guard < 64; guard++) {
+            h = user32.FindWindowExW(null, h, new WString("SunAwtFrame"), null);
+            if (h == null) break;
+            long handle = Pointer.nativeValue(h);
+            if (handle == gameHwnd || user32.IsWindowVisible(h) == 0) continue;
+            IntByReference owner = new IntByReference();
+            user32.GetWindowThreadProcessId(h, owner);
+            if (owner.getValue() != pid) continue;
+            if (!isTopmost(handle) && place(handle, HWND_TOPMOST)) changed++;
+        }
+        return changed;
     }
 
     private static long foreground() {
