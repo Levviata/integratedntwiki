@@ -365,10 +365,11 @@ public final class DesktopShell {
             if (!key.isUnbound()) spec = HotkeyKeys.spec(keyCode(key), 0);
         }
         GlobalHotkey.setDesired(spec);
-        // The search key: only with a world open and while the desktop window does not have the keyboard (typing in it must work)
+        // The search key: only with a world open and the pointer over the (unfocused) Minecraft window with nothing in front of it
+        // (GLFW's hovered attribute), so the letter types normally in every other place, the desktop browser included
         int searchSpec = 0;
-        DesktopShellWindow active = window;
-        if (wanted && WikiConfig.GLOBAL_SEARCH_HOTKEY.get() && mc.player != null && !(active != null && shown && active.isActive())) {
+        boolean hovered = GLFW.glfwGetWindowAttrib(GLFW.glfwGetCurrentContext(), GLFW.GLFW_HOVERED) == GLFW.GLFW_TRUE;
+        if (wanted && hovered && WikiConfig.GLOBAL_SEARCH_HOTKEY.get() && mc.player != null) {
             var search = WikiKeys.OPEN_WIKI;
             if (!search.isUnbound()) searchSpec = HotkeyKeys.spec(keyCode(search), WikiKeys.modifierMask(search));
         }
