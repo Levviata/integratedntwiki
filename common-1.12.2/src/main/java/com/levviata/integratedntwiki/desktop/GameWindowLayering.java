@@ -21,6 +21,7 @@ final class GameWindowLayering {
 
     private static boolean demoted;     // the game window was taken out of the topmost band by us
     private static boolean failed;
+    private static int lastState = -1, logged;
     private static Method windowOf;     // SDL.window()
     private static Method nativeHandle; // Window.nativeHandle(): the HWND
     private static Method fullscreen;   // Window.fullscreen(): true for fullscreen and for a borderless window covering the display
@@ -44,6 +45,12 @@ final class GameWindowLayering {
             Object window = windowOf.invoke(null);
             if (window == null) return; // not created yet
             boolean full = (boolean) fullscreen.invoke(window);
+            long handle = (long) nativeHandle.invoke(window);
+            int state = (wantOnTop ? 1 : 0) | (full ? 2 : 0) | (handle != 0L && Win32ZOrder.topmost(handle) ? 4 : 0);
+            if (state != lastState && logged++ < 40) { // every change of (on-top wanted, SDL fullscreen, topmost band), to see what leaves fullscreen and when
+                lastState = state;
+                WikiLog.info("Desktop browser above fullscreen: on-top wanted={}, SDL fullscreen={}, game window topmost={}, hwnd {}", wantOnTop, full, (state & 4) != 0, Long.toHexString(handle));
+            }
             if (wantOnTop && full) {
                 long hwnd = (long) nativeHandle.invoke(window);
                 if (hwnd != 0L && Win32ZOrder.topmost(hwnd) && Win32ZOrder.setTopmost(hwnd, false) && !demoted) {

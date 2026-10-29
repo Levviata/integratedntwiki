@@ -84,6 +84,31 @@ public class FrameProbeSelfTest {
         // samples are 42 ms (oldest input wins, up to the end of the copy) and 25 ms
         check(all.contains("p50=25.0") && all.contains("max=42.0"), "latencies are 25 and 42 ms: " + all);
 
+        // an idle page: no frames and no pumps, only game ticks. The window is still reported every 5 s, as 0 fps, not minutes later
+        lines.clear();
+        FrameProbe.resetForTest();
+        long t0 = 90_000 * MS;
+        FrameProbe.paintAt("desktop", t0, t0 + MS, 800, 600);          // one frame, then the page is static
+        FrameProbe.tick(t0 + 2_000 * MS);                              // not due yet
+        check(lines.isEmpty(), "no report before the 5 s window is over");
+        FrameProbe.tick(t0 + 5_500 * MS);                              // the frame is in this window
+        FrameProbe.tick(t0 + 11_000 * MS);                             // the next window is empty: an idle line
+        all = String.join("\n", lines);
+        check(all.contains("0.0 fps") && all.contains("no frame in this window"), "idle window reported by the tick: " + all);
+        lines.clear();
+        FrameProbe.tick(t0 + 200_000 * MS);                            // long after the last frame: nothing to say any more
+        check(lines.isEmpty(), "a channel idle for minutes goes quiet: " + lines);
+
+        // cursor line: a move is timed against the move that was sent, not against a newer one the window saw since
+        lines.clear();
+        long seen1 = FrameProbe.moveSeen();
+        long seen2 = FrameProbe.moveSeen();
+        FrameProbe.moveSent(seen1);
+        FrameProbe.cursorFromChromium();
+        FrameProbe.cursorShown("HAND");
+        check(!lines.isEmpty() && !lines.get(0).contains("handed to Chromium -"), "cursor line has no negative handing time: " + lines);
+        check(seen2 >= seen1, "stamps are monotonic");
+
         System.out.println("FrameProbeSelfTest: " + checks + " checks, " + failures + " failures");
         System.exit(failures == 0 ? 0 : 1);
     }

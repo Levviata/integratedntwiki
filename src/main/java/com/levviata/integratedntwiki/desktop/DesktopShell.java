@@ -516,7 +516,10 @@ public final class DesktopShell {
         GameWindowLayering.update(shown && WikiConfig.DESKTOP_ON_TOP.get()); // above a fullscreen game too (Windows)
         hotkey(mc);
         com.levviata.integratedntwiki.mcef.MCEF.warmTick(); // Chromium starts now (after the prewarm), not at the first key press
-        if (shown && com.levviata.integratedntwiki.shell.FrameProbe.ON) com.levviata.integratedntwiki.shell.FrameProbe.queue(inbox.size());
+        if (com.levviata.integratedntwiki.shell.FrameProbe.ON) {
+            com.levviata.integratedntwiki.shell.FrameProbe.tick(System.nanoTime()); // reports idle windows too
+            if (shown) com.levviata.integratedntwiki.shell.FrameProbe.queue(inbox.size());
+        }
         drainInbox();
         DesktopShellWindow w = window;
         if (w != null) followSharedShellUnit(w); // the size may have changed in the game's shell (Ctrl+scroll, config) or with the GUI scale
@@ -627,7 +630,7 @@ public final class DesktopShell {
     }
 
     private static final class Host implements DesktopHost {
-        @Override public void mouseMove(int px, int py, int mods) { com.levviata.integratedntwiki.shell.FrameProbe.moveSeen(); run(b -> { b.sendMouseMove(px, py, mods); com.levviata.integratedntwiki.shell.FrameProbe.moveSent(); }); }
+        @Override public void mouseMove(int px, int py, int mods) { long seen = com.levviata.integratedntwiki.shell.FrameProbe.moveSeen(); run(b -> { b.sendMouseMove(px, py, mods); com.levviata.integratedntwiki.shell.FrameProbe.moveSent(seen); }); }
         @Override public void mouseExit(int px, int py) { run(b -> b.sendMouseExit(px, py)); }
         @Override public void mousePress(int px, int py, int button, int clicks, int mods) { com.levviata.integratedntwiki.shell.FrameProbe.input(); run(b -> b.sendMousePress(px, py, button, clicks, mods)); }
         @Override public void mouseRelease(int px, int py, int button, int clicks, int mods) { run(b -> b.sendMouseRelease(px, py, button, clicks, mods)); }

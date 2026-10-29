@@ -20,6 +20,11 @@ final class GameWindowLayering {
     public interface User32 extends Library {
         int SetWindowPos(Pointer hWnd, Pointer hWndInsertAfter, int x, int y, int cx, int cy, int flags);
         int GetWindowLongW(Pointer hWnd, int index);
+        Pointer GetWindow(Pointer hWnd, int cmd);
+        Pointer GetForegroundWindow();
+        int IsIconic(Pointer hWnd);
+        int IsWindowVisible(Pointer hWnd);
+        int GetWindowTextW(Pointer hWnd, Pointer buffer, int max);
     }
 
     private static boolean demoted;      // the game window was taken out of the topmost band by us
@@ -34,6 +39,9 @@ final class GameWindowLayering {
     private static final int SWP_NOSIZE = 0x1, SWP_NOMOVE = 0x2, SWP_NOACTIVATE = 0x10;
     private static final int GWL_EXSTYLE = -20, WS_EX_TOPMOST = 0x8;
     private static final long CHECK_NANOS = 250_000_000L;
+    private static final long DIAG_NANOS = 3_000_000_000L;
+    private static long nextDiag;
+    private static int diagLogged;
 
     /** Call once per frame/tick with whether the desktop window is up and set to stay on top. */
     static void update(boolean wantOnTop) {
@@ -68,6 +76,11 @@ final class GameWindowLayering {
                                         Long.toHexString(hwnd), before, ok, after);
                             demoted = ok && !after;
                         }
+                        if (diagLogged < 6 && now - nextDiag >= 0) { // where the game window sits among the others, to see what covers what
+                            nextDiag = now + DIAG_NANOS;
+                            diagLogged++;
+                            WikiLog.info("Desktop browser above fullscreen: z-order {}", describe(hwnd));
+                        }
                     }
                 }
             } else if (demoted && (!wantOnTop || !fullscreen)) {
@@ -89,6 +102,26 @@ final class GameWindowLayering {
         if (user32 == null) user32 = Native.load("user32", User32.class);
         return user32.SetWindowPos(Pointer.createConstant(hwnd), Pointer.createConstant(insertAfter), 0, 0, 0, 0,
                 SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE) != 0;
+    }
+
+    /** The game window's state and the windows directly above it (front first), for the log. */
+    private static String describe(long hwnd) {
+        if (user32 == null) user32 = Native.load("user32", User32.class);
+        StringBuilder sb = new StringBuilder();
+        Pointer fg = user32.GetForegroundWindow();
+        sb.append("game ").append(Long.toHexString(hwnd)).append(" iconic=").append(user32.IsIconic(Pointer.createConstant(hwnd)) != 0)
+          .append(" foreground=").append(fg == null ? "none" : Long.toHexString(Pointer.nativeValue(fg)));
+        Pointer above = Pointer.createConstant(hwnd);
+        for (int i = 0; i < 6; i++) {
+            above = user32.GetWindow(above, 3 /* GW_HWNDPREV */);
+            if (above == null) break;
+            long h = Pointer.nativeValue(above);
+            if (user32.IsWindowVisible(above) == 0) continue;
+            com.sun.jna.Memory buf = new com.sun.jna.Memory(256 * 2L);
+            int n = user32.GetWindowTextW(above, buf, 256);
+            sb.append(" | above ").append(Long.toHexString(h)).append(isTopmost(h) ? " topmost" : "").append(" '").append(n > 0 ? buf.getWideString(0) : "").append('\'');
+        }
+        return sb.toString();
     }
 
     /** Whether the window is in the topmost band right now (WS_EX_TOPMOST), read from Windows rather than assumed. */

@@ -30,6 +30,8 @@ public final class FrameProbe {
     public static final boolean ON = Boolean.getBoolean(PROPERTY) || "true".equalsIgnoreCase(System.getenv("INTEGRATEDNTWIKI_PROBE"));
 
     private static final long REPORT_NANOS = 5_000_000_000L;
+    /** A channel whose last frame is older than this stops being reported as idle. */
+    private static final long IDLE_REPORT_NANOS = 120_000_000_000L;
     /** An input with no frame after it for this long is dropped (the page did not repaint, so there is nothing to measure). */
     private static final long STALE_INPUT_NANOS = 2_000_000_000L;
 
@@ -71,14 +73,20 @@ public final class FrameProbe {
 
     private static volatile long moveAwtAt, moveSentAt, cursorChromiumAt;
 
-    /** The window saw a pointer move (any thread). */
-    public static void moveSeen() {
-        if (ON) moveAwtAt = System.nanoTime();
+    /** The window saw a pointer move (any thread). Returns the time to hand back to {@link #moveSent}; 0 when the probe is off. */
+    public static long moveSeen() {
+        return ON ? System.nanoTime() : 0L;
     }
 
-    /** That move was handed to Chromium. */
-    public static void moveSent() {
-        if (ON) moveSentAt = System.nanoTime();
+    /**
+     * That move ({@code seenAt} from {@link #moveSeen}) was handed to Chromium. The two stamps are stored together, so a cursor change is
+     * always timed against the move that reached Chromium, not against a newer move the window has seen since (which made "window ->
+     * handed to Chromium" come out negative).
+     */
+    public static void moveSent(long seenAt) {
+        if (!ON || seenAt == 0L) return;
+        moveSentAt = System.nanoTime();
+        moveAwtAt = seenAt;
     }
 
     /** Chromium reported a cursor change. */
@@ -91,7 +99,7 @@ public final class FrameProbe {
         if (!ON) return;
         long now = System.nanoTime(), a = moveAwtAt, s = moveSentAt, c = cursorChromiumAt;
         if (a == 0L || c == 0L || now - a > 5_000_000_000L) return;
-        String line = String.format("[probe] cursor -> %s: window->handed to Chromium %.0f ms, Chromium->its cursor change %.0f ms, ->shown %.0f ms (total %.0f ms)",
+        String line = String.format(java.util.Locale.ROOT, "[probe] cursor -> %s: window->handed to Chromium %.0f ms, Chromium->its cursor change %.0f ms, ->shown %.0f ms (total %.0f ms)",
                 name, (s - a) / 1e6, (c - s) / 1e6, (now - c) / 1e6, (now - a) / 1e6);
         synchronized (LOCK) { out.accept(line); }
         moveAwtAt = 0L;
@@ -135,6 +143,17 @@ public final class FrameProbe {
         }
     }
 
+    /**
+     * Called every game tick/frame: writes a report when the 5 s window is over even if no frame or pump arrived. Without it an idle page
+     * (no paint callbacks) printed nothing until the next frame, minutes later, as one huge window whose fps was averaged over the idle time.
+     */
+    public static void tick(long now) {
+        if (!ON) return;
+        synchronized (LOCK) {
+            if (windowStart != 0L && now - windowStart >= REPORT_NANOS) report(now);
+        }
+    }
+
     public static void inputAt(long now) {
         if (ON) inputAt.compareAndSet(0L, now);
     }
@@ -146,16 +165,20 @@ public final class FrameProbe {
         List<String> lines = new ArrayList<>();
         for (Map.Entry<String, Channel> e : PAINT.entrySet()) {
             Channel c = e.getValue();
-            if (c.frames == 0) continue;
-            lines.add(String.format("[probe] paint %-7s %5.1f fps  gap ms %s  copy ms %s  size %dx%d  resizes %d",
+            if (c.frames == 0) { // a page that stopped painting is a result too (idle pages are meant to), but only shortly after its last frame
+                if (c.last != 0L && now - c.last < IDLE_REPORT_NANOS)
+                    lines.add(String.format(java.util.Locale.ROOT, "[probe] paint %-7s   0.0 fps  no frame in this window (last one %.1f s ago)", e.getKey(), (now - c.last) / 1e9));
+                continue;
+            }
+            lines.add(String.format(java.util.Locale.ROOT, "[probe] paint %-7s %5.1f fps  gap ms %s  copy ms %s  size %dx%d  resizes %d",
                     e.getKey(), c.frames / seconds, c.gap.summary(), c.cost.summary(), c.width, c.height, c.resizes));
         }
         if (PUMP_COST.n > 0)
-            lines.add(String.format("[probe] pump         %5.1f /s  gap ms %s  cost ms %s", PUMP_COST.n / seconds, PUMP_GAP.summary(), PUMP_COST.summary()));
+            lines.add(String.format(java.util.Locale.ROOT, "[probe] pump         %5.1f /s  gap ms %s  cost ms %s", PUMP_COST.n / seconds, PUMP_GAP.summary(), PUMP_COST.summary()));
         if (QUEUE.n > 0) lines.add("[probe] queue        depth " + QUEUE.summaryRaw());
         if (LATENCY.n > 0) lines.add("[probe] latency      input->frame ms " + LATENCY.summary() + "  n=" + LATENCY.n);
         if (!lines.isEmpty()) {
-            out.accept(String.format("[probe] ---- %.1f s window ----", seconds));
+            out.accept(String.format(java.util.Locale.ROOT, "[probe] ---- %.1f s window ----", seconds));
             for (String l : lines) out.accept(l);
         }
         for (Channel c : PAINT.values()) c.reset();
@@ -226,7 +249,7 @@ public final class FrameProbe {
         String summary() {
             if (n == 0) return "-";
             long[] s = sorted();
-            return String.format("p50=%.1f p95=%.1f p99=%.1f max=%.1f",
+            return String.format(java.util.Locale.ROOT, "p50=%.1f p95=%.1f p99=%.1f max=%.1f",
                     percentile(s, n, .50) / 1e6, percentile(s, n, .95) / 1e6, percentile(s, n, .99) / 1e6, s[n - 1] / 1e6);
         }
 
@@ -234,7 +257,7 @@ public final class FrameProbe {
         String summaryRaw() {
             if (n == 0) return "-";
             long[] s = sorted();
-            return String.format("p50=%d p95=%d max=%d", percentile(s, n, .50), percentile(s, n, .95), s[n - 1]);
+            return String.format(java.util.Locale.ROOT, "p50=%d p95=%d max=%d", percentile(s, n, .50), percentile(s, n, .95), s[n - 1]);
         }
     }
 }
