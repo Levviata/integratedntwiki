@@ -1,0 +1,2 @@
+make mod's keybinds unable to work in the main screen because i cant fix shit in there and its riddled with bugs.
+add tooltips to [reset controller] [reset mod keybinds] and the [R] buttons in the controls menu.
