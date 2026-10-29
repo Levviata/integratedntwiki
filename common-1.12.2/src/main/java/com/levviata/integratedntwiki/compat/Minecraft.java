@@ -28,6 +28,11 @@ public final class Minecraft {
         return net.minecraft.client.Minecraft.getMinecraft();
     }
 
+    /** Whether a world is loaded (26.x: {@code mc.player != null}; the shared global-hotkey code asks this way, see the seam in staging.gradle). */
+    public boolean hasPlayer() {
+        return mc().player != null;
+    }
+
     public Window getWindow() {
         return window;
     }
