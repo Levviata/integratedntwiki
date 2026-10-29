@@ -21,7 +21,7 @@ final class Win32ZOrder {
 
     private static boolean tried, ok;
     private static String reason = "";
-    private static MethodHandle setWindowPos, getWindowLongPtr;
+    private static MethodHandle setWindowPos, getWindowLongPtr, isIconic;
 
     /** Whether the calls can be made on this system (Windows x64 with a usable foreign-function API). */
     static synchronized boolean supported() {
@@ -52,6 +52,11 @@ final class Win32ZOrder {
         return (style & WS_EX_TOPMOST) != 0L;
     }
 
+    /** Whether the window is minimized (what SDL does to an exclusive fullscreen window that loses the keyboard). */
+    static boolean iconic(long hwnd) throws Throwable {
+        return (int) isIconic.invoke(hwnd) != 0;
+    }
+
     /** Puts the window in the topmost band ({@code true}) or out of it, without moving, resizing or activating it. */
     static boolean setTopmost(long hwnd, boolean topmost) throws Throwable {
         int result = (int) setWindowPos.invoke(hwnd, topmost ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
@@ -71,16 +76,16 @@ final class Win32ZOrder {
         Object user32 = lookupC.getMethod("libraryLookup", String.class, arenaC).invoke(null, "user32", arenaC.getMethod("global").invoke(null));
         Object jInt = valueC.getField("JAVA_INT").get(null), jLong = valueC.getField("JAVA_LONG").get(null);
         Object optNone = Array.newInstance(optC, 0);
-        for (int i = 0; i < 2; i++) {
-            String name = i == 0 ? "SetWindowPos" : "GetWindowLongPtrW";
-            Object result = i == 0 ? jInt : jLong;
-            Object[] params = i == 0 ? new Object[] {jLong, jLong, jInt, jInt, jInt, jInt, jInt} : new Object[] {jLong, jInt};
+        for (int i = 0; i < 3; i++) {
+            String name = i == 0 ? "SetWindowPos" : i == 1 ? "GetWindowLongPtrW" : "IsIconic";
+            Object result = i == 1 ? jLong : jInt;
+            Object[] params = i == 0 ? new Object[] {jLong, jLong, jInt, jInt, jInt, jInt, jInt} : i == 1 ? new Object[] {jLong, jInt} : new Object[] {jLong};
             Object symbol = ((Optional<?>) lookupC.getMethod("find", String.class).invoke(user32, name)).orElseThrow();
             Object layouts = Array.newInstance(layoutC, params.length);
             for (int p = 0; p < params.length; p++) Array.set(layouts, p, params[p]);
             Object descriptor = descC.getMethod("of", layoutC, layouts.getClass()).invoke(null, result, layouts);
             MethodHandle handle = (MethodHandle) linkerC.getMethod("downcallHandle", segC, descC, optNone.getClass()).invoke(linker, symbol, descriptor, optNone);
-            if (i == 0) setWindowPos = handle; else getWindowLongPtr = handle;
+            if (i == 0) setWindowPos = handle; else if (i == 1) getWindowLongPtr = handle; else isIconic = handle;
         }
     }
 }

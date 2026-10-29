@@ -46,10 +46,10 @@ final class GameWindowLayering {
             if (window == null) return; // not created yet
             boolean full = (boolean) fullscreen.invoke(window);
             long handle = (long) nativeHandle.invoke(window);
-            int state = (wantOnTop ? 1 : 0) | (full ? 2 : 0) | (handle != 0L && Win32ZOrder.topmost(handle) ? 4 : 0);
+            int state = (wantOnTop ? 1 : 0) | (full ? 2 : 0) | (handle != 0L && Win32ZOrder.topmost(handle) ? 4 : 0) | (handle != 0L && Win32ZOrder.iconic(handle) ? 8 : 0);
             if (state != lastState && logged++ < 40) { // every change of (on-top wanted, SDL fullscreen, topmost band), to see what leaves fullscreen and when
                 lastState = state;
-                WikiLog.info("Desktop browser above fullscreen: on-top wanted={}, SDL fullscreen={}, game window topmost={}, hwnd {}", wantOnTop, full, (state & 4) != 0, Long.toHexString(handle));
+                WikiLog.info("Desktop browser above fullscreen: on-top wanted={}, SDL fullscreen={}, game window topmost={}, minimized={}, hwnd {}", wantOnTop, full, (state & 4) != 0, (state & 8) != 0, Long.toHexString(handle));
             }
             if (wantOnTop && full) {
                 long hwnd = (long) nativeHandle.invoke(window);
