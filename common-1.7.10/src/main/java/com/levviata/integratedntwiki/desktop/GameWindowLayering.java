@@ -82,6 +82,11 @@ final class GameWindowLayering {
         loaders.add(ClassLoader.getSystemClassLoader());
         loaders.add(Thread.currentThread().getContextClassLoader());
         for (ClassLoader l = GameWindowLayering.class.getClassLoader(); l != null; l = l.getParent()) loaders.add(l);
+        for (String type : new String[]{"org.lwjgl.opengl.Display", "org.lwjgl.glfw.GLFWNativeWin32", "net.minecraft.client.Minecraft"}) {
+            try { // the loader that holds the game's own LWJGL 3 (lwjgl3ify), found through a class the game certainly uses
+                for (ClassLoader l = Class.forName(type, false, GameWindowLayering.class.getClassLoader()).getClassLoader(); l != null; l = l.getParent()) loaders.add(l);
+            } catch (ClassNotFoundException | LinkageError ignored) { /* not on this runtime */ }
+        }
         ClassNotFoundException last = null;
         for (ClassLoader loader : loaders) {
             if (loader == null) continue;

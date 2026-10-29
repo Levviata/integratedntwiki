@@ -119,14 +119,26 @@ final class GameWindowLayering {
      */
     private static int forceOwnWindowsTopmost(long gameHwnd) {
         if (user32 == null) user32 = Native.load("user32", User32.class);
-        int pid = (int) ProcessHandle.current().pid();
         int changed = 0;
+        java.util.Set<Long> seen = new java.util.HashSet<>();
+        // 1) the AWT windows themselves, asked for their native handle (no guessing by class name or process)
+        for (java.awt.Window w : java.awt.Window.getWindows()) {
+            if (!w.isShowing()) continue;
+            long handle;
+            try { handle = Native.getWindowID(w); } catch (Throwable t) { continue; }
+            if (handle == 0L || handle == gameHwnd || !seen.add(handle)) continue;
+            boolean top = isTopmost(handle);
+            if (ownLogged < 12) { ownLogged++; WikiLog.info("Desktop browser above fullscreen: AWT window {} {} topmost={}", w.getClass().getSimpleName(), Long.toHexString(handle), top); }
+            if (!top && place(handle, HWND_TOPMOST)) changed++;
+        }
+        // 2) any other visible AWT frame of this process (in case Window.getWindows() missed one)
+        int pid = (int) ProcessHandle.current().pid();
         Pointer h = null;
         for (int guard = 0; guard < 64; guard++) {
             h = user32.FindWindowExW(null, h, new WString("SunAwtFrame"), null);
             if (h == null) break;
             long handle = Pointer.nativeValue(h);
-            if (handle == gameHwnd || user32.IsWindowVisible(h) == 0) continue;
+            if (handle == gameHwnd || user32.IsWindowVisible(h) == 0 || !seen.add(handle)) continue;
             IntByReference owner = new IntByReference();
             user32.GetWindowThreadProcessId(h, owner);
             if (owner.getValue() != pid) continue;
@@ -134,6 +146,8 @@ final class GameWindowLayering {
         }
         return changed;
     }
+
+    private static int ownLogged;
 
     private static long foreground() {
         if (user32 == null) user32 = Native.load("user32", User32.class);

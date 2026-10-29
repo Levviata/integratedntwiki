@@ -12,7 +12,7 @@ import java.lang.reflect.Method;
  * the topmost desktop window is covered as soon as the game is clicked. While the desktop window is shown and set to stay on top, this takes
  * a fullscreen game window out of the topmost band ({@code SetWindowPos(HWND_NOTOPMOST)}, via {@link Win32ZOrder}) and puts it back when the
  * desktop window goes away or the game leaves fullscreen. It is checked on every call, so a window that SDL puts back into the band is taken
- * out again. SDL 3 does not minimize a fullscreen window on focus loss by default, so there is no auto-iconify to turn off (unlike GLFW).
+ * out again. The log of an exclusive-fullscreen game showed SDL <b>does</b> minimize it when the desktop window takes the focus (minimized=true), so a minimized game window is restored without activating it (unverified; SDL may minimize it again).
  * Cleanroom's classes are reached by reflection (no compile-time dependency on its internals; its source is visible, not open, and nothing is
  * copied). Render thread only; every failure is logged once and leaves the game as it was. Unverified in game.
  */
@@ -21,7 +21,8 @@ final class GameWindowLayering {
 
     private static boolean demoted;     // the game window was taken out of the topmost band by us
     private static boolean failed;
-    private static int lastState = -1, logged;
+    private static int lastState = -1, logged, restoreLogged;
+    private static long lastRestore;
     private static Method windowOf;     // SDL.window()
     private static Method nativeHandle; // Window.nativeHandle(): the HWND
     private static Method fullscreen;   // Window.fullscreen(): true for fullscreen and for a borderless window covering the display
@@ -53,6 +54,11 @@ final class GameWindowLayering {
             }
             if (wantOnTop && full) {
                 long hwnd = (long) nativeHandle.invoke(window);
+                if (hwnd != 0L && (state & 8) != 0 && System.nanoTime() - lastRestore > 250_000_000L) { // SDL minimizes an exclusive fullscreen window when it loses focus (log: minimized=true)
+                    lastRestore = System.nanoTime();
+                    boolean restored = Win32ZOrder.restoreNoActivate(hwnd);
+                    if (restoreLogged++ < 8) WikiLog.info("Game window was minimized by the focus change: restored without activating it = {}", restored);
+                }
                 if (hwnd != 0L && Win32ZOrder.topmost(hwnd) && Win32ZOrder.setTopmost(hwnd, false) && !demoted) {
                     demoted = true;
                     WikiLog.info("Game window taken out of the topmost band so the desktop browser can stay above the fullscreen game");
