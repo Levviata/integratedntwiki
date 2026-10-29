@@ -11,16 +11,24 @@ Added
 - Max tabs raised to 48 (default 24)
 - Native fps config option
 - Threaded Chromium loop, on by default on Windows
-- Desktop browser stays above a fullscreen game (Windows)
+- (WIP, works for 26.x only) Desktop browser stays above a fullscreen game (Windows)
 - The desktop window shows the page's own cursor (pointer, text, resize...)
+- Controller chord -> L1 + R1 together (PlayStation; LB + RB on Xbox) look up the wiki like the H key, held for 1 s they open the desktop window. Neither button does anything alone. Both are rebindable
+- Controls menu (Alt+K) -> every controller row is rebindable: click it, press the controller button. Per-row reset buttons, [Reset Controller] and [Reset Mod Keybinds]
+- Controlify support (optional) -> on NeoForge 26.2 / 26.1.2 / 1.21.1 and Fabric 26.2 / 26.1.2 / 1.21.1 / 1.20.1. controllerEnabled decides who drives the browser window: on = this mod, off = Controlify's virtual mouse. The controller is read through Controlify while it has one
+- Forge 1.7.10 -> controller support when lwjgl3ify mod is present (SDL 3). Without it the log says "lwjgl3ify isn't present! Controller support is skipped..."
+- Smooth D-pad scrolling while the button is held
+- The search key (H) also works while Minecraft is not the active window, when the pointer is over the Minecraft window (globalSearchHotkey config option, on by default). The lookup opens in the desktop window
+- Cleanroom 1.12.2 and Forge 1.7.10 -> your own OS cursors on Windows (SDL 3 system cursors on Cleanroom and on 1.7.10 under lwjgl3ify, bundled JNA otherwise), with smooth drawn cursors as the fallback. The text cursor is white over dark pages and black over light ones. No pointers were provided in the base game, so now you have a proper set.
 
 Tweaked
 - Desktop window and Minecraft shell now remember the same page (desktopLastSession is shared), the window place stays the desktop window's
 - Background tabs are hidden
 - Menus paint over the URL field
 - Images from thumb.wikimedia.org are allowed
+- Desktop pump boost only runs when the game loop is measurably throttled (it slept up to its whole budget every frame on Cleanroom and the legacy ports)
+- (WIP) Desktop browser above a fullscreen game now has a Windows implementation on every target: JNA on 1.20.1 / 1.21.1 (the app's own AWT frames go into the topmost band), SDL 3 window on Cleanroom 1.12.2, GLFW through lwjgl3ify on Forge 1.7.10. It is applied again when the game window gets focus
 - Desktop window and Minecraft shell now share one size -> desktopShellScale is removed, both use shellScale (0 follows the GUI scale)
-note: if you changed desktopShellScale, set shellScale instead
 
 ### Fixes
 
@@ -36,7 +44,11 @@ note: if you changed desktopShellScale, set shellScale instead
 - Desktop browser froze while the game was unfocused or minimized, it now stays pumped and keeps title, address and loading state up to date
 - Desktop cursor lagging behind
 - Desktop window frames tearing
-- Desktop window and Chromium now close when the client stops, an open window kept the game process alive
+- Desktop window and Chromium now close when the client stops, an open window kept the game process alive. This also happens when the game thread ends (all targets) and on Fabric's CLIENT_STOPPING
+- Clicking the game window put the desktop browser behind it while the game was fullscreen (1.20.1 / 1.21.1)
+- Cleanroom 1.12.2 -> the page cursor never changed (arrow only)
+- The game window's cursor goes back to the arrow when the desktop window takes the browser
+- 1.20.1 -> screens below the browser drew the vanilla background now
 - Commons thumbnails (like Broken_link.png on Category:Fluids) were blocked
 - Natives download failing on Windows because of a stale checksum
 - Tab list thread-safety
