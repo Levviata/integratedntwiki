@@ -30,5 +30,3 @@ A 26.2 port for MCEF library is packaged with the mod, by LGPL, you can find the
 ## Installing CI builds into PolyMC instances
 `tools/deploy-instances.ps1` downloads the jars of the latest finished `build` run (`-Branch` picks the branch, default `master`) and copies each into
 its PolyMC instance, found by the name in `instance.cfg`. Needs the GitHub CLI signed in (`gh auth login`). `-DryRun` shows what it would do.
-
-todo add top snap be fullscreen
