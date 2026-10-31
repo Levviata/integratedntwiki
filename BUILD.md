@@ -43,3 +43,19 @@ and never as a success; the other targets still run.
 * **Submodules.** `git submodule update --init --recursive` (java-cef and mcef). The forge-1.7.10 build also reads git tags: use a full clone.
 * `tools/deploy-instances.ps1` (README) can build with `-Local -Build`: it finds the Gradle each target needs (it passes it on as `GRADLE_HOME_<version>`), or downloads a missing one with `-InstallGradle`. The jar it installs is the newest one built from the checked-out commit. `tools/reset-instance-configs.ps1` deletes `integratedntwiki-client.toml` from the PolyMC instances.
 * The root project (neoforge-26.2) is built by a child process with its own `--project-cache-dir`, so it does not fight the running build for locks.
+
+## Publishing to CurseForge
+
+`tools/publish-curseforge.py` (Python 3, standard library only) uploads the jars `gradle buildAll` collected in `build/targets/<id>/`, one file per target.
+Set `CURSEFORGE_TOKEN` (API token) and `CURSEFORGE_PROJECT_ID` in the environment, then:
+
+| Command | What it does |
+|---|---|
+| `python3 tools/publish-curseforge.py --dry-run` | Prints the plan (file, name, loader / Minecraft / Java tags); sends nothing, needs no token |
+| `python3 tools/publish-curseforge.py --dry-run --check` | Same, and asks CurseForge whether every game version name exists |
+| `python3 tools/publish-curseforge.py --release-type beta` | Uploads every target (release types: alpha, beta (default), release) |
+| `--targets fabric-26.2,forge-1.7.10` / `--allow-missing` | Only these targets / skip targets without a jar |
+
+It refuses to upload when a jar was not built from the checked-out commit (`--allow-stale` lifts that), when a target has no jar, or when CurseForge does
+not list one of the tag names; the changelog is the newest section of `changelog.txt`. The tag names (`NeoForge`, `Cleanroom`, `Java 25`, `26.2`...)
+are in the `TARGETS` table at the top of the script. Not run against the real API yet: use `--dry-run --check` first.
