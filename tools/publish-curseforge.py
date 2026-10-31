@@ -129,7 +129,7 @@ def multipart(fields, file_field, file_path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--targets", help="comma separated target ids (default: all ten)")
-    ap.add_argument("--release-type", choices=["alpha", "beta", "release"], default="beta", help="default: beta")
+    ap.add_argument("--release-type", choices=["alpha", "beta", "release"], default="release", help="default: release")
     ap.add_argument("--changelog-file", help="use this file instead of the newest section of changelog.txt")
     ap.add_argument("--changelog-type", choices=["markdown", "html", "text"], default="markdown")
     ap.add_argument("--project-id", default=os.environ.get("CURSEFORGE_PROJECT_ID"))

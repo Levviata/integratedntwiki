@@ -53,7 +53,7 @@ Set `CURSEFORGE_TOKEN` (API token) and `CURSEFORGE_PROJECT_ID` in the environmen
 |---|---|
 | `python3 tools/publish-curseforge.py --dry-run` | Prints the plan (file, name, loader / Minecraft / Java tags); sends nothing, needs no token |
 | `python3 tools/publish-curseforge.py --dry-run --check` | Same, and asks CurseForge whether every game version name exists |
-| `python3 tools/publish-curseforge.py --release-type beta` | Uploads every target (release types: alpha, beta (default), release) |
+| `python3 tools/publish-curseforge.py` | Uploads every target as a release (release types: alpha, beta, release (default)) |
 | `--targets fabric-26.2,forge-1.7.10` / `--allow-missing` | Only these targets / skip targets without a jar |
 
 It refuses to upload when a jar was not built from the checked-out commit (`--allow-stale` lifts that), when a target has no jar, or when CurseForge does
