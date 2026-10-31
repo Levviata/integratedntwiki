@@ -44,7 +44,7 @@ TARGETS = {
     "fabric-1.21.1":    ("Fabric",    "1.21.1", "Java 21"),
     "forge-1.20.1":     ("Forge",     "1.20.1", "Java 17"),
     "fabric-1.20.1":    ("Fabric",    "1.20.1", "Java 17"),
-    "cleanroom-1.12.2": ("Cleanroom", "1.12.2", "Java 25"),
+    "cleanroom-1.12.2": ("Forge",     "1.12.2", "Java 25"),  # CurseForge has no Cleanroom loader tag
     "forge-1.7.10":     ("Forge",     "1.7.10", "Java 8"),
 }
 ENVIRONMENT = "Client"  # the mod is client-only

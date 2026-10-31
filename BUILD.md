@@ -57,5 +57,5 @@ Set `CURSEFORGE_TOKEN` (API token) and `CURSEFORGE_PROJECT_ID` in the environmen
 | `--targets fabric-26.2,forge-1.7.10` / `--allow-missing` | Only these targets / skip targets without a jar |
 
 It refuses to upload when a jar was not built from the checked-out commit (`--allow-stale` lifts that), when a target has no jar, or when CurseForge does
-not list one of the tag names; the changelog is the newest section of `changelog.txt`. The tag names (`NeoForge`, `Cleanroom`, `Java 25`, `26.2`...)
+not list one of the tag names; the changelog is the newest section of `changelog.txt`. The tag names (`NeoForge`, `Java 25`, `26.2`...; Cleanroom is tagged `Forge`)
 are in the `TARGETS` table at the top of the script. Not run against the real API yet: use `--dry-run --check` first.
