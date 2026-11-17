@@ -1,4 +1,5 @@
-classpath entries: 66
+classpath entries: 67
+jna-5.14.0.jar
 jvmdowngrader-java-api-2.0.1-downgraded-8.jar
 jabel-stubs-1.0.0.jar
 lwjgl_util-2.9.4-nightly-20150209.jar
@@ -3122,10 +3123,137 @@ public final class org.lwjgl.opengl.GL11 {
 Error: class not found: org.lwjgl.glfw.GLFW
 
 ##### com.sun.jna.Native
-Error: class not found: com.sun.jna.Native
+Compiled from "Native.java"
+public final class com.sun.jna.Native implements com.sun.jna.Version {
+  public static final java.nio.charset.Charset DEFAULT_CHARSET;
+  public static final java.lang.String DEFAULT_ENCODING;
+  public static final boolean DEBUG_LOAD;
+  public static final boolean DEBUG_JNA_LOAD;
+  public static final int POINTER_SIZE;
+  public static final int LONG_SIZE;
+  public static final int WCHAR_SIZE;
+  public static final int SIZE_T_SIZE;
+  public static final int BOOL_SIZE;
+  public static final int LONG_DOUBLE_SIZE;
+  public static synchronized native void setProtected(boolean);
+  public static synchronized native boolean isProtected();
+  public static long getWindowID(java.awt.Window) throws java.awt.HeadlessException;
+  public static long getComponentID(java.awt.Component) throws java.awt.HeadlessException;
+  public static com.sun.jna.Pointer getWindowPointer(java.awt.Window) throws java.awt.HeadlessException;
+  public static com.sun.jna.Pointer getComponentPointer(java.awt.Component) throws java.awt.HeadlessException;
+  public static com.sun.jna.Pointer getDirectBufferPointer(java.nio.Buffer);
+  public static java.lang.String toString(byte[]);
+  public static java.lang.String toString(byte[], java.lang.String);
+  public static java.lang.String toString(byte[], java.nio.charset.Charset);
+  public static java.lang.String toString(char[]);
+  public static java.util.List<java.lang.String> toStringList(char[]);
+  public static java.util.List<java.lang.String> toStringList(char[], int, int);
+  public static <T extends com.sun.jna.Library> T load(java.lang.Class<T>);
+  public static <T extends com.sun.jna.Library> T load(java.lang.Class<T>, java.util.Map<java.lang.String, ?>);
+  public static <T extends com.sun.jna.Library> T load(java.lang.String, java.lang.Class<T>);
+  public static <T extends com.sun.jna.Library> T load(java.lang.String, java.lang.Class<T>, java.util.Map<java.lang.String, ?>);
+  public static <T> T loadLibrary(java.lang.Class<T>);
+  public static <T> T loadLibrary(java.lang.Class<T>, java.util.Map<java.lang.String, ?>);
+  public static <T> T loadLibrary(java.lang.String, java.lang.Class<T>);
+  public static <T> T loadLibrary(java.lang.String, java.lang.Class<T>, java.util.Map<java.lang.String, ?>);
+  public static java.util.Map<java.lang.String, java.lang.Object> getLibraryOptions(java.lang.Class<?>);
+  public static com.sun.jna.TypeMapper getTypeMapper(java.lang.Class<?>);
+  public static java.lang.String getStringEncoding(java.lang.Class<?>);
+  public static java.lang.String getDefaultStringEncoding();
+  public static int getStructureAlignment(java.lang.Class<?>);
+  public static byte[] toByteArray(java.lang.String);
+  public static byte[] toByteArray(java.lang.String, java.lang.String);
+  public static byte[] toByteArray(java.lang.String, java.nio.charset.Charset);
+  public static char[] toCharArray(java.lang.String);
+  public static java.io.File extractFromResourcePath(java.lang.String) throws java.io.IOException;
+  public static java.io.File extractFromResourcePath(java.lang.String, java.lang.ClassLoader) throws java.io.IOException;
+  public static native int getLastError();
+  public static native void setLastError(int);
+  public static com.sun.jna.Library synchronizedLibrary(com.sun.jna.Library);
+  public static java.lang.String getWebStartLibraryPath(java.lang.String);
+  public static int getNativeSize(java.lang.Class<?>, java.lang.Object);
+  public static int getNativeSize(java.lang.Class<?>);
+  public static boolean isSupportedNativeType(java.lang.Class<?>);
+  public static void setCallbackExceptionHandler(com.sun.jna.Callback$UncaughtExceptionHandler);
+  public static com.sun.jna.Callback$UncaughtExceptionHandler getCallbackExceptionHandler();
+  public static void register(java.lang.String);
+  public static void register(com.sun.jna.NativeLibrary);
+  public static void setCallbackThreadInitializer(com.sun.jna.Callback, com.sun.jna.CallbackThreadInitializer);
+  public static void unregister();
+  public static void unregister(java.lang.Class<?>);
+  public static boolean registered(java.lang.Class<?>);
+  public static void register(java.lang.Class<?>, java.lang.String);
+  public static void register(java.lang.Class<?>, com.sun.jna.NativeLibrary);
+  public static native long ffi_prep_cif(int, int, long, long);
+  public static native void ffi_call(long, long, long, long);
+  public static native long ffi_prep_closure(long, com.sun.jna.Native$ffi_callback);
+  public static native void ffi_free_closure(long);
+  public static void main(java.lang.String[]);
+  public static native long malloc(long);
+  public static native void free(long);
+  public static void detach(boolean);
+}
 
 ##### com.sun.jna.Library
-Error: class not found: com.sun.jna.Library
+Compiled from "Library.java"
+public interface com.sun.jna.Library {
+  public static final java.lang.String OPTION_TYPE_MAPPER;
+  public static final java.lang.String OPTION_FUNCTION_MAPPER;
+  public static final java.lang.String OPTION_INVOCATION_MAPPER;
+  public static final java.lang.String OPTION_STRUCTURE_ALIGNMENT;
+  public static final java.lang.String OPTION_STRING_ENCODING;
+  public static final java.lang.String OPTION_ALLOW_OBJECTS;
+  public static final java.lang.String OPTION_CALLING_CONVENTION;
+  public static final java.lang.String OPTION_OPEN_FLAGS;
+  public static final java.lang.String OPTION_CLASSLOADER;
+  public static final java.lang.String OPTION_SYMBOL_PROVIDER;
+}
 
 ##### com.sun.jna.Platform
-Error: class not found: com.sun.jna.Platform
+Compiled from "Platform.java"
+public final class com.sun.jna.Platform {
+  public static final int UNSPECIFIED;
+  public static final int MAC;
+  public static final int LINUX;
+  public static final int WINDOWS;
+  public static final int SOLARIS;
+  public static final int FREEBSD;
+  public static final int OPENBSD;
+  public static final int WINDOWSCE;
+  public static final int AIX;
+  public static final int ANDROID;
+  public static final int GNU;
+  public static final int KFREEBSD;
+  public static final int NETBSD;
+  public static final boolean RO_FIELDS;
+  public static final boolean HAS_BUFFERS;
+  public static final boolean HAS_AWT;
+  public static final boolean HAS_JAWT;
+  public static final java.lang.String MATH_LIBRARY_NAME;
+  public static final java.lang.String C_LIBRARY_NAME;
+  public static final boolean HAS_DLL_CALLBACKS;
+  public static final java.lang.String RESOURCE_PREFIX;
+  public static final java.lang.String ARCH;
+  public static final int getOSType();
+  public static final boolean isMac();
+  public static final boolean isAndroid();
+  public static final boolean isLinux();
+  public static final boolean isAIX();
+  public static final boolean isWindowsCE();
+  public static final boolean isWindows();
+  public static final boolean isSolaris();
+  public static final boolean isFreeBSD();
+  public static final boolean isOpenBSD();
+  public static final boolean isNetBSD();
+  public static final boolean isGNU();
+  public static final boolean iskFreeBSD();
+  public static final boolean isX11();
+  public static final boolean hasRuntimeExec();
+  public static final boolean is64Bit();
+  public static final boolean isIntel();
+  public static final boolean isPPC();
+  public static final boolean isARM();
+  public static final boolean isSPARC();
+  public static final boolean isMIPS();
+  public static final boolean isLoongArch();
+}
