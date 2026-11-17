@@ -1,13 +1,28 @@
+
+Welcome to Gradle 9.8.1!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.1/release-notes.html
+
 Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :stageCommonSources
 > Task :stageConfigShims
 > Task :verifyJcefSources
-
 > Task :compileJava
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefRequest.java:327: warning: [removal] finalize() in Object has been deprecated and marked for removal
     protected void finalize() throws Throwable {
                    ^
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefRequest.java:329: warning: [removal] finalize() in Object has been deprecated and marked for removal
+        super.finalize();
+             ^
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefResponse.java:23: warning: [removal] finalize() in Object has been deprecated and marked for removal
+    protected void finalize() throws Throwable {
+                   ^
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefResponse.java:25: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefDragData.java:33: warning: [removal] finalize() in Object has been deprecated and marked for removal
@@ -26,12 +41,6 @@ Starting a Gradle Daemon (subsequent builds will be faster)
     protected void finalize() throws Throwable {
                    ^
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/browser/CefMessageRouter.java:180: warning: [removal] finalize() in Object has been deprecated and marked for removal
-        super.finalize();
-             ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefResponse.java:23: warning: [removal] finalize() in Object has been deprecated and marked for removal
-    protected void finalize() throws Throwable {
-                   ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefResponse.java:25: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefURLRequest.java:30: warning: [removal] finalize() in Object has been deprecated and marked for removal
@@ -58,22 +67,73 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/browser/CefBrowser_N.java:191: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefCookieManager.java:21: warning: [removal] finalize() in Object has been deprecated and marked for removal
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:138: warning: [removal] allocateMemory(long) in Unsafe has been deprecated and marked for removal
+        long info = unsafe.allocateMemory(32), bmi = unsafe.allocateMemory(48), bitsOut = unsafe.allocateMemory(8);
+                          ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:138: warning: [removal] allocateMemory(long) in Unsafe has been deprecated and marked for removal
+        long info = unsafe.allocateMemory(32), bmi = unsafe.allocateMemory(48), bitsOut = unsafe.allocateMemory(8);
+                                                           ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:138: warning: [removal] allocateMemory(long) in Unsafe has been deprecated and marked for removal
+        long info = unsafe.allocateMemory(32), bmi = unsafe.allocateMemory(48), bitsOut = unsafe.allocateMemory(8);
+                                                                                                ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:141: warning: [removal] setMemory(long,long,byte) in Unsafe has been deprecated and marked for removal
+            unsafe.setMemory(info, 32, (byte) 0);
+                  ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:143: warning: [removal] getInt(long) in Unsafe has been deprecated and marked for removal
+            int hotX = unsafe.getInt(info + 4), hotY = unsafe.getInt(info + 8); // ICONINFO (x64): fIcon 0, xHotspot 4, yHotspot 8, hbmMask 16, hbmColor 24
+                             ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:143: warning: [removal] getInt(long) in Unsafe has been deprecated and marked for removal
+            int hotX = unsafe.getInt(info + 4), hotY = unsafe.getInt(info + 8); // ICONINFO (x64): fIcon 0, xHotspot 4, yHotspot 8, hbmMask 16, hbmColor 24
+                                                             ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:144: warning: [removal] getLong(long) in Unsafe has been deprecated and marked for removal
+            maskBmp = unsafe.getLong(info + 16);
+                            ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:145: warning: [removal] getLong(long) in Unsafe has been deprecated and marked for removal
+            colorBmp = unsafe.getLong(info + 24);
+                             ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:146: warning: [removal] setMemory(long,long,byte) in Unsafe has been deprecated and marked for removal
+            unsafe.setMemory(bmi, 48, (byte) 0); // BITMAPINFOHEADER: top-down (negative height), 32 bits per pixel, uncompressed
+                  ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:147: warning: [removal] putInt(long,int) in Unsafe has been deprecated and marked for removal
+            unsafe.putInt(bmi, 40);
+                  ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:148: warning: [removal] putInt(long,int) in Unsafe has been deprecated and marked for removal
+            unsafe.putInt(bmi + 4, w);
+                  ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:149: warning: [removal] putInt(long,int) in Unsafe has been deprecated and marked for removal
+            unsafe.putInt(bmi + 8, -h);
+                  ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:150: warning: [removal] putShort(long,short) in Unsafe has been deprecated and marked for removal
+            unsafe.putShort(bmi + 12, (short) 1);
+                  ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:151: warning: [removal] putShort(long,short) in Unsafe has been deprecated and marked for removal
+            unsafe.putShort(bmi + 14, (short) 32);
+                  ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:154: warning: [removal] putLong(long,long) in Unsafe has been deprecated and marked for removal
+            unsafe.putLong(bitsOut, 0L);
+                  ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:156: warning: [removal] getLong(long) in Unsafe has been deprecated and marked for removal
+            long bits = unsafe.getLong(bitsOut);
+                              ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:162: warning: [removal] putInt(long,int) in Unsafe has been deprecated and marked for removal
+                for (int i = 0; i < n; i++) unsafe.putInt(bits + 4L * i, pass == 0 ? 0 : 0x00FFFFFF);
+                                                  ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:165: warning: [removal] getInt(long) in Unsafe has been deprecated and marked for removal
+                for (int i = 0; i < n; i++) target[i] = unsafe.getInt(bits + 4L * i);
+                                                              ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:176: warning: [removal] freeMemory(long) in Unsafe has been deprecated and marked for removal
+            unsafe.freeMemory(info);
+                  ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:177: warning: [removal] freeMemory(long) in Unsafe has been deprecated and marked for removal
+            unsafe.freeMemory(bmi);
+                  ^
+/home/runner/work/integratedntwiki/integratedntwiki/common-1.12.2/src/main/java/com/levviata/integratedntwiki/compat/SystemCursors.java:178: warning: [removal] freeMemory(long) in Unsafe has been deprecated and marked for removal
+            unsafe.freeMemory(bitsOut);
+                  ^
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefPrintJobCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
     protected void finalize() throws Throwable {
                    ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefCookieManager.java:23: warning: [removal] finalize() in Object has been deprecated and marked for removal
-        super.finalize();
-             ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/browser/CefFrame_N.java:18: warning: [removal] finalize() in Object has been deprecated and marked for removal
-    protected void finalize() throws Throwable {
-                   ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/browser/CefFrame_N.java:20: warning: [removal] finalize() in Object has been deprecated and marked for removal
-        super.finalize();
-             ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefBeforeDownloadCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
-    protected void finalize() throws Throwable {
-                   ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefBeforeDownloadCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefPrintJobCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
@@ -82,16 +142,28 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefJSDialogCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
+    protected void finalize() throws Throwable {
+                   ^
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefJSDialogCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
+        super.finalize();
+             ^
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefDownloadItemCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
+    protected void finalize() throws Throwable {
+                   ^
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefDownloadItemCallback_N.java:17: warning: [removal] finalize() in Object has been deprecated and marked for removal
+        super.finalize();
+             ^
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefAuthCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
     protected void finalize() throws Throwable {
                    ^
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefAuthCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefPrintJobCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefBeforeDownloadCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
     protected void finalize() throws Throwable {
                    ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefPrintJobCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefBeforeDownloadCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefPrintDialogCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
@@ -106,29 +178,29 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefFileDialogCallback_N.java:15: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefDownloadItemCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
-    protected void finalize() throws Throwable {
-                   ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefDownloadItemCallback_N.java:17: warning: [removal] finalize() in Object has been deprecated and marked for removal
-        super.finalize();
-             ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefJSDialogCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
-    protected void finalize() throws Throwable {
-                   ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefJSDialogCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
-        super.finalize();
-             ^
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefQueryCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
     protected void finalize() throws Throwable {
                    ^
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefQueryCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefCookieManager.java:21: warning: [removal] finalize() in Object has been deprecated and marked for removal
+    protected void finalize() throws Throwable {
+                   ^
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefCookieManager.java:23: warning: [removal] finalize() in Object has been deprecated and marked for removal
+        super.finalize();
+             ^
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/browser/CefFrame_N.java:18: warning: [removal] finalize() in Object has been deprecated and marked for removal
+    protected void finalize() throws Throwable {
+                   ^
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/browser/CefFrame_N.java:20: warning: [removal] finalize() in Object has been deprecated and marked for removal
+        super.finalize();
+             ^
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 Note: /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/browser/CefDropTargetListener.java uses unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
-40 warnings
+61 warnings
 
 > Task :generateLangFiles
 > Task :processResources
@@ -181,7 +253,7 @@ Note: Recompile with -Xlint:unchecked for details.
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefRequest.java:145: warning: @param argument "The" is not a parameter name.
          * @param The qualifier to be removed.
            ^
-/home/runner/work/integratedntwiki/integratedntwiki/cleanroom-1.12.2/build/staged-common-java/com/levviata/integratedntwiki/mcef/MCEFBrowser.java:44: warning: invalid input: '&'
+/home/runner/work/integratedntwiki/integratedntwiki/cleanroom-1.12.2/build/staged-common-java/com/levviata/integratedntwiki/mcef/MCEFBrowser.java:45: warning: invalid input: '&'
  * browser control shortcuts, cursor handling, drag & drop support.
                                                     ^
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/handler/CefRenderHandler.java:100: warning: invalid input: '&'
@@ -220,7 +292,7 @@ Note: Recompile with -Xlint:unchecked for details.
 > Task :test NO-SOURCE
 > Task :check UP-TO-DATE
 > Task :build
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1792979095211.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1794949486590.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/integratedntwiki/integratedntwiki/cleanroom-1.12.2/build/reports/problems/problems-report.html
 
@@ -230,5 +302,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.8.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 41s
+BUILD SUCCESSFUL in 2m 19s
 13 actionable tasks: 13 executed
