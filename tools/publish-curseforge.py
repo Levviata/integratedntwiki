@@ -18,6 +18,7 @@ Rules this script follows:
   * The jar must come from the checked-out commit (the build names it ...-<7 char commit>.jar); --allow-stale lifts that.
   * The same file name is never uploaded twice: CurseForge rejects it, and --dry-run says so beforehand only if the project already has it
     (--check).
+  * Required mods that are not bundled (Fabric API on the Fabric targets) are declared as requiredDependency relations of the uploaded file.
   * The changelog is the newest section of changelog.txt (the text under the first "# version ..." line) unless --changelog-file is given.
 """
 import argparse
@@ -48,6 +49,13 @@ TARGETS = {
     "forge-1.7.10":     ("Forge",     "1.7.10", "Java 8"),
 }
 ENVIRONMENT = "Client"  # the mod is client-only
+
+# Mods the jars need but do not bundle. CurseForge requires them to be declared as relations on the file (project slug, relation type),
+# otherwise the project is rejected ("Required mods must be bundled within the mod, or obtained only through the CurseForge/Modrinth API").
+# Keep in step with "depends" in fabric-*/src/main/resources/fabric.mod.json. Optional mods (hbm, jei) are not required, so not listed.
+RELATIONS = {
+    "Fabric": [("fabric-api", "requiredDependency")],
+}
 
 
 def fail(message):
@@ -184,21 +192,25 @@ def main():
                     fail("%s: CurseForge lists no game version named '%s' (fix TARGETS in this script, nothing was uploaded)" % (t, n))
                 ids_.extend(by_name[n][:1])
         display = "IntegratedNTWiki %s (%s %s)" % (mod_version, loader, mc)
-        uploads.append((t, jar, display, names, ids_))
+        uploads.append((t, jar, display, names, ids_, RELATIONS.get(loader, [])))
 
     print("commit %s, mod version %s, release type %s, %d file(s):" % (commit, mod_version, args.release_type, len(uploads)))
-    for t, jar, display, names, ids_ in uploads:
+    for t, jar, display, names, ids_, rels in uploads:
         print("  %-17s %s  [%s]  %.1f MB" % (t, os.path.basename(jar), ", ".join(names), os.path.getsize(jar) / 1e6))
         print("                    name: " + display)
+        if rels:
+            print("                    requires: " + ", ".join("%s (%s)" % r for r in rels))
     print("changelog (%s, %d chars):\n  %s" % (args.changelog_type, len(changelog), changelog.splitlines()[0]))
     if not live:
         print("dry run: nothing was uploaded.")
         return
 
     failed = []
-    for t, jar, display, names, ids_ in uploads:
+    for t, jar, display, names, ids_, rels in uploads:
         metadata = {"changelog": changelog, "changelogType": args.changelog_type, "displayName": display,
                     "gameVersions": ids_, "releaseType": args.release_type}
+        if rels:
+            metadata["relations"] = {"projects": [{"slug": slug, "type": kind} for slug, kind in rels]}
         body, ctype = multipart({"metadata": json.dumps(metadata)}, "file", jar)
         url = "%s/projects/%s/upload-file" % (API, args.project_id)
         print("uploading %s ..." % os.path.basename(jar), flush=True)
