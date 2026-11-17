@@ -4471,3 +4471,82 @@ public final class mezz.jei.api.ingredients.VanillaTypes {
   public static final mezz.jei.api.recipe.IIngredientType<net.minecraftforge.fluids.FluidStack> FLUID;
   public static final mezz.jei.api.recipe.IIngredientType<net.minecraft.enchantment.EnchantmentData> ENCHANT;
 }
+
+##### com.cleanroommc.client.sdl.SDL
+Compiled from "SDL.java"
+public final class com.cleanroommc.client.sdl.SDL {
+  public static net.minecraftforge.fml.common.eventhandler.EventBus events();
+  public static com.cleanroommc.client.sdl.Window window();
+  public static com.cleanroommc.client.sdl.Window$Builder createWindow();
+  public static com.cleanroommc.client.sdl.video.Displays displays();
+  public static com.cleanroommc.client.sdl.input.Keyboard keyboard();
+  public static com.cleanroommc.client.sdl.input.Mouse mouse();
+  public static com.cleanroommc.client.sdl.input.virtual.Text text();
+  public static com.cleanroommc.client.sdl.input.Gamepads gamepads();
+  public static com.cleanroommc.client.sdl.input.Joysticks joysticks();
+  public static com.cleanroommc.client.sdl.input.Haptics haptics();
+  public static com.cleanroommc.client.sdl.input.Sensors sensors();
+  public static com.cleanroommc.client.sdl.input.Touches touches();
+  public static com.cleanroommc.client.sdl.input.Pens pens();
+  public static com.cleanroommc.client.sdl.camera.Cameras cameras();
+  public static com.cleanroommc.client.sdl.audio.AudioDevices audio();
+  public static com.cleanroommc.client.sdl.hid.Hid hid();
+  public static com.cleanroommc.client.sdl.Clipboard clipboard();
+  public static com.cleanroommc.client.sdl.FileDialogs dialogs();
+  public static com.cleanroommc.client.sdl.Desktop desktop();
+  public static com.cleanroommc.client.sdl.FileSystem files();
+  public static com.cleanroommc.client.sdl.RuntimeInfo runtime();
+  public static com.cleanroommc.client.sdl.Power power();
+  public static com.cleanroommc.client.sdl.SystemTheme theme();
+  public static com.cleanroommc.client.sdl.Tray createTray(java.awt.image.BufferedImage, java.lang.String);
+  public static void ensureVideo();
+  public static synchronized void ensureSubsystem(int);
+  public static void hint(java.lang.String, java.lang.String);
+  public static synchronized boolean isInitialized(int);
+  public static synchronized void shutdown();
+  public static void check(boolean, java.lang.String);
+  public static boolean tryCheck(boolean, java.lang.String);
+  public static long checkHandle(long, java.lang.String);
+}
+
+##### com.cleanroommc.client.sdl.input.Mouse
+Compiled from "Mouse.java"
+public final class com.cleanroommc.client.sdl.input.Mouse {
+  public float x();
+  public float y();
+  public boolean button(com.cleanroommc.client.sdl.input.MouseButton);
+  public boolean grabbed();
+  public com.cleanroommc.client.sdl.input.Mouse grabbed(boolean);
+  public com.cleanroommc.client.sdl.input.Mouse position(float, float);
+  public boolean visible();
+  public com.cleanroommc.client.sdl.input.Mouse visible(boolean);
+  public com.cleanroommc.client.sdl.input.Mouse cursor(com.cleanroommc.client.sdl.input.SystemCursor);
+  public com.cleanroommc.client.sdl.input.Mouse cursor(com.cleanroommc.client.sdl.input.Cursor);
+}
+
+##### com.cleanroommc.client.sdl.input.SystemCursor
+Compiled from "SystemCursor.java"
+public final class com.cleanroommc.client.sdl.input.SystemCursor extends java.lang.Enum<com.cleanroommc.client.sdl.input.SystemCursor> {
+  public static final com.cleanroommc.client.sdl.input.SystemCursor DEFAULT;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor TEXT;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor WAIT;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor CROSSHAIR;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor PROGRESS;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor POINTER;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor NOT_ALLOWED;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor MOVE;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor NWSE_RESIZE;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor NESW_RESIZE;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor EW_RESIZE;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor NS_RESIZE;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor NW_RESIZE;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor N_RESIZE;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor NE_RESIZE;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor E_RESIZE;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor SE_RESIZE;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor S_RESIZE;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor SW_RESIZE;
+  public static final com.cleanroommc.client.sdl.input.SystemCursor W_RESIZE;
+  public static com.cleanroommc.client.sdl.input.SystemCursor[] values();
+  public static com.cleanroommc.client.sdl.input.SystemCursor valueOf(java.lang.String);
+}
