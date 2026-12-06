@@ -1,42 +1,42 @@
 total 12400
-drwxr-xr-x  2 runner runner    4096 Nov 17 21:08 .
-drwxr-xr-x 16 runner runner    4096 Nov 17 21:08 ..
--rw-r--r--  1 runner runner 3037851 Nov 17 21:08 integratedntwiki-1.2-master.91+eeec3b9e76-dirty-dev.jar
--rw-r--r--  1 runner runner 2975127 Nov 17 21:08 integratedntwiki-1.2-master.91+eeec3b9e76-dirty-downgraded.jar
--rw-r--r--  1 runner runner 2927729 Nov 17 21:08 integratedntwiki-1.2-master.91+eeec3b9e76-dirty-predowngrade.jar
--rw-r--r--  1 runner runner  703365 Nov 17 21:07 integratedntwiki-1.2-master.91+eeec3b9e76-dirty-sources.jar
--rw-r--r--  1 runner runner 3038058 Nov 17 21:08 integratedntwiki-1.2-master.91+eeec3b9e76-dirty.jar
+drwxr-xr-x  2 runner runner    4096 Dec  6 17:36 .
+drwxr-xr-x 16 runner runner    4096 Dec  6 17:36 ..
+-rw-r--r--  1 runner runner 3037855 Dec  6 17:36 integratedntwiki-1.2-master.92+7b61aa2887-dirty-dev.jar
+-rw-r--r--  1 runner runner 2975131 Dec  6 17:36 integratedntwiki-1.2-master.92+7b61aa2887-dirty-downgraded.jar
+-rw-r--r--  1 runner runner 2927731 Dec  6 17:36 integratedntwiki-1.2-master.92+7b61aa2887-dirty-predowngrade.jar
+-rw-r--r--  1 runner runner  703365 Dec  6 17:35 integratedntwiki-1.2-master.92+7b61aa2887-dirty-sources.jar
+-rw-r--r--  1 runner runner 3038062 Dec  6 17:36 integratedntwiki-1.2-master.92+7b61aa2887-dirty.jar
 
-######## forge-1.7.10/build/libs/integratedntwiki-1.2-master.91+eeec3b9e76-dirty-dev.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-1.2-master.91+eeec3b9e76-dirty-dev.jar (2.9M)
+######## forge-1.7.10/build/libs/integratedntwiki-1.2-master.92+7b61aa2887-dirty-dev.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-1.2-master.92+7b61aa2887-dirty-dev.jar (2.9M)
 == major versions (count per version, main tree)
       2 51
     662 52
 == multi-release trees
 == classes (main tree) referencing java/net/http
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Version.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandlers.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$BodyPublishers.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$ResponseInfo.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpHeaders.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Builder.class
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$BodyPublisher.class
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodySubscriber.class
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandler.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$PushPromiseHandler.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$BodyPublishers.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Builder.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpHeaders.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Version.class
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodySubscribers.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Redirect.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$ResponseInfo.class
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$Builder.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Redirect.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandlers.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$PushPromiseHandler.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandler.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodySubscriber.class
 == classes (main tree) referencing java/lang/foreign
 == classes (main tree) referencing java/lang/invoke/VarHandle
 == classes (main tree) referencing java/util/concurrent/Flow
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$BodyPublishers$3$1.class
 integratedntwiki/xyz/wagyourtail/jvmdg/j9/stub/java_base/J_U_C_Flow$Publisher.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j9/stub/java_base/J_U_C_Flow$Subscription.class
 integratedntwiki/xyz/wagyourtail/jvmdg/j9/stub/java_base/J_U_C_Flow$Subscriber.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j9/stub/java_base/J_U_C_Flow$Subscription.class
 == classes (main tree) referencing java/lang/Record
 integratedntwiki/xyz/wagyourtail/jvmdg/j16/stub/java_base/J_L_Record.class
 == classes (main tree) referencing java/lang/runtime/ObjectMethods
@@ -136,8 +136,8 @@ integratedntwiki/xyz/wagyourtail/jvmdg
 == multi-release version 21 tree (package counts)
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-1.2-master.91+eeec3b9e76-dirty-downgraded.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-1.2-master.91+eeec3b9e76-dirty-downgraded.jar (2.9M)
+######## forge-1.7.10/build/libs/integratedntwiki-1.2-master.92+7b61aa2887-dirty-downgraded.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-1.2-master.92+7b61aa2887-dirty-downgraded.jar (2.9M)
 == major versions (count per version, main tree)
     615 52
 == multi-release trees
@@ -229,8 +229,8 @@ Web error: HTTP
 == multi-release version 21 tree (package counts)
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-1.2-master.91+eeec3b9e76-dirty-predowngrade.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-1.2-master.91+eeec3b9e76-dirty-predowngrade.jar (2.8M)
+######## forge-1.7.10/build/libs/integratedntwiki-1.2-master.92+7b61aa2887-dirty-predowngrade.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-1.2-master.92+7b61aa2887-dirty-predowngrade.jar (2.8M)
 == major versions (count per version, main tree)
     125 52
     490 69
@@ -241,67 +241,67 @@ com/levviata/integratedntwiki/wiki/WikiSession.class
 == classes (main tree) referencing java/lang/invoke/VarHandle
 == classes (main tree) referencing java/util/concurrent/Flow
 == classes (main tree) referencing java/lang/Record
-com/levviata/integratedntwiki/client/screen/PageLayout$Piece.class
-com/levviata/integratedntwiki/client/WikiTarget.class
-com/levviata/integratedntwiki/wiki/WikiHtml$Span.class
-com/levviata/integratedntwiki/wiki/Article.class
-com/levviata/integratedntwiki/wiki/WikiCookies$Cached.class
-com/levviata/integratedntwiki/wiki/WikiHtml$Block.class
-com/levviata/integratedntwiki/shell/PadCapture$Request.class
-com/levviata/integratedntwiki/shell/ShellLayout$Hit.class
+com/levviata/integratedntwiki/browser/ExternalLaunch$Plan.class
+com/levviata/integratedntwiki/browser/ExternalLaunch$DesktopSupport.class
 com/levviata/integratedntwiki/shell/MarkerNavigation$Pending.class
-com/levviata/integratedntwiki/shell/Shortcuts$Described.class
 com/levviata/integratedntwiki/shell/PadIdentity$Result.class
-com/levviata/integratedntwiki/shell/ControlList$Labels.class
-com/levviata/integratedntwiki/shell/Shortcuts$Match.class
-com/levviata/integratedntwiki/shell/ControlList$Line.class
-com/levviata/integratedntwiki/shell/PadMapper$Event.class
-com/levviata/integratedntwiki/shell/Favicons$Gpu.class
-com/levviata/integratedntwiki/shell/PadCoexistence$Reading.class
-com/levviata/integratedntwiki/shell/PadBindings$Binding.class
+com/levviata/integratedntwiki/shell/PadSettings.class
+com/levviata/integratedntwiki/shell/BrowserSession$Pending.class
 com/levviata/integratedntwiki/shell/Marker.class
-com/levviata/integratedntwiki/shell/desktop/SnapSettings.class
-com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$Snapshot.class
-com/levviata/integratedntwiki/shell/desktop/SnapDrag$Frame.class
+com/levviata/integratedntwiki/shell/ScrollBar.class
+com/levviata/integratedntwiki/shell/PadBindings$Binding.class
+com/levviata/integratedntwiki/shell/PadTarget$Outcome.class
+com/levviata/integratedntwiki/shell/KeyRebind$Outcome.class
+com/levviata/integratedntwiki/shell/KeyChordStore$Chord.class
+com/levviata/integratedntwiki/shell/PadCoexistence$Reading.class
+com/levviata/integratedntwiki/shell/PadCapture$Request.class
+com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$TabInfo.class
 com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$ErrorInfo.class
-com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$MarkerRow.class
-com/levviata/integratedntwiki/shell/desktop/SnapDrag$Result.class
-com/levviata/integratedntwiki/shell/desktop/DesktopSessionState.class
-com/levviata/integratedntwiki/shell/desktop/Box.class
+com/levviata/integratedntwiki/shell/desktop/SnapDrag$Frame.class
 com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$MarkerPanel.class
 com/levviata/integratedntwiki/shell/desktop/AwtDiagnostics$Report.class
-com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$TabInfo.class
+com/levviata/integratedntwiki/shell/desktop/Box.class
+com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$MarkerRow.class
+com/levviata/integratedntwiki/shell/desktop/Monitor.class
+com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$Snapshot.class
+com/levviata/integratedntwiki/shell/desktop/SnapDrag$Result.class
+com/levviata/integratedntwiki/shell/desktop/DesktopSessionState.class
+com/levviata/integratedntwiki/shell/desktop/SnapSettings.class
+com/levviata/integratedntwiki/shell/ShellLayout$Hit.class
+com/levviata/integratedntwiki/shell/ContextMenu$Item.class
+com/levviata/integratedntwiki/shell/FaviconStore$Lookup.class
+com/levviata/integratedntwiki/shell/PadMapper$Event.class
 == classes (main tree) referencing java/lang/runtime/ObjectMethods
-com/levviata/integratedntwiki/client/screen/PageLayout$Piece.class
-com/levviata/integratedntwiki/client/WikiTarget.class
-com/levviata/integratedntwiki/wiki/WikiHtml$Span.class
-com/levviata/integratedntwiki/wiki/Article.class
-com/levviata/integratedntwiki/wiki/WikiCookies$Cached.class
-com/levviata/integratedntwiki/wiki/WikiHtml$Block.class
-com/levviata/integratedntwiki/shell/PadCapture$Request.class
-com/levviata/integratedntwiki/shell/ShellLayout$Hit.class
+com/levviata/integratedntwiki/browser/ExternalLaunch$Plan.class
+com/levviata/integratedntwiki/browser/ExternalLaunch$DesktopSupport.class
 com/levviata/integratedntwiki/shell/MarkerNavigation$Pending.class
-com/levviata/integratedntwiki/shell/Shortcuts$Described.class
 com/levviata/integratedntwiki/shell/PadIdentity$Result.class
-com/levviata/integratedntwiki/shell/ControlList$Labels.class
-com/levviata/integratedntwiki/shell/Shortcuts$Match.class
-com/levviata/integratedntwiki/shell/ControlList$Line.class
-com/levviata/integratedntwiki/shell/PadMapper$Event.class
-com/levviata/integratedntwiki/shell/Favicons$Gpu.class
-com/levviata/integratedntwiki/shell/PadCoexistence$Reading.class
-com/levviata/integratedntwiki/shell/PadBindings$Binding.class
+com/levviata/integratedntwiki/shell/PadSettings.class
+com/levviata/integratedntwiki/shell/BrowserSession$Pending.class
 com/levviata/integratedntwiki/shell/Marker.class
-com/levviata/integratedntwiki/shell/desktop/SnapSettings.class
-com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$Snapshot.class
-com/levviata/integratedntwiki/shell/desktop/SnapDrag$Frame.class
+com/levviata/integratedntwiki/shell/ScrollBar.class
+com/levviata/integratedntwiki/shell/PadBindings$Binding.class
+com/levviata/integratedntwiki/shell/PadTarget$Outcome.class
+com/levviata/integratedntwiki/shell/KeyRebind$Outcome.class
+com/levviata/integratedntwiki/shell/KeyChordStore$Chord.class
+com/levviata/integratedntwiki/shell/PadCoexistence$Reading.class
+com/levviata/integratedntwiki/shell/PadCapture$Request.class
+com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$TabInfo.class
 com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$ErrorInfo.class
-com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$MarkerRow.class
-com/levviata/integratedntwiki/shell/desktop/SnapDrag$Result.class
-com/levviata/integratedntwiki/shell/desktop/DesktopSessionState.class
-com/levviata/integratedntwiki/shell/desktop/Box.class
+com/levviata/integratedntwiki/shell/desktop/SnapDrag$Frame.class
 com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$MarkerPanel.class
 com/levviata/integratedntwiki/shell/desktop/AwtDiagnostics$Report.class
-com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$TabInfo.class
+com/levviata/integratedntwiki/shell/desktop/Box.class
+com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$MarkerRow.class
+com/levviata/integratedntwiki/shell/desktop/Monitor.class
+com/levviata/integratedntwiki/shell/desktop/DesktopShellWindow$Snapshot.class
+com/levviata/integratedntwiki/shell/desktop/SnapDrag$Result.class
+com/levviata/integratedntwiki/shell/desktop/DesktopSessionState.class
+com/levviata/integratedntwiki/shell/desktop/SnapSettings.class
+com/levviata/integratedntwiki/shell/ShellLayout$Hit.class
+com/levviata/integratedntwiki/shell/ContextMenu$Item.class
+com/levviata/integratedntwiki/shell/FaviconStore$Lookup.class
+com/levviata/integratedntwiki/shell/PadMapper$Event.class
 == downgraded API stub packages shaded into the jar
 == classes per package (top 40)
     125 com/levviata/integratedntwiki/shell
@@ -384,36 +384,36 @@ Web error: HTTP
 == multi-release version 21 tree (package counts)
 == stub-looking classes in main tree (java/ or xyz/ prefixes)
 
-######## forge-1.7.10/build/libs/integratedntwiki-1.2-master.91+eeec3b9e76-dirty.jar
-jar: forge-1.7.10/build/libs/integratedntwiki-1.2-master.91+eeec3b9e76-dirty.jar (2.9M)
+######## forge-1.7.10/build/libs/integratedntwiki-1.2-master.92+7b61aa2887-dirty.jar
+jar: forge-1.7.10/build/libs/integratedntwiki-1.2-master.92+7b61aa2887-dirty.jar (2.9M)
 == major versions (count per version, main tree)
       2 51
     662 52
 == multi-release trees
 == classes (main tree) referencing java/net/http
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Version.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandlers.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$BodyPublishers.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$ResponseInfo.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpHeaders.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Builder.class
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$BodyPublisher.class
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodySubscriber.class
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandler.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$PushPromiseHandler.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$BodyPublishers.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Builder.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpHeaders.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Version.class
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodySubscribers.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Redirect.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$ResponseInfo.class
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$Builder.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpClient$Redirect.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandlers.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$PushPromiseHandler.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodyHandler.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpResponse$BodySubscriber.class
 == classes (main tree) referencing java/lang/foreign
 == classes (main tree) referencing java/lang/invoke/VarHandle
 == classes (main tree) referencing java/util/concurrent/Flow
 integratedntwiki/xyz/wagyourtail/jvmdg/j11/stub/java_net_http/J_N_H_HttpRequest$BodyPublishers$3$1.class
 integratedntwiki/xyz/wagyourtail/jvmdg/j9/stub/java_base/J_U_C_Flow$Publisher.class
-integratedntwiki/xyz/wagyourtail/jvmdg/j9/stub/java_base/J_U_C_Flow$Subscription.class
 integratedntwiki/xyz/wagyourtail/jvmdg/j9/stub/java_base/J_U_C_Flow$Subscriber.class
+integratedntwiki/xyz/wagyourtail/jvmdg/j9/stub/java_base/J_U_C_Flow$Subscription.class
 == classes (main tree) referencing java/lang/Record
 integratedntwiki/xyz/wagyourtail/jvmdg/j16/stub/java_base/J_L_Record.class
 == classes (main tree) referencing java/lang/runtime/ObjectMethods
