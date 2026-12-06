@@ -17,3 +17,5 @@ Go ahead
 # Disclaimer
 
 A 26.2 port for MCEF library is packaged with the mod, by LGPL, you can find the source code and differences of the modified library at GitHub. A fork of JCEF is also bundled as MCEF also does. Check out the bundled THIRD\_PARTY\_NOTICES.md file for more information.
+
+Directed by Levviata and developed with Claude Sonnet/Opus 5.5.
