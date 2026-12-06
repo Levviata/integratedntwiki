@@ -1,70 +1,16 @@
-
-Welcome to Gradle 9.7.1!
-
-Here are the highlights of this release:
- - Isolated Projects graduates to incubating
- - Broader Configuration Cache compatibility
- - Resilient Sync helps you fix broken builds
- - More source locations in problem reports
-
-For more details see https://docs.gradle.org/9.7.1/release-notes.html
-
 Starting a Gradle Daemon (subsequent builds will be faster)
 
 > Configure project :
-Download https://launchermeta.mojang.com/mc/game/version_manifest.json
 You might want to check out './gradlew :faq' if your build fails.
 Build script update from 2.0.33 to 2.0.34 available! Run ./gradlew updateBuildScript
-Downloading data into the RFG cache from [https://maven.minecraftforge.net/net/minecraftforge/forge/1.7.10-10.13.4.1614-1.7.10/forge-1.7.10-10.13.4.1614-1.7.10-userdev.jar]...
-Downloading data into the RFG cache from [https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp/1.7.10/mcp-1.7.10-srg.zip, https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_stable/12-1.7.10/mcp_stable-12-1.7.10.zip]...
 Recommend replacing '4.19.0' with '4.19' for Eclipse JDT
 'indentWithSpaces' is deprecated, use 'leadingTabsToSpaces' in your gradle build script instead.
 'indentWithSpaces' is deprecated, use 'leadingTabsToSpaces' in your gradle build script instead.
 
-> Task :generateForgeSrgMappings
+> Task :generateForgeSrgMappings SKIPPED
 > Task :compileInjectedInterfacesJava NO-SOURCE
 > Task :extractDependencyATs SKIPPED
-Download https://piston-meta.mojang.com/v1/packages/ed5d8789ed29872ea2ef1c348302b0c55e3f3468/1.7.10.json
-> Task :processInjectedInterfacesResources NO-SOURCE
-> Task :injectedInterfacesClasses UP-TO-DATE
-> Task :processApiResources NO-SOURCE
-> Task :injectTags
-> Task :compileInjectedTagsJava
-> Task :extractNatives2
-> Task :createMcLauncherFiles
-
-> Task :downloadVanillaJars
-Download https://launcher.mojang.com/v1/objects/952438ac4e01b4d115c5fc38f891710c4941df29/server.jar
-Download https://launcher.mojang.com/v1/objects/e80d9b3bf5085002218d4be59e668bac718abbc6/client.jar
-
-> Task :compileMcLauncherJava
-> Task :processInjectedTagsResources NO-SOURCE
-> Task :injectedTagsClasses
-> Task :processMcLauncherResources NO-SOURCE
-> Task :mcLauncherClasses
-
-> Task :downloadFernflower
-Download https://files.minecraftforge.net/fernflower-fix-1.0.zip
-
-> Task :stageCommonSources
-> Task :stageConfigShims
-> Task :stageLegacyCompat
-> Task :validateLombokForJava25 SKIPPED
-> Task :verifyJcefSources
-> Task :generateLangFiles
-> Task :processResources
-> Task :packageMcLauncher
-> Task :sourcesJar
-> Task :spotlessJava
-> Task :spotlessJavaCheck SKIPPED
-> Task :spotlessKotlin
-> Task :spotlessKotlinCheck SKIPPED
-> Task :spotlessMisc
-> Task :spotlessMiscCheck SKIPPED
-> Task :spotlessScala
-> Task :spotlessScalaCheck SKIPPED
-> Task :spotlessCheck SKIPPED
-> Task :checkstyleInjectedInterfaces SKIPPED
+> Task :downloadVanillaJars SKIPPED
 > Task :mergeVanillaSidedJars
 
 > Task :deobfuscateMergedJarToSrg
@@ -77,22 +23,18 @@ Renamed 0 AT entries
 Applying Exceptor
 Cleaning up generated debuginfo
 
-> Task :checkstyleInjectedTags SKIPPED
-> Task :checkstyleMcLauncher SKIPPED
-> Task :processTestResources NO-SOURCE
+> Task :downloadFernflower SKIPPED
 
 > Task :decompileSrgJar
-Didn't find cached decompiled jar, decompiling and saving to /home/runner/.gradle/caches/retro_futura_gradle/fernflower-cache/f857d0a5dc440e9576a099ffe2dcf0f57f62ec6a9a90cdd7e8a27d4573e0504b-d253f2106b6c42cd09e68e3eb271a05bffc1063ab065ac1a7425f1586d3b5891.jar
-Decompiling the srg jar with fernflower
-  Decompiling took 31338 ms
+Using cached decompiled jar from /home/runner/.gradle/caches/retro_futura_gradle/fernflower-cache/f857d0a5dc440e9576a099ffe2dcf0f57f62ec6a9a90cdd7e8a27d4573e0504b-d253f2106b6c42cd09e68e3eb271a05bffc1063ab065ac1a7425f1586d3b5891.jar
 
 > Task :cleanupDecompSrgJar
 Fixup stage 1 - applying FF patches
-  Stage 1 took 3309 ms
+  Stage 1 took 1934 ms
 Fixup stage 2 - applying MCP patches
-  Stage 2 took 67 ms
+  Stage 2 took 38 ms
 Fixup stage 3 - applying MCP cleanup
-  Stage 3 took 4872 ms
+  Stage 3 took 3799 ms
 Saving the fixed-up jar
 
 > Task :patchDecompiledJar
@@ -105,6 +47,8 @@ Applied 311 patches
 Applied 589 missing generics
 
 > Task :decompressDecompiledSources
+> Task :processInjectedInterfacesResources NO-SOURCE
+> Task :injectedInterfacesClasses UP-TO-DATE
 
 > Task :compilePatchedMcJava
 Note: Some input files use or override a deprecated API.
@@ -115,9 +59,30 @@ Note: Recompile with -Xlint:unchecked for details.
 > Task :processPatchedMcResources
 > Task :patchedMcClasses
 > Task :compileApiJava NO-SOURCE
+> Task :processApiResources NO-SOURCE
 > Task :apiClasses UP-TO-DATE
+> Task :injectTags
+> Task :compileInjectedTagsJava
+> Task :extractNatives2
+> Task :createMcLauncherFiles
+> Task :compileMcLauncherJava
+> Task :processInjectedTagsResources NO-SOURCE
+> Task :injectedTagsClasses
+> Task :processMcLauncherResources NO-SOURCE
+> Task :mcLauncherClasses
+> Task :stageCommonSources
+> Task :stageConfigShims
+> Task :stageLegacyCompat
+> Task :validateLombokForJava25 SKIPPED
+> Task :verifyJcefSources
 
 > Task :compileJava
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/browser/CefBrowser_N.java:189: warning: [removal] finalize() in Object has been deprecated and marked for removal
+    protected void finalize() throws Throwable {
+                   ^
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/browser/CefBrowser_N.java:191: warning: [removal] finalize() in Object has been deprecated and marked for removal
+        super.finalize();
+             ^
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefRequest.java:327: warning: [removal] finalize() in Object has been deprecated and marked for removal
     protected void finalize() throws Throwable {
                    ^
@@ -164,12 +129,6 @@ Note: Recompile with -Xlint:unchecked for details.
     protected void finalize() throws Throwable {
                    ^
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefPostDataElement.java:27: warning: [removal] finalize() in Object has been deprecated and marked for removal
-        super.finalize();
-             ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/browser/CefBrowser_N.java:189: warning: [removal] finalize() in Object has been deprecated and marked for removal
-    protected void finalize() throws Throwable {
-                   ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/browser/CefBrowser_N.java:191: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
 /home/runner/work/integratedntwiki/integratedntwiki/forge-1.7.10/build/staged-legacy-compat/com/levviata/integratedntwiki/compat/SystemCursors.java:138: warning: [removal] allocateMemory(long) in Unsafe has been deprecated and marked for removal
@@ -241,16 +200,16 @@ Note: Recompile with -Xlint:unchecked for details.
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/browser/CefFrame_N.java:20: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefCookieManager.java:21: warning: [removal] finalize() in Object has been deprecated and marked for removal
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefDownloadItemCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
     protected void finalize() throws Throwable {
                    ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefCookieManager.java:23: warning: [removal] finalize() in Object has been deprecated and marked for removal
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefDownloadItemCallback_N.java:17: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefQueryCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefBeforeDownloadCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
     protected void finalize() throws Throwable {
                    ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefQueryCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefBeforeDownloadCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefFileDialogCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
@@ -265,10 +224,10 @@ Note: Recompile with -Xlint:unchecked for details.
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefJSDialogCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefPrintDialogCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefAuthCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
     protected void finalize() throws Throwable {
                    ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefPrintDialogCallback_N.java:15: warning: [removal] finalize() in Object has been deprecated and marked for removal
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefAuthCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
@@ -277,16 +236,10 @@ Note: Recompile with -Xlint:unchecked for details.
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefBeforeDownloadCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefPrintDialogCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
     protected void finalize() throws Throwable {
                    ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefBeforeDownloadCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
-        super.finalize();
-             ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefAuthCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
-    protected void finalize() throws Throwable {
-                   ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefAuthCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefPrintDialogCallback_N.java:15: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefPrintJobCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
@@ -295,10 +248,16 @@ Note: Recompile with -Xlint:unchecked for details.
 /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefPrintJobCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefDownloadItemCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefQueryCallback_N.java:11: warning: [removal] finalize() in Object has been deprecated and marked for removal
     protected void finalize() throws Throwable {
                    ^
-/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefDownloadItemCallback_N.java:17: warning: [removal] finalize() in Object has been deprecated and marked for removal
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/callback/CefQueryCallback_N.java:13: warning: [removal] finalize() in Object has been deprecated and marked for removal
+        super.finalize();
+             ^
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefCookieManager.java:21: warning: [removal] finalize() in Object has been deprecated and marked for removal
+    protected void finalize() throws Throwable {
+                   ^
+/home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/network/CefCookieManager.java:23: warning: [removal] finalize() in Object has been deprecated and marked for removal
         super.finalize();
              ^
 Note: Some input files use or override a deprecated API.
@@ -307,21 +266,38 @@ Note: /home/runner/work/integratedntwiki/integratedntwiki/java-cef/java/org/cef/
 Note: Recompile with -Xlint:unchecked for details.
 61 warnings
 
+> Task :generateLangFiles
+> Task :processResources
 > Task :classes
 > Task :jar
+> Task :packageMcLauncher
 > Task :packagePatchedMc
 > Task :downgradeJar
 > Task :shadeDowngradedApi
 > Task :reobfJar
+> Task :sourcesJar
 > Task :assemble
 > Task :checkstyleApi SKIPPED
 > Task :compileIdeVirtualMainJava SKIPPED
 > Task :processIdeVirtualMainResources SKIPPED
+> Task :spotlessJava
+> Task :spotlessJavaCheck SKIPPED
+> Task :spotlessKotlin
+> Task :spotlessKotlinCheck SKIPPED
+> Task :spotlessMisc
+> Task :spotlessMiscCheck SKIPPED
+> Task :spotlessScala
+> Task :spotlessScalaCheck SKIPPED
+> Task :spotlessCheck SKIPPED
 > Task :ideVirtualMainClasses SKIPPED
 > Task :checkstyleIdeVirtualMain SKIPPED
+> Task :checkstyleInjectedInterfaces SKIPPED
+> Task :checkstyleInjectedTags SKIPPED
 > Task :checkstyleMain SKIPPED
+> Task :checkstyleMcLauncher SKIPPED
 > Task :checkstylePatchedMc SKIPPED
 > Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
 > Task :testClasses UP-TO-DATE
 > Task :checkstyleTest SKIPPED
 > Task :downgradeMainClasses
@@ -331,11 +307,11 @@ Note: Recompile with -Xlint:unchecked for details.
 > Task :build
 
 > Task :stripMultiRelease
-stripMultiRelease: integratedntwiki-1.2-master.93+20ce323a4e-dirty.jar: removed 367 META-INF/versions entries
-stripMultiRelease: integratedntwiki-1.2-master.93+20ce323a4e-dirty-dev.jar: removed 367 META-INF/versions entries
-stripMultiRelease: integratedntwiki-1.2-master.93+20ce323a4e-dirty-predowngrade.jar: removed 0 META-INF/versions entries
-stripMultiRelease: integratedntwiki-1.2-master.93+20ce323a4e-dirty-downgraded.jar: removed 367 META-INF/versions entries
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796578524088.json
+stripMultiRelease: integratedntwiki-1.2-master.94+2f79da33c2-dirty-predowngrade.jar: removed 0 META-INF/versions entries
+stripMultiRelease: integratedntwiki-1.2-master.94+2f79da33c2-dirty-dev.jar: removed 367 META-INF/versions entries
+stripMultiRelease: integratedntwiki-1.2-master.94+2f79da33c2-dirty-downgraded.jar: removed 367 META-INF/versions entries
+stripMultiRelease: integratedntwiki-1.2-master.94+2f79da33c2-dirty.jar: removed 367 META-INF/versions entries
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1796578686649.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/integratedntwiki/integratedntwiki/forge-1.7.10/build/reports/problems/problems-report.html
 
@@ -345,5 +321,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 2m 22s
-39 actionable tasks: 39 executed
+BUILD SUCCESSFUL in 53s
+36 actionable tasks: 36 executed
